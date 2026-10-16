@@ -12,8 +12,8 @@ window.drawModels = function(games, res){
     uniform: 'Uniform box (17–37, 2–12, 2–12), from the post',
     indep: 'His three marginals, assumed independent',
     joint_kde: 'His joint distribution, smoothed with a 3-D kernel',
-    nb_indep: 'Negative binomial given minutes, season; independent',
-    nb_copula: 'Negative binomial given minutes, season; Gaussian copula',
+    nb_indep: 'Negative binomial for each stat given minutes and season; independent',
+    nb_copula: 'Negative binomial for each stat given minutes and season, joined by a Gaussian copula (the count model used above)',
   }
   var rows = order.map(function(k){ return Object.assign({key: k, name: labels[k]}, res.models[k]) })
   var maxE = d3.max(rows, function(d){ return d.expected })

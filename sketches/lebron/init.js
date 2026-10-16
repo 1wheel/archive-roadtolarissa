@@ -10,7 +10,7 @@ window.init = function(){
     'Exact 27/7/7 games: ' + res.models.joint_raw.p * games.length + '.')
 
   drawHist(games, res)
-  drawJoint(games, res)
+  drawVoxel(games, res)
   drawDistance(games, res)
   drawModels(games, res)
   drawSim(games, res)

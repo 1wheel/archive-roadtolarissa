@@ -1,11 +1,11 @@
 // How close he has come: games by distance from 27/7/7 (L1 = |pts-27|+|reb-7|+|ast-7|,
-// and max-abs), observed bars beside the count model's expected count at each distance,
-// then a table of every game at L1 distance 1 and 2.
+// and max-abs), observed bars beside the count model's expected count at each distance.
+// The games themselves are listed in the voxel section's side panel.
 window.drawDistance = function(games, res){
   var sel = d3.select('.c-distance .chart').html('')
   if (!sel.node()) return
   sel.append('div.title').text('Distance from 27/7/7')
-  sel.append('div.sub').text('Navy: his games. Grey: the count model’s expected number of games at that distance over the same 1,924 games.')
+  sel.append('div.sub').text('Navy: his games. Grey: what the count model expects at that distance over the same 1,924 games; the model is a negative binomial for each stat given minutes and season, joined by a Gaussian copula (its numbers are in the table below).')
 
   var isMobile = util.isMobile(sel)
   var totalWidth = util.chartWidth(sel)
@@ -45,22 +45,5 @@ window.drawDistance = function(games, res){
 
     c.svg.append('text.panel-title').text(pn.label).at({x: 0, y: -10, fontSize: 11.5})
     c.svg.append('text.axis-label').text('distance from 27/7/7 \u00b7 ' + beyond + ' more games are further than ' + pn.max).at({x: c.width, y: c.height + 30, textAnchor: 'end'})
-  })
-
-  // ---- the near misses ----
-  var tbl = d3.select('.c-distance .near-table').html('')
-  ;[1, 2].forEach(function(dist){
-    var rows = res.near.filter(function(d){ return d.l1 === dist })
-    tbl.append('div.dist-head').text(rows.length + ' games at distance ' + dist + (dist === 1 ? ' (one stat off by one)' : ''))
-    var t = tbl.append('table')
-    var hdr = ['date', 'game', 'pts', 'reb', 'ast', 'min']
-    t.append('thead').append('tr').appendMany('th', hdr).text(function(d){ return d }).classed('num', function(d, i){ return i >= 2 })
-    var tr = t.append('tbody').appendMany('tr', rows)
-    tr.append('td').text(function(d){ return util.fmtDate(d.d) + (d.p ? ' (playoffs)' : '') })
-    tr.append('td').text(function(d){ return d.tm + (d.h ? ' vs ' : ' @ ') + d.op + ', ' + d.wl })
-    tr.append('td.num').text(function(d){ return d.pts }).st({fontWeight: function(d){ return d.pts !== 27 ? 700 : 400 }})
-    tr.append('td.num').text(function(d){ return d.reb }).st({fontWeight: function(d){ return d.reb !== 7 ? 700 : 400 }})
-    tr.append('td.num').text(function(d){ return d.ast }).st({fontWeight: function(d){ return d.ast !== 7 ? 700 : 400 }})
-    tr.append('td.num').text(function(d){ return Math.round(d.mp) })
   })
 }

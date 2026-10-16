@@ -42,14 +42,72 @@ body { margin: 0; }
 .lebron td.bar { padding-right: 0; }
 .lebron td.bar div { height: 9px; background: #1d3557; display: inline-block; vertical-align: middle; }
 .lebron tr.hi td { background: #f4f6f8; }
-.lebron .near-table { margin-top: 10px; overflow-x: auto; }
-.lebron .near-table table { min-width: 0; }
-.lebron .near-table .dist-head { font-size: 12px; font-weight: 600; color: #444; margin: 12px 0 2px; }
 .lebron .models-wrap { overflow-x: auto; }
 .lebron .models-wrap table { min-width: 0; }
 .lebron .models-wrap td:first-child { white-space: normal; max-width: 300px; }
 @media (max-width: 620px){ .lebron td.bar, .lebron th.bar { display: none } .lebron td, .lebron th { padding-right: 7px } .lebron th { white-space: normal } .lebron table { font-size: 12px } .lebron .models-wrap td:first-child { font-size: 11.5px; min-width: 150px } }
 .lebron .model-note { font-size: 11px; color: #999; margin-top: 6px; }
+
+/* the voxel section: scrubbable points number, strip, one slice + neighbours, side panel */
+.c-voxel .scrub-line { line-height: 2; margin: 0 0 14px; -webkit-user-select: none; user-select: none; }
+.c-voxel .scrub-num {
+  font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+  display: inline-block; width: 26px; text-align: center; padding: 0 4px; margin: 0 2px;
+  color: #1d3557; border: 1.5px solid #1d3557; border-radius: 2px; line-height: 1.5;
+  cursor: col-resize; outline: none; touch-action: none;
+}
+.c-voxel .scrub-num:hover { box-shadow: 0 0 5px rgba(29, 53, 87, .55); }
+.c-voxel .scrub-num:focus-visible { outline: 2px solid #1d3557; outline-offset: 2px; }
+.c-voxel .scrub-strip { display: inline-block; vertical-align: middle; margin: 0 6px 0 2px; -webkit-tap-highlight-color: rgba(0,0,0,0); touch-action: none; }
+.c-voxel .scrub-strip svg { overflow: visible; display: block; }
+.c-voxel .strip-rect { stroke: #fff; stroke-width: .5px; }
+.c-voxel .strip-rect.active { stroke: #1d3557; stroke-width: 2px; }
+.c-voxel .strip-rect.hi { stroke: #1d3557; stroke-width: 1.5px; stroke-dasharray: 2 1; }
+.c-voxel .strip-tick { font-size: 9.5px; fill: #999; }
+.c-voxel .strip-tick.target { fill: #e63946; font-weight: 600; }
+
+.c-voxel .voxel-main { display: flex; flex-wrap: wrap; gap: 14px 26px; align-items: flex-start; }
+.c-voxel .big { flex: 0 0 auto; }
+.c-voxel .small-row { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 16px; }
+.c-voxel .small-row > div { flex: 0 0 auto; }
+.c-voxel .spacer { display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.c-voxel .sp-num { font-size: 13px; font-weight: 700; color: #1d3557; }
+.c-voxel .sp-lab { font-size: 10px; color: #999; }
+.c-voxel .overlay { cursor: crosshair; }
+.c-voxel .cell, .c-voxel .band, .c-voxel .cross, .c-voxel .rings, .c-voxel .cell-num, .c-voxel .annotation { pointer-events: none; }
+.c-voxel .axis-tick { font-size: 10.5px; fill: #8a8a8a; pointer-events: none; -webkit-user-select: none; user-select: none; }
+.c-voxel .axis-tick.hi { fill: #1d3557; font-weight: 700; font-size: 11.5px; }
+.c-voxel .axis-tick.hide { opacity: 0; }
+.c-voxel .cell-num { font-size: 10px; }
+.c-voxel .cell-num.light { fill: #fff; stroke: none; }
+.c-voxel .cell-num.hi-num { font-size: 9px; fill: #1d3557; font-weight: 700; }
+.c-voxel .band { fill: #1d3557; fill-opacity: .08; }
+.c-voxel .cross { fill: none; stroke: #1d3557; stroke-width: 2px; }
+.c-voxel .cross.pin { stroke-dasharray: 3 2; }
+
+.c-voxel .side-panel { flex: 1 1 260px; min-width: 240px; max-width: 320px; font-size: 12.5px; color: #333; border-left: 2px solid #EAECED; padding-left: 14px; min-height: 200px; }
+.c-voxel .side-panel .line { font-family: Menlo, Monaco, Consolas, monospace; font-size: 15px; font-weight: 700; color: #1d3557; }
+.c-voxel .side-panel .line .dim { color: #999; font-weight: 400; font-size: 11px; font-family: system-ui, -apple-system, sans-serif; margin-left: 6px; }
+.c-voxel .side-panel .count { font-size: 22px; font-weight: 700; color: #1d3557; margin: 2px 0 8px; }
+.c-voxel .side-panel .count.zero { color: #e63946; }
+.c-voxel .side-panel .count small { font-size: 12px; font-weight: 500; color: #777; margin-left: 5px; }
+.c-voxel .side-panel .sub { font-size: 12px; color: #888; margin: 10px 0 0; }
+.c-voxel .side-panel table { width: 100%; font-size: 12px; }
+.c-voxel .side-panel th { font-size: 10.5px; padding: 2px 6px 3px 0; }
+.c-voxel .side-panel td { padding: 3px 6px 3px 0; border-bottom: 1px solid #f0f0f0; }
+.c-voxel .side-panel td.num { padding-right: 4px; }
+.c-voxel .side-panel td.line b { color: #1d3557; }
+.c-voxel .side-panel td .po { font-size: 9.5px; color: #999; margin-left: 3px; }
+.c-voxel .side-panel .more { font-size: 11px; color: #999; margin-top: 4px; }
+.c-voxel .side-panel .more.link { color: #1d3557; cursor: pointer; text-decoration: underline; }
+.c-voxel .side-panel .hint { font-size: 11px; color: #aaa; margin-top: 10px; }
+.c-voxel .side-panel .hint.pinned { color: #1d3557; margin: -4px 0 6px; }
+.c-voxel .side-panel .back { color: #1d3557; cursor: pointer; text-decoration: underline; }
+
+@media (max-width: 620px){
+  .c-voxel .voxel-main { flex-direction: column; }
+  .c-voxel .side-panel { flex: 0 0 auto; border-left: none; border-top: 2px solid #EAECED; padding: 10px 0 0; max-width: none; min-width: 0; width: 100%; box-sizing: border-box; }
+}
 
 /* shared tooltip (appended to body by init.js) */
 .tooltip {
