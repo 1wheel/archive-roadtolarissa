@@ -85,28 +85,36 @@ body { margin: 0; }
 .c-voxel .cross { fill: none; stroke: #1d3557; stroke-width: 2px; }
 .c-voxel .cross.pin { stroke-dasharray: 3 2; }
 
-.c-voxel .side-panel { flex: 1 1 260px; min-width: 240px; max-width: 320px; font-size: 12.5px; color: #333; border-left: 2px solid #EAECED; padding-left: 14px; min-height: 200px; }
-.c-voxel .side-panel .line { font-family: Menlo, Monaco, Consolas, monospace; font-size: 15px; font-weight: 700; color: #1d3557; }
+/* the panel is as tall as the big slice (height set in draw-voxel.js); the header stays put and
+   the game list scrolls inside it, so the rest of the page never moves with the hovered cell */
+.c-voxel .side-panel {
+  flex: 1 1 260px; min-width: 240px; max-width: 320px; box-sizing: border-box; font-size: 12.5px; color: #333;
+  border-left: 2px solid #EAECED; padding-left: 14px; display: flex; flex-direction: column; overflow: hidden; position: relative;
+}
+.c-voxel .side-panel.scrolls::after { content: ''; position: absolute; left: 16px; right: 0; bottom: 0; height: 30px; background: linear-gradient(rgba(255,255,255,0), #fff); pointer-events: none; }
+.c-voxel .side-panel .p-head { flex: 0 0 auto; }
+.c-voxel .side-panel .p-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.c-voxel .side-panel .line { font-family: Menlo, Monaco, Consolas, monospace; font-size: 15px; font-weight: 700; color: #1d3557; line-height: 20px; }
 .c-voxel .side-panel .line .dim { color: #999; font-weight: 400; font-size: 11px; font-family: system-ui, -apple-system, sans-serif; margin-left: 6px; }
-.c-voxel .side-panel .count { font-size: 22px; font-weight: 700; color: #1d3557; margin: 2px 0 8px; }
+.c-voxel .side-panel .count { font-size: 22px; font-weight: 700; color: #1d3557; line-height: 28px; margin: 2px 0 0; }
 .c-voxel .side-panel .count.zero { color: #e63946; }
 .c-voxel .side-panel .count small { font-size: 12px; font-weight: 500; color: #777; margin-left: 5px; }
+.c-voxel .side-panel .hint { font-size: 11px; line-height: 15px; min-height: 15px; color: #aaa; margin: 0 0 4px; }
+.c-voxel .side-panel .hint.pinned { color: #1d3557; }
+.c-voxel .side-panel .back { color: #1d3557; cursor: pointer; text-decoration: underline; }
 .c-voxel .side-panel .sub { font-size: 12px; color: #888; margin: 10px 0 0; }
+.c-voxel .side-panel .group:first-child .sub { margin-top: 2px; }
 .c-voxel .side-panel table { width: 100%; font-size: 12px; }
 .c-voxel .side-panel th { font-size: 10.5px; padding: 2px 6px 3px 0; }
 .c-voxel .side-panel td { padding: 3px 6px 3px 0; border-bottom: 1px solid #f0f0f0; }
 .c-voxel .side-panel td.num { padding-right: 4px; }
 .c-voxel .side-panel td.line b { color: #1d3557; }
 .c-voxel .side-panel td .po { font-size: 9.5px; color: #999; margin-left: 3px; }
-.c-voxel .side-panel .more { font-size: 11px; color: #999; margin-top: 4px; }
-.c-voxel .side-panel .more.link { color: #1d3557; cursor: pointer; text-decoration: underline; }
-.c-voxel .side-panel .hint { font-size: 11px; color: #aaa; margin-top: 10px; }
-.c-voxel .side-panel .hint.pinned { color: #1d3557; margin: -4px 0 6px; }
-.c-voxel .side-panel .back { color: #1d3557; cursor: pointer; text-decoration: underline; }
 
 @media (max-width: 620px){
   .c-voxel .voxel-main { flex-direction: column; }
-  .c-voxel .side-panel { flex: 0 0 auto; border-left: none; border-top: 2px solid #EAECED; padding: 10px 0 0; max-width: none; min-width: 0; width: 100%; box-sizing: border-box; }
+  .c-voxel .side-panel { flex: 0 0 auto; border-left: none; border-top: 2px solid #EAECED; padding: 10px 0 0; max-width: none; min-width: 0; width: 100%; }
+  .c-voxel .side-panel.scrolls::after { left: 0; }
 }
 
 /* shared tooltip (appended to body by init.js) */

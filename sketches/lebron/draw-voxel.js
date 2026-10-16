@@ -10,7 +10,7 @@ window.drawVoxel = function(games, res){
   var W = util.chartWidth(sel)
   var MAXV = 15, T = {pts: 27, reb: 7, ast: 7}, N = games.length
   var PMIN = d3.min(games, function(d){ return d.pts }), PMAX = d3.max(games, function(d){ return d.pts })
-  var state = {pts: T.pts, hover: null, pin: null, expand: null}
+  var state = {pts: T.pts, hover: null, pin: null}
 
   // ---- the cube: cube[p] is a 16 x 16 grid of cells, rebounds and assists folded at 15+;
   // two empty slices past PMAX so the small slices can run off the end
@@ -46,7 +46,7 @@ window.drawVoxel = function(games, res){
   var numSel = head.append('span.scrub-num').at({tabindex: 0, title: 'drag, or use the arrow keys'}).text(state.pts)
   var stripSel = head.append('span.scrub-strip')
   head.append('span').text(' points')
-  sel.append('div.sub').text('Cells count games at one point total. The strip is his games at 7 / 7 (or the hovered cell) for each total; drag the number or run along it. Box: within 1 of 27/7/7. Rings: one step away. Dotted: two.')
+  sel.append('div.sub').text('Cells count his games at that points total; the strip counts the hovered cell (7 / 7 at rest) at every total, so drag the number or run along it. Box: within 1 of 27/7/7. Rings: one step away. Dotted: two.')
 
   var dragScale = d3.scaleLinear().domain([0, (PMAX - PMIN) * 7]).range([PMIN, PMAX]).clamp(true)
   numSel.call(d3.drag()
@@ -106,6 +106,10 @@ window.drawVoxel = function(games, res){
     c.x = d3.scaleLinear().domain([0, 16]).range([0, size])
     c.y = d3.scaleLinear().domain([0, 16]).range([size, 0])
     c.svg.append('rect').at({width: size, height: size, fill: '#EAECED'})
+    // the ggplot grid: a white line at every integer, under the cells, so the lattice reads on empty cells too
+    c.svg.append('path.grid').at({
+      d: d3.range(17).map(function(v){ return 'M' + c.x(v) + ',0V' + size + 'M0,' + c.y(v) + 'H' + size }).join(''),
+      stroke: '#fff', strokeWidth: 1, fill: 'none'})
     var s = {c: c, cell: cell, size: size, big: big, p: null}
 
     s.cells = c.svg.appendMany('rect.cell', cube[T.pts])
@@ -158,14 +162,14 @@ window.drawVoxel = function(games, res){
         if (Date.now() - touchedAt < 600) return            // the click a tap sends after touchstart
         var d = cellFrom(d3.mouse(this)); if (!d) return
         if (!big) setPts(s.p)
-        state.pin = state.pin === d ? null : d; state.hover = d; state.expand = null; renderHi()
+        state.pin = state.pin === d ? null : d; state.hover = d; renderHi()
       })
       .on('touchstart touchmove', function(){
         var t = d3.touches(this)[0]; if (!t) return
         touchedAt = Date.now()
         var d = cellFrom(t); if (!d || d === state.pin) return
         if (!big) setPts(s.p)
-        state.pin = d; state.hover = null; state.expand = null; renderHi()
+        state.pin = d; state.hover = null; renderHi()
       })
     c.svg.on('mouseleave', function(){ if (state.hover){ state.hover = null; renderHi() } })
 
@@ -199,7 +203,9 @@ window.drawVoxel = function(games, res){
   var bigCell = isMobile ? Math.floor((W - 36) / 16) : Math.min(26, Math.floor((W - panelW - gapW - 36) / 16))
   var main = sel.append('div.voxel-main')
   var big = makeSlice(main.append('div.big'), bigCell, true)
-  var panel = main.append('div.side-panel')
+  // the panel is as tall as the big slice whatever it lists; its game list scrolls inside, so
+  // the small slices below never move
+  var panel = main.append('div.side-panel').st({height: big.c.totalHeight + 'px'})
 
   var smallRow = sel.append('div.small-row')
   var perRow = isMobile ? 2 : 4, gapS = 14, spacerW = isMobile ? 0 : 44
@@ -218,46 +224,77 @@ window.drawVoxel = function(games, res){
   })
   var slices = [big].concat(smalls)
 
-  // ---- side panel: the hovered (or pinned, or at rest the 7/7) cell and its games
-  function gameRows(parent, rows, cap, ref){
-    var t = parent.append('table')
-    t.append('thead').append('tr').appendMany('th', ['date', 'game', 'pts/reb/ast', 'min']).text(function(d){ return d }).classed('num', function(d, i){ return i >= 2 })
-    var tr = t.append('tbody').appendMany('tr', rows.slice(0, cap))
-    tr.append('td').html(function(d){ return util.fmtDate(d.d) + (d.p ? '<span class="po">PO</span>' : '') })
-    tr.append('td').text(function(d){ return d.tm + (d.h ? ' vs ' : ' @ ') + d.op + (d.wl ? ', ' + d.wl : '') })
-    tr.append('td.num.line').html(function(d){
+  // ---- side panel: the hovered (or pinned, or at rest the 7/7) cell and its games. The header
+  // is built once and its text updated; the lists below are keyed joins, so nothing is torn down
+  var pHead = panel.append('div.p-head')
+  var pLine = pHead.append('div.line')
+  var pLineV = pLine.append('span')
+  pLine.append('span.dim').text('pts / reb / ast')
+  var pCount = pHead.append('div.count')
+  var pCountV = pCount.append('span')
+  pCount.append('small').text('in ' + d3.format(',')(N))
+  var pHint = pHead.append('div.hint')
+  var pHintT = pHint.append('span')
+  var pBack = pHint.append('span')
+  pBack.append('span').text(' · ')
+  pBack.append('a.back').text('back to 27/7/7').on('click', function(){ d3.event.stopPropagation(); state.pin = state.hover = null; setPts(T.pts) })
+  var pBody = panel.append('div.p-body')
+  var lastCell = null
+  var gameKey = function(d){ return d.d + d.op }
+  var nGames = function(n){ return n + (n === 1 ? ' game' : ' games') }
+
+  function gameRows(tbody, rows, ref){
+    var tr = tbody.selectAll('tr').data(rows, gameKey)
+    tr.exit().remove()
+    var en = tr.enter().append('tr')
+    en.append('td.date'); en.append('td.game'); en.append('td.num.line'); en.append('td.num.min')
+    tr = en.merge(tr).order()
+    tr.select('td.date').html(function(d){ return util.fmtDate(d.d) + (d.p ? '<span class="po">PO</span>' : '') })
+    tr.select('td.game').text(function(d){ return d.tm + (d.h ? ' vs ' : ' @ ') + d.op + (d.wl ? ', ' + d.wl : '') })
+    tr.select('td.line').html(function(d){
       return ['pts', 'reb', 'ast'].map(function(k){ return d[k] !== ref[k] ? '<b>' + d[k] + '</b>' : d[k] }).join('/')
     })
-    tr.append('td.num').text(function(d){ return Math.round(d.mp) })
-    if (rows.length > cap) parent.append('div.more').text('+ ' + (rows.length - cap) + ' more')
+    tr.select('td.min').text(function(d){ return Math.round(d.mp) })
   }
   function renderPanel(cell, mode){
-    panel.html('')
-    var line = panel.append('div.line')
-    line.append('span').text(cell.pts + ' / ' + lab(cell.reb) + ' / ' + lab(cell.ast))
-    line.append('span.dim').text('pts / reb / ast')
-    var cnt = panel.append('div.count').classed('zero', !cell.n)
-    cnt.append('span').text(cell.n + (cell.n === 1 ? ' game' : ' games'))
-    cnt.append('small').text('in ' + d3.format(',')(N))
-    if (mode === 'pin') panel.append('div.hint.pinned').text('pinned · click it again to release')
-    if (cell.n) gameRows(panel, cell.games.slice().sort(byDate), 16, cell)
+    pLineV.text(cell.pts + ' / ' + lab(cell.reb) + ' / ' + lab(cell.ast))
+    pCount.classed('zero', !cell.n)
+    pCountV.text(nGames(cell.n))
+    pHint.classed('pinned', mode === 'pin')
+    pHintT.text(mode === 'pin' ? (isMobile ? 'pinned · tap it again to release' : 'pinned · click it again to release')
+      : mode === 'hover' ? 'click to pin' : isMobile ? 'tap a cell for its games' : 'hover a cell for its games, click to pin it')
+    pBack.st({display: mode === 'pin' || state.pts !== T.pts ? '' : 'none'})
+
+    var groups
+    if (cell.n) groups = [{key: 'games', rows: cell.games.slice().sort(byDate)}]
     else {
-      var one = ring(cell, 1)
-      panel.append('div.sub').text(one.length + ' game' + (one.length === 1 ? '' : 's') + ' one step away' + (isTarget(cell) ? ', each off by one stat' : ''))
-      if (one.length) gameRows(panel, one, 16, cell)
-      var two = ring(cell, 2)
-      if (two.length){
-        var cap2 = state.expand === cell ? Infinity : 6
-        panel.append('div.sub').text(two.length + ' game' + (two.length === 1 ? '' : 's') + ' two steps away')
-        gameRows(panel, two, cap2, cell)
-        if (two.length > cap2) panel.select('.more').classed('link', true).on('click', function(){ d3.event.stopPropagation(); state.expand = cell; renderPanel(cell, mode) })
-      }
+      var one = ring(cell, 1), two = ring(cell, 2)
+      groups = [
+        {key: 'one', rows: one, label: nGames(one.length) + ' one step away' + (isTarget(cell) ? ', each off by one stat' : '')},
+        {key: 'two', rows: two, label: nGames(two.length) + ' two steps away'},
+      ]
     }
-    if (mode === 'rest') panel.append('div.hint').text('hover a cell for its games, click to pin it')
-    if (mode === 'pin' || state.pts !== T.pts){
-      panel.append('div.hint').append('a.back').text('back to 27/7/7').on('click', function(){ d3.event.stopPropagation(); state.pin = state.hover = null; setPts(T.pts) })
-    }
+    var g = pBody.selectAll('div.group').data(groups, function(d){ return d.key })
+    g.exit().remove()
+    var ge = g.enter().append('div.group')
+    ge.append('div.sub')
+    var t = ge.append('table')
+    t.append('thead').append('tr').appendMany('th', ['date', 'game', 'pts/reb/ast', 'min']).text(function(d){ return d }).classed('num', function(d, i){ return i >= 2 })
+    t.append('tbody')
+    g = ge.merge(g).order()
+    g.select('.sub').text(function(d){ return d.label || '' }).st({display: function(d){ return d.label ? '' : 'none' }})
+    g.select('table').st({display: function(d){ return d.rows.length ? '' : 'none' }})
+    g.each(function(d){ gameRows(d3.select(this).select('tbody'), d.rows, cell) })
+    if (cell !== lastCell) pBody.node().scrollTop = 0
+    lastCell = cell
+    moreBelow()
   }
+  // a fade at the panel's foot while the list runs on below it
+  function moreBelow(){
+    var b = pBody.node()
+    panel.classed('scrolls', b.scrollTop + b.clientHeight < b.scrollHeight - 2)
+  }
+  pBody.on('scroll', moreBelow)
 
   // ---- highlight: the hovered (or pinned) cell's column through every slice, its values on the axes
   function renderHi(){
@@ -284,7 +321,7 @@ window.drawVoxel = function(games, res){
   }
   d3.select('body').on('click.voxel', function(){
     if (!state.pin || panel.node().contains(d3.event.target)) return
-    state.pin = null; state.expand = null; renderHi()
+    state.pin = null; renderHi()
   })
 
   function setPts(p){
