@@ -13,6 +13,7 @@ window.init = function(){
   drawVoxel(games, res)
   drawDistance(games, res)
   drawModels(games, res)
+  drawAccuracy(games, res)
   drawSim(games, res)
   drawCorr(games, res)
   drawMinutes(games, res)

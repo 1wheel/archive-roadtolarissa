@@ -12,11 +12,12 @@
   <section class='c-voxel'><div class='chart'></div></section>
   <section class='c-distance'><div class='chart'></div></section>
   <section class='c-models'><div class='chart'></div></section>
+  <section class='c-accuracy'><div class='chart'></div></section>
   <section class='c-sim'><div class='chart'></div></section>
   <section class='c-corr'><div class='chart'></div></section>
   <section class='c-minutes'><div class='chart'></div></section>
 
-  <p class='sources'>Data: every regular-season and playoff game, 2003&ndash;04 through 2025&ndash;26, from <a href='https://www.basketball-reference.com/players/j/jamesle01/gamelog/2026'>Basketball Reference</a> game logs. The question is from <a href='https://statmodeling.stat.columbia.edu/2026/10/16/how-surprising-is-it-that-lebron-averaged-27-points-7-rebounds-and-7-assists-in-his-career-but-never-had-one-game-where-he-had-27-points-7-rebounds-and-7-assists/'>Andrew Gelman&rsquo;s post</a> of Oct 16, 2026. Model: per-stat negative binomial regressions on log minutes, season and playoffs, joined by a Gaussian copula; details and every number in <a href='analysis/README.md'>analysis/README.md</a>.</p>
+  <p class='sources'>Data: every regular-season and playoff game, 2003&ndash;04 through 2025&ndash;26, from <a href='https://www.basketball-reference.com/players/j/jamesle01/gamelog/2026'>Basketball Reference</a> game logs. The question is from <a href='https://statmodeling.stat.columbia.edu/2026/10/16/how-surprising-is-it-that-lebron-averaged-27-points-7-rebounds-and-7-assists-in-his-career-but-never-had-one-game-where-he-had-27-points-7-rebounds-and-7-assists/'>Andrew Gelman&rsquo;s post</a> of Oct 16, 2026. Model: per-stat negative binomial regressions on log minutes, season and playoffs, with the three stats&rsquo; residuals correlated (points vs assists &minus;0.16); details and every number in <a href='analysis/README.md'>analysis/README.md</a>.</p>
 </div>
 
 <script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
@@ -25,6 +26,7 @@
 <script src='draw-voxel.js'></script>
 <script src='draw-distance.js'></script>
 <script src='draw-models.js'></script>
+<script src='draw-accuracy.js'></script>
 <script src='draw-sim.js'></script>
 <script src='draw-corr.js'></script>
 <script src='draw-minutes.js'></script>

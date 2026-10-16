@@ -14,6 +14,7 @@ body { margin: 0; }
 /* chart titles and subtitles */
 .lebron .title { font-size: 15px; font-weight: 600; color: #333; margin: 0 0 2px; }
 .lebron .sub { font-size: 12.5px; color: #888; margin: 0 0 8px; }
+.lebron .title.small { font-size: 13.5px; margin-top: 14px; }
 .lebron .panel-title { font-size: 12px; font-weight: 600; fill: #444; }
 .lebron .axis-label { font-size: 10.5px; fill: #999; }
 
@@ -47,6 +48,8 @@ body { margin: 0; }
 .lebron .models-wrap td:first-child { white-space: normal; max-width: 300px; }
 @media (max-width: 620px){ .lebron td.bar, .lebron th.bar { display: none } .lebron td, .lebron th { padding-right: 7px } .lebron th { white-space: normal } .lebron table { font-size: 12px } .lebron .models-wrap td:first-child { font-size: 11.5px; min-width: 150px } }
 .lebron .model-note { font-size: 11px; color: #999; margin-top: 6px; }
+.lebron th.cv, .lebron td.cv { border-left: 1px solid #ddd; padding-left: 10px; }
+.lebron .cv-under { font-size: 10.5px; color: #999; white-space: nowrap; }
 
 /* the voxel section: scrubbable points number, strip, one slice + neighbours, side panel */
 .c-voxel .scrub-line { line-height: 2; margin: 0 0 14px; -webkit-user-select: none; user-select: none; }

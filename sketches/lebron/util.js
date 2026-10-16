@@ -4,6 +4,15 @@ window.util = {
   NAVY: '#1d3557',
   ERA_COLORS: {CLE1: '#8c2d19', MIA: '#c9922b', CLE2: '#b5553f', LAL: '#5b3d8a'},
   ERA_LABELS: {CLE1: 'Cleveland 2003–10', MIA: 'Miami 2010–14', CLE2: 'Cleveland 2014–18', LAL: 'Lakers 2018–26'},
+  // two-line panel titles for the model small multiples (distance and accuracy sections)
+  MODEL_SHORT: {
+    uniform: ['uniform box', '17–37 / 2–12 / 2–12'],
+    indep: ['his marginals,', 'independent'],
+    joint_kde: ['smoothed joint', '(3-D kernel)'],
+    poisson: ['Poisson given', 'minutes, season'],
+    nb_indep: ['negative binomial', 'given minutes, season'],
+    nb_copula: ['negative binomial,', 'residuals correlated'],
+  },
 
   chartWidth(sel){
     var w = sel.node() && sel.node().getBoundingClientRect().width

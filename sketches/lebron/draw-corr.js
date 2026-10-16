@@ -5,7 +5,7 @@ window.drawCorr = function(games, res){
   var sel = d3.select('.c-corr .chart').html('')
   if (!sel.node()) return
   sel.append('div.title').text('Correlation between the counting stats, before and after controlling for minutes')
-  sel.append('div.sub').text('Left: raw. Middle: residuals after minutes. Right: residuals after minutes, season and playoffs (the correlations the copula model uses).')
+  sel.append('div.sub').text('Left: raw. Middle: residuals after minutes. Right: residuals after minutes, season and playoffs (the residual correlations the count model uses to pair the three stats).')
 
   var isMobile = util.isMobile(sel)
   var totalWidth = util.chartWidth(sel)

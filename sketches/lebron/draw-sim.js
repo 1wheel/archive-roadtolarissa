@@ -1,10 +1,10 @@
-// Simulated careers from the copula model: distribution of the number of exact 27/7/7
+// Simulated careers from the count model (NB given minutes and season, residuals correlated): distribution of the number of exact 27/7/7
 // games across 4,000 replays of his 1,924 games, with the observed count (0) marked.
 window.drawSim = function(games, res){
   var sel = d3.select('.c-sim .chart').html('')
   if (!sel.node()) return
   sel.append('div.title').text('Number of 27/7/7 games in ' + d3.format(',')(res.sim.S) + ' simulated careers')
-  sel.append('div.sub').text('Each career replays his actual minutes, seasons and playoff games through the copula model. Mean ' + res.sim.mean.toFixed(2) + ' such games per career.')
+  sel.append('div.sub').text('Each career replays his actual minutes, seasons and playoff games through the count model (negative binomial given minutes and season, residuals correlated). Mean ' + res.sim.mean.toFixed(2) + ' such games per career.')
 
   var isMobile = util.isMobile(sel)
   var totalWidth = Math.min(util.chartWidth(sel), 520)
