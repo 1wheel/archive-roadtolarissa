@@ -1,0 +1,29 @@
+<!doctype html>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<link rel='stylesheet' href='style.css'>
+<title>Distribution of US Household Net Worth, 1989–2025</title>
+<style>.wealth.wide{ max-width: 1080px; } .wealth .c-hist{ margin-top: 8px; }</style>
+
+<div class='wealth wide'>
+  <h1>How household net worth is distributed, 1989–2025</h1>
+
+  <div class='controls global'>
+    <span class='ctl-label'>dollars</span>
+    <span class='toggle dollars'><button data-v='nominal'>nominal</button><button data-v='real' class='on'>2025 dollars</button></span>
+  </div>
+
+  <section class='c-hist'></section>
+
+  <p class='sources'>Data: Federal Reserve Board, <a href='https://www.federalreserve.gov/econres/scfindex.htm'>Survey of Consumer Finances</a> summary extract, 1989–2025, which excludes the Forbes 400. Dark bars: the same-year <a href='https://www.forbes.com/forbes-400/'>Forbes 400</a> list (Sept–Oct), stacked on the SCF; complete 2010–2025, partial 1998–2007 (192–342 of 400 names, missing ranks interpolated), none usable 1989–1995. Net worth shares are of SCF plus Forbes 400 total. Bins are ⅛ of a decade. Light bars: fewer than 30 respondents. <a href='hist.json'>hist.json</a> · <a href='forbes.json'>forbes.json</a></p>
+</div>
+
+<div class='tooltip tooltip-hidden'></div>
+
+<script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
+<script src='util.js'></script>
+<script src='draw-hist.js'></script>
+<script>
+util.toggle('.global .dollars', v => {})
+wealthHist.mount({sel: '.c-hist', dollarsSel: '.global .dollars'})
+</script>

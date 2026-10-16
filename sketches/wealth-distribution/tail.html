@@ -1,0 +1,44 @@
+<!doctype html>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<link rel='stylesheet' href='style.css'>
+<title>Net Worth Needed to Be in the Top 0.01%, 0.001% and 0.0001%, 1982–2026</title>
+
+<div class='wealth'>
+  <h1>Net worth needed to be in the very top…</h1>
+
+  <div class='controls tail-controls'>
+    <span class='ctl-label'>dollars</span>
+    <span class='toggle tail-dollars'><button data-v='nominal'>nominal</button><button data-v='real' class='on'>2025 dollars</button></span>
+    <span class='ctl-label'>view</span>
+    <span class='toggle tail-view'><button data-v='chart' class='on'>chart</button><button data-v='table'>table</button></span>
+  </div>
+
+  <section class='c-tail'>
+    <h2>Minimum household net worth</h2>
+    <div class='chart'></div>
+  </section>
+
+  <p class='sources'>Measured: Federal Reserve <a href='https://www.federalreserve.gov/econres/scfindex.htm'>Survey of Consumer Finances</a> (top 1%, 0.1%); <a href='https://www.forbes.com/forbes-400/'>Forbes 400</a> 400th fortune (2010–26 Forbes lists; 1982–2009 via <a href='https://gabriel-zucman.eu/uswealth/'>Saez &amp; Zucman</a> Table C3). *Estimated: range of <a href='https://realtimeinequality.org/'>Realtime Inequality</a>, <a href='https://wid.world/'>WID</a>, <a href='https://www.ericzwick.com/wealth/'>Smith, Zidar &amp; Zwick</a>, Saez &amp; Zucman 2016, and Pareto fits through the SCF top 0.1% and Forbes 400 / <a href='https://www.forbes.com/billionaires/'>billionaire</a> counts, all converted to household ranks with Census household counts. <a href='tail.json'>tail.json</a> · <a href='build-tail.py'>build-tail.py</a></p>
+</div>
+
+<div class='tooltip tooltip-hidden'></div>
+
+<script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
+<script src='util.js'></script>
+<script src='draw-tail.js'></script>
+<script>
+(function(){
+  var st = {real: true, view: 'chart'}, data
+  var draw = () => data && drawTail('.c-tail .chart', data, st)
+  util.toggle('.tail-dollars', v => { st.real = v == 'real'; draw() })
+  util.toggle('.tail-view', v => { st.view = v; draw() })
+  fetch('tail.json?v=20261016a').then(r => r.json()).then(d => { data = d; draw() })
+    .catch(e => d3.select('.c-tail .chart').text('could not load tail.json'))
+  var rT, lastW = window.innerWidth
+  d3.select(window).on('resize.tail', () => {
+    if (window.innerWidth == lastW) return
+    lastW = window.innerWidth; clearTimeout(rT); rT = setTimeout(draw, 150)
+  })
+})()
+</script>

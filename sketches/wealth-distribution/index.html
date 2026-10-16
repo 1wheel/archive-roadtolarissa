@@ -1,0 +1,127 @@
+<!doctype html>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<link rel='stylesheet' href='style.css'>
+<link rel='stylesheet' href='crosstabs.css'>
+<style>
+/* merged page: histogram grid breaks out of the 800px column on wide screens, as on hist.html */
+.wealth .c-hist{ width: min(1080px, calc(100vw - 28px)); margin-left: calc(50% - min(540px, 50vw - 14px)); }
+.wealth .c-hist .wh-title{ margin-top: 0; }
+</style>
+<title>Net Worth Needed to Be in the Top 50%, 10%, 1% and 0.1%, 1989–2025</title>
+
+<div class='wealth'>
+  <h1>Net worth needed to be in the top…</h1>
+
+  <div class='controls global'>
+    <span class='ctl-label'>dollars</span>
+    <span class='toggle dollars'><button data-v='nominal'>nominal</button><button data-v='real' class='on'>2025 dollars</button></span>
+  </div>
+
+  <section class='c-cutoffs' id='cutoffs'>
+    <h2>Minimum household net worth</h2>
+    <div class='chart'></div>
+  </section>
+
+  <section class='c-growth' id='growth'>
+    <h2>Growth since 1989, 1989 = 1</h2>
+    <div class='chart'></div>
+  </section>
+
+  <p class='sources'>Data: Federal Reserve Board, <a href='https://www.federalreserve.gov/econres/scfindex.htm'>Survey of Consumer Finances</a> summary extract, 1989–2025; excludes the Forbes 400. Shading: 95% interval from replicate weights and imputation. 2025 dollars use the Fed’s own inflation adjustment. <a href='cutoffs.json'>cutoffs.json</a> · <a href='v1/'>v1</a></p>
+
+  <section class='c-tail' id='tail'>
+    <h2>Minimum household net worth, very top</h2>
+    <div class='controls tail-controls'>
+      <span class='ctl-label'>view</span>
+      <span class='toggle tail-view'><button data-v='chart' class='on'>chart</button><button data-v='table'>table</button></span>
+    </div>
+    <div class='chart'></div>
+  </section>
+
+  <p class='sources'>Measured: Federal Reserve <a href='https://www.federalreserve.gov/econres/scfindex.htm'>Survey of Consumer Finances</a> (top 1%, 0.1%); <a href='https://www.forbes.com/forbes-400/'>Forbes 400</a> 400th fortune (2010–26 Forbes lists; 1982–2009 via <a href='https://gabriel-zucman.eu/uswealth/'>Saez &amp; Zucman</a> Table C3). *Estimated: range of <a href='https://realtimeinequality.org/'>Realtime Inequality</a>, <a href='https://wid.world/'>WID</a>, <a href='https://www.ericzwick.com/wealth/'>Smith, Zidar &amp; Zwick</a>, Saez &amp; Zucman 2016, and Pareto fits through the SCF top 0.1% and Forbes 400 / <a href='https://www.forbes.com/billionaires/'>billionaire</a> counts, all converted to household ranks with Census household counts. <a href='tail.json'>tail.json</a> · <a href='build-tail.py'>build-tail.py</a></p>
+
+  <section class='c-hist' id='hist'></section>
+
+  <p class='sources'>Data: Federal Reserve Board, <a href='https://www.federalreserve.gov/econres/scfindex.htm'>Survey of Consumer Finances</a> summary extract, 1989–2025, which excludes the Forbes 400. Dark bars: the same-year <a href='https://www.forbes.com/forbes-400/'>Forbes 400</a> list (Sept–Oct), stacked on the SCF; complete 2010–2025, partial 1998–2007 (192–342 of 400 names, missing ranks interpolated), none usable 1989–1995. Net worth shares are of SCF plus Forbes 400 total. Bins are ⅛ of a decade. Light bars: fewer than 30 respondents. <a href='hist.json'>hist.json</a> · <a href='forbes.json'>forbes.json</a></p>
+
+  <div class='pctiles' id='pctiles'></div>
+
+  <p class='sources'>Data: Federal Reserve Board, <a href='https://www.federalreserve.gov/econres/scfindex.htm'>Survey of Consumer Finances</a> summary extract, 1989–2025; excludes the Forbes 400. Percentiles pool all five implicates; shading is a 95% interval from replicate weights and imputation. α = −Δlog(share above) ÷ Δlog(net worth), fit over ±0.5 or ±0.25 decades of rank; “mean above ÷ cutoff” = b, α = b/(b−1). Forbes 400 cutoff: the 400th fortune, as in <a href='tail.json'>tail.json</a> (Forbes lists 2010–2025, Saez &amp; Zucman Table C3 before). Dots: the same-year <a href='https://www.forbes.com/forbes-400/'>Forbes 400</a> list, members at or above each fortune ÷ SCF households; complete 2010–2025, partial 1998–2007, none 1989–1995. <a href='pctiles.json'>pctiles.json</a></p>
+
+  <div class='crosstabs' id='crosstabs'>
+    <section class='c-groups'>
+      <h2>Net worth needed to be in the top… within each group</h2>
+      <div class='controls'><span class='ctl-label'>year</span><span class='toggle year-toggle'></span></div>
+      <div class='legend cutoff-legend'></div>
+      <div class='chart'></div>
+    </section>
+
+    <section class='c-trends'>
+      <h2>Within-group cutoffs over time</h2>
+      <div class='controls'><span class='ctl-label'>group by</span><span class='toggle dim-toggle'></span></div>
+      <div class='legend cutoff-legend'></div>
+      <div class='chart'></div>
+    </section>
+
+    <section class='c-comp'>
+      <h2>Who is in the top 10%, 1% and 0.1% by net worth</h2>
+      <div class='controls'><span class='ctl-label'>year</span><span class='toggle year-toggle'></span></div>
+      <div class='chart'></div>
+    </section>
+    <p class='sources'>Data: Federal Reserve Board, <a href='https://www.federalreserve.gov/econres/scfindex.htm'>Survey of Consumer Finances</a> summary extract, 1989–2025; excludes the Forbes 400. Groups with under 100 respondents and cutoffs with under 10 respondents at or above are not shown; whiskers and hollow marks: 95% interval from replicate weights and imputation, hollow if wider than ±25%. Race or ethnicity is the respondent’s; age, education and income are the household head’s. <a href='crosstabs.json'>crosstabs.json</a></p>
+
+    <section class='c-states'>
+      <h2>Household net worth by state, end of 2024</h2>
+      <div class='chart'></div>
+      <p class='sources'>Data: U.S. Census Bureau, Survey of Income and Program Participation, <a href='https://www.census.gov/data/tables/2024/demo/wealth/state-wealth-asset-ownership.html'>State-Level Wealth, Asset Ownership, &amp; Debt of Households Tables: 2024</a>, 2024 dollars. A different survey from the charts above; not comparable with the SCF figures. Census suppresses AK, DE, DC, ND, RI, SD, VT and WY (too few cases); NE’s $500K+ share also suppressed. Whiskers: 95% interval from Census standard errors; hollow marks wider than ±25%. Dashed line: United States. <a href='states.json'>states.json</a></p>
+    </section>
+  </div>
+</div>
+
+<div class='tooltip tooltip-hidden'></div>
+
+<script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
+<script src='util.js'></script>
+<script src='draw-cutoffs.js'></script>
+<script src='draw-growth.js'></script>
+<script src='draw-tail.js'></script>
+<script src='draw-hist.js'></script>
+<script src='draw-pctiles.js'></script>
+<script src='crosstabs-util.js'></script>
+<script src='draw-groups.js'></script>
+<script src='draw-trends.js'></script>
+<script src='draw-composition.js'></script>
+<script src='draw-states.js'></script>
+<script src='init.js'></script>
+<script src='init-crosstabs.js'></script>
+<script>
+// tail, histograms and percentiles: each follows the global dollars toggle via a namespaced click handler
+;(function(){
+  var isReal = () => d3.select('.global .dollars button.on').node().dataset.v == 'real'
+  var dollars = d3.selectAll('.global .dollars button')
+
+  var tailSt = {real: isReal(), view: 'chart'}, tailData
+  var drawT = () => tailData && drawTail('.c-tail .chart', tailData, tailSt)
+  util.toggle('.tail-view', v => { tailSt.view = v; drawT() })
+  dollars.on('click.tail', function(){ tailSt.real = this.dataset.v == 'real'; drawT() })
+  fetch('tail.json?v=20261016a').then(r => r.json()).then(d => { tailData = d; drawT() })
+    .catch(e => d3.select('.c-tail .chart').text('could not load tail.json'))
+  var rT, lastW = window.innerWidth
+  d3.select(window).on('resize.tail', () => {
+    if (window.innerWidth == lastW) return
+    lastW = window.innerWidth; clearTimeout(rT); rT = setTimeout(drawT, 150)
+  })
+
+  wealthHist.mount({sel: '.c-hist', dollarsSel: '.global .dollars'})
+  // section title above its controls, like the other sections
+  var hist = document.querySelector('.c-hist')
+  hist.insertBefore(hist.querySelector('.wh-title'), hist.querySelector('.wh-controls'))
+
+  var pct
+  dollars.on('click.pctiles', function(){ if (pct) pct.setReal(this.dataset.v == 'real') })
+  fetch('pctiles.json?v=20261016c').then(r => r.json())
+    .then(data => { pct = drawPctiles(document.querySelector('.pctiles'), data, {real: isReal()}) })
+    .catch(e => { console.error(e); d3.select('.pctiles').text('could not load pctiles.json') })
+})()
+</script>

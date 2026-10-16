@@ -1,0 +1,38 @@
+<!doctype html>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<link rel='stylesheet' href='style.css'>
+<title>Is the Top of the US Wealth Distribution a Pareto Tail? Net Worth Percentiles, 1989–2025</title>
+
+<div class='wealth'>
+  <h1>How heavy is the top of the US wealth distribution?</h1>
+
+  <div class='controls global'>
+    <span class='ctl-label'>dollars</span>
+    <span class='toggle dollars'><button data-v='nominal'>nominal</button><button data-v='real' class='on'>2025 dollars</button></span>
+  </div>
+
+  <div class='pctiles'></div>
+
+  <p class='sources'>Data: Federal Reserve Board, <a href='https://www.federalreserve.gov/econres/scfindex.htm'>Survey of Consumer Finances</a> summary extract, 1989–2025; excludes the Forbes 400. Percentiles pool all five implicates; shading is a 95% interval from replicate weights and imputation. α = −Δlog(share above) ÷ Δlog(net worth), fit over ±0.5 or ±0.25 decades of rank; “mean above ÷ cutoff” = b, α = b/(b−1). Forbes 400 cutoff: the 400th fortune, as in <a href='tail.json'>tail.json</a> (Forbes lists 2010–2025, Saez &amp; Zucman Table C3 before). Dots: the same-year <a href='https://www.forbes.com/forbes-400/'>Forbes 400</a> list, members at or above each fortune ÷ SCF households; complete 2010–2025, partial 1998–2007, none 1989–1995. <a href='pctiles.json'>pctiles.json</a> · <a href='./'>cutoffs</a></p>
+</div>
+
+<div class='tooltip tooltip-hidden'></div>
+
+<script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
+<script src='util.js'></script>
+<script src='draw-pctiles.js'></script>
+<script>
+;(function(){
+  var chart, real = true
+  d3.selectAll('.global .dollars button').on('click', function(){
+    d3.selectAll('.global .dollars button').classed('on', false)
+    d3.select(this).classed('on', true)
+    real = this.dataset.v == 'real'
+    if (chart) chart.setReal(real)
+  })
+  fetch('pctiles.json?v=20261016c').then(r => r.json())
+    .then(data => { chart = drawPctiles(document.querySelector('.pctiles'), data, {real}) })
+    .catch(e => { console.error(e); d3.select('.pctiles').text('could not load pctiles.json') })
+})()
+</script>

@@ -1,0 +1,37 @@
+/* within-group charts */
+.wealth .legend{ display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: #555; margin: 4px 0 6px; }
+.wealth .legend .item{ display: inline-flex; align-items: center; gap: 5px; }
+.wealth .legend .dot{ width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid; box-sizing: border-box; }
+.wealth .legend .dot.hollow{ background: #fff; border-color: #888; }
+.wealth .legend .dash{ width: 14px; height: 0; border-top: 1.5px dashed #888; }
+.wealth .legend .sw{ width: 12px; height: 12px; border-radius: 2px; }
+.wealth .panel-title{ font-size: 12px; font-weight: 600; fill: #333; }
+.wealth .panel-title-html{ font-size: 13px; font-weight: 600; color: #333; margin: 14px 0 2px; }
+.wealth .row-label{ font-size: 12px; fill: #444; }
+.wealth .row-label.bold{ font-weight: 600; fill: #222; }
+.wealth .nat-line{ stroke-width: 1.2px; stroke-dasharray: 3 3; opacity: .7; pointer-events: none; }
+.wealth .whisker{ stroke-width: 1.5px; stroke-linecap: round; opacity: .55; pointer-events: none; }
+.wealth .whisker.weak{ stroke-dasharray: 2 2; opacity: .4; }
+.wealth .gdot{ stroke-width: 1.5px; pointer-events: none; }
+.wealth .gdot.weak{ stroke-width: 1.5px; }
+.wealth .c-groups .controls .toggle, .wealth .c-comp .controls .toggle{ display: flex; flex-wrap: wrap; }
+.wealth .toggle button{ margin-bottom: 2px; }
+.wealth .grid{ display: grid; gap: 6px 10px; }
+.wealth .trend-line{ fill: none; stroke-width: 2px; stroke-linejoin: round; }
+.wealth .trend-faint{ fill: none; stroke-width: 1.2px; opacity: .35; stroke-dasharray: 2 2; }
+.wealth .tdot{ stroke-width: 1.2px; pointer-events: none; }
+.wealth .seg-label{ font-size: 11px; pointer-events: none; font-variant-numeric: tabular-nums; }
+.wealth .tiles{ display: flex; gap: 28px; flex-wrap: wrap; margin-top: 4px; }
+.wealth .tile-v{ font-size: 28px; font-weight: 600; color: #222; font-variant-numeric: tabular-nums; }
+.wealth .tile-l{ font-size: 12px; color: #666; }
+.wealth .tile-l .sub{ color: #999; }
+.tooltip .tt-warn{ color: #a04a1c; margin-top: 2px; font-size: 11px; }
+.tooltip .tt-row .k.sw{ height: 10px; }
+
+/* states */
+.wealth .us-line{ stroke: #555; stroke-dasharray: 3 3; stroke-width: 1px; pointer-events: none; }
+.wealth .c-states .whisker{ stroke: #444; opacity: .35; }
+.wealth .sdot{ fill: #333; stroke: #fff; stroke-width: 1px; pointer-events: none; }
+.wealth .sdot.weak{ fill: #fff; stroke: #555; stroke-width: 1.2px; }
+.wealth .sdot.us{ fill: #111; }
+.wealth .c-states .row-label{ font-size: 11px; }

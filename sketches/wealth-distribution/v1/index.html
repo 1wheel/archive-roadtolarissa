@@ -1,0 +1,46 @@
+<!doctype html>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<link rel='stylesheet' href='style.css'>
+<title>US Household Wealth Distribution, 1989–2026</title>
+
+<div class='wealth'>
+  <h1>US Household Wealth Distribution, 1989–2026</h1>
+
+  <div class='controls global'>
+    <span class='ctl-label'>dollars</span>
+    <span class='toggle dollars'><button data-v='nominal'>nominal</button><button data-v='real' class='on'>2026 dollars</button></span>
+  </div>
+
+  <section class='c-share'>
+    <h2>Share of total net worth</h2>
+    <div class='chart'></div>
+  </section>
+
+  <section class='c-levels'>
+    <h2>Total net worth by group</h2>
+    <div class='controls'>
+      <span class='toggle scale'><button data-v='log' class='on'>log</button><button data-v='linear'>linear</button></span>
+    </div>
+    <div class='chart'></div>
+  </section>
+
+  <section class='c-avg'>
+    <h2>Average net worth per household, 1989 = 1</h2>
+    <div class='controls'>
+      <span class='toggle scale'><button data-v='log' class='on'>log</button><button data-v='linear'>linear</button></span>
+    </div>
+    <div class='chart'></div>
+  </section>
+
+  <p class='sources'>Data: Federal Reserve Board, <a href='https://www.federalreserve.gov/releases/z1/dataviz/dfa/'>Distributional Financial Accounts</a>; CPI-U (BLS via FRED). <a href='data.json'>data.json</a></p>
+</div>
+
+<div class='tooltip tooltip-hidden'></div>
+
+<script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
+<script src='util.js'></script>
+<script src='draw-share.js'></script>
+<script src='draw-levels.js'></script>
+<script src='draw-avg.js'></script>
+<script src='init.js'></script>
