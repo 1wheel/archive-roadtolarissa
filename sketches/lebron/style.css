@@ -1,0 +1,63 @@
+/* lebron shared base */
+html { background: #fff; font-family: system-ui, -apple-system, sans-serif; font-size: 14px; }
+body { margin: 0; }
+.lebron { max-width: 980px; margin: 5px auto 40px; padding: 0 14px; }
+.lebron h1 { font-size: 24px; font-weight: 700; color: #1a1a1a; margin: 18px 0 6px; }
+.lebron .intro { font-size: 13px; line-height: 1.55; color: #666; max-width: 760px; margin: 0 0 18px; }
+.lebron section { margin: 0 0 42px; }
+.lebron .chart { position: relative; max-width: 980px; }
+.lebron svg { overflow: visible; }
+.lebron text { cursor: default; -webkit-font-smoothing: antialiased; }
+.lebron .sources { font-size: 11px; line-height: 1.55; color: #9a9a9a; margin: 26px 0 0; }
+.lebron .sources a { color: #7a7a7a; }
+
+/* chart titles and subtitles */
+.lebron .title { font-size: 15px; font-weight: 600; color: #333; margin: 0 0 2px; }
+.lebron .sub { font-size: 12.5px; color: #888; margin: 0 0 8px; }
+.lebron .panel-title { font-size: 12px; font-weight: 600; fill: #444; }
+.lebron .axis-label { font-size: 10.5px; fill: #999; }
+
+/* ggplot-style axes: no domain line, grid drawn as white lines on the panel */
+.lebron .domain { display: none }
+.lebron .axis .tick line { display: none }
+.lebron .axis text, .lebron .x text, .lebron .y text { fill: #8a8a8a; font-size: 11px; }
+
+/* annotation text with a white halo */
+.lebron .annotation {
+  font-size: 11.5px; fill: #1d3557; font-weight: 600;
+  paint-order: stroke; stroke: #fff; stroke-width: 3.5px; stroke-linejoin: round;
+}
+.lebron .annotation.grey { fill: #777; font-weight: 500; }
+.lebron .cell-num { font-size: 9px; fill: #333; pointer-events: none; paint-order: stroke; stroke: #fff; stroke-width: 2px; }
+
+/* small multiples wrap */
+.lebron .row { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: flex-start; }
+.lebron .row > div { flex: 0 0 auto; }
+
+/* tables (models, near misses) */
+.lebron table { border-collapse: collapse; font-size: 12.5px; color: #333; margin: 6px 0 0; }
+.lebron th { text-align: left; font-weight: 600; color: #666; font-size: 11px; padding: 4px 10px 4px 0; border-bottom: 1px solid #ddd; white-space: nowrap; }
+.lebron td { padding: 4px 10px 4px 0; border-bottom: 1px solid #eee; white-space: nowrap; vertical-align: top; }
+.lebron td.num, .lebron th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.lebron td.bar { padding-right: 0; }
+.lebron td.bar div { height: 9px; background: #1d3557; display: inline-block; vertical-align: middle; }
+.lebron tr.hi td { background: #f4f6f8; }
+.lebron .near-table { margin-top: 10px; overflow-x: auto; }
+.lebron .near-table table { min-width: 0; }
+.lebron .near-table .dist-head { font-size: 12px; font-weight: 600; color: #444; margin: 12px 0 2px; }
+.lebron .models-wrap { overflow-x: auto; }
+.lebron .models-wrap table { min-width: 0; }
+.lebron .models-wrap td:first-child { white-space: normal; max-width: 300px; }
+@media (max-width: 620px){ .lebron td.bar, .lebron th.bar { display: none } .lebron td, .lebron th { padding-right: 7px } .lebron th { white-space: normal } .lebron table { font-size: 12px } .lebron .models-wrap td:first-child { font-size: 11.5px; min-width: 150px } }
+.lebron .model-note { font-size: 11px; color: #999; margin-top: 6px; }
+
+/* shared tooltip (appended to body by init.js) */
+.tooltip {
+  top: -1000px; position: fixed; padding: 8px 10px;
+  background: rgba(255, 255, 255, .97); border: 1px solid #ccc; border-radius: 3px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .12); pointer-events: none; z-index: 10000;
+  font-size: 12.5px; line-height: 1.45; color: #222; font-family: system-ui, -apple-system, sans-serif;
+}
+.tooltip b { color: #1a1a1a; }
+.tooltip .tt-sub { color: #777; font-size: 11px; }
+.tooltip-hidden { opacity: 0; transition: all .3s; transition-delay: .1s; }

@@ -1,0 +1,31 @@
+<!doctype html>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<link rel='stylesheet' href='style.css'>
+<title>LeBron and the 27/7/7 game</title>
+
+<div class='lebron'>
+  <h1>LeBron and the 27/7/7 game</h1>
+  <p class='intro' id='intro-numbers'></p>
+
+  <section class='c-hist'><div class='chart'></div></section>
+  <section class='c-joint'><div class='chart'></div></section>
+  <section class='c-distance'><div class='chart'></div><div class='near-table'></div></section>
+  <section class='c-models'><div class='chart'></div></section>
+  <section class='c-sim'><div class='chart'></div></section>
+  <section class='c-corr'><div class='chart'></div></section>
+  <section class='c-minutes'><div class='chart'></div></section>
+
+  <p class='sources'>Data: every regular-season and playoff game, 2003&ndash;04 through 2025&ndash;26, from <a href='https://www.basketball-reference.com/players/j/jamesle01/gamelog/2026'>Basketball Reference</a> game logs. The question is from <a href='https://statmodeling.stat.columbia.edu/2026/10/16/how-surprising-is-it-that-lebron-averaged-27-points-7-rebounds-and-7-assists-in-his-career-but-never-had-one-game-where-he-had-27-points-7-rebounds-and-7-assists/'>Andrew Gelman&rsquo;s post</a> of Oct 16, 2026. Model: per-stat negative binomial regressions on log minutes, season and playoffs, joined by a Gaussian copula; details and every number in <a href='analysis/README.md'>analysis/README.md</a>.</p>
+</div>
+
+<script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
+<script src='util.js'></script>
+<script src='draw-hist.js'></script>
+<script src='draw-joint.js'></script>
+<script src='draw-distance.js'></script>
+<script src='draw-models.js'></script>
+<script src='draw-sim.js'></script>
+<script src='draw-corr.js'></script>
+<script src='draw-minutes.js'></script>
+<script src='init.js'></script>
