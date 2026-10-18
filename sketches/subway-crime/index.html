@@ -1,0 +1,43 @@
+<!doctype html>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<link rel='stylesheet' href='style.css?v=20261018i'>
+<title>Subway Crime</title>
+
+<div class='subway'>
+  <h1>Subway Crime</h1>
+
+  <section class='c-multiples'>
+    <h3>Major felonies in the subway</h3>
+    <div class='controls'>
+      <button data-g='mode' data-k='count'>count</button><button data-g='mode' data-k='rate'>Jan–Jun per 10M rides</button>
+    </div>
+    <div class='key'><span class='k ka'></span>Jan–Jun <span class='kb-wrap'><span class='k kb'></span>Jul–Oct 11</span> <span class='kc-wrap'><span class='k kc'></span>full year (murder, 2011–18)</span></div>
+    <div class='chart'></div>
+  </section>
+
+  <section class='c-index'>
+    <h3>Change since 2019, January–June</h3>
+    <div class='chart'></div>
+  </section>
+
+  <section class='c-compstat'>
+    <h3>NYPD CompStat transit major felonies, January 1 to October 11</h3>
+    <div class='chart'></div>
+  </section>
+
+  <section class='c-murder'>
+    <h3>Subway murders</h3>
+    <div class='key'><span class='k ka'></span>Jan–Jun <span class='k kb'></span>Jul–Dec</div>
+    <div class='chart'></div>
+  </section>
+
+  <p class='sources'>Data: NYPD complaint data (transit districts), NYPD weekly CompStat, NYPD Transit Bureau reports to the MTA, MTA committee books, press accounts before 1997, MTA Major Felonies and ridership on data.ny.gov. <a href='data.json'>data.json</a>, <a href='README.md'>notes</a></p>
+</div>
+
+<script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
+<script src='util.js?v=20261018i'></script>
+<script src='draw-multiples.js?v=20261018i'></script>
+<script src='draw-index.js?v=20261018i'></script>
+<script src='draw-bars.js?v=20261018i'></script>
+<script src='init.js?v=20261018i'></script>

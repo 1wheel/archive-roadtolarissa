@@ -1,0 +1,49 @@
+html, body{ margin: 0; background: #fff; }
+body{
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  color: #2a2a2a; -webkit-font-smoothing: antialiased;
+}
+.subway{ max-width: 760px; margin: 0 auto; padding: 28px 14px 60px; }
+.subway h1{ font-size: 26px; margin: 0 0 18px; }
+.subway h3{ font-size: 15px; font-weight: 600; margin: 34px 0 6px; }
+.subway .sources{ font-size: 11px; line-height: 1.5; color: #999; margin: 30px 0 0; }
+.subway .sources a{ color: #888; }
+
+.subway .controls{ margin: 0 0 6px; }
+.subway .controls button{
+  font: inherit; font-size: 11px; color: #444; background: #fff; cursor: pointer;
+  border: 1px solid #ddd; border-radius: 12px; padding: 1px 9px; margin-right: 4px;
+}
+.subway .controls button.on{ background: #1d3557; border-color: #1d3557; color: #fff; }
+
+.subway svg{ overflow: visible; display: block; }
+.subway text{ font-size: 11px; fill: #555; }
+.subway .axis text{ fill: #8a8a8a; }
+.subway .domain{ display: none; }
+.subway .bg-rect{ shape-rendering: crispEdges; }
+.subway .label{
+  font-size: 11px; fill: #333;
+  paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round;
+}
+.subway .label.light{ fill: #888; }
+.subway .label.bold{ font-weight: 600; }
+
+.tooltip{
+  position: absolute; z-index: 10; pointer-events: none;
+  background: #fff; border: 1px solid #ddd; border-radius: 4px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.09);
+  padding: 6px 9px; font-size: 12px; line-height: 1.4; color: #333;
+}
+.tooltip-hidden{ opacity: 0; transition: all .3s; transition-delay: .1s; }
+
+/* small multiples, as in lebron */
+.subway .row{ display: flex; flex-wrap: wrap; align-items: flex-start; }
+.subway .row > div{ flex: 0 0 auto; }
+.subway .panel-title{ font-size: 12px; font-weight: 600; fill: #444; }
+.subway .annotation{ font-weight: 600; paint-order: stroke; stroke-width: 3px; stroke-linejoin: round; }
+.subway .controls .sep{ display: inline-block; width: 10px; }
+.subway .key{ font-size: 11px; color: #777; margin: 0 0 10px; }
+.subway .k{ display: inline-block; width: 10px; height: 10px; margin: 0 3px 0 0; vertical-align: -1px; }
+.subway .k.ka{ background: #1d3557; }
+.subway .k.kb{ background: #a9b8cc; margin-left: 8px; }
+.subway .k.kc{ background: #8792a2; margin-left: 8px; }

@@ -1,0 +1,1399 @@
+{
+ "years": [
+  {
+   "year": 2011,
+   "pandemic": false,
+   "ridesA": 817102058,
+   "ridesB": 455288160,
+   "ridesEst": true,
+   "rape": [
+    1,
+    1
+   ],
+   "robbery": [
+    352,
+    234
+   ],
+   "assault": [
+    108,
+    48
+   ],
+   "burglary": [
+    0,
+    8
+   ],
+   "larceny": [
+    697,
+    452
+   ],
+   "gla": [
+    0,
+    0
+   ],
+   "murder": [
+    null,
+    null
+   ],
+   "total": [
+    1158,
+    743
+   ]
+  },
+  {
+   "year": 2012,
+   "pandemic": false,
+   "ridesA": 824077319,
+   "ridesB": 459174766,
+   "ridesEst": true,
+   "rape": [
+    6,
+    2
+   ],
+   "robbery": [
+    444,
+    206
+   ],
+   "assault": [
+    98,
+    57
+   ],
+   "burglary": [
+    18,
+    3
+   ],
+   "larceny": [
+    824,
+    503
+   ],
+   "gla": [
+    0,
+    0
+   ],
+   "murder": [
+    null,
+    null
+   ],
+   "total": [
+    1390,
+    771
+   ]
+  },
+  {
+   "year": 2013,
+   "pandemic": false,
+   "ridesA": 850981899,
+   "ridesB": 474165962,
+   "ridesEst": true,
+   "rape": [
+    3,
+    2
+   ],
+   "robbery": [
+    309,
+    174
+   ],
+   "assault": [
+    95,
+    52
+   ],
+   "burglary": [
+    16,
+    13
+   ],
+   "larceny": [
+    779,
+    526
+   ],
+   "gla": [
+    0,
+    0
+   ],
+   "murder": [
+    null,
+    null
+   ],
+   "total": [
+    1202,
+    767
+   ]
+  },
+  {
+   "year": 2014,
+   "pandemic": false,
+   "ridesA": 872549219,
+   "ridesB": 486183243,
+   "ridesEst": true,
+   "rape": [
+    5,
+    0
+   ],
+   "robbery": [
+    210,
+    119
+   ],
+   "assault": [
+    99,
+    65
+   ],
+   "burglary": [
+    7,
+    9
+   ],
+   "larceny": [
+    759,
+    432
+   ],
+   "gla": [
+    0,
+    0
+   ],
+   "murder": [
+    null,
+    null
+   ],
+   "total": [
+    1080,
+    625
+   ]
+  },
+  {
+   "year": 2015,
+   "pandemic": false,
+   "ridesA": 878168190,
+   "ridesB": 489314126,
+   "ridesEst": true,
+   "rape": [
+    0,
+    1
+   ],
+   "robbery": [
+    241,
+    144
+   ],
+   "assault": [
+    129,
+    61
+   ],
+   "burglary": [
+    7,
+    9
+   ],
+   "larceny": [
+    753,
+    496
+   ],
+   "gla": [
+    0,
+    0
+   ],
+   "murder": [
+    null,
+    null
+   ],
+   "total": [
+    1130,
+    711
+   ]
+  },
+  {
+   "year": 2016,
+   "pandemic": false,
+   "ridesA": 875303042,
+   "ridesB": 487717669,
+   "ridesEst": true,
+   "rape": [
+    0,
+    0
+   ],
+   "robbery": [
+    256,
+    118
+   ],
+   "assault": [
+    158,
+    79
+   ],
+   "burglary": [
+    10,
+    5
+   ],
+   "larceny": [
+    739,
+    483
+   ],
+   "gla": [
+    0,
+    0
+   ],
+   "murder": [
+    null,
+    null
+   ],
+   "total": [
+    1163,
+    685
+   ]
+  },
+  {
+   "year": 2017,
+   "pandemic": false,
+   "ridesA": 860630981,
+   "ridesB": 479542417,
+   "ridesEst": true,
+   "rape": [
+    1,
+    5
+   ],
+   "robbery": [
+    217,
+    134
+   ],
+   "assault": [
+    169,
+    80
+   ],
+   "burglary": [
+    12,
+    11
+   ],
+   "larceny": [
+    817,
+    408
+   ],
+   "gla": [
+    0,
+    0
+   ],
+   "murder": [
+    null,
+    null
+   ],
+   "total": [
+    1216,
+    638
+   ]
+  },
+  {
+   "year": 2018,
+   "pandemic": false,
+   "ridesA": 841080163,
+   "ridesB": 462650497,
+   "ridesEst": false,
+   "rape": [
+    0,
+    0
+   ],
+   "robbery": [
+    233,
+    130
+   ],
+   "assault": [
+    170,
+    97
+   ],
+   "burglary": [
+    4,
+    4
+   ],
+   "larceny": [
+    752,
+    489
+   ],
+   "gla": [
+    0,
+    0
+   ],
+   "murder": [
+    null,
+    null
+   ],
+   "total": [
+    1159,
+    720
+   ]
+  },
+  {
+   "year": 2019,
+   "pandemic": false,
+   "ridesA": 841832353,
+   "ridesB": 475129365,
+   "ridesEst": false,
+   "rape": [
+    2,
+    1
+   ],
+   "robbery": [
+    237,
+    168
+   ],
+   "assault": [
+    183,
+    89
+   ],
+   "burglary": [
+    3,
+    2
+   ],
+   "larceny": [
+    741,
+    436
+   ],
+   "gla": [
+    0,
+    0
+   ],
+   "murder": [
+    1,
+    2
+   ],
+   "total": [
+    1166,
+    696
+   ]
+  },
+  {
+   "year": 2020,
+   "pandemic": true,
+   "ridesA": 394010724,
+   "ridesB": 126951323,
+   "ridesEst": false,
+   "rape": [
+    4,
+    2
+   ],
+   "robbery": [
+    330,
+    141
+   ],
+   "assault": [
+    171,
+    96
+   ],
+   "burglary": [
+    16,
+    6
+   ],
+   "larceny": [
+    510,
+    142
+   ],
+   "gla": [
+    0,
+    0
+   ],
+   "murder": [
+    3,
+    3
+   ],
+   "total": [
+    1031,
+    387
+   ]
+  },
+  {
+   "year": 2021,
+   "pandemic": true,
+   "ridesA": 308799634,
+   "ridesB": 235203065,
+   "ridesEst": false,
+   "rape": [
+    2,
+    2
+   ],
+   "robbery": [
+    202,
+    152
+   ],
+   "assault": [
+    258,
+    116
+   ],
+   "burglary": [
+    3,
+    2
+   ],
+   "larceny": [
+    270,
+    261
+   ],
+   "gla": [
+    0,
+    0
+   ],
+   "murder": [
+    5,
+    1
+   ],
+   "total": [
+    735,
+    533
+   ]
+  },
+  {
+   "year": 2022,
+   "pandemic": true,
+   "ridesA": 480201571,
+   "ridesB": 285944316,
+   "ridesEst": false,
+   "rape": [
+    6,
+    3
+   ],
+   "robbery": [
+    308,
+    162
+   ],
+   "assault": [
+    294,
+    135
+   ],
+   "burglary": [
+    3,
+    4
+   ],
+   "larceny": [
+    535,
+    347
+   ],
+   "gla": [
+    0,
+    0
+   ],
+   "murder": [
+    4,
+    3
+   ],
+   "total": [
+    1146,
+    651
+   ]
+  },
+  {
+   "year": 2023,
+   "pandemic": false,
+   "ridesA": 571133261,
+   "ridesB": 316564476,
+   "ridesEst": false,
+   "rape": [
+    5,
+    0
+   ],
+   "robbery": [
+    265,
+    149
+   ],
+   "assault": [
+    297,
+    163
+   ],
+   "burglary": [
+    7,
+    3
+   ],
+   "larceny": [
+    552,
+    318
+   ],
+   "gla": [
+    0,
+    0
+   ],
+   "murder": [
+    5,
+    0
+   ],
+   "total": [
+    1126,
+    633
+   ]
+  },
+  {
+   "year": 2024,
+   "pandemic": false,
+   "ridesA": 584549786,
+   "ridesB": 330645966,
+   "ridesEst": false,
+   "rape": [
+    3,
+    1
+   ],
+   "robbery": [
+    215,
+    136
+   ],
+   "assault": [
+    280,
+    168
+   ],
+   "burglary": [
+    7,
+    2
+   ],
+   "larceny": [
+    602,
+    294
+   ],
+   "gla": [
+    0,
+    0
+   ],
+   "murder": [
+    6,
+    2
+   ],
+   "total": [
+    1107,
+    601
+   ]
+  },
+  {
+   "year": 2025,
+   "pandemic": false,
+   "ridesA": 630827731,
+   "ridesB": 359401365,
+   "ridesEst": false,
+   "rape": [
+    6,
+    3
+   ],
+   "robbery": [
+    202,
+    112
+   ],
+   "assault": [
+    320,
+    149
+   ],
+   "burglary": [
+    7,
+    3
+   ],
+   "larceny": [
+    588,
+    300
+   ],
+   "gla": [
+    0,
+    0
+   ],
+   "murder": [
+    2,
+    2
+   ],
+   "total": [
+    1123,
+    567
+   ]
+  },
+  {
+   "year": 2026,
+   "pandemic": false,
+   "ridesA": 646593381,
+   "ridesB": 363381876,
+   "ridesEst": false,
+   "rape": [
+    3,
+    null
+   ],
+   "robbery": [
+    223,
+    null
+   ],
+   "assault": [
+    345,
+    null
+   ],
+   "burglary": [
+    9,
+    null
+   ],
+   "larceny": [
+    539,
+    null
+   ],
+   "gla": [
+    0,
+    null
+   ],
+   "murder": [
+    4,
+    2
+   ],
+   "total": [
+    1119,
+    null
+   ],
+   "totalCompstatB": 612
+  }
+ ],
+ "murders": [
+  {
+   "year": 1989,
+   "n": 20,
+   "a": null,
+   "b": null,
+   "conf": "low",
+   "src": "Gelinas, City Journal 2016-08-11, https://www.city-journal.org/article/how-gotham-saved-its-subways; Manhattan Institute, https://manhattan.institute/article/how-brattons-nypd-saved-the-subway-system",
+   "note": "Transit Police; \"the year before\" 1990, no official document",
+   "ytd": false,
+   "press": true
+  },
+  {
+   "year": 1990,
+   "n": 26,
+   "a": null,
+   "b": null,
+   "conf": "med",
+   "src": "NYT 1992-02-21 \"Subway Crime Fell in 1991\" (\"one shy of the 26 committed in 1990\"); Gelinas, City Journal 2016-08-11, https://www.city-journal.org/article/how-gotham-saved-its-subways; Moskos, Vital City 2025-01-22, https://www.vitalcitynyc.org/articles/fix-the-subway-not-society",
+   "note": "Transit Police",
+   "ytd": false,
+   "press": true
+  },
+  {
+   "year": 1991,
+   "n": 20,
+   "a": null,
+   "b": null,
+   "conf": "med",
+   "src": "NYT 1992-02-21 \"Subway Crime Fell in 1991\" (25 homicides, 5 of them Union Square crash deaths); Moskos, Vital City 2025-01-22, https://www.vitalcitynyc.org/articles/fix-the-subway-not-society",
+   "note": "Transit Police; criminal homicides, excludes the 5 Aug 1991 Union Square crash deaths (25 with them)",
+   "ytd": false,
+   "press": true
+  },
+  {
+   "year": 1992,
+   "n": null,
+   "a": null,
+   "b": null,
+   "conf": "",
+   "src": "only Q1 known: 6 (NYT 1992-05-15)",
+   "note": "no full-year figure found",
+   "ytd": false,
+   "press": false
+  },
+  {
+   "year": 1993,
+   "n": 8,
+   "a": null,
+   "b": null,
+   "conf": "med",
+   "src": "NYT 1995-01-20 \"Crime in Subway Declines\" (\"from 8 in 1993 to 11 last year\")",
+   "note": "Transit Police",
+   "ytd": false,
+   "press": true
+  },
+  {
+   "year": 1994,
+   "n": 11,
+   "a": null,
+   "b": null,
+   "conf": "med",
+   "src": "NYT 1995-01-20 \"Crime in Subway Declines\"",
+   "note": "Transit Police",
+   "ytd": false,
+   "press": true
+  },
+  {
+   "year": 1995,
+   "n": null,
+   "a": null,
+   "b": null,
+   "conf": "",
+   "src": "",
+   "note": "no figure found; Transit Police merged into NYPD in 1995",
+   "ytd": false,
+   "press": false
+  },
+  {
+   "year": 1996,
+   "n": null,
+   "a": null,
+   "b": null,
+   "conf": "",
+   "src": "only Jan-Oct known: 3 (NYT 1997-11-26)",
+   "note": "no full-year figure found",
+   "ytd": false,
+   "press": false
+  },
+  {
+   "year": 1997,
+   "n": 4,
+   "a": null,
+   "b": null,
+   "conf": "high",
+   "src": "NYPD Transit Bureau TR-0052, https://new.mta.info/document/196881 p3",
+   "note": "",
+   "ytd": false,
+   "press": false
+  },
+  {
+   "year": 1998,
+   "n": 1,
+   "a": null,
+   "b": null,
+   "conf": "high",
+   "src": "NYPD Transit Bureau TR-0052, https://new.mta.info/document/196881 p3",
+   "note": "",
+   "ytd": false,
+   "press": false
+  },
+  {
+   "year": 1999,
+   "n": 5,
+   "a": null,
+   "b": null,
+   "conf": "high",
+   "src": "NYPD Transit Bureau TR-0052, https://new.mta.info/document/196881 p3",
+   "note": "",
+   "ytd": false,
+   "press": false
+  },
+  {
+   "year": 2000,
+   "n": 2,
+   "a": null,
+   "b": null,
+   "conf": "high",
+   "src": "NYPD Transit Bureau TR-0052, https://new.mta.info/document/196881 p3",
+   "note": "",
+   "ytd": false,
+   "press": false
+  },
+  {
+   "year": 2001,
+   "n": 2,
+   "a": null,
+   "b": null,
+   "conf": "high",
+   "src": "NYPD Transit Bureau TR-0052, https://new.mta.info/document/196881 p3",
+   "note": "",
+   "ytd": false,
+   "press": false
+  },
+  {
+   "year": 2002,
+   "n": 2,
+   "a": null,
+   "b": null,
+   "conf": "high",
+   "src": "NYPD Transit Bureau TR-0052, https://new.mta.info/document/196881 p3",
+   "note": "",
+   "ytd": false,
+   "press": false
+  },
+  {
+   "year": 2003,
+   "n": 4,
+   "a": null,
+   "b": null,
+   "conf": "high",
+   "src": "NYPD Transit Bureau TR-0052, https://new.mta.info/document/196881 p3",
+   "note": "",
+   "ytd": false,
+   "press": false
+  },
+  {
+   "year": 2004,
+   "n": 3,
+   "a": null,
+   "b": null,
+   "conf": "high",
+   "src": "NYPD Transit Bureau TR-0052, https://new.mta.info/document/196881 p3",
+   "note": "",
+   "ytd": false,
+   "press": false
+  },
+  {
+   "year": 2005,
+   "n": 5,
+   "a": null,
+   "b": null,
+   "conf": "high",
+   "src": "NYPD Transit Bureau TR-0052, https://new.mta.info/document/196881 p3",
+   "note": "",
+   "ytd": false,
+   "press": false
+  },
+  {
+   "year": 2006,
+   "n": 2,
+   "a": null,
+   "b": null,
+   "conf": "high",
+   "src": "NYPD Transit Bureau TR-0052, https://new.mta.info/document/196881 p3",
+   "note": "",
+   "ytd": false,
+   "press": false
+  },
+  {
+   "year": 2007,
+   "n": 4,
+   "a": null,
+   "b": null,
+   "conf": "high",
+   "src": "NYPD Transit Bureau TR-0052, https://new.mta.info/document/196881 p3",
+   "note": "",
+   "ytd": false,
+   "press": false
+  },
+  {
+   "year": 2008,
+   "n": 2,
+   "a": null,
+   "b": null,
+   "conf": "high",
+   "src": "NYPD Transit Bureau TR-0052, https://new.mta.info/document/196881 p3",
+   "note": "",
+   "ytd": false,
+   "press": false
+  },
+  {
+   "year": 2009,
+   "n": 2,
+   "a": null,
+   "b": null,
+   "conf": "high",
+   "src": "NYPD Transit Bureau TR-0052, https://new.mta.info/document/196881 p3",
+   "note": "",
+   "ytd": false,
+   "press": false
+  },
+  {
+   "year": 2010,
+   "n": 2,
+   "a": null,
+   "b": null,
+   "conf": "high",
+   "src": "NYPD Transit Bureau TR-0052, https://new.mta.info/document/196881 p3",
+   "note": "",
+   "ytd": false,
+   "press": false
+  },
+  {
+   "year": 2011,
+   "n": 1,
+   "a": null,
+   "b": null,
+   "conf": "high",
+   "src": "NYPD Transit Bureau TR-0052, https://new.mta.info/document/196881 p3",
+   "note": "",
+   "ytd": false,
+   "press": false
+  },
+  {
+   "year": 2012,
+   "n": 2,
+   "a": null,
+   "b": null,
+   "conf": "high",
+   "src": "NYPD Transit Bureau TR-0052, https://new.mta.info/document/196881 p3",
+   "note": "",
+   "ytd": false,
+   "press": false
+  },
+  {
+   "year": 2013,
+   "n": 1,
+   "a": null,
+   "b": null,
+   "conf": "high",
+   "src": "NYPD Transit Bureau TR-0052, https://new.mta.info/document/196881 p3",
+   "note": "",
+   "ytd": false,
+   "press": false
+  },
+  {
+   "year": 2014,
+   "n": 2,
+   "a": null,
+   "b": null,
+   "conf": "high",
+   "src": "NYPD Transit Bureau TR-0052, https://new.mta.info/document/196881 p3",
+   "note": "",
+   "ytd": false,
+   "press": false
+  },
+  {
+   "year": 2015,
+   "n": 2,
+   "a": null,
+   "b": null,
+   "conf": "high",
+   "src": "NYPD Transit Bureau TR-0052, https://new.mta.info/document/196881 p3",
+   "note": "",
+   "ytd": false,
+   "press": false
+  },
+  {
+   "year": 2016,
+   "n": 2,
+   "a": null,
+   "b": null,
+   "conf": "high",
+   "src": "NYPD Transit Bureau TR-0052, https://new.mta.info/document/196881 p3",
+   "note": "",
+   "ytd": false,
+   "press": false
+  },
+  {
+   "year": 2017,
+   "n": 0,
+   "a": null,
+   "b": null,
+   "conf": "high",
+   "src": "NYPD Transit Bureau TR-0052, https://new.mta.info/document/196881 p3",
+   "note": "",
+   "ytd": false,
+   "press": false
+  },
+  {
+   "year": 2018,
+   "n": 1,
+   "a": null,
+   "b": null,
+   "conf": "high",
+   "src": "NYPD Transit Bureau TR-0052, https://new.mta.info/document/196881 p3",
+   "note": "",
+   "ytd": false,
+   "press": false
+  },
+  {
+   "year": 2019,
+   "n": 3,
+   "a": 1,
+   "b": 2,
+   "conf": "high",
+   "src": "NYPD Transit Bureau TR-0052, https://new.mta.info/document/196881 p3; NYPD complaint data qgea-i56i by report date (Jan-Jun split)",
+   "note": "",
+   "ytd": false,
+   "press": false
+  },
+  {
+   "year": 2020,
+   "n": 6,
+   "a": 3,
+   "b": 3,
+   "conf": "high",
+   "src": "NYPD Transit Bureau TR-0052, https://new.mta.info/document/196881 p3; NYPD complaint data qgea-i56i by report date (Jan-Jun split)",
+   "note": "report-date count; MTA open data 5, occurrence year 7",
+   "ytd": false,
+   "press": false
+  },
+  {
+   "year": 2021,
+   "n": 8,
+   "a": 5,
+   "b": 3,
+   "conf": "high",
+   "src": "NYPD Transit Bureau TR-0052, https://new.mta.info/document/196881 p3; NYPD complaint data qgea-i56i by report date (Jan-Jun split)",
+   "note": "report-date count; MTA open data 6, occurrence year 7",
+   "ytd": false,
+   "press": false
+  },
+  {
+   "year": 2022,
+   "n": 10,
+   "a": 4,
+   "b": 6,
+   "conf": "high",
+   "src": "NYPD Transit Bureau TR-0052, https://new.mta.info/document/196881 p3; NYPD complaint data qgea-i56i by report date (Jan-Jun split)",
+   "note": "report-date count; MTA open data 9, occurrence year 11",
+   "ytd": false,
+   "press": false
+  },
+  {
+   "year": 2023,
+   "n": 5,
+   "a": 5,
+   "b": 0,
+   "conf": "med",
+   "src": "NYPD Transit Bureau TR-0052, https://new.mta.info/document/196881 p3; NYPD complaint data qgea-i56i by report date (Jan-Jun split)",
+   "note": "MTA open data 7, qgea by occurrence year 4; official 5 kept",
+   "ytd": false,
+   "press": false
+  },
+  {
+   "year": 2024,
+   "n": 10,
+   "a": 6,
+   "b": 4,
+   "conf": "high",
+   "src": "NYPD Transit Bureau TR-0052, https://new.mta.info/document/196881 p3; NYPD complaint data qgea-i56i by report date (Jan-Jun split)",
+   "note": "",
+   "ytd": false,
+   "press": false
+  },
+  {
+   "year": 2025,
+   "n": 4,
+   "a": 2,
+   "b": 2,
+   "conf": "high",
+   "src": "NYPD Transit Bureau TR-0052, https://new.mta.info/document/196881 p3; NYPD complaint data qgea-i56i by report date (Jan-Jun split)",
+   "note": "",
+   "ytd": false,
+   "press": false
+  },
+  {
+   "year": 2026,
+   "n": 6,
+   "a": 4,
+   "b": 2,
+   "conf": "med",
+   "src": "Jan-Aug: TR-0052 via https://new.mta.info/document/221406 p43 and MTA yeek-jhmu monthly; Sep 30: La Voce di New York and NY1, 2026-10-01 (Mesias Lojano, J train near Woodhaven Blvd, \"the sixth\")",
+   "note": "through Sep 30; Jul-Sep segment; a 7th killing on Oct 17 (53rd St/7th Av) is reported by Moskos but unverified",
+   "ytd": true,
+   "press": false,
+   "unverified": 1
+  }
+ ],
+ "compstatYears": [
+  {
+   "pandemic": false,
+   "year": 2010,
+   "jun": {
+    "v": 1029,
+    "how": "MTA committee book, NYPD Transit Jan-Jun",
+    "src": "http://web.archive.org/web/2020/http://web.mta.info/mta/news/books/archive/160725_1030_NYCT.pdf p47",
+    "rng": "",
+    "revised": true,
+    "recon": false
+   },
+   "oct": {
+    "v": 1642,
+    "how": "revised, back-calculated from the 10-yr % change (-14.2) in the report for week ending 2020-10-11",
+    "src": "cs_20201023030241.pdf",
+    "rng": "1641-1643",
+    "revised": true,
+    "recon": false
+   }
+  },
+  {
+   "pandemic": false,
+   "year": 2011,
+   "jun": {
+    "v": 1169,
+    "how": "MTA committee book, NYPD Transit Jan-Jun",
+    "src": "http://web.archive.org/web/2020/http://web.mta.info/mta/news/books/archive/120723_1000_Transit.pdf scanned pp50/52, unchanged in the 2015-2017 books",
+    "rng": "",
+    "revised": true,
+    "recon": false
+   },
+   "oct": {
+    "v": 1924,
+    "how": "RECONSTRUCTED from complaint records (no CompStat or MTA figure exists)",
+    "src": "NYPD complaint data qgea-i56i, juris N.Y. TRANSIT POLICE, 7 major felony key codes, by report date",
+    "rng": "",
+    "revised": true,
+    "recon": true
+   }
+  },
+  {
+   "pandemic": false,
+   "year": 2012,
+   "jun": {
+    "v": 1382,
+    "how": "MTA committee book, NYPD Transit Jan-Jun",
+    "src": "http://web.archive.org/web/2020/http://web.mta.info/mta/news/books/archive/160725_1030_NYCT.pdf p47 and 150720_1030_Transit.pdf p53",
+    "rng": "",
+    "revised": true,
+    "recon": false
+   },
+   "oct": {
+    "v": 2151,
+    "how": "revised, back-calculated from the 2-yr % change (-22.2) in the report for week ending 2014-10-12, shifted from 2012-10-12",
+    "src": "cs_20141021031705.pdf",
+    "rng": "2149-2152",
+    "revised": true,
+    "recon": false
+   }
+  },
+  {
+   "pandemic": false,
+   "year": 2013,
+   "jun": {
+    "v": 1194,
+    "how": "revised, prior-year column of the report for week ending 2014-07-06, shifted from 2013-07-06",
+    "src": "cs_20140720002526.pdf",
+    "rng": "",
+    "revised": true,
+    "recon": false
+   },
+   "oct": {
+    "v": 1966,
+    "how": "revised, prior-year column of the report for week ending 2014-10-12, shifted from 2013-10-12",
+    "src": "cs_20141021031705.pdf",
+    "rng": "",
+    "revised": true,
+    "recon": false
+   }
+  },
+  {
+   "pandemic": false,
+   "year": 2014,
+   "jun": {
+    "v": 1077,
+    "how": "revised, prior-year column of the report for week ending 2015-07-05, shifted from 2014-07-05",
+    "src": "cs_20150714151906.pdf",
+    "rng": "",
+    "revised": true,
+    "recon": false
+   },
+   "oct": {
+    "v": 1704,
+    "how": "revised, back-calculated from the 2-yr % change (+7.0) in the report for week ending 2016-10-09, shifted from 2014-10-09",
+    "src": "cs_20161017152348.pdf",
+    "rng": "1703-1704",
+    "revised": true,
+    "recon": false
+   }
+  },
+  {
+   "pandemic": false,
+   "year": 2015,
+   "jun": {
+    "v": 1136,
+    "how": "MTA committee book, NYPD Transit Jan-Jun",
+    "src": "http://web.archive.org/web/2020/http://web.mta.info/mta/news/books/archive/160725_1030_NYCT.pdf p45/47",
+    "rng": "",
+    "revised": true,
+    "recon": false
+   },
+   "oct": {
+    "v": 1859,
+    "how": "revised, prior-year column of the report for week ending 2016-10-09, shifted from 2015-10-09",
+    "src": "cs_20161017152348.pdf",
+    "rng": "",
+    "revised": true,
+    "recon": false
+   }
+  },
+  {
+   "pandemic": false,
+   "year": 2016,
+   "jun": {
+    "v": 1161,
+    "how": "MTA committee book, NYPD Transit Jan-Jun",
+    "src": "http://web.archive.org/web/2020/http://web.mta.info/mta/news/books/archive/170724_1030_Transit.pdf p52/54",
+    "rng": "",
+    "revised": true,
+    "recon": false
+   },
+   "oct": {
+    "v": 1847,
+    "how": "revised, prior-year column of the report for week ending 2017-10-01, shifted from 2016-10-01",
+    "src": "cs_20171011014350.pdf",
+    "rng": "",
+    "revised": true,
+    "recon": false
+   }
+  },
+  {
+   "pandemic": false,
+   "year": 2017,
+   "jun": {
+    "v": 1206,
+    "how": "revised, prior-year column of the report for week ending 2018-07-08, shifted from 2017-07-08",
+    "src": "cs_20180717100358.pdf",
+    "rng": "",
+    "revised": true,
+    "recon": false
+   },
+   "oct": {
+    "v": 1856,
+    "how": "revised, back-calculated from the 2-yr % change (-0.7) in the report for week ending 2019-10-13, shifted from 2017-10-13",
+    "src": "cs_20191018210756.pdf",
+    "rng": "1855-1857",
+    "revised": true,
+    "recon": false
+   }
+  },
+  {
+   "pandemic": false,
+   "year": 2018,
+   "jun": {
+    "v": 1154,
+    "how": "revised, prior-year column of the report for week ending 2019-07-07, shifted from 2018-07-07",
+    "src": "cs_20190717025152.pdf",
+    "rng": "",
+    "revised": true,
+    "recon": false
+   },
+   "oct": {
+    "v": 1875,
+    "how": "revised, prior-year column of the report for week ending 2019-10-13, shifted from 2018-10-13",
+    "src": "cs_20191018210756.pdf",
+    "rng": "",
+    "revised": true,
+    "recon": false
+   }
+  },
+  {
+   "pandemic": false,
+   "year": 2019,
+   "jun": {
+    "v": 1167,
+    "how": "revised, prior-year column of the report for week ending 2020-06-28, shifted from 2019-06-28",
+    "src": "cs_20200709031904.pdf",
+    "rng": "",
+    "revised": true,
+    "recon": false
+   },
+   "oct": {
+    "v": 1857,
+    "how": "revised, prior-year column of the report for week ending 2020-10-11",
+    "src": "cs_20201023030241.pdf",
+    "rng": "",
+    "revised": true,
+    "recon": false
+   }
+  },
+  {
+   "pandemic": true,
+   "year": 2020,
+   "jun": {
+    "v": 1023,
+    "how": "revised, prior-year column of the report for week ending 2021-07-04, shifted from 2020-07-04",
+    "src": "cs_20210708194715.pdf",
+    "rng": "",
+    "revised": true,
+    "recon": false
+   },
+   "oct": {
+    "v": 1420,
+    "how": "revised, prior-year column of the report for week ending 2021-10-10, shifted from 2020-10-10",
+    "src": "cs_20211017185540.pdf",
+    "rng": "",
+    "revised": true,
+    "recon": false
+   }
+  },
+  {
+   "pandemic": true,
+   "year": 2021,
+   "jun": {
+    "v": 740,
+    "how": "revised, prior-year column of the report for week ending 2022-07-03, shifted from 2021-07-03",
+    "src": "cs_20220708145112.pdf",
+    "rng": "",
+    "revised": true,
+    "recon": false
+   },
+   "oct": {
+    "v": 1264,
+    "how": "revised, back-calculated from the 2-yr % change (+35.8) in the report for week ending 2023-10-15, shifted from 2021-10-15",
+    "src": "cs_20231017020100.pdf",
+    "rng": "1264-1265",
+    "revised": true,
+    "recon": false
+   }
+  },
+  {
+   "pandemic": true,
+   "year": 2022,
+   "jun": {
+    "v": 1145,
+    "how": "revised, back-calculated from the 2-yr % change (-8.8) in the report for week ending 2024-06-30",
+    "src": "cs_20240703215213.pdf",
+    "rng": "1144-1145",
+    "revised": true,
+    "recon": false
+   },
+   "oct": {
+    "v": 1799,
+    "how": "revised, prior-year column of the report for week ending 2023-10-15, shifted from 2022-10-15",
+    "src": "cs_20231017020100.pdf",
+    "rng": "",
+    "revised": true,
+    "recon": false
+   }
+  },
+  {
+   "pandemic": false,
+   "year": 2023,
+   "jun": {
+    "v": 1121,
+    "how": "revised, prior-year column of the report for week ending 2024-06-30",
+    "src": "cs_20240703215213.pdf",
+    "rng": "",
+    "revised": true,
+    "recon": false
+   },
+   "oct": {
+    "v": 1728,
+    "how": "revised, prior-year column of the report for week ending 2024-10-06, shifted from 2023-10-06",
+    "src": "cs_20241012182626.pdf",
+    "rng": "",
+    "revised": true,
+    "recon": false
+   }
+  },
+  {
+   "pandemic": false,
+   "year": 2024,
+   "jun": {
+    "v": 1091,
+    "how": "revised, prior-year column of the report for week ending 2025-07-06, shifted from 2024-07-06",
+    "src": "cs_20250712021931.pdf",
+    "rng": "",
+    "revised": true,
+    "recon": false
+   },
+   "oct": {
+    "v": 1700,
+    "how": "revised, prior-year column of the report for week ending 2025-10-12, shifted from 2024-10-12",
+    "src": "cs_20251017020205.pdf",
+    "rng": "",
+    "revised": true,
+    "recon": false
+   }
+  },
+  {
+   "pandemic": false,
+   "year": 2025,
+   "jun": {
+    "v": 1105,
+    "how": "revised, prior-year column of the report for week ending 2026-06-28, shifted from 2025-06-28",
+    "src": "cs_20260701095942.pdf",
+    "rng": "",
+    "revised": true,
+    "recon": false
+   },
+   "oct": {
+    "v": 1670,
+    "how": "revised, prior-year column of the report for week ending 2026-10-11",
+    "src": "cs_20261016204104.pdf",
+    "rng": "",
+    "revised": true,
+    "recon": false
+   }
+  },
+  {
+   "pandemic": false,
+   "year": 2026,
+   "jun": {
+    "v": 1097,
+    "how": "first reported, report for week ending 2026-06-28, shifted from 2026-06-28",
+    "src": "cs_20260701095942.pdf",
+    "rng": "",
+    "revised": false,
+    "recon": false
+   },
+   "oct": {
+    "v": 1697,
+    "how": "first reported, report for week ending 2026-10-11",
+    "src": "cs_20261016204104.pdf",
+    "rng": "",
+    "revised": false,
+    "recon": false
+   }
+  }
+ ],
+ "murderPre2020Avg": 2.1,
+ "cs": {
+  "ytd_0628_2026": 1085,
+  "ytd_0628_2025": 1093,
+  "ytd_1011_2026": 1697,
+  "ytd_1011_2025": 1670
+ }
+}
