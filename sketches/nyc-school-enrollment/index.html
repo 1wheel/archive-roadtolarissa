@@ -1,0 +1,60 @@
+<!doctype html>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<link rel='stylesheet' href='style.css?v=20261031a'>
+<title>NYC School Enrollment</title>
+
+<div class='page'>
+  <h1>NYC school enrollment by grade</h1>
+
+  <section class='c-bygrade'>
+    <h3>Enrollment by grade, one line per school year</h3>
+    <div class='controls'><button data-k='doe'>district schools</button><button data-k='withCharter'>district + charter</button></div>
+    <div class='chart'></div>
+  </section>
+
+  <section class='c-byyear'>
+    <h3>Enrollment by school year, one line per grade</h3>
+    <div class='controls'><button data-k='doe'>district schools</button><button data-k='withCharter'>district + charter</button></div>
+    <div class='chart'></div>
+  </section>
+
+  <section class='c-cohort'>
+    <h3>Change in a class from one grade to the next</h3>
+    <p class='caption'>Each line follows a grade's enrollment one year later, e.g. 5th graders in 2018-19 against 6th graders in 2019-20.</p>
+    <div class='controls'>
+      <button data-g='mode' data-k='doe'>district schools</button><button data-g='mode' data-k='withCharter'>+ charter</button><button data-g='mode' data-k='all'>+ charter + private</button><span class='sep'></span><button data-g='hs' data-k='1'>show high school</button>
+    </div>
+    <div class='chart'></div>
+  </section>
+
+  <section class='c-flows'>
+    <h3>Change in each sector from one grade to the next</h3>
+    <p class='caption'>Bars are the change in enrollment by sector. The dot is the change in all schools combined. The diamond is the change in the Census estimate of NYC children that age.</p>
+    <div class='controls trans'></div>
+    <div class='key'></div>
+    <div class='chart'></div>
+  </section>
+
+  <section class='c-share'>
+    <h3>Where NYC children are enrolled, as a share of the Census estimate for their age</h3>
+    <div class='controls years'></div>
+    <div class='key'></div>
+    <div class='chart'></div>
+  </section>
+
+  <div class='sources'>
+    <p>Prompted by NYC Comptroller Mark Levine, <a href='https://comptroller.nyc.gov/reports/tracking-the-k-12-student-population-in-nyc/'>Tracking the K-12 Student Population in NYC</a> (Oct 29 2026), which finds "the steepest drop in enrollment is between 5th grade and 6th grade."</p>
+    <p>District schools: NYC DOE Demographic Snapshot, Oct 31 register, includes districts 75 and 79; 2005-06 to 2012-13 from the <a href='https://data.cityofnewyork.us/d/ihfw-zy9j'>2006-2012</a> and <a href='https://data.cityofnewyork.us/d/8mzw-jfss'>2011-2016</a> school files, 2013-14 on from the comptroller's <a href='https://comptroller.nyc.gov/wp-content/uploads/2026/10/demographic_snapshot_data.csv'>combined district file</a>. Charter: district 84 in the same files, from 2011-12. 3K and pre-K are shown only in years where the files split them out.</p>
+    <p>Private: <a href='https://www.p12.nysed.gov/irs/statistics/nonpublic/'>NYSED nonpublic enrollment</a> for schools located in the five boroughs. It counts suburban children at city schools and misses city children at suburban schools. Ungraded students (about 3,700 a year) are left out. Home: <a href='https://www.p12.nysed.gov/irs/statistics/HomeSchooled/home.html'>NYSED home instruction</a>, reported only as K-6 and 7-12 totals, spread evenly across grades, from 2014-15.</p>
+    <p>Children: Census population estimates by single year of age for the five NYC counties, July 1 (<a href='https://seer.cancer.gov/popdata/'>SEER</a>, Vintage 2024, through 2019; <a href='https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/counties/asrh/'>Vintage 2025</a> from 2020). A grade is matched to children born in the same calendar year: grade g in the fall of year y is the average of ages g+4 and g+5 on July 1 of y. These are modeled estimates, and the change in a single-year cohort is mostly the Census Bureau's migration model, not a count of moves. High school grades include students repeating a grade, which is why 9th grade is larger than 8th and 11th smaller than 10th.</p>
+    <p><a href='enrollment-by-grade.csv'>enrollment-by-grade.csv</a> · <a href='prep.py'>prep.py</a> · <a href='raw/sources.md'>raw data and sources</a></p>
+  </div>
+</div>
+
+<script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
+<script src='util.js?v=20261031a'></script>
+<script src='draw-lines.js?v=20261031a'></script>
+<script src='draw-cohort.js?v=20261031a'></script>
+<script src='draw-share.js?v=20261031a'></script>
+<script src='init.js?v=20261031a'></script>

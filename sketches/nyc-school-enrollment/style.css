@@ -1,0 +1,44 @@
+html, body{ margin: 0; background: #fff; }
+body{
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  color: #2a2a2a; -webkit-font-smoothing: antialiased;
+}
+.page{ max-width: 760px; margin: 0 auto; padding: 28px 16px 60px; }
+.page h1{ font-size: 26px; margin: 0 0 10px; }
+.page h3{ font-size: 15px; font-weight: 600; margin: 40px 0 6px; }
+.page .caption{ font-size: 13px; line-height: 1.45; color: #666; margin: 0 0 8px; max-width: 620px; }
+.page .sources{ font-size: 11px; line-height: 1.5; color: #999; margin: 40px 0 0; }
+.page .sources p{ margin: 0 0 8px; }
+.page .sources a{ color: #888; }
+
+.page .controls{ margin: 0 0 8px; line-height: 2; }
+.page .controls button{
+  font: inherit; font-size: 11px; color: #444; background: #fff; cursor: pointer;
+  border: 1px solid #ddd; border-radius: 12px; padding: 1px 9px; margin-right: 4px;
+}
+.page .controls button.on{ background: #1d3557; border-color: #1d3557; color: #fff; }
+.page .controls .sep{ display: inline-block; width: 10px; }
+.page .controls input[type=range]{ width: 240px; vertical-align: middle; }
+.page .controls .yr{ font-size: 13px; font-weight: 600; margin-left: 8px; vertical-align: middle; }
+
+.page svg{ overflow: visible; display: block; }
+.page text{ font-size: 11px; fill: #555; }
+.page .axis text{ fill: #8a8a8a; }
+.page .domain{ display: none; }
+.page .bg-rect{ shape-rendering: crispEdges; }
+.page .label{
+  font-size: 11px; fill: #333;
+  paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round;
+}
+.page .axis-label{ font-size: 11px; fill: #888; }
+.page .key{ font-size: 11px; color: #777; margin: 0 0 10px; }
+.page .key span.k{ display: inline-block; width: 10px; height: 10px; margin: 0 3px 0 10px; vertical-align: -1px; }
+.page .key span.k:first-child{ margin-left: 0; }
+
+.tooltip{
+  position: absolute; z-index: 10; pointer-events: none;
+  background: #fff; border: 1px solid #ddd; border-radius: 4px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.09);
+  padding: 6px 9px; font-size: 12px; line-height: 1.4; color: #333;
+}
+.tooltip-hidden{ opacity: 0; transition: all .3s; transition-delay: .1s; }
