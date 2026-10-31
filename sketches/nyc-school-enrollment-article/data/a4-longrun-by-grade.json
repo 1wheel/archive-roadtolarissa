@@ -1,0 +1,2186 @@
+[
+ {
+  "year": 2005,
+  "grade": "K",
+  "doe": 66861,
+  "charter": 0,
+  "private": 23096,
+  "pop": 97984
+ },
+ {
+  "year": 2005,
+  "grade": "1",
+  "doe": 74673,
+  "charter": 0,
+  "private": 20360,
+  "pop": 91838
+ },
+ {
+  "year": 2005,
+  "grade": "2",
+  "doe": 73973,
+  "charter": 0,
+  "private": 19630,
+  "pop": 90447
+ },
+ {
+  "year": 2005,
+  "grade": "3",
+  "doe": 73472,
+  "charter": 0,
+  "private": 19129,
+  "pop": 91798
+ },
+ {
+  "year": 2005,
+  "grade": "4",
+  "doe": 72424,
+  "charter": 0,
+  "private": 18977,
+  "pop": 94369
+ },
+ {
+  "year": 2005,
+  "grade": "5",
+  "doe": 74316,
+  "charter": 0,
+  "private": 19246,
+  "pop": 100160
+ },
+ {
+  "year": 2005,
+  "grade": "6",
+  "doe": 74014,
+  "charter": 0,
+  "private": 20285,
+  "pop": 102709
+ },
+ {
+  "year": 2005,
+  "grade": "7",
+  "doe": 75985,
+  "charter": 0,
+  "private": 20114,
+  "pop": 102588
+ },
+ {
+  "year": 2005,
+  "grade": "8",
+  "doe": 77005,
+  "charter": 0,
+  "private": 19697,
+  "pop": 104374
+ },
+ {
+  "year": 2005,
+  "grade": "9",
+  "doe": 112333,
+  "charter": 0,
+  "private": 19638,
+  "pop": 105666
+ },
+ {
+  "year": 2005,
+  "grade": "10",
+  "doe": 92084,
+  "charter": 0,
+  "private": 18550,
+  "pop": 108586
+ },
+ {
+  "year": 2005,
+  "grade": "11",
+  "doe": 55418,
+  "charter": 0,
+  "private": 17509,
+  "pop": 108998
+ },
+ {
+  "year": 2005,
+  "grade": "12",
+  "doe": 50578,
+  "charter": 0,
+  "private": 16205,
+  "pop": 106080
+ },
+ {
+  "year": 2006,
+  "grade": "K",
+  "doe": 65576,
+  "charter": 0,
+  "private": 23322,
+  "pop": 99248
+ },
+ {
+  "year": 2006,
+  "grade": "1",
+  "doe": 74603,
+  "charter": 0,
+  "private": 20079,
+  "pop": 94690
+ },
+ {
+  "year": 2006,
+  "grade": "2",
+  "doe": 71956,
+  "charter": 0,
+  "private": 19284,
+  "pop": 89072
+ },
+ {
+  "year": 2006,
+  "grade": "3",
+  "doe": 72075,
+  "charter": 0,
+  "private": 18885,
+  "pop": 88390
+ },
+ {
+  "year": 2006,
+  "grade": "4",
+  "doe": 70807,
+  "charter": 0,
+  "private": 18581,
+  "pop": 89752
+ },
+ {
+  "year": 2006,
+  "grade": "5",
+  "doe": 72046,
+  "charter": 0,
+  "private": 18453,
+  "pop": 95128
+ },
+ {
+  "year": 2006,
+  "grade": "6",
+  "doe": 70381,
+  "charter": 0,
+  "private": 19860,
+  "pop": 100323
+ },
+ {
+  "year": 2006,
+  "grade": "7",
+  "doe": 73740,
+  "charter": 0,
+  "private": 20200,
+  "pop": 100700
+ },
+ {
+  "year": 2006,
+  "grade": "8",
+  "doe": 74988,
+  "charter": 0,
+  "private": 19657,
+  "pop": 101283
+ },
+ {
+  "year": 2006,
+  "grade": "9",
+  "doe": 106342,
+  "charter": 0,
+  "private": 19064,
+  "pop": 102683
+ },
+ {
+  "year": 2006,
+  "grade": "10",
+  "doe": 92587,
+  "charter": 0,
+  "private": 18564,
+  "pop": 104857
+ },
+ {
+  "year": 2006,
+  "grade": "11",
+  "doe": 59632,
+  "charter": 0,
+  "private": 17953,
+  "pop": 109164
+ },
+ {
+  "year": 2006,
+  "grade": "12",
+  "doe": 52012,
+  "charter": 0,
+  "private": 17001,
+  "pop": 109456
+ },
+ {
+  "year": 2007,
+  "grade": "K",
+  "doe": 66179,
+  "charter": 0,
+  "private": 23164,
+  "pop": 98048
+ },
+ {
+  "year": 2007,
+  "grade": "1",
+  "doe": 73449,
+  "charter": 0,
+  "private": 19635,
+  "pop": 96240
+ },
+ {
+  "year": 2007,
+  "grade": "2",
+  "doe": 72761,
+  "charter": 0,
+  "private": 19134,
+  "pop": 92043
+ },
+ {
+  "year": 2007,
+  "grade": "3",
+  "doe": 69730,
+  "charter": 0,
+  "private": 18583,
+  "pop": 87400
+ },
+ {
+  "year": 2007,
+  "grade": "4",
+  "doe": 70243,
+  "charter": 0,
+  "private": 18477,
+  "pop": 86874
+ },
+ {
+  "year": 2007,
+  "grade": "5",
+  "doe": 69460,
+  "charter": 0,
+  "private": 18169,
+  "pop": 91312
+ },
+ {
+  "year": 2007,
+  "grade": "6",
+  "doe": 69668,
+  "charter": 0,
+  "private": 19502,
+  "pop": 96048
+ },
+ {
+  "year": 2007,
+  "grade": "7",
+  "doe": 72119,
+  "charter": 0,
+  "private": 19737,
+  "pop": 98578
+ },
+ {
+  "year": 2007,
+  "grade": "8",
+  "doe": 72243,
+  "charter": 0,
+  "private": 19845,
+  "pop": 99650
+ },
+ {
+  "year": 2007,
+  "grade": "9",
+  "doe": 102318,
+  "charter": 0,
+  "private": 19275,
+  "pop": 99926
+ },
+ {
+  "year": 2007,
+  "grade": "10",
+  "doe": 91343,
+  "charter": 0,
+  "private": 18087,
+  "pop": 102348
+ },
+ {
+  "year": 2007,
+  "grade": "11",
+  "doe": 61769,
+  "charter": 0,
+  "private": 17651,
+  "pop": 105970
+ },
+ {
+  "year": 2007,
+  "grade": "12",
+  "doe": 54830,
+  "charter": 0,
+  "private": 17285,
+  "pop": 109798
+ },
+ {
+  "year": 2008,
+  "grade": "K",
+  "doe": 67102,
+  "charter": 0,
+  "private": 24502,
+  "pop": 98938
+ },
+ {
+  "year": 2008,
+  "grade": "1",
+  "doe": 73335,
+  "charter": 0,
+  "private": 19782,
+  "pop": 95423
+ },
+ {
+  "year": 2008,
+  "grade": "2",
+  "doe": 72100,
+  "charter": 0,
+  "private": 18682,
+  "pop": 94115
+ },
+ {
+  "year": 2008,
+  "grade": "3",
+  "doe": 70813,
+  "charter": 0,
+  "private": 18712,
+  "pop": 91451
+ },
+ {
+  "year": 2008,
+  "grade": "4",
+  "doe": 69292,
+  "charter": 0,
+  "private": 18133,
+  "pop": 86654
+ },
+ {
+  "year": 2008,
+  "grade": "5",
+  "doe": 68927,
+  "charter": 0,
+  "private": 17984,
+  "pop": 89487
+ },
+ {
+  "year": 2008,
+  "grade": "6",
+  "doe": 68784,
+  "charter": 0,
+  "private": 18919,
+  "pop": 93220
+ },
+ {
+  "year": 2008,
+  "grade": "7",
+  "doe": 70271,
+  "charter": 0,
+  "private": 19223,
+  "pop": 94846
+ },
+ {
+  "year": 2008,
+  "grade": "8",
+  "doe": 72407,
+  "charter": 0,
+  "private": 19089,
+  "pop": 98228
+ },
+ {
+  "year": 2008,
+  "grade": "9",
+  "doe": 97306,
+  "charter": 0,
+  "private": 19102,
+  "pop": 98974
+ },
+ {
+  "year": 2008,
+  "grade": "10",
+  "doe": 88919,
+  "charter": 0,
+  "private": 18315,
+  "pop": 100040
+ },
+ {
+  "year": 2008,
+  "grade": "11",
+  "doe": 63604,
+  "charter": 0,
+  "private": 17409,
+  "pop": 103914
+ },
+ {
+  "year": 2008,
+  "grade": "12",
+  "doe": 56824,
+  "charter": 0,
+  "private": 17269,
+  "pop": 107048
+ },
+ {
+  "year": 2009,
+  "grade": "K",
+  "doe": 71721,
+  "charter": 0,
+  "private": 23767,
+  "pop": 97940
+ },
+ {
+  "year": 2009,
+  "grade": "1",
+  "doe": 74652,
+  "charter": 0,
+  "private": 19579,
+  "pop": 96738
+ },
+ {
+  "year": 2009,
+  "grade": "2",
+  "doe": 72692,
+  "charter": 0,
+  "private": 18599,
+  "pop": 93671
+ },
+ {
+  "year": 2009,
+  "grade": "3",
+  "doe": 70624,
+  "charter": 0,
+  "private": 17882,
+  "pop": 93586
+ },
+ {
+  "year": 2009,
+  "grade": "4",
+  "doe": 71324,
+  "charter": 0,
+  "private": 17932,
+  "pop": 90891
+ },
+ {
+  "year": 2009,
+  "grade": "5",
+  "doe": 68399,
+  "charter": 0,
+  "private": 17486,
+  "pop": 90010
+ },
+ {
+  "year": 2009,
+  "grade": "6",
+  "doe": 68836,
+  "charter": 0,
+  "private": 18312,
+  "pop": 92067
+ },
+ {
+  "year": 2009,
+  "grade": "7",
+  "doe": 69817,
+  "charter": 0,
+  "private": 18426,
+  "pop": 92396
+ },
+ {
+  "year": 2009,
+  "grade": "8",
+  "doe": 72192,
+  "charter": 0,
+  "private": 18636,
+  "pop": 94748
+ },
+ {
+  "year": 2009,
+  "grade": "9",
+  "doe": 95828,
+  "charter": 0,
+  "private": 18328,
+  "pop": 97750
+ },
+ {
+  "year": 2009,
+  "grade": "10",
+  "doe": 89003,
+  "charter": 0,
+  "private": 18050,
+  "pop": 99608
+ },
+ {
+  "year": 2009,
+  "grade": "11",
+  "doe": 64921,
+  "charter": 0,
+  "private": 17490,
+  "pop": 102166
+ },
+ {
+  "year": 2009,
+  "grade": "12",
+  "doe": 58143,
+  "charter": 0,
+  "private": 16763,
+  "pop": 105280
+ },
+ {
+  "year": 2010,
+  "grade": "K",
+  "doe": 71828,
+  "charter": 0,
+  "private": 24027,
+  "pop": 98274
+ },
+ {
+  "year": 2010,
+  "grade": "1",
+  "doe": 75425,
+  "charter": 0,
+  "private": 19263,
+  "pop": 96702
+ },
+ {
+  "year": 2010,
+  "grade": "2",
+  "doe": 73712,
+  "charter": 0,
+  "private": 18826,
+  "pop": 95132
+ },
+ {
+  "year": 2010,
+  "grade": "3",
+  "doe": 72150,
+  "charter": 0,
+  "private": 18039,
+  "pop": 93630
+ },
+ {
+  "year": 2010,
+  "grade": "4",
+  "doe": 71236,
+  "charter": 0,
+  "private": 17525,
+  "pop": 93214
+ },
+ {
+  "year": 2010,
+  "grade": "5",
+  "doe": 70096,
+  "charter": 0,
+  "private": 17441,
+  "pop": 94040
+ },
+ {
+  "year": 2010,
+  "grade": "6",
+  "doe": 68849,
+  "charter": 0,
+  "private": 18126,
+  "pop": 93182
+ },
+ {
+  "year": 2010,
+  "grade": "7",
+  "doe": 69994,
+  "charter": 0,
+  "private": 18255,
+  "pop": 92084
+ },
+ {
+  "year": 2010,
+  "grade": "8",
+  "doe": 71512,
+  "charter": 0,
+  "private": 18154,
+  "pop": 93062
+ },
+ {
+  "year": 2010,
+  "grade": "9",
+  "doe": 92342,
+  "charter": 0,
+  "private": 18127,
+  "pop": 94987
+ },
+ {
+  "year": 2010,
+  "grade": "10",
+  "doe": 89092,
+  "charter": 0,
+  "private": 17575,
+  "pop": 98112
+ },
+ {
+  "year": 2010,
+  "grade": "11",
+  "doe": 65371,
+  "charter": 0,
+  "private": 17287,
+  "pop": 101488
+ },
+ {
+  "year": 2010,
+  "grade": "12",
+  "doe": 60118,
+  "charter": 0,
+  "private": 16638,
+  "pop": 104014
+ },
+ {
+  "year": 2011,
+  "grade": "K",
+  "doe": 74685,
+  "charter": 6346,
+  "private": 24169,
+  "pop": 100039
+ },
+ {
+  "year": 2011,
+  "grade": "1",
+  "doe": 76457,
+  "charter": 6576,
+  "private": 19456,
+  "pop": 97957
+ },
+ {
+  "year": 2011,
+  "grade": "2",
+  "doe": 74751,
+  "charter": 5856,
+  "private": 18701,
+  "pop": 96705
+ },
+ {
+  "year": 2011,
+  "grade": "3",
+  "doe": 73497,
+  "charter": 4522,
+  "private": 18394,
+  "pop": 95332
+ },
+ {
+  "year": 2011,
+  "grade": "4",
+  "doe": 71545,
+  "charter": 3353,
+  "private": 17763,
+  "pop": 93862
+ },
+ {
+  "year": 2011,
+  "grade": "5",
+  "doe": 70159,
+  "charter": 4429,
+  "private": 17384,
+  "pop": 93724
+ },
+ {
+  "year": 2011,
+  "grade": "6",
+  "doe": 70728,
+  "charter": 4156,
+  "private": 18498,
+  "pop": 94906
+ },
+ {
+  "year": 2011,
+  "grade": "7",
+  "doe": 68351,
+  "charter": 3371,
+  "private": 18092,
+  "pop": 94254
+ },
+ {
+  "year": 2011,
+  "grade": "8",
+  "doe": 69654,
+  "charter": 2325,
+  "private": 17941,
+  "pop": 93362
+ },
+ {
+  "year": 2011,
+  "grade": "9",
+  "doe": 89315,
+  "charter": 2527,
+  "private": 18087,
+  "pop": 94276
+ },
+ {
+  "year": 2011,
+  "grade": "10",
+  "doe": 88081,
+  "charter": 1688,
+  "private": 17463,
+  "pop": 96038
+ },
+ {
+  "year": 2011,
+  "grade": "11",
+  "doe": 66156,
+  "charter": 1428,
+  "private": 16837,
+  "pop": 99249
+ },
+ {
+  "year": 2011,
+  "grade": "12",
+  "doe": 62240,
+  "charter": 817,
+  "private": 16681,
+  "pop": 102774
+ },
+ {
+  "year": 2012,
+  "grade": "K",
+  "doe": 76935,
+  "charter": 7688,
+  "private": 24193,
+  "pop": 101655
+ },
+ {
+  "year": 2012,
+  "grade": "1",
+  "doe": 78594,
+  "charter": 7360,
+  "private": 19581,
+  "pop": 99252
+ },
+ {
+  "year": 2012,
+  "grade": "2",
+  "doe": 75251,
+  "charter": 6763,
+  "private": 18620,
+  "pop": 97532
+ },
+ {
+  "year": 2012,
+  "grade": "3",
+  "doe": 73835,
+  "charter": 5798,
+  "private": 18116,
+  "pop": 96552
+ },
+ {
+  "year": 2012,
+  "grade": "4",
+  "doe": 71672,
+  "charter": 4325,
+  "private": 18224,
+  "pop": 95448
+ },
+ {
+  "year": 2012,
+  "grade": "5",
+  "doe": 69454,
+  "charter": 5431,
+  "private": 17559,
+  "pop": 94549
+ },
+ {
+  "year": 2012,
+  "grade": "6",
+  "doe": 69161,
+  "charter": 5083,
+  "private": 17899,
+  "pop": 94778
+ },
+ {
+  "year": 2012,
+  "grade": "7",
+  "doe": 70223,
+  "charter": 3999,
+  "private": 18185,
+  "pop": 95935
+ },
+ {
+  "year": 2012,
+  "grade": "8",
+  "doe": 69004,
+  "charter": 3229,
+  "private": 17554,
+  "pop": 95182
+ },
+ {
+  "year": 2012,
+  "grade": "9",
+  "doe": 89579,
+  "charter": 3530,
+  "private": 17871,
+  "pop": 94086
+ },
+ {
+  "year": 2012,
+  "grade": "10",
+  "doe": 87108,
+  "charter": 2264,
+  "private": 17188,
+  "pop": 94921
+ },
+ {
+  "year": 2012,
+  "grade": "11",
+  "doe": 65797,
+  "charter": 1605,
+  "private": 16781,
+  "pop": 96922
+ },
+ {
+  "year": 2012,
+  "grade": "12",
+  "doe": 64977,
+  "charter": 1298,
+  "private": 16136,
+  "pop": 100452
+ },
+ {
+  "year": 2013,
+  "grade": "K",
+  "doe": 75634,
+  "charter": 9627,
+  "private": 23320,
+  "pop": 101509
+ },
+ {
+  "year": 2013,
+  "grade": "1",
+  "doe": 80509,
+  "charter": 8997,
+  "private": 19682,
+  "pop": 100722
+ },
+ {
+  "year": 2013,
+  "grade": "2",
+  "doe": 76595,
+  "charter": 7658,
+  "private": 18520,
+  "pop": 98620
+ },
+ {
+  "year": 2013,
+  "grade": "3",
+  "doe": 74493,
+  "charter": 6703,
+  "private": 17851,
+  "pop": 97150
+ },
+ {
+  "year": 2013,
+  "grade": "4",
+  "doe": 71924,
+  "charter": 5556,
+  "private": 17790,
+  "pop": 96283
+ },
+ {
+  "year": 2013,
+  "grade": "5",
+  "doe": 69512,
+  "charter": 6590,
+  "private": 17699,
+  "pop": 95770
+ },
+ {
+  "year": 2013,
+  "grade": "6",
+  "doe": 68595,
+  "charter": 6557,
+  "private": 17962,
+  "pop": 95278
+ },
+ {
+  "year": 2013,
+  "grade": "7",
+  "doe": 69009,
+  "charter": 4873,
+  "private": 17686,
+  "pop": 95445
+ },
+ {
+  "year": 2013,
+  "grade": "8",
+  "doe": 71029,
+  "charter": 3821,
+  "private": 17474,
+  "pop": 96490
+ },
+ {
+  "year": 2013,
+  "grade": "9",
+  "doe": 87350,
+  "charter": 4736,
+  "private": 17645,
+  "pop": 95506
+ },
+ {
+  "year": 2013,
+  "grade": "10",
+  "doe": 86640,
+  "charter": 2974,
+  "private": 17236,
+  "pop": 94376
+ },
+ {
+  "year": 2013,
+  "grade": "11",
+  "doe": 67260,
+  "charter": 1948,
+  "private": 16583,
+  "pop": 95552
+ },
+ {
+  "year": 2013,
+  "grade": "12",
+  "doe": 66057,
+  "charter": 1437,
+  "private": 16237,
+  "pop": 97833
+ },
+ {
+  "year": 2014,
+  "grade": "K",
+  "doe": 75142,
+  "charter": 10543,
+  "private": 23007,
+  "pop": 102368
+ },
+ {
+  "year": 2014,
+  "grade": "1",
+  "doe": 77953,
+  "charter": 10632,
+  "private": 19478,
+  "pop": 100198
+ },
+ {
+  "year": 2014,
+  "grade": "2",
+  "doe": 78325,
+  "charter": 8967,
+  "private": 18731,
+  "pop": 99692
+ },
+ {
+  "year": 2014,
+  "grade": "3",
+  "doe": 74808,
+  "charter": 7618,
+  "private": 18070,
+  "pop": 97854
+ },
+ {
+  "year": 2014,
+  "grade": "4",
+  "doe": 73623,
+  "charter": 6484,
+  "private": 17766,
+  "pop": 96542
+ },
+ {
+  "year": 2014,
+  "grade": "5",
+  "doe": 69602,
+  "charter": 7527,
+  "private": 17528,
+  "pop": 96632
+ },
+ {
+  "year": 2014,
+  "grade": "6",
+  "doe": 68158,
+  "charter": 7724,
+  "private": 18194,
+  "pop": 96684
+ },
+ {
+  "year": 2014,
+  "grade": "7",
+  "doe": 68812,
+  "charter": 6455,
+  "private": 17931,
+  "pop": 95944
+ },
+ {
+  "year": 2014,
+  "grade": "8",
+  "doe": 69368,
+  "charter": 4696,
+  "private": 17442,
+  "pop": 95960
+ },
+ {
+  "year": 2014,
+  "grade": "9",
+  "doe": 88365,
+  "charter": 5258,
+  "private": 17943,
+  "pop": 96612
+ },
+ {
+  "year": 2014,
+  "grade": "10",
+  "doe": 85835,
+  "charter": 3795,
+  "private": 17256,
+  "pop": 95602
+ },
+ {
+  "year": 2014,
+  "grade": "11",
+  "doe": 67724,
+  "charter": 2542,
+  "private": 16601,
+  "pop": 95118
+ },
+ {
+  "year": 2014,
+  "grade": "12",
+  "doe": 66229,
+  "charter": 1883,
+  "private": 16009,
+  "pop": 96476
+ },
+ {
+  "year": 2015,
+  "grade": "K",
+  "doe": 73745,
+  "charter": 10575,
+  "private": 22732,
+  "pop": 107982
+ },
+ {
+  "year": 2015,
+  "grade": "1",
+  "doe": 76785,
+  "charter": 10948,
+  "private": 19110,
+  "pop": 101036
+ },
+ {
+  "year": 2015,
+  "grade": "2",
+  "doe": 76285,
+  "charter": 10582,
+  "private": 18484,
+  "pop": 99248
+ },
+ {
+  "year": 2015,
+  "grade": "3",
+  "doe": 76484,
+  "charter": 8753,
+  "private": 18178,
+  "pop": 99124
+ },
+ {
+  "year": 2015,
+  "grade": "4",
+  "doe": 73996,
+  "charter": 7229,
+  "private": 17904,
+  "pop": 97414
+ },
+ {
+  "year": 2015,
+  "grade": "5",
+  "doe": 71702,
+  "charter": 7804,
+  "private": 17406,
+  "pop": 97040
+ },
+ {
+  "year": 2015,
+  "grade": "6",
+  "doe": 67735,
+  "charter": 9046,
+  "private": 17944,
+  "pop": 97779
+ },
+ {
+  "year": 2015,
+  "grade": "7",
+  "doe": 68265,
+  "charter": 7517,
+  "private": 18153,
+  "pop": 97512
+ },
+ {
+  "year": 2015,
+  "grade": "8",
+  "doe": 69222,
+  "charter": 6150,
+  "private": 17402,
+  "pop": 96486
+ },
+ {
+  "year": 2015,
+  "grade": "9",
+  "doe": 85834,
+  "charter": 5849,
+  "private": 17590,
+  "pop": 96056
+ },
+ {
+  "year": 2015,
+  "grade": "10",
+  "doe": 86295,
+  "charter": 4391,
+  "private": 17488,
+  "pop": 96603
+ },
+ {
+  "year": 2015,
+  "grade": "11",
+  "doe": 67451,
+  "charter": 3346,
+  "private": 16506,
+  "pop": 96210
+ },
+ {
+  "year": 2015,
+  "grade": "12",
+  "doe": 67645,
+  "charter": 2472,
+  "private": 15935,
+  "pop": 95986
+ },
+ {
+  "year": 2016,
+  "grade": "K",
+  "doe": 71468,
+  "charter": 11049,
+  "private": 22039,
+  "pop": 110371
+ },
+ {
+  "year": 2016,
+  "grade": "1",
+  "doe": 74638,
+  "charter": 11370,
+  "private": 18925,
+  "pop": 105870
+ },
+ {
+  "year": 2016,
+  "grade": "2",
+  "doe": 75402,
+  "charter": 10877,
+  "private": 18306,
+  "pop": 99482
+ },
+ {
+  "year": 2016,
+  "grade": "3",
+  "doe": 74744,
+  "charter": 10306,
+  "private": 18002,
+  "pop": 98125
+ },
+ {
+  "year": 2016,
+  "grade": "4",
+  "doe": 75759,
+  "charter": 8426,
+  "private": 17987,
+  "pop": 98016
+ },
+ {
+  "year": 2016,
+  "grade": "5",
+  "doe": 72110,
+  "charter": 8453,
+  "private": 17732,
+  "pop": 97360
+ },
+ {
+  "year": 2016,
+  "grade": "6",
+  "doe": 69552,
+  "charter": 9433,
+  "private": 17784,
+  "pop": 97948
+ },
+ {
+  "year": 2016,
+  "grade": "7",
+  "doe": 67964,
+  "charter": 8814,
+  "private": 17696,
+  "pop": 98552
+ },
+ {
+  "year": 2016,
+  "grade": "8",
+  "doe": 69088,
+  "charter": 7195,
+  "private": 17396,
+  "pop": 97792
+ },
+ {
+  "year": 2016,
+  "grade": "9",
+  "doe": 85476,
+  "charter": 6320,
+  "private": 18047,
+  "pop": 96119
+ },
+ {
+  "year": 2016,
+  "grade": "10",
+  "doe": 85468,
+  "charter": 5146,
+  "private": 17390,
+  "pop": 95663
+ },
+ {
+  "year": 2016,
+  "grade": "11",
+  "doe": 70386,
+  "charter": 3865,
+  "private": 16903,
+  "pop": 96974
+ },
+ {
+  "year": 2016,
+  "grade": "12",
+  "doe": 72077,
+  "charter": 3293,
+  "private": 15944,
+  "pop": 96949
+ },
+ {
+  "year": 2017,
+  "grade": "K",
+  "doe": 69929,
+  "charter": 11234,
+  "private": 20645,
+  "pop": 108564
+ },
+ {
+  "year": 2017,
+  "grade": "1",
+  "doe": 71334,
+  "charter": 11774,
+  "private": 18308,
+  "pop": 107497
+ },
+ {
+  "year": 2017,
+  "grade": "2",
+  "doe": 72312,
+  "charter": 11189,
+  "private": 17808,
+  "pop": 103658
+ },
+ {
+  "year": 2017,
+  "grade": "3",
+  "doe": 73101,
+  "charter": 10602,
+  "private": 17450,
+  "pop": 97915
+ },
+ {
+  "year": 2017,
+  "grade": "4",
+  "doe": 72706,
+  "charter": 9797,
+  "private": 17512,
+  "pop": 96642
+ },
+ {
+  "year": 2017,
+  "grade": "5",
+  "doe": 73101,
+  "charter": 9402,
+  "private": 17398,
+  "pop": 97776
+ },
+ {
+  "year": 2017,
+  "grade": "6",
+  "doe": 68360,
+  "charter": 9826,
+  "private": 17655,
+  "pop": 98118
+ },
+ {
+  "year": 2017,
+  "grade": "7",
+  "doe": 68226,
+  "charter": 8952,
+  "private": 17500,
+  "pop": 98197
+ },
+ {
+  "year": 2017,
+  "grade": "8",
+  "doe": 67636,
+  "charter": 8160,
+  "private": 17012,
+  "pop": 98266
+ },
+ {
+  "year": 2017,
+  "grade": "9",
+  "doe": 82691,
+  "charter": 6729,
+  "private": 17903,
+  "pop": 96920
+ },
+ {
+  "year": 2017,
+  "grade": "10",
+  "doe": 82962,
+  "charter": 5550,
+  "private": 17451,
+  "pop": 95190
+ },
+ {
+  "year": 2017,
+  "grade": "11",
+  "doe": 68092,
+  "charter": 4242,
+  "private": 16681,
+  "pop": 95584
+ },
+ {
+  "year": 2017,
+  "grade": "12",
+  "doe": 68262,
+  "charter": 3647,
+  "private": 15979,
+  "pop": 97060
+ },
+ {
+  "year": 2018,
+  "grade": "K",
+  "doe": 66522,
+  "charter": 11962,
+  "private": 20312,
+  "pop": 107145
+ },
+ {
+  "year": 2018,
+  "grade": "1",
+  "doe": 69684,
+  "charter": 12054,
+  "private": 17794,
+  "pop": 105825
+ },
+ {
+  "year": 2018,
+  "grade": "2",
+  "doe": 69327,
+  "charter": 11716,
+  "private": 17735,
+  "pop": 105110
+ },
+ {
+  "year": 2018,
+  "grade": "3",
+  "doe": 70639,
+  "charter": 10913,
+  "private": 17582,
+  "pop": 101874
+ },
+ {
+  "year": 2018,
+  "grade": "4",
+  "doe": 72179,
+  "charter": 10148,
+  "private": 17088,
+  "pop": 96381
+ },
+ {
+  "year": 2018,
+  "grade": "5",
+  "doe": 71347,
+  "charter": 10528,
+  "private": 17216,
+  "pop": 96481
+ },
+ {
+  "year": 2018,
+  "grade": "6",
+  "doe": 70251,
+  "charter": 10871,
+  "private": 17733,
+  "pop": 98554
+ },
+ {
+  "year": 2018,
+  "grade": "7",
+  "doe": 68676,
+  "charter": 9568,
+  "private": 17426,
+  "pop": 98300
+ },
+ {
+  "year": 2018,
+  "grade": "8",
+  "doe": 68847,
+  "charter": 8690,
+  "private": 17013,
+  "pop": 97768
+ },
+ {
+  "year": 2018,
+  "grade": "9",
+  "doe": 81623,
+  "charter": 6920,
+  "private": 17809,
+  "pop": 97115
+ },
+ {
+  "year": 2018,
+  "grade": "10",
+  "doe": 81282,
+  "charter": 6409,
+  "private": 17486,
+  "pop": 95766
+ },
+ {
+  "year": 2018,
+  "grade": "11",
+  "doe": 68027,
+  "charter": 4725,
+  "private": 16641,
+  "pop": 95069
+ },
+ {
+  "year": 2018,
+  "grade": "12",
+  "doe": 68801,
+  "charter": 4035,
+  "private": 16029,
+  "pop": 95649
+ },
+ {
+  "year": 2019,
+  "grade": "K",
+  "doe": 65256,
+  "charter": 13162,
+  "private": 19745,
+  "pop": 105944
+ },
+ {
+  "year": 2019,
+  "grade": "1",
+  "doe": 65942,
+  "charter": 13086,
+  "private": 17370,
+  "pop": 104296
+ },
+ {
+  "year": 2019,
+  "grade": "2",
+  "doe": 67883,
+  "charter": 12266,
+  "private": 17054,
+  "pop": 103418
+ },
+ {
+  "year": 2019,
+  "grade": "3",
+  "doe": 67662,
+  "charter": 11751,
+  "private": 17023,
+  "pop": 103262
+ },
+ {
+  "year": 2019,
+  "grade": "4",
+  "doe": 69254,
+  "charter": 10880,
+  "private": 16868,
+  "pop": 100117
+ },
+ {
+  "year": 2019,
+  "grade": "5",
+  "doe": 70219,
+  "charter": 11113,
+  "private": 16753,
+  "pop": 96162
+ },
+ {
+  "year": 2019,
+  "grade": "6",
+  "doe": 68107,
+  "charter": 12087,
+  "private": 17511,
+  "pop": 97280
+ },
+ {
+  "year": 2019,
+  "grade": "7",
+  "doe": 69880,
+  "charter": 10677,
+  "private": 17375,
+  "pop": 98720
+ },
+ {
+  "year": 2019,
+  "grade": "8",
+  "doe": 68825,
+  "charter": 9320,
+  "private": 16650,
+  "pop": 97801
+ },
+ {
+  "year": 2019,
+  "grade": "9",
+  "doe": 81255,
+  "charter": 7509,
+  "private": 17730,
+  "pop": 96453
+ },
+ {
+  "year": 2019,
+  "grade": "10",
+  "doe": 79785,
+  "charter": 6828,
+  "private": 17520,
+  "pop": 95733
+ },
+ {
+  "year": 2019,
+  "grade": "11",
+  "doe": 67791,
+  "charter": 5490,
+  "private": 16842,
+  "pop": 95526
+ },
+ {
+  "year": 2019,
+  "grade": "12",
+  "doe": 71971,
+  "charter": 4453,
+  "private": 16023,
+  "pop": 95130
+ },
+ {
+  "year": 2020,
+  "grade": "K",
+  "doe": 59104,
+  "charter": 13122,
+  "private": 18554,
+  "pop": 97975
+ },
+ {
+  "year": 2020,
+  "grade": "1",
+  "doe": 62208,
+  "charter": 13775,
+  "private": 16579,
+  "pop": 96040
+ },
+ {
+  "year": 2020,
+  "grade": "2",
+  "doe": 62525,
+  "charter": 13331,
+  "private": 16286,
+  "pop": 94700
+ },
+ {
+  "year": 2020,
+  "grade": "3",
+  "doe": 64665,
+  "charter": 12526,
+  "private": 16150,
+  "pop": 94508
+ },
+ {
+  "year": 2020,
+  "grade": "4",
+  "doe": 65003,
+  "charter": 11982,
+  "private": 15993,
+  "pop": 95167
+ },
+ {
+  "year": 2020,
+  "grade": "5",
+  "doe": 66459,
+  "charter": 11474,
+  "private": 16280,
+  "pop": 96283
+ },
+ {
+  "year": 2020,
+  "grade": "6",
+  "doe": 65767,
+  "charter": 12952,
+  "private": 16744,
+  "pop": 96906
+ },
+ {
+  "year": 2020,
+  "grade": "7",
+  "doe": 66548,
+  "charter": 12093,
+  "private": 17068,
+  "pop": 97866
+ },
+ {
+  "year": 2020,
+  "grade": "8",
+  "doe": 68960,
+  "charter": 10584,
+  "private": 16629,
+  "pop": 97972
+ },
+ {
+  "year": 2020,
+  "grade": "9",
+  "doe": 77762,
+  "charter": 7746,
+  "private": 17560,
+  "pop": 96648
+ },
+ {
+  "year": 2020,
+  "grade": "10",
+  "doe": 80431,
+  "charter": 7269,
+  "private": 17572,
+  "pop": 96088
+ },
+ {
+  "year": 2020,
+  "grade": "11",
+  "doe": 68820,
+  "charter": 6065,
+  "private": 16885,
+  "pop": 96651
+ },
+ {
+  "year": 2020,
+  "grade": "12",
+  "doe": 71176,
+  "charter": 5093,
+  "private": 16219,
+  "pop": 97280
+ },
+ {
+  "year": 2021,
+  "grade": "K",
+  "doe": 56355,
+  "charter": 12097,
+  "private": 18833,
+  "pop": 93823
+ },
+ {
+  "year": 2021,
+  "grade": "1",
+  "doe": 57259,
+  "charter": 12920,
+  "private": 16277,
+  "pop": 92874
+ },
+ {
+  "year": 2021,
+  "grade": "2",
+  "doe": 57725,
+  "charter": 12974,
+  "private": 15993,
+  "pop": 91438
+ },
+ {
+  "year": 2021,
+  "grade": "3",
+  "doe": 58576,
+  "charter": 12510,
+  "private": 15913,
+  "pop": 90630
+ },
+ {
+  "year": 2021,
+  "grade": "4",
+  "doe": 60629,
+  "charter": 11744,
+  "private": 15594,
+  "pop": 90798
+ },
+ {
+  "year": 2021,
+  "grade": "5",
+  "doe": 61011,
+  "charter": 11527,
+  "private": 15785,
+  "pop": 91624
+ },
+ {
+  "year": 2021,
+  "grade": "6",
+  "doe": 60031,
+  "charter": 12572,
+  "private": 16791,
+  "pop": 93016
+ },
+ {
+  "year": 2021,
+  "grade": "7",
+  "doe": 62000,
+  "charter": 12004,
+  "private": 16689,
+  "pop": 93880
+ },
+ {
+  "year": 2021,
+  "grade": "8",
+  "doe": 63959,
+  "charter": 11174,
+  "private": 16472,
+  "pop": 94914
+ },
+ {
+  "year": 2021,
+  "grade": "9",
+  "doe": 76159,
+  "charter": 7683,
+  "private": 18170,
+  "pop": 95176
+ },
+ {
+  "year": 2021,
+  "grade": "10",
+  "doe": 74076,
+  "charter": 6942,
+  "private": 17178,
+  "pop": 94110
+ },
+ {
+  "year": 2021,
+  "grade": "11",
+  "doe": 66953,
+  "charter": 6049,
+  "private": 16626,
+  "pop": 93954
+ },
+ {
+  "year": 2021,
+  "grade": "12",
+  "doe": 69084,
+  "charter": 5575,
+  "private": 16228,
+  "pop": 94694
+ },
+ {
+  "year": 2022,
+  "grade": "K",
+  "doe": 55153,
+  "charter": 11885,
+  "private": 18144,
+  "pop": 90362
+ },
+ {
+  "year": 2022,
+  "grade": "1",
+  "doe": 57044,
+  "charter": 12644,
+  "private": 16248,
+  "pop": 89858
+ },
+ {
+  "year": 2022,
+  "grade": "2",
+  "doe": 56588,
+  "charter": 12669,
+  "private": 15704,
+  "pop": 89134
+ },
+ {
+  "year": 2022,
+  "grade": "3",
+  "doe": 56919,
+  "charter": 12661,
+  "private": 15644,
+  "pop": 88200
+ },
+ {
+  "year": 2022,
+  "grade": "4",
+  "doe": 57913,
+  "charter": 11978,
+  "private": 15500,
+  "pop": 87870
+ },
+ {
+  "year": 2022,
+  "grade": "5",
+  "doe": 60119,
+  "charter": 11548,
+  "private": 15395,
+  "pop": 88116
+ },
+ {
+  "year": 2022,
+  "grade": "6",
+  "doe": 57774,
+  "charter": 12906,
+  "private": 16488,
+  "pop": 89028
+ },
+ {
+  "year": 2022,
+  "grade": "7",
+  "doe": 59509,
+  "charter": 12335,
+  "private": 16899,
+  "pop": 90760
+ },
+ {
+  "year": 2022,
+  "grade": "8",
+  "doe": 62053,
+  "charter": 11584,
+  "private": 16296,
+  "pop": 92020
+ },
+ {
+  "year": 2022,
+  "grade": "9",
+  "doe": 74124,
+  "charter": 7975,
+  "private": 18298,
+  "pop": 92954
+ },
+ {
+  "year": 2022,
+  "grade": "10",
+  "doe": 75245,
+  "charter": 7237,
+  "private": 17653,
+  "pop": 93117
+ },
+ {
+  "year": 2022,
+  "grade": "11",
+  "doe": 65127,
+  "charter": 6245,
+  "private": 16515,
+  "pop": 92659
+ },
+ {
+  "year": 2022,
+  "grade": "12",
+  "doe": 67905,
+  "charter": 5705,
+  "private": 16201,
+  "pop": 93082
+ },
+ {
+  "year": 2023,
+  "grade": "K",
+  "doe": 56363,
+  "charter": 12444,
+  "private": 18122,
+  "pop": 88757
+ },
+ {
+  "year": 2023,
+  "grade": "1",
+  "doe": 57657,
+  "charter": 12627,
+  "private": 15740,
+  "pop": 88812
+ },
+ {
+  "year": 2023,
+  "grade": "2",
+  "doe": 58326,
+  "charter": 12956,
+  "private": 15720,
+  "pop": 88245
+ },
+ {
+  "year": 2023,
+  "grade": "3",
+  "doe": 57734,
+  "charter": 12767,
+  "private": 15499,
+  "pop": 87932
+ },
+ {
+  "year": 2023,
+  "grade": "4",
+  "doe": 58351,
+  "charter": 12452,
+  "private": 15437,
+  "pop": 87474
+ },
+ {
+  "year": 2023,
+  "grade": "5",
+  "doe": 59112,
+  "charter": 12197,
+  "private": 15577,
+  "pop": 87026
+ },
+ {
+  "year": 2023,
+  "grade": "6",
+  "doe": 58590,
+  "charter": 13300,
+  "private": 16308,
+  "pop": 87292
+ },
+ {
+  "year": 2023,
+  "grade": "7",
+  "doe": 59249,
+  "charter": 12836,
+  "private": 16791,
+  "pop": 88706
+ },
+ {
+  "year": 2023,
+  "grade": "8",
+  "doe": 61201,
+  "charter": 12295,
+  "private": 16725,
+  "pop": 90420
+ },
+ {
+  "year": 2023,
+  "grade": "9",
+  "doe": 75961,
+  "charter": 8576,
+  "private": 18224,
+  "pop": 91482
+ },
+ {
+  "year": 2023,
+  "grade": "10",
+  "doe": 76258,
+  "charter": 7878,
+  "private": 17956,
+  "pop": 92441
+ },
+ {
+  "year": 2023,
+  "grade": "11",
+  "doe": 66238,
+  "charter": 6590,
+  "private": 17048,
+  "pop": 93014
+ },
+ {
+  "year": 2023,
+  "grade": "12",
+  "doe": 67400,
+  "charter": 5879,
+  "private": 16120,
+  "pop": 93318
+ },
+ {
+  "year": 2024,
+  "grade": "K",
+  "doe": 55413,
+  "charter": 12061,
+  "private": 18088,
+  "pop": 88801
+ },
+ {
+  "year": 2024,
+  "grade": "1",
+  "doe": 57087,
+  "charter": 12852,
+  "private": 15707,
+  "pop": 89639
+ },
+ {
+  "year": 2024,
+  "grade": "2",
+  "doe": 57406,
+  "charter": 12758,
+  "private": 15369,
+  "pop": 89325
+ },
+ {
+  "year": 2024,
+  "grade": "3",
+  "doe": 58423,
+  "charter": 12902,
+  "private": 15513,
+  "pop": 88863
+ },
+ {
+  "year": 2024,
+  "grade": "4",
+  "doe": 57857,
+  "charter": 12754,
+  "private": 15229,
+  "pop": 88854
+ },
+ {
+  "year": 2024,
+  "grade": "5",
+  "doe": 58603,
+  "charter": 12398,
+  "private": 15523,
+  "pop": 88403
+ },
+ {
+  "year": 2024,
+  "grade": "6",
+  "doe": 57005,
+  "charter": 13680,
+  "private": 16278,
+  "pop": 88254
+ },
+ {
+  "year": 2024,
+  "grade": "7",
+  "doe": 59433,
+  "charter": 13039,
+  "private": 16348,
+  "pop": 88858
+ },
+ {
+  "year": 2024,
+  "grade": "8",
+  "doe": 60459,
+  "charter": 12733,
+  "private": 16455,
+  "pop": 89949
+ },
+ {
+  "year": 2024,
+  "grade": "9",
+  "doe": 75938,
+  "charter": 8889,
+  "private": 18213,
+  "pop": 91398
+ },
+ {
+  "year": 2024,
+  "grade": "10",
+  "doe": 76562,
+  "charter": 8433,
+  "private": 17971,
+  "pop": 92538
+ },
+ {
+  "year": 2024,
+  "grade": "11",
+  "doe": 66505,
+  "charter": 7299,
+  "private": 17137,
+  "pop": 93976
+ },
+ {
+  "year": 2024,
+  "grade": "12",
+  "doe": 70059,
+  "charter": 6580,
+  "private": 16477,
+  "pop": 95696
+ },
+ {
+  "year": 2025,
+  "grade": "K",
+  "doe": 52497,
+  "charter": 12011,
+  "private": 17846,
+  "pop": 86428
+ },
+ {
+  "year": 2025,
+  "grade": "1",
+  "doe": 55324,
+  "charter": 12441,
+  "private": 15905,
+  "pop": 87820
+ },
+ {
+  "year": 2025,
+  "grade": "2",
+  "doe": 55987,
+  "charter": 13073,
+  "private": 15103,
+  "pop": 88588
+ },
+ {
+  "year": 2025,
+  "grade": "3",
+  "doe": 56379,
+  "charter": 12832,
+  "private": 14945,
+  "pop": 88300
+ },
+ {
+  "year": 2025,
+  "grade": "4",
+  "doe": 57538,
+  "charter": 12875,
+  "private": 15148,
+  "pop": 88164
+ },
+ {
+  "year": 2025,
+  "grade": "5",
+  "doe": 57389,
+  "charter": 12714,
+  "private": 15050,
+  "pop": 88380
+ },
+ {
+  "year": 2025,
+  "grade": "6",
+  "doe": 56067,
+  "charter": 13710,
+  "private": 15792,
+  "pop": 88015
+ },
+ {
+  "year": 2025,
+  "grade": "7",
+  "doe": 56951,
+  "charter": 13512,
+  "private": 16204,
+  "pop": 88136
+ },
+ {
+  "year": 2025,
+  "grade": "8",
+  "doe": 59590,
+  "charter": 13073,
+  "private": 16058,
+  "pop": 88819
+ },
+ {
+  "year": 2025,
+  "grade": "9",
+  "doe": 71883,
+  "charter": 9421,
+  "private": 17893,
+  "pop": 89834
+ },
+ {
+  "year": 2025,
+  "grade": "10",
+  "doe": 74548,
+  "charter": 8895,
+  "private": 17945,
+  "pop": 91090
+ },
+ {
+  "year": 2025,
+  "grade": "11",
+  "doe": 65899,
+  "charter": 7979,
+  "private": 17253,
+  "pop": 92230
+ },
+ {
+  "year": 2025,
+  "grade": "12",
+  "doe": 69636,
+  "charter": 7097,
+  "private": 16711,
+  "pop": 93846
+ }
+]

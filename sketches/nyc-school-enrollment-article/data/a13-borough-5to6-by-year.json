@@ -1,0 +1,407 @@
+[
+ {
+  "boro": "Manhattan",
+  "fall": 2013,
+  "doe5": 8406,
+  "doe56": -150,
+  "doe56pct": -1.8,
+  "charter56": 336,
+  "private56": 132
+ },
+ {
+  "boro": "Manhattan",
+  "fall": 2014,
+  "doe5": 8512,
+  "doe56": -187,
+  "doe56pct": -2.2,
+  "charter56": 340,
+  "private56": 47
+ },
+ {
+  "boro": "Manhattan",
+  "fall": 2017,
+  "doe5": 8434,
+  "doe56": -185,
+  "doe56pct": -2.2,
+  "charter56": 418,
+  "private56": 75
+ },
+ {
+  "boro": "Manhattan",
+  "fall": 2018,
+  "doe5": 8260,
+  "doe56": -250,
+  "doe56pct": -3.0,
+  "charter56": 415,
+  "private56": 98
+ },
+ {
+  "boro": "Manhattan",
+  "fall": 2020,
+  "doe5": 7609,
+  "doe56": -766,
+  "doe56pct": -10.1,
+  "charter56": -16,
+  "private56": 38
+ },
+ {
+  "boro": "Manhattan",
+  "fall": 2021,
+  "doe5": 6814,
+  "doe56": -505,
+  "doe56pct": -7.4,
+  "charter56": 103,
+  "private56": 176
+ },
+ {
+  "boro": "Manhattan",
+  "fall": 2022,
+  "doe5": 6560,
+  "doe56": 25,
+  "doe56pct": 0.4,
+  "charter56": 154,
+  "private56": 222
+ },
+ {
+  "boro": "Manhattan",
+  "fall": 2023,
+  "doe5": 6720,
+  "doe56": -338,
+  "doe56pct": -5.0,
+  "charter56": 87,
+  "private56": 152
+ },
+ {
+  "boro": "Manhattan",
+  "fall": 2024,
+  "doe5": 6586,
+  "doe56": -276,
+  "doe56pct": -4.2,
+  "charter56": 153,
+  "private56": 161
+ },
+ {
+  "boro": "Bronx",
+  "fall": 2013,
+  "doe5": 14792,
+  "doe56": -411,
+  "doe56pct": -2.8,
+  "charter56": 210,
+  "private56": 252
+ },
+ {
+  "boro": "Bronx",
+  "fall": 2014,
+  "doe5": 14857,
+  "doe56": -868,
+  "doe56pct": -5.8,
+  "charter56": 620,
+  "private56": 343
+ },
+ {
+  "boro": "Bronx",
+  "fall": 2017,
+  "doe5": 15516,
+  "doe56": -1333,
+  "doe56pct": -8.6,
+  "charter56": 587,
+  "private56": 268
+ },
+ {
+  "boro": "Bronx",
+  "fall": 2018,
+  "doe5": 14985,
+  "doe56": -1324,
+  "doe56pct": -8.8,
+  "charter56": 813,
+  "private56": 96
+ },
+ {
+  "boro": "Bronx",
+  "fall": 2020,
+  "doe5": 14064,
+  "doe56": -2346,
+  "doe56pct": -16.7,
+  "charter56": 778,
+  "private56": 257
+ },
+ {
+  "boro": "Bronx",
+  "fall": 2021,
+  "doe5": 12231,
+  "doe56": -1420,
+  "doe56pct": -11.6,
+  "charter56": 903,
+  "private56": 217
+ },
+ {
+  "boro": "Bronx",
+  "fall": 2022,
+  "doe5": 11808,
+  "doe56": -1150,
+  "doe56pct": -9.7,
+  "charter56": 957,
+  "private56": 249
+ },
+ {
+  "boro": "Bronx",
+  "fall": 2023,
+  "doe5": 11502,
+  "doe56": -1085,
+  "doe56pct": -9.4,
+  "charter56": 894,
+  "private56": 292
+ },
+ {
+  "boro": "Bronx",
+  "fall": 2024,
+  "doe5": 10833,
+  "doe56": -812,
+  "doe56pct": -7.5,
+  "charter56": 822,
+  "private56": 17
+ },
+ {
+  "boro": "Brooklyn",
+  "fall": 2013,
+  "doe5": 19830,
+  "doe56": -401,
+  "doe56pct": -2.0,
+  "charter56": 319,
+  "private56": -102
+ },
+ {
+  "boro": "Brooklyn",
+  "fall": 2014,
+  "doe5": 19861,
+  "doe56": -583,
+  "doe56pct": -2.9,
+  "charter56": 388,
+  "private56": -59
+ },
+ {
+  "boro": "Brooklyn",
+  "fall": 2017,
+  "doe5": 20876,
+  "doe56": -635,
+  "doe56pct": -3.0,
+  "charter56": 355,
+  "private56": -88
+ },
+ {
+  "boro": "Brooklyn",
+  "fall": 2018,
+  "doe5": 20275,
+  "doe56": -829,
+  "doe56pct": -4.1,
+  "charter56": 216,
+  "private56": 113
+ },
+ {
+  "boro": "Brooklyn",
+  "fall": 2020,
+  "doe5": 18842,
+  "doe56": -1773,
+  "doe56pct": -9.4,
+  "charter56": 155,
+  "private56": 45
+ },
+ {
+  "boro": "Brooklyn",
+  "fall": 2021,
+  "doe5": 17587,
+  "doe56": -834,
+  "doe56pct": -4.7,
+  "charter56": 121,
+  "private56": 192
+ },
+ {
+  "boro": "Brooklyn",
+  "fall": 2022,
+  "doe5": 17402,
+  "doe56": -507,
+  "doe56pct": -2.9,
+  "charter56": 376,
+  "private56": 301
+ },
+ {
+  "boro": "Brooklyn",
+  "fall": 2023,
+  "doe5": 16665,
+  "doe56": -285,
+  "doe56pct": -1.7,
+  "charter56": 271,
+  "private56": 92
+ },
+ {
+  "boro": "Brooklyn",
+  "fall": 2024,
+  "doe5": 16691,
+  "doe56": -722,
+  "doe56pct": -4.3,
+  "charter56": 214,
+  "private56": -29
+ },
+ {
+  "boro": "Queens",
+  "fall": 2013,
+  "doe5": 20312,
+  "doe56": 9,
+  "doe56pct": 0.0,
+  "charter56": 10,
+  "private56": 151
+ },
+ {
+  "boro": "Queens",
+  "fall": 2014,
+  "doe5": 20382,
+  "doe56": 66,
+  "doe56pct": 0.3,
+  "charter56": -47,
+  "private56": 71
+ },
+ {
+  "boro": "Queens",
+  "fall": 2017,
+  "doe5": 21783,
+  "doe56": -318,
+  "doe56pct": -1.5,
+  "charter56": -69,
+  "private56": 64
+ },
+ {
+  "boro": "Queens",
+  "fall": 2018,
+  "doe5": 21251,
+  "doe56": -492,
+  "doe56pct": -2.3,
+  "charter56": -10,
+  "private56": -28
+ },
+ {
+  "boro": "Queens",
+  "fall": 2020,
+  "doe5": 19566,
+  "doe56": -1067,
+  "doe56pct": -5.5,
+  "charter56": -15,
+  "private56": 111
+ },
+ {
+  "boro": "Queens",
+  "fall": 2021,
+  "doe5": 18267,
+  "doe56": -169,
+  "doe56pct": -0.9,
+  "charter56": 25,
+  "private56": 51
+ },
+ {
+  "boro": "Queens",
+  "fall": 2022,
+  "doe5": 18193,
+  "doe56": 391,
+  "doe56pct": 2.1,
+  "charter56": 102,
+  "private56": 60
+ },
+ {
+  "boro": "Queens",
+  "fall": 2023,
+  "doe5": 18250,
+  "doe56": -177,
+  "doe56pct": -1.0,
+  "charter56": 129,
+  "private56": 118
+ },
+ {
+  "boro": "Queens",
+  "fall": 2024,
+  "doe5": 18287,
+  "doe56": -533,
+  "doe56pct": -2.9,
+  "charter56": 66,
+  "private56": 100
+ },
+ {
+  "boro": "Staten Island",
+  "fall": 2013,
+  "doe5": 4612,
+  "doe56": -309,
+  "doe56pct": -6.7,
+  "charter56": 259,
+  "private56": 62
+ },
+ {
+  "boro": "Staten Island",
+  "fall": 2014,
+  "doe5": 4407,
+  "doe56": -200,
+  "doe56pct": -4.5,
+  "charter56": 218,
+  "private56": 14
+ },
+ {
+  "boro": "Staten Island",
+  "fall": 2017,
+  "doe5": 4645,
+  "doe56": -274,
+  "doe56pct": -5.9,
+  "charter56": 178,
+  "private56": 16
+ },
+ {
+  "boro": "Staten Island",
+  "fall": 2018,
+  "doe5": 4624,
+  "doe56": -255,
+  "doe56pct": -5.5,
+  "charter56": 125,
+  "private56": 16
+ },
+ {
+  "boro": "Staten Island",
+  "fall": 2020,
+  "doe5": 4499,
+  "doe56": -396,
+  "doe56pct": -8.8,
+  "charter56": 196,
+  "private56": 60
+ },
+ {
+  "boro": "Staten Island",
+  "fall": 2021,
+  "doe5": 4421,
+  "doe56": -241,
+  "doe56pct": -5.5,
+  "charter56": 227,
+  "private56": 67
+ },
+ {
+  "boro": "Staten Island",
+  "fall": 2022,
+  "doe5": 4386,
+  "doe56": -217,
+  "doe56pct": -4.9,
+  "charter56": 163,
+  "private56": 81
+ },
+ {
+  "boro": "Staten Island",
+  "fall": 2023,
+  "doe5": 4164,
+  "doe56": -91,
+  "doe56pct": -2.2,
+  "charter56": 102,
+  "private56": 47
+ },
+ {
+  "boro": "Staten Island",
+  "fall": 2024,
+  "doe5": 4301,
+  "doe56": -70,
+  "doe56pct": -1.6,
+  "charter56": 57,
+  "private56": 20
+ }
+]

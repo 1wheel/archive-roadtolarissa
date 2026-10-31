@@ -1,0 +1,366 @@
+[
+ {
+  "year": 2011,
+  "grade": "K",
+  "doe": 71.0,
+  "charter": 6.0,
+  "private": 23.0
+ },
+ {
+  "year": 2011,
+  "grade": "1",
+  "doe": 74.6,
+  "charter": 6.4,
+  "private": 19.0
+ },
+ {
+  "year": 2011,
+  "grade": "2",
+  "doe": 75.3,
+  "charter": 5.9,
+  "private": 18.8
+ },
+ {
+  "year": 2011,
+  "grade": "3",
+  "doe": 76.2,
+  "charter": 4.7,
+  "private": 19.1
+ },
+ {
+  "year": 2011,
+  "grade": "4",
+  "doe": 77.2,
+  "charter": 3.6,
+  "private": 19.2
+ },
+ {
+  "year": 2011,
+  "grade": "5",
+  "doe": 76.3,
+  "charter": 4.8,
+  "private": 18.9
+ },
+ {
+  "year": 2011,
+  "grade": "6",
+  "doe": 75.7,
+  "charter": 4.5,
+  "private": 19.8
+ },
+ {
+  "year": 2011,
+  "grade": "7",
+  "doe": 76.1,
+  "charter": 3.8,
+  "private": 20.1
+ },
+ {
+  "year": 2011,
+  "grade": "8",
+  "doe": 77.5,
+  "charter": 2.6,
+  "private": 20.0
+ },
+ {
+  "year": 2011,
+  "grade": "9",
+  "doe": 81.2,
+  "charter": 2.3,
+  "private": 16.5
+ },
+ {
+  "year": 2011,
+  "grade": "10",
+  "doe": 82.1,
+  "charter": 1.6,
+  "private": 16.3
+ },
+ {
+  "year": 2011,
+  "grade": "11",
+  "doe": 78.4,
+  "charter": 1.7,
+  "private": 19.9
+ },
+ {
+  "year": 2011,
+  "grade": "12",
+  "doe": 78.1,
+  "charter": 1.0,
+  "private": 20.9
+ },
+ {
+  "year": 2015,
+  "grade": "K",
+  "doe": 68.9,
+  "charter": 9.9,
+  "private": 21.2
+ },
+ {
+  "year": 2015,
+  "grade": "1",
+  "doe": 71.9,
+  "charter": 10.2,
+  "private": 17.9
+ },
+ {
+  "year": 2015,
+  "grade": "2",
+  "doe": 72.4,
+  "charter": 10.0,
+  "private": 17.5
+ },
+ {
+  "year": 2015,
+  "grade": "3",
+  "doe": 74.0,
+  "charter": 8.5,
+  "private": 17.6
+ },
+ {
+  "year": 2015,
+  "grade": "4",
+  "doe": 74.6,
+  "charter": 7.3,
+  "private": 18.1
+ },
+ {
+  "year": 2015,
+  "grade": "5",
+  "doe": 74.0,
+  "charter": 8.1,
+  "private": 18.0
+ },
+ {
+  "year": 2015,
+  "grade": "6",
+  "doe": 71.5,
+  "charter": 9.5,
+  "private": 18.9
+ },
+ {
+  "year": 2015,
+  "grade": "7",
+  "doe": 72.7,
+  "charter": 8.0,
+  "private": 19.3
+ },
+ {
+  "year": 2015,
+  "grade": "8",
+  "doe": 74.6,
+  "charter": 6.6,
+  "private": 18.8
+ },
+ {
+  "year": 2015,
+  "grade": "9",
+  "doe": 78.6,
+  "charter": 5.4,
+  "private": 16.1
+ },
+ {
+  "year": 2015,
+  "grade": "10",
+  "doe": 79.8,
+  "charter": 4.1,
+  "private": 16.2
+ },
+ {
+  "year": 2015,
+  "grade": "11",
+  "doe": 77.3,
+  "charter": 3.8,
+  "private": 18.9
+ },
+ {
+  "year": 2015,
+  "grade": "12",
+  "doe": 78.6,
+  "charter": 2.9,
+  "private": 18.5
+ },
+ {
+  "year": 2019,
+  "grade": "K",
+  "doe": 66.5,
+  "charter": 13.4,
+  "private": 20.1
+ },
+ {
+  "year": 2019,
+  "grade": "1",
+  "doe": 68.4,
+  "charter": 13.6,
+  "private": 18.0
+ },
+ {
+  "year": 2019,
+  "grade": "2",
+  "doe": 69.8,
+  "charter": 12.6,
+  "private": 17.5
+ },
+ {
+  "year": 2019,
+  "grade": "3",
+  "doe": 70.2,
+  "charter": 12.2,
+  "private": 17.7
+ },
+ {
+  "year": 2019,
+  "grade": "4",
+  "doe": 71.4,
+  "charter": 11.2,
+  "private": 17.4
+ },
+ {
+  "year": 2019,
+  "grade": "5",
+  "doe": 71.6,
+  "charter": 11.3,
+  "private": 17.1
+ },
+ {
+  "year": 2019,
+  "grade": "6",
+  "doe": 69.7,
+  "charter": 12.4,
+  "private": 17.9
+ },
+ {
+  "year": 2019,
+  "grade": "7",
+  "doe": 71.4,
+  "charter": 10.9,
+  "private": 17.7
+ },
+ {
+  "year": 2019,
+  "grade": "8",
+  "doe": 72.6,
+  "charter": 9.8,
+  "private": 17.6
+ },
+ {
+  "year": 2019,
+  "grade": "9",
+  "doe": 76.3,
+  "charter": 7.1,
+  "private": 16.6
+ },
+ {
+  "year": 2019,
+  "grade": "10",
+  "doe": 76.6,
+  "charter": 6.6,
+  "private": 16.8
+ },
+ {
+  "year": 2019,
+  "grade": "11",
+  "doe": 75.2,
+  "charter": 6.1,
+  "private": 18.7
+ },
+ {
+  "year": 2019,
+  "grade": "12",
+  "doe": 77.9,
+  "charter": 4.8,
+  "private": 17.3
+ },
+ {
+  "year": 2025,
+  "grade": "K",
+  "doe": 63.7,
+  "charter": 14.6,
+  "private": 21.7
+ },
+ {
+  "year": 2025,
+  "grade": "1",
+  "doe": 66.1,
+  "charter": 14.9,
+  "private": 19.0
+ },
+ {
+  "year": 2025,
+  "grade": "2",
+  "doe": 66.5,
+  "charter": 15.5,
+  "private": 17.9
+ },
+ {
+  "year": 2025,
+  "grade": "3",
+  "doe": 67.0,
+  "charter": 15.2,
+  "private": 17.8
+ },
+ {
+  "year": 2025,
+  "grade": "4",
+  "doe": 67.2,
+  "charter": 15.0,
+  "private": 17.7
+ },
+ {
+  "year": 2025,
+  "grade": "5",
+  "doe": 67.4,
+  "charter": 14.9,
+  "private": 17.7
+ },
+ {
+  "year": 2025,
+  "grade": "6",
+  "doe": 65.5,
+  "charter": 16.0,
+  "private": 18.5
+ },
+ {
+  "year": 2025,
+  "grade": "7",
+  "doe": 65.7,
+  "charter": 15.6,
+  "private": 18.7
+ },
+ {
+  "year": 2025,
+  "grade": "8",
+  "doe": 67.2,
+  "charter": 14.7,
+  "private": 18.1
+ },
+ {
+  "year": 2025,
+  "grade": "9",
+  "doe": 72.5,
+  "charter": 9.5,
+  "private": 18.0
+ },
+ {
+  "year": 2025,
+  "grade": "10",
+  "doe": 73.5,
+  "charter": 8.8,
+  "private": 17.7
+ },
+ {
+  "year": 2025,
+  "grade": "11",
+  "doe": 72.3,
+  "charter": 8.8,
+  "private": 18.9
+ },
+ {
+  "year": 2025,
+  "grade": "12",
+  "doe": 74.5,
+  "charter": 7.6,
+  "private": 17.9
+ }
+]
