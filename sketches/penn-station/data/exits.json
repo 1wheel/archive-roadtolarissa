@@ -1,0 +1,955 @@
+{
+ "frame": "prep/frame.py: x grid east (toward 7th Ave), y grid north, meters; origin 8th Ave x W 31st St centerlines. 7th Ave x=274, 31st y=0, 32nd y=77, 33rd y=156, 34th y=241.",
+ "levels": {
+  "1": "Farley first floor (post office, Moynihan upper)",
+  "0": "street",
+  "-1": "upper concourses (main, NJT 7th Ave, Moynihan train hall floor)",
+  "-2": "lower concourses (LIRR, Exit, WEC, NJT mezzanine)",
+  "-3": "platforms"
+ },
+ "concourses": [
+  {
+   "id": "main",
+   "name": "Main concourse (upper level, under MSG)",
+   "aka": [
+    "8th Ave Concourse (NJT map label)",
+    "Amtrak concourse (pre-2021)"
+   ],
+   "level": -1,
+   "operator": "Amtrak-owned; mostly NJ Transit since Amtrak moved to Moynihan in 2021",
+   "tracks": "3-17",
+   "detail": "Paired stairs to platforms 7/8, 9/10, 11/12, 13/14, 15/16 at a West (W) and an East (E) position; escalators to 5/6 (W and E) and 3/4 (E); one stair to track 17 at the west end; stair \"Up from tracks 1, 2, 3, 4\" at the south side; elevator to lower level.",
+   "src": [
+    "njt22",
+    "wiki"
+   ],
+   "conf": "high"
+  },
+  {
+   "id": "njt7",
+   "name": "NJ Transit 7th Ave Concourse",
+   "level": -1,
+   "operator": "NJ Transit",
+   "opened": 2002,
+   "tracks": "1-10",
+   "detail": "Upper-level hall at the 7th Ave end with NJT ticketing. Elevators on its west side to platforms 1/2-9/10; the mezzanine (drawn on both levels of the NJT map) has stairs to 1/2-9/10, and its lower part also to 11/12.",
+   "src": [
+    "njt22",
+    "wiki"
+   ],
+   "conf": "high",
+   "opened_note": "First platform escalators and stair (tracks 1-12) opened Nov 19 2001; concourse completed 2002."
+  },
+  {
+   "id": "lirr",
+   "name": "LIRR Concourse (33rd Street Corridor)",
+   "level": -2,
+   "operator": "MTA LIRR",
+   "tracks": "13-21",
+   "detail": "Runs under W 33rd St between 7th and 8th Aves. Stairs to 13/14, 15/16, 17, 18/19, 20/21 on both sides of the LIRR ticketing block. Widened from 30 to 57 ft with an 18 ft ceiling (substantially complete Sept 2023).",
+   "src": [
+    "njt22",
+    "som_eeg",
+    "metro_eeg"
+   ],
+   "conf": "high"
+  },
+  {
+   "id": "exit",
+   "name": "Exit Concourse",
+   "level": -2,
+   "operator": "Amtrak",
+   "tracks": "1-21",
+   "detail": "North-south corridor on the lower level, under the west half of the 8th Ave Concourse. Stairs to every platform from 1/2 to 20/21; elevators to 1/2 through 11/12 (NJT 2022 map). Links the LIRR concourse to the Hilton Passageway.",
+   "src": [
+    "njt22",
+    "wiki"
+   ],
+   "conf": "high"
+  },
+  {
+   "id": "central",
+   "name": "Central Corridor",
+   "level": -2,
+   "operator": "Amtrak/LIRR",
+   "tracks": "13-21",
+   "detail": "Short lower-level corridor with elevators to 13/14, 15/16, 17, 18/19, 20/21.",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium"
+  },
+  {
+   "id": "hilton",
+   "name": "Hilton Passageway",
+   "level": -2,
+   "operator": "Amtrak",
+   "tracks": "none directly",
+   "detail": "East-west lower-level corridor at the south side of the LIRR area, ending at the 1/2/3 subway at 7th Ave. Named for the hotel across 7th Ave (Hotel Pennsylvania, once a Statler Hilton; demolished 2022-23).",
+   "src": [
+    "njt22",
+    "wiki"
+   ],
+   "conf": "medium"
+  },
+  {
+   "id": "mezz",
+   "name": "NJT Mezzanine (lower, 7th Ave end)",
+   "level": -2,
+   "operator": "NJ Transit",
+   "tracks": "1-12",
+   "detail": "Lower-level mezzanine south of the Hilton Passageway with stairs to 1/2 through 11/12 and an \"Up to Upper Level\" ramp/stair to the NJT 7th Ave Concourse.",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium"
+  },
+  {
+   "id": "wec",
+   "name": "West End Concourse (WEC)",
+   "level": -2,
+   "operator": "Amtrak/LIRR",
+   "opened": 1986,
+   "rebuilt": 2017,
+   "tracks": "5-21",
+   "detail": "Under 8th Ave. Opened 1986; widened and lengthened in 2017 to cover tracks 5-21. Escalator/stair per platform on the east side, elevator per platform on the west side. Only route from Moynihan to tracks 17-21. Does NOT reach tracks 1-4.",
+   "src": [
+    "wiki",
+    "njt22",
+    "mth21",
+    "mth23"
+   ],
+   "conf": "high",
+   "opened_note": "1986 per the Penn Station article; the Moynihan Train Hall article says 1994. Unresolved. Expansion opened June 2017."
+  },
+  {
+   "id": "moynihan",
+   "name": "Moynihan Train Hall concourse (C)",
+   "level": -1,
+   "operator": "Amtrak + LIRR",
+   "opened": "2021-01-01",
+   "tracks": "5-16",
+   "detail": "Escalators and elevators down to platforms 5/6 through 15/16. Tracks 17-21 only via the WEC. Closed 1-5 AM; use Penn Station then.",
+   "src": [
+    "mth21",
+    "mth23",
+    "mthvisit"
+   ],
+   "conf": "high"
+  }
+ ],
+ "entrances": [
+  {
+   "id": "7av32",
+   "name": "7th Ave & 32nd St main entrance",
+   "corner": "West side of 7th Ave, opposite W 32nd St (MSG/2 Penn Plaza plaza)",
+   "lands": "main",
+   "level_to": -1,
+   "types": [
+    "stair",
+    "escalator",
+    "elevator"
+   ],
+   "note": "Busiest entrance. Rebuilt by Amtrak + Vornado, reopened Nov 19 2023: three escalators (replacing two), wider stairs, new ADA elevator, glass canopy by Foster + Partners. Leads down to the east end of the main concourse, which links to the NJT 7th Ave Concourse.",
+   "osm": [
+    "w1226361702",
+    "w541448645",
+    "w1226361709",
+    "n11372431794"
+   ],
+   "src": [
+    "amtrak32",
+    "osm",
+    "njt22",
+    "wiki123"
+   ],
+   "conf": "high",
+   "xy": [
+    248.7,
+    81.3
+   ],
+   "missing_osm": []
+  },
+  {
+   "id": "7av31",
+   "name": "NJ Transit 31st St entrance",
+   "corner": "NW corner, 7th Ave & W 31st St",
+   "lands": "njt7",
+   "level_to": -1,
+   "types": [
+    "stair",
+    "escalator",
+    "elevator"
+   ],
+   "note": "Opened Aug 31 2009. Direct to the NJ Transit 7th Ave Concourse. Best street entrance for NJT tracks 1-10. Its staircase was closed for refurbishment from Jan 13 2026 (NJT advisory, since expired); escalators and elevator stayed open.",
+   "osm": [
+    "w541448644"
+   ],
+   "src": [
+    "njt31",
+    "njt22",
+    "osm"
+   ],
+   "conf": "high",
+   "xy": [
+    240.9,
+    14.6
+   ],
+   "missing_osm": []
+  },
+  {
+   "id": "eeg33",
+   "name": "East End Gateway (LIRR)",
+   "corner": "W 33rd St just west of 7th Ave, south side of the 33rd St plaza",
+   "lands": "lirr",
+   "level_to": -2,
+   "types": [
+    "stair",
+    "escalator"
+   ],
+   "note": "Opened Dec 31 2020. Three escalators and one stair straight down to the LIRR Concourse. SOM: pavilion set back 130 ft from the curb. OSM puts the escalator about 30 m (100 ft) from the 7th Ave curb; the 10 m gap is unresolved.",
+   "osm": [
+    "w1020674649",
+    "n9413881737"
+   ],
+   "src": [
+    "som_eeg",
+    "railpace_eeg",
+    "metro_eeg",
+    "osm"
+   ],
+   "conf": "high",
+   "xy": [
+    224.1,
+    148.6
+   ],
+   "missing_osm": []
+  },
+  {
+   "id": "lirr34",
+   "name": "LIRR 34th St entrance",
+   "corner": "S side of W 34th St just west of 7th Ave",
+   "lands": "lirr",
+   "level_to": -2,
+   "types": [
+    "stair",
+    "escalator",
+    "elevator"
+   ],
+   "note": "Added 1994 with the LIRR central corridor. NJT map labels it \"To W 34th St\" with elevator, stair and escalator. The 1/2/3 elevator at 34th & 7th sits inside this entrance.",
+   "osm": [
+    "w541448646",
+    "n3262342857"
+   ],
+   "src": [
+    "wiki",
+    "njt22",
+    "wiki123",
+    "osm"
+   ],
+   "conf": "high",
+   "xy": [
+    234.7,
+    221.0
+   ],
+   "missing_osm": []
+  },
+  {
+   "id": "opp33",
+   "name": "One Penn Plaza / W 33rd St stairs",
+   "corner": "N side of W 33rd St mid-block, inside One Penn Plaza",
+   "lands": "lirr",
+   "level_to": -2,
+   "types": [
+    "stair",
+    "escalator"
+   ],
+   "note": "Stairs and escalators from the LIRR Concourse up into the One Penn Plaza lobby and out to 33rd St. Building hours may apply (unverified).",
+   "osm": [
+    "w541448647",
+    "w541448648"
+   ],
+   "src": [
+    "njt22",
+    "osm"
+   ],
+   "conf": "medium",
+   "xy": [
+    150.0,
+    192.5
+   ],
+   "missing_osm": []
+  },
+  {
+   "id": "lirr33elev",
+   "name": "33rd St elevator (LIRR)",
+   "corner": "W 33rd St between 7th and 8th Aves (exact spot unverified)",
+   "lands": "lirr",
+   "level_to": -2,
+   "types": [
+    "elevator"
+   ],
+   "note": "New street-to-concourse ADA elevator added in the LIRR Concourse project. Exact position not confirmed.",
+   "osm": [],
+   "src": [
+    "som_eeg",
+    "metro_eeg"
+   ],
+   "conf": "low",
+   "xy": null,
+   "missing_osm": []
+  },
+  {
+   "id": "8av33msg",
+   "name": "8th Ave & 33rd St (MSG corner)",
+   "corner": "SE corner, 8th Ave & W 33rd St",
+   "lands": "main",
+   "level_to": -1,
+   "types": [
+    "stair",
+    "escalator"
+   ],
+   "note": "Diagonal corridor into the west end of the main concourse. NJT map: \"To 8th Ave & 33rd St, Moynihan Train Hall\". Also near the stair \"Down to Subway A C E\".",
+   "osm": [
+    "w541448650",
+    "n9414461053"
+   ],
+   "src": [
+    "njt22",
+    "osm"
+   ],
+   "conf": "high",
+   "xy": [
+    38.5,
+    120.8
+   ],
+   "missing_osm": []
+  },
+  {
+   "id": "8av31msg",
+   "name": "8th Ave & 31st St (MSG corner)",
+   "corner": "NE corner, 8th Ave & W 31st St",
+   "lands": "main",
+   "level_to": -1,
+   "types": [
+    "stair",
+    "escalator"
+   ],
+   "note": "Diagonal corridor into the southwest of the main concourse, near the 5/6 escalators. NJT map: \"To 8th Ave & 31st St, Moynihan Train Hall\".",
+   "osm": [
+    "w1020674696",
+    "n9414461049",
+    "n9414461051"
+   ],
+   "src": [
+    "njt22",
+    "osm"
+   ],
+   "conf": "high",
+   "xy": [
+    44.2,
+    30.4
+   ],
+   "missing_osm": []
+  },
+  {
+   "id": "31mid",
+   "name": "31st St mid-block (former taxiway / Exit Concourse)",
+   "corner": "N side of W 31st St between 7th and 8th Aves (unverified)",
+   "lands": "exit",
+   "level_to": -2,
+   "types": [
+    "stair",
+    "escalator"
+   ],
+   "note": "Wikipedia lists \"exit to 31st Street\" for the Exit Concourse and the NJT concourse. The old taxiway under MSG has been closed with barriers since 9/11. Whether a public mid-block 31st St door is open in 2026 is unverified. Taxi stand icon on 31st St on the 2022 NJT map.",
+   "osm": [
+    "n9414461048"
+   ],
+   "src": [
+    "wiki",
+    "njt22"
+   ],
+   "conf": "low",
+   "xy": [
+    90.3,
+    13.1
+   ],
+   "missing_osm": []
+  },
+  {
+   "id": "mth8av33",
+   "name": "Moynihan 8th Ave entrance at 33rd St",
+   "corner": "W side of 8th Ave at W 33rd St (north of the Farley steps)",
+   "lands": "moynihan",
+   "level_to": -1,
+   "types": [
+    "stair",
+    "escalator",
+    "elevator"
+   ],
+   "note": "One of two SOM-designed entrances flanking the Farley Building grand stair. Leads into the train hall and down to the West End Concourse. Opened Jan 1 2021. Moynihan side closed 1-5 AM.",
+   "osm": [
+    "n5235725926",
+    "w541448658"
+   ],
+   "src": [
+    "mthvisit",
+    "mth21",
+    "mth23",
+    "osm"
+   ],
+   "conf": "high",
+   "xy": [
+    -31.8,
+    127.9
+   ],
+   "missing_osm": []
+  },
+  {
+   "id": "mth8av31",
+   "name": "Moynihan 8th Ave entrance at 31st St",
+   "corner": "W side of 8th Ave at W 31st St (south of the Farley steps)",
+   "lands": "moynihan",
+   "level_to": -1,
+   "types": [
+    "stair",
+    "escalator",
+    "elevator"
+   ],
+   "note": "Mirror of the 33rd St one. Leads into the train hall and down to the WEC; elevator to WEC tracks 5/6 nearby. NJT 2017 notice: \"West End Concourse entrance at 31st Street and Eighth Avenue\".",
+   "osm": [
+    "n5235725928",
+    "w541448659"
+   ],
+   "src": [
+    "mthvisit",
+    "mth21",
+    "mth23",
+    "osm"
+   ],
+   "conf": "high",
+   "xy": [
+    -31.9,
+    27.3
+   ],
+   "missing_osm": []
+  },
+  {
+   "id": "mth31",
+   "name": "Moynihan 31st St mid-block entrance (351 W 31st St)",
+   "corner": "N side of W 31st St between 8th and 9th Aves",
+   "lands": "moynihan",
+   "level_to": -1,
+   "types": [
+    "stair",
+    "escalator",
+    "elevator"
+   ],
+   "note": "Recommended for Amtrak and taxis. Taxi stand on 31st St. Elmgreen & Dragset \"The Hive\" ceiling installation.",
+   "osm": [
+    "n9419131155"
+   ],
+   "src": [
+    "mthvisit",
+    "mth23",
+    "osm"
+   ],
+   "conf": "high",
+   "xy": [
+    -142.2,
+    20.7
+   ],
+   "missing_osm": []
+  },
+  {
+   "id": "mth33",
+   "name": "Moynihan 33rd St mid-block entrance (350 W 33rd St)",
+   "corner": "S side of W 33rd St between 8th and 9th Aves",
+   "lands": "moynihan",
+   "level_to": -1,
+   "types": [
+    "stair",
+    "escalator",
+    "elevator"
+   ],
+   "note": "Recommended for LIRR and rideshare. Drop-off/pick-up and ride services on 33rd St. Kehinde Wiley \"Go\" ceiling.",
+   "osm": [
+    "n11513000591",
+    "n9419131211"
+   ],
+   "src": [
+    "mthvisit",
+    "mth23",
+    "osm"
+   ],
+   "conf": "high",
+   "xy": [
+    -132.9,
+    133.5
+   ],
+   "missing_osm": []
+  },
+  {
+   "id": "farleypo",
+   "name": "James A. Farley Post Office (not a train entrance)",
+   "corner": "8th Ave grand stair between 31st and 33rd Sts",
+   "lands": null,
+   "level_to": 1,
+   "types": [
+    "stair"
+   ],
+   "note": "The Farley grand stair rises to the USPS lobby on the first floor, not to the trains. Train-hall doors are at grade at the two ends of the stair. Step count disputed (OSM step_count 25; Wikipedia, citing the landmark report, says 31), so do not label a number. USPS still lists the Farley office at 421 8th Ave; 2026 window hours unverified.",
+   "osm": [
+    "w1021258215",
+    "w1021258207",
+    "w1021258211"
+   ],
+   "src": [
+    "osm",
+    "mthvisit"
+   ],
+   "conf": "high",
+   "xy": [
+    -24.0,
+    77.6
+   ],
+   "missing_osm": []
+  }
+ ],
+ "subway": [
+  {
+   "id": "s123",
+   "lines": [
+    "1",
+    "2",
+    "3"
+   ],
+   "station": "34 St-Penn Station (IRT, under 7th Ave)",
+   "street_exits": "34th & 7th: four corner entrances (north end of platforms). 33rd & 7th: three street entrances, elevator at NW corner. ADA elevator inside LIRR 34th St entrance.",
+   "into_penn": [
+    "LIRR Concourse via underground entrance at 33rd St (central part of platforms) \u2014 the \"Subway Entrance 1 2 3\" at the east end of the LIRR concourse on the NJT map",
+    "Hilton Passageway / NJT concourse via the south ends of the platforms near 32nd St"
+   ],
+   "osm": [
+    "n3584398620",
+    "n3262342858",
+    "n3451116503",
+    "n3507260986",
+    "n11513000329"
+   ],
+   "src": [
+    "wiki123",
+    "njt22",
+    "osm"
+   ],
+   "conf": "high",
+   "xy": [
+    267.7,
+    212.9
+   ],
+   "missing_osm": [],
+   "stairs": [
+    {
+     "osm": "n3584398620",
+     "xy": [
+      246.0,
+      164.9
+     ],
+     "wheelchair": "no",
+     "elevator": false
+    },
+    {
+     "osm": "n3262342858",
+     "xy": [
+      295.8,
+      163.7
+     ],
+     "wheelchair": "no",
+     "elevator": false
+    },
+    {
+     "osm": "n3451116503",
+     "xy": [
+      250.3,
+      254.6
+     ],
+     "wheelchair": "no",
+     "elevator": false
+    },
+    {
+     "osm": "n3507260986",
+     "xy": [
+      293.3,
+      254.7
+     ],
+     "wheelchair": "no",
+     "elevator": false
+    },
+    {
+     "osm": "n11513000329",
+     "xy": [
+      253.0,
+      226.7
+     ],
+     "wheelchair": "no",
+     "elevator": false
+    }
+   ]
+  },
+  {
+   "id": "sace",
+   "lines": [
+    "A",
+    "C",
+    "E"
+   ],
+   "station": "34 St-Penn Station (IND, under 8th Ave)",
+   "street_exits": "33rd St (only full-time booths): NE stair, NW stair, double-wide granite stair at SW corner. 34th St: one stair per corner, elevator to the northbound side at SE corner of 34th. 35th St: part-time, stairs at all four corners. No exits at 31st St.",
+   "into_penn": [
+    "Northbound (uptown) fare control at 33rd St: passage to the Penn basement under MSG; main concourse stair labeled \"Down to Subway A C E\" near 8th Ave & 33rd St",
+    "West End Concourse north end: \"Downtown Subway Entrance A C E\" and \"Uptown Subway Entrance C E\" (NJT 2022 map)",
+    "34th St underpass (inside fare control) leads to the LIRR west side concourse (outside fare control)",
+    "Passage to Moynihan Train Hall (opened 2021)"
+   ],
+   "osm": [
+    "n7581456042",
+    "n7581456043",
+    "n7581456041",
+    "n7581456040",
+    "n7581456044",
+    "n1272674972"
+   ],
+   "src": [
+    "wikiace",
+    "njt22",
+    "mth21",
+    "osm"
+   ],
+   "conf": "high",
+   "xy": [
+    6.6,
+    177.5
+   ],
+   "missing_osm": [],
+   "stairs": [
+    {
+     "osm": "n7581456042",
+     "xy": [
+      -31.5,
+      163.9
+     ],
+     "wheelchair": "no",
+     "elevator": false
+    },
+    {
+     "osm": "n7581456043",
+     "xy": [
+      -25.6,
+      144.0
+     ],
+     "wheelchair": "no",
+     "elevator": false
+    },
+    {
+     "osm": "n7581456041",
+     "xy": [
+      15.8,
+      137.9
+     ],
+     "wheelchair": "no",
+     "elevator": false
+    },
+    {
+     "osm": "n7581456040",
+     "xy": [
+      33.9,
+      163.8
+     ],
+     "wheelchair": "no",
+     "elevator": false
+    },
+    {
+     "osm": "n7581456044",
+     "xy": [
+      20.9,
+      227.8
+     ],
+     "wheelchair": "yes",
+     "elevator": true
+    },
+    {
+     "osm": "n1272674972",
+     "xy": [
+      26.3,
+      227.9
+     ],
+     "wheelchair": "yes",
+     "elevator": false
+    }
+   ]
+  },
+  {
+   "id": "sherald",
+   "lines": [
+    "B",
+    "D",
+    "F",
+    "M",
+    "N",
+    "Q",
+    "R",
+    "W",
+    "PATH"
+   ],
+   "station": "34 St-Herald Sq and PATH 33rd St (6th Ave & Broadway)",
+   "street_exits": "Context only. Reached on foot along 33rd/34th St.",
+   "into_penn": [
+    "No indoor link. The Gimbels Passageway (under 33rd St, Penn to Herald Sq) has been sealed since 1986; no reopening as of Nov 2026. A June 2026 Penn Transformation Partners concept would build a new, wider passage in the foundation of Vornado's planned PENN 15 tower; it is only a proposal."
+   ],
+   "osm": [],
+   "src": [
+    "wiki",
+    "gimbels_wsspirit"
+   ],
+   "conf": "high",
+   "xy": null,
+   "missing_osm": [],
+   "stairs": []
+  }
+ ],
+ "signs": [
+  {
+   "id": "trk_main",
+   "where": "Main concourse stair heads",
+   "glyph": "Navy panel, white numerals, platform pair plus gate side, e.g. \"11 12\" / \"East\"",
+   "colors": {
+    "bg": "#1d3a6e",
+    "fg": "#ffffff"
+   },
+   "note": "Overhead bands read \"East Gates\" and \"West Gates\". Hex is approximate from a 2008 photo; current panels unverified.",
+   "src": [
+    "commons_board",
+    "njt22"
+   ],
+   "conf": "medium"
+  },
+  {
+   "id": "board_main",
+   "where": "Main concourse departure boards",
+   "glyph": "Black board, amber/white rows; columns Time, Train, To, Status, Track. Track blank until posted.",
+   "colors": {
+    "bg": "#000000",
+    "fg": "#f2b233"
+   },
+   "note": "Columns from a 2008 photo of the then-Solari-style board (\"DEPARTURES\", \"Time / Number Train / To / Status / Track\"). Statuses seen: ON TIME, BOARDING, STAND BY. Current LCD layout unverified.",
+   "src": [
+    "commons_board"
+   ],
+   "conf": "low"
+  },
+  {
+   "id": "njt_lines",
+   "where": "NJT departure screens and line chips",
+   "glyph": "Line names in line colors",
+   "colors": {
+    "Northeast Corridor": "#f54f5e",
+    "North Jersey Coast": "#339cdb",
+    "Morris & Essex": "#28943b",
+    "Montclair-Boonton": "#c26366",
+    "Raritan Valley": "#ff9315",
+    "NJT navy": "#1a2b57"
+   },
+   "note": "Hex values are njtransit.com route-icon fills (NEC, NJCL, MOBO) and banner-tab fills (M&E, RVL), Nov 2026. The site uses two NEC reds (#f54f5e icon, #d63b48 banner tab). In-station screen colors unverified. Track posting lead time has no official figure; unofficial reports range from about 5 to 10 minutes before departure.",
+   "src": [
+    "njtdv"
+   ],
+   "conf": "medium",
+   "colors_alt": {
+    "Northeast Corridor (site banner tab)": "#d63b48"
+   }
+  },
+  {
+   "id": "trk_lirr",
+   "where": "LIRR Concourse",
+   "glyph": "Bright yellow track-number signs; green EXIT signs; video screens along a row of pillars",
+   "colors": {
+    "track": "#ffcc00",
+    "exit": "#00843d"
+   },
+   "note": "Colors stated by SOM; hex values approximate.",
+   "src": [
+    "som_eeg"
+   ],
+   "conf": "high"
+  },
+  {
+   "id": "board_lirr",
+   "where": "LIRR boards",
+   "glyph": "Rows of Time / Trk / Destination, destination cell filled with branch color",
+   "colors": {
+    "Babylon": "#00985f",
+    "Port Washington": "#ee0034",
+    "Huntington": "#0039a6",
+    "Long Beach": "#ff6319",
+    "Ronkonkoma": "#a626aa",
+    "Montauk": "#00b2a9"
+   },
+   "note": "Layout from a 2013 photo of the 7th Ave exterior screen; hex values are MTA LIRR branch colors (approximate).",
+   "src": [
+    "commons_lirr"
+   ],
+   "conf": "medium"
+  },
+  {
+   "id": "wec",
+   "where": "West End Concourse",
+   "glyph": "DIN type, brightly lit white, blue and yellow; 3-ft track numbers",
+   "colors": {
+    "blue": "#0a4ea2",
+    "yellow": "#ffd200",
+    "fg": "#ffffff"
+   },
+   "note": "Pentagram design, 2017. Hex approximate.",
+   "src": [
+    "segd_wec"
+   ],
+   "conf": "high"
+  },
+  {
+   "id": "moynihan",
+   "where": "Moynihan Train Hall",
+   "glyph": "DIN type, internally lit; track pairs written \"15 | 16\"; Amtrak/LIRR wayfinding in gold on dark navy (station map)",
+   "colors": {
+    "gold": "#d9a14a",
+    "navy": "#1c2a44"
+   },
+   "note": "Colors from the official 2021/2023 maps, not verified against the physical signs.",
+   "src": [
+    "mth21",
+    "mth23",
+    "segd_wec"
+   ],
+   "conf": "medium"
+  },
+  {
+   "id": "exit_red",
+   "where": "NJT / Amtrak areas",
+   "glyph": "White \"EXIT\" on red tag; wheelchair tag marks accessible exits",
+   "colors": {
+    "bg": "#d9262e",
+    "fg": "#ffffff"
+   },
+   "note": "As drawn on the 2022 NJT directory; physical exit signs in the LIRR areas are green.",
+   "src": [
+    "njt22",
+    "som_eeg"
+   ],
+   "conf": "medium"
+  },
+  {
+   "id": "subway",
+   "where": "Subway entrances",
+   "glyph": "MTA black band with white Helvetica, round route bullets",
+   "colors": {
+    "123": "#ee352e",
+    "ACE": "#0039a6",
+    "BDFM": "#ff6319",
+    "NQRW": "#fccc0a",
+    "band": "#000000"
+   },
+   "note": "Standard MTA route colors.",
+   "src": [
+    "mta_colors"
+   ],
+   "conf": "high"
+  }
+ ],
+ "decisions": [
+  {
+   "id": "d1",
+   "at": "Getting off the 1/2/3 at 34th St",
+   "choice": "Use the south end of the platform for the passage into the Hilton Passageway and NJT mezzanine (closest to NJT tracks 1-12), or the 33rd St mid-platform passage into the LIRR Concourse, or go up to 7th Ave and enter at 32nd St or 31st St.",
+   "src": [
+    "wiki123",
+    "njt22"
+   ],
+   "conf": "high"
+  },
+  {
+   "id": "d2",
+   "at": "Getting off the A/C/E at 34th St",
+   "choice": "The West End Concourse only reaches tracks 5-21. For NJT tracks 1-4, take the 33rd St passage into the main concourse (\"Down to Subway A C E\" stair) and walk east.",
+   "src": [
+    "wikiace",
+    "njt22",
+    "wiki"
+   ],
+   "conf": "high"
+  },
+  {
+   "id": "d3",
+   "at": "Main concourse: which stair",
+   "choice": "Each platform 7/8-15/16 has a West (W) and East (E) stair. NJT trains to New Jersey leave westward, so the front of the train is toward 8th Ave and the West stair.",
+   "src": [
+    "njt22",
+    "wiki"
+   ],
+   "conf": "medium"
+  },
+  {
+   "id": "d4",
+   "at": "Track posted but board out of sight",
+   "choice": "Tracks 1-4 are stubs that end at the 7th Ave end; reach them from the NJT 7th Ave Concourse/mezzanine, the Exit Concourse, or the 3/4 escalator in the main concourse. Not from Moynihan or the WEC.",
+   "src": [
+    "wiki",
+    "njt22",
+    "mth23"
+   ],
+   "conf": "high"
+  },
+  {
+   "id": "d5",
+   "at": "Came up the wrong exit",
+   "choice": "The Foster glass canopy and the Two Penn Plaza tower mark the 7th Ave side (east). MSG's round drum sits toward 8th Ave, and the Farley colonnade with its grand stair faces it across 8th Ave (west). One Penn Plaza tower is on the north side of 33rd St. The East End Gateway glass box sits on 33rd St near 7th Ave.",
+   "src": [
+    "osm",
+    "amtrak32",
+    "som_eeg"
+   ],
+   "conf": "high"
+  },
+  {
+   "id": "d6",
+   "at": "Late night",
+   "choice": "Moynihan closes 1-5 AM; use the 7th Ave or 8th Ave MSG-corner entrances then.",
+   "src": [
+    "mth21",
+    "mth23"
+   ],
+   "conf": "high"
+  }
+ ],
+ "sources": {
+  "njt22": "https://content.njtransit.com/sites/default/files/pdfs/maps/directories/NY%20Penn%20Station%20Directory_091922.pdf",
+  "mth21": "https://moynihantrainhall.nyc/wp-content/uploads/2021/02/station-map.pdf",
+  "mth23": "https://moynihantrainhall.nyc/wp-content/uploads/2023/12/2023-12-12-MTH-Small-Map_Generic_compress.pdf",
+  "mthvisit": "https://moynihantrainhall.nyc/visit/getting-here/",
+  "wiki": "https://en.wikipedia.org/wiki/Pennsylvania_Station_(New_York_City)",
+  "wiki123": "https://en.wikipedia.org/wiki/34th_Street%E2%80%93Penn_Station_(IRT_Broadway%E2%80%93Seventh_Avenue_Line)",
+  "wikiace": "https://en.wikipedia.org/wiki/34th_Street%E2%80%93Penn_Station_(IND_Eighth_Avenue_Line)",
+  "amtrak32": "https://media.amtrak.com/2023/11/amtrak-and-vornado-realty-trust-transform-7th-avenue-and-32nd-street-new-york-penn-station-ada-entrance/",
+  "njt31": "https://www.njtransit.com/press-releases/new-street-entrance-nj-transit-concourse-opens-ny-penn-station",
+  "som_eeg": "https://www.som.com/projects/long-island-rail-road-penn-station-east-end-gateway/",
+  "metro_eeg": "https://www.metro-magazine.com/10205764/penn-stations-long-island-rail-road-train-hall-renovations-complete",
+  "railpace_eeg": "https://railpace.com/mta-announces-the-grand-opening-of-the-east-end-gateway-at-penn-station-an-iconic-new-entrance-to-the-lirr-concourse-at-seventh-avenue-and-33rd-street/",
+  "segd_wec": "https://segd.org/resources/big-bold-and-din-penn-station-west-end-concourse",
+  "njtdv": "https://www.njtransit.com/dv-to/New%20York%20Penn%20Station",
+  "osm": "https://www.openstreetmap.org/ (raw/entrances.json, Overpass via prep/fetch.sh)",
+  "gimbels_wsspirit": "https://www.westsidespirit.com/news/new-gimbels-passage-under-lux-tower-to-help-fund-penn-station-rebuild-GN5942484",
+  "commons_board": "https://commons.wikimedia.org/wiki/File:Penn_Station_departure_board.jpg",
+  "commons_lirr": "https://commons.wikimedia.org/wiki/File:LIRR_Exterior_Sign_at_Penn_Station_(11000480704).jpg",
+  "mta_colors": "https://new.mta.info/developers (MTA route bullet colors; standard published values)"
+ },
+ "generated_by": "prep/exits_build.py"
+}

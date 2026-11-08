@@ -1,0 +1,52 @@
+/* Flat concourse plans and the 1/2/3 walk. Mounted by concourse.js. */
+#walk, #plans{ position: relative; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+#walk svg, #plans svg{ display: block; width: 100%; height: auto; }
+#plans .plan-scroll{ overflow-x: auto; -webkit-overflow-scrolling: touch; }
+#walk text, #plans text{ font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 11px; fill: #222; }
+#walk .halo, #plans .halo{ paint-order: stroke; stroke: #fff; stroke-opacity: .85; stroke-width: 2px; stroke-linejoin: round; }
+#walk .b, #plans .b{ font-weight: 700; }
+.cl-lvl{ font-size: 13px !important; font-weight: 700; letter-spacing: .06em; fill: #111 !important; }
+.cl-lvlsub{ font-size: 11.5px !important; fill: #555 !important; }
+.cl-hall{ font-size: 16px !important; font-weight: 700; fill: #111 !important; }
+.cl-hall-s{ font-size: 12.5px !important; font-weight: 700; fill: #222 !important; }
+.cl-hall-n{ font-size: 13px !important; font-weight: 700; fill: #111 !important; }
+.cl-sub{ font-size: 10.5px !important; fill: #444 !important; }
+.cl-sub-n{ font-size: 11.5px !important; fill: #444 !important; }
+.cl-street{ font-size: 10px !important; fill: #9a9488 !important; letter-spacing: .02em; }
+.cl-trk{ font-size: 10.5px !important; font-weight: 700; fill: #6f6758 !important; }
+.cl-shop{ font-size: 10px !important; font-weight: 700; fill: #1d3557 !important; }
+.cl-shop-s{ font-size: 9px !important; font-weight: 700; fill: #1d3557 !important; }
+.cl-rule{ font-size: 12px !important; fill: #222 !important; }
+.cl-we{ font-size: 10px !important; font-weight: 700; letter-spacing: .08em; fill: #1d3a6e !important; text-transform: uppercase; }
+.cl-void{ font-size: 10px !important; fill: #b5541a !important; font-style: italic; }
+.cl-ramp{ font-size: 10.5px !important; font-weight: 700; fill: #222 !important; }
+.cl-key{ font-size: 11px !important; fill: #333 !important; }
+.cl-arr{ font-size: 11.5px !important; fill: #222 !important; }
+.cl-step{ font-size: 14px !important; fill: #222 !important; }
+.cl-step-b{ font-size: 12px !important; font-weight: 700; fill: #c62a1e !important; }
+.cl-step-n{ font-size: 12px !important; font-weight: 700; fill: #c62a1e !important; }
+#walk .dag, #plans .dag{ font-size: 9px !important; fill: #8a6d3b !important; }
+#plans .plan-note{ font-size: 12.5px; color: #555; max-width: 760px; line-height: 1.45; margin: 10px 0 0; }
+#walk .walk-steps{ list-style: none; counter-reset: s; margin: 14px 0 6px; padding: 0; font-size: 15px; line-height: 1.45; }
+#walk .walk-steps li{ counter-increment: s; position: relative; padding-left: 30px; margin: 0 0 10px; }
+#walk .walk-steps li::before{ content: counter(s); position: absolute; left: 0; top: 1px; width: 20px; height: 20px; background: #ee352e; color: #fff; font-size: 12px; font-weight: 700; line-height: 20px; text-align: center; }
+@media (max-width: 699px){ #plans .plan-scroll{ margin: 0 -12px; padding: 0 12px; } }
+.cl-tix{ font-size: 9.5px !important; font-weight: 700; fill: #fff !important; stroke: none !important; }
+.penn .scroll-hint{ display: none; }
+/* phones: the plans are stacked crops (no sideways scroll), so the hint stays hidden */
+#plans svg.narrow{ margin: 0 0 4px; }
+#plans .plan-key{ font-size: 13px; color: #1d3557; line-height: 1.45; margin: 2px 0 16px; }
+#plans .plan-key b{ font-weight: 700; }
+/* phone figures use a viewBox equal to the screen width: keep every label >= 11px */
+svg.narrow .cl-street, svg.narrow .cl-shop, svg.narrow .cl-shop-s, svg.narrow .cl-void, svg.narrow .cl-we,
+svg.narrow .cl-sub, svg.narrow .cl-trk, svg.narrow .cl-key, svg.narrow .cl-tix, svg.narrow .cl-ramp,
+svg.narrow .cl-lvlsub{ font-size: 11px !important; }
+#walk svg.narrow .dag, #plans svg.narrow .dag{ font-size: 11px !important; }
+/* wide screens: no label under 11 px, key labels 12 px */
+@media (min-width: 700px){
+  #walk .cl-sub, #plans .cl-sub, #walk .cl-trk, #plans .cl-trk, #walk .cl-ramp, #plans .cl-ramp{ font-size: 11.5px !important; }
+  #walk .cl-street, #plans .cl-street, #walk .cl-shop, #plans .cl-shop, #walk .cl-shop-s, #plans .cl-shop-s,
+  #walk .cl-we, #plans .cl-we, #walk .cl-void, #plans .cl-void, #walk .cl-tix, #plans .cl-tix, #walk .dag, #plans .dag{ font-size: 11px !important; }
+  #walk .cl-key, #plans .cl-key{ font-size: 12px !important; }
+  #walk text, #plans text{ font-size: 11.5px; }
+}

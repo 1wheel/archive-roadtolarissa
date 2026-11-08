@@ -1,0 +1,17 @@
+body{ margin: 0; background: #fff; color: #222; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+.penn{ max-width: 1340px; margin: 0 auto; padding: 24px 12px 60px; }
+.penn h1{ font: 700 32px/1.15 Georgia, 'Times New Roman', serif; margin: 0 0 8px; max-width: 760px; }
+.penn .dek{ font: 17px/1.45 Georgia, 'Times New Roman', serif; color: #333; margin: 0 0 22px; max-width: 680px; }
+.penn h2{ font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin: 44px 0 12px; color: #111; }
+.penn .rules{ max-width: 680px; margin: 0 0 22px; padding: 0; list-style: none; counter-reset: r; }
+.penn .rules li{ counter-increment: r; position: relative; padding-left: 32px; margin: 0 0 12px; font-size: 15px; line-height: 1.45; }
+.penn .rules li::before{ content: counter(r); position: absolute; left: 0; top: 1px; width: 20px; height: 20px; background: #000; color: #fff; font-size: 12px; font-weight: 700; line-height: 20px; text-align: center; }
+.penn .note{ font-size: 13px; color: #555; max-width: 680px; margin: 0 0 12px; line-height: 1.45; }
+.penn .sources{ max-width: 760px; font-size: 12.5px; line-height: 1.5; color: #444; }
+.penn .sources p{ margin: 0 0 10px; }
+.penn .sources ul{ margin: 0 0 12px; padding-left: 18px; }
+.penn .sources li{ margin: 0 0 4px; }
+.penn a{ color: #1d3557; }
+@media (max-width: 600px){ .penn h1{ font-size: 25px; } .penn .dek{ font-size: 15.5px; } }
+.penn .undercity-link{ font-size: 15px; line-height: 1.45; max-width: 680px; margin: 0 0 12px; }
+.penn .undercity-link a{ font-weight: 700; }

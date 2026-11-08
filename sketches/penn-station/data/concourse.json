@@ -1,0 +1,4553 @@
+{
+ "frame": "prep/frame.md street frame (x m east of the 8th Ave centerline, y m north of the 31st St centerline). OSM/njt22 rows moved north by frame_shift (research/ultra/INDEX.md N1).",
+ "as_of": "Layout per the NJT directory of Sept 2022 and the SWAG CAD plans of Nov 2024; 1/2/3 per NYCT Fig 14-9; tenant status checked Nov 2026.",
+ "generated_by": "prep/concourse_build.py",
+ "sources": {
+  "njt22": "https://content.njtransit.com/sites/default/files/pdfs/maps/directories/NY%20Penn%20Station%20Directory_091922.pdf",
+  "feis14": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-14-Transportation.pdf",
+  "swag24": "https://nylandmarks.org/wp-content/uploads/2024/12/2024-11-19-SWAG-Penn-Reconstruction-Design-Update.pdf",
+  "mth21": "https://moynihantrainhall.nyc/wp-content/uploads/2021/02/station-map.pdf",
+  "research": "research/ultra/*.truth.md, INDEX.md"
+ },
+ "frame_shift": {
+  "x0": -47.0,
+  "s0": 3.3,
+  "x1": 167.0,
+  "s1": 5.0
+ },
+ "spaces": [
+  {
+   "id": "moynihan",
+   "level": "upper",
+   "kind": "hall",
+   "rr": "west",
+   "name": "Moynihan Train Hall",
+   "poly": [
+    [
+     -152,
+     19
+    ],
+    [
+     -38,
+     19
+    ],
+    [
+     -38,
+     134
+    ],
+    [
+     -152,
+     134
+    ]
+   ],
+   "conf": "H",
+   "note": "At street level, not one floor down. OSM way 928018701."
+  },
+  {
+   "id": "main",
+   "level": "upper",
+   "kind": "hall",
+   "rr": "shared",
+   "name": "8th Ave Concourse",
+   "poly": [
+    [
+     42,
+     44.0
+    ],
+    [
+     42,
+     113.0
+    ],
+    [
+     82.0,
+     113.3
+    ],
+    [
+     122,
+     113.6
+    ],
+    [
+     134,
+     105.7
+    ],
+    [
+     146,
+     94.8
+    ],
+    [
+     146,
+     74.8
+    ],
+    [
+     133,
+     74.7
+    ],
+    [
+     133,
+     44.7
+    ],
+    [
+     87.5,
+     44.4
+    ]
+   ],
+   "conf": "H"
+  },
+  {
+   "id": "main_sw",
+   "level": "upper",
+   "kind": "hall",
+   "rr": "shared",
+   "poly": [
+    [
+     46,
+     31.0
+    ],
+    [
+     70,
+     31.2
+    ],
+    [
+     70,
+     44.2
+    ],
+    [
+     46,
+     44.0
+    ]
+   ],
+   "conf": "H"
+  },
+  {
+   "id": "main_se",
+   "level": "upper",
+   "kind": "hall",
+   "rr": "shared",
+   "poly": [
+    [
+     72,
+     18.2
+    ],
+    [
+     85,
+     18.3
+    ],
+    [
+     85,
+     34.3
+    ],
+    [
+     72,
+     34.2
+    ]
+   ],
+   "conf": "H"
+  },
+  {
+   "id": "main_spur",
+   "level": "upper",
+   "kind": "corridor",
+   "rr": "shared",
+   "poly": [
+    [
+     118,
+     9.6
+    ],
+    [
+     125,
+     9.7
+    ],
+    [
+     125,
+     44.7
+    ],
+    [
+     118,
+     44.6
+    ]
+   ],
+   "conf": "H",
+   "note": "\"Up from Tracks 1, 2, 3, 4\"."
+  },
+  {
+   "id": "diag33",
+   "level": "upper",
+   "kind": "corridor",
+   "rr": "shared",
+   "name": "to 8th Ave & 33rd St",
+   "poly": [
+    [
+     42,
+     104
+    ],
+    [
+     49,
+     111
+    ],
+    [
+     33,
+     130
+    ],
+    [
+     27,
+     124
+    ]
+   ],
+   "conf": "H"
+  },
+  {
+   "id": "diag31",
+   "level": "upper",
+   "kind": "corridor",
+   "rr": "shared",
+   "name": "to 8th Ave & 31st St",
+   "poly": [
+    [
+     42,
+     43
+    ],
+    [
+     49,
+     36
+    ],
+    [
+     34,
+     18
+    ],
+    [
+     28,
+     24
+    ]
+   ],
+   "conf": "H"
+  },
+  {
+   "id": "to_lirr_nw",
+   "level": "upper",
+   "kind": "corridor",
+   "rr": "shared",
+   "poly": [
+    [
+     58,
+     113.1
+    ],
+    [
+     64,
+     113.2
+    ],
+    [
+     64,
+     137.2
+    ],
+    [
+     58,
+     137.1
+    ]
+   ],
+   "conf": "H"
+  },
+  {
+   "id": "main_link",
+   "level": "upper",
+   "kind": "corridor",
+   "rr": "shared",
+   "name": "corridor to NJ Transit",
+   "poly": [
+    [
+     144,
+     75
+    ],
+    [
+     255,
+     75
+    ],
+    [
+     255,
+     76
+    ],
+    [
+     259,
+     76
+    ],
+    [
+     259,
+     85
+    ],
+    [
+     144,
+     85
+    ]
+   ],
+   "conf": "M",
+   "note": "Under the 32nd St line, y 75-85 (CAD band 74.4-84.2)."
+  },
+  {
+   "id": "lirr_alcove",
+   "level": "upper",
+   "kind": "corridor",
+   "rr": "lirr",
+   "poly": [
+    [
+     201,
+     85
+    ],
+    [
+     208,
+     85
+    ],
+    [
+     208,
+     96.5
+    ],
+    [
+     215,
+     96.5
+    ],
+    [
+     215,
+     104
+    ],
+    [
+     201,
+     104
+    ]
+   ],
+   "conf": "M",
+   "note": "Passage north to the \"To LIRR\" stair; Hudson News sits on its east side (shops.truth njt_hn, +-5 m)."
+  },
+  {
+   "id": "njt7",
+   "level": "upper",
+   "kind": "hall",
+   "rr": "njt",
+   "name": "NJ Transit 7th Ave Concourse",
+   "poly": [
+    [
+     168.5,
+     5
+    ],
+    [
+     168.5,
+     75
+    ],
+    [
+     228,
+     75
+    ],
+    [
+     228,
+     57
+    ],
+    [
+     225,
+     52.7
+    ],
+    [
+     220,
+     46.7
+    ],
+    [
+     217,
+     39.6
+    ],
+    [
+     216,
+     31.5
+    ],
+    [
+     216,
+     23
+    ],
+    [
+     235,
+     23
+    ],
+    [
+     235,
+     14
+    ],
+    [
+     204,
+     14
+    ],
+    [
+     204,
+     5
+    ]
+   ],
+   "conf": "H",
+   "note": "ACRIS lease + SWAG CAD Level B, +-4 m (njt.truth 1.2)."
+  },
+  {
+   "id": "njt31",
+   "level": "upper",
+   "kind": "corridor",
+   "rr": "njt",
+   "poly": [
+    [
+     235,
+     13
+    ],
+    [
+     251,
+     13
+    ],
+    [
+     251,
+     24
+    ],
+    [
+     235,
+     24
+    ]
+   ],
+   "conf": "M",
+   "note": "Foot of the 7th Ave & 31st St entrance; escalators and stair rise east."
+  },
+  {
+   "id": "mezz_void",
+   "level": "upper",
+   "kind": "void",
+   "rr": "njt",
+   "poly": [
+    [
+     194.5,
+     54.0
+    ],
+    [
+     194.5,
+     54.7
+    ],
+    [
+     194.7,
+     55.3
+    ],
+    [
+     194.9,
+     55.9
+    ],
+    [
+     195.2,
+     56.5
+    ],
+    [
+     195.5,
+     57.1
+    ],
+    [
+     196.0,
+     57.6
+    ],
+    [
+     196.5,
+     58.0
+    ],
+    [
+     197.0,
+     58.4
+    ],
+    [
+     197.6,
+     58.7
+    ],
+    [
+     198.2,
+     58.9
+    ],
+    [
+     198.9,
+     59.0
+    ],
+    [
+     199.6,
+     59.0
+    ],
+    [
+     200.2,
+     59.0
+    ],
+    [
+     200.9,
+     58.9
+    ],
+    [
+     201.5,
+     58.7
+    ],
+    [
+     202.1,
+     58.4
+    ],
+    [
+     202.6,
+     58.0
+    ],
+    [
+     203.1,
+     57.6
+    ],
+    [
+     203.6,
+     57.1
+    ],
+    [
+     203.9,
+     56.5
+    ],
+    [
+     204.2,
+     55.9
+    ],
+    [
+     204.4,
+     55.3
+    ],
+    [
+     204.6,
+     54.7
+    ],
+    [
+     204.6,
+     54.0
+    ],
+    [
+     204.6,
+     31.0
+    ],
+    [
+     204.6,
+     30.3
+    ],
+    [
+     204.4,
+     29.7
+    ],
+    [
+     204.2,
+     29.1
+    ],
+    [
+     203.9,
+     28.5
+    ],
+    [
+     203.6,
+     27.9
+    ],
+    [
+     203.1,
+     27.4
+    ],
+    [
+     202.6,
+     27.0
+    ],
+    [
+     202.1,
+     26.6
+    ],
+    [
+     201.5,
+     26.3
+    ],
+    [
+     200.9,
+     26.1
+    ],
+    [
+     200.2,
+     26.0
+    ],
+    [
+     199.6,
+     25.9
+    ],
+    [
+     198.9,
+     26.0
+    ],
+    [
+     198.2,
+     26.1
+    ],
+    [
+     197.6,
+     26.3
+    ],
+    [
+     197.0,
+     26.6
+    ],
+    [
+     196.5,
+     27.0
+    ],
+    [
+     196.0,
+     27.4
+    ],
+    [
+     195.5,
+     27.9
+    ],
+    [
+     195.2,
+     28.5
+    ],
+    [
+     194.9,
+     29.1
+    ],
+    [
+     194.7,
+     29.7
+    ],
+    [
+     194.5,
+     30.3
+    ],
+    [
+     194.5,
+     31.0
+    ]
+   ],
+   "conf": "U",
+   "note": "Oval opening over the mezzanine, x 194.5-204.6, y 26-59 (SWAG Level B). Reading as an opening is UNVERIFIED."
+  },
+  {
+   "id": "wec",
+   "level": "lower",
+   "kind": "hall",
+   "rr": "west",
+   "name": "West End Concourse",
+   "poly": [
+    [
+     -52,
+     29.3
+    ],
+    [
+     -26,
+     29.5
+    ],
+    [
+     -26,
+     163.5
+    ],
+    [
+     -52,
+     163.3
+    ]
+   ],
+   "conf": "M"
+  },
+  {
+   "id": "lirr",
+   "level": "lower",
+   "kind": "corridor",
+   "rr": "lirr",
+   "name": "LIRR Concourse",
+   "poly": [
+    [
+     -26,
+     149.5
+    ],
+    [
+     27.6,
+     149.9
+    ],
+    [
+     81.2,
+     150.3
+    ],
+    [
+     134.8,
+     150.7
+    ],
+    [
+     188.4,
+     151.0
+    ],
+    [
+     242,
+     151.0
+    ],
+    [
+     242,
+     169.0
+    ],
+    [
+     188.4,
+     169.0
+    ],
+    [
+     134.8,
+     168.7
+    ],
+    [
+     81.2,
+     168.3
+    ],
+    [
+     27.6,
+     167.9
+    ],
+    [
+     -26,
+     167.5
+    ]
+   ],
+   "conf": "M",
+   "note": "Under 33rd St, widened to 57 ft in 2023."
+  },
+  {
+   "id": "opp",
+   "level": "lower",
+   "kind": "corridor",
+   "rr": "lirr",
+   "poly": [
+    [
+     74,
+     168.3
+    ],
+    [
+     99,
+     168.5
+    ],
+    [
+     99,
+     190.5
+    ],
+    [
+     74,
+     190.3
+    ]
+   ],
+   "conf": "M",
+   "note": "To One Penn Plaza and W 33rd St."
+  },
+  {
+   "id": "lirr34",
+   "level": "lower",
+   "kind": "corridor",
+   "rr": "lirr",
+   "poly": [
+    [
+     224,
+     169.0
+    ],
+    [
+     242,
+     169.0
+    ],
+    [
+     242,
+     210.0
+    ],
+    [
+     224,
+     210.0
+    ]
+   ],
+   "conf": "M",
+   "note": "Runs north off the plan to the 34th St entrance (EL34X, about y 222-226): 3 escalators 34S-ESC-34A/B/C and elevator 34S-ELV-P34 (vertical.truth, subway123.truth 1.8)."
+  },
+  {
+   "id": "exit",
+   "level": "lower",
+   "kind": "hall",
+   "rr": "shared",
+   "name": "Exit Concourse",
+   "poly": [
+    [
+     53,
+     4.1
+    ],
+    [
+     79,
+     4.3
+    ],
+    [
+     79,
+     150.3
+    ],
+    [
+     53,
+     150.1
+    ]
+   ],
+   "conf": "H"
+  },
+  {
+   "id": "central",
+   "level": "lower",
+   "kind": "corridor",
+   "rr": "lirr",
+   "name": "Central Corridor",
+   "poly": [
+    [
+     122,
+     90.6
+    ],
+    [
+     137,
+     90.8
+    ],
+    [
+     137,
+     150.8
+    ],
+    [
+     122,
+     150.6
+    ]
+   ],
+   "conf": "H"
+  },
+  {
+   "id": "hilton",
+   "level": "lower",
+   "kind": "corridor",
+   "rr": "shared",
+   "name": "Hilton Passageway",
+   "poly": [
+    [
+     79,
+     82
+    ],
+    [
+     246,
+     82
+    ],
+    [
+     246,
+     90
+    ],
+    [
+     79,
+     90
+    ]
+   ],
+   "conf": "H",
+   "note": "y 82-90 on the 32nd St line (SWAG Level A; NYCT easement at y 84)."
+  },
+  {
+   "id": "hilton_s1",
+   "level": "lower",
+   "kind": "corridor",
+   "rr": "shared",
+   "poly": [
+    [
+     135,
+     74.7
+    ],
+    [
+     146,
+     74.8
+    ],
+    [
+     146,
+     81.8
+    ],
+    [
+     135,
+     81.7
+    ]
+   ],
+   "conf": "H"
+  },
+  {
+   "id": "p6a_nook",
+   "level": "lower",
+   "kind": "corridor",
+   "rr": "njt",
+   "poly": [
+    [
+     157,
+     76
+    ],
+    [
+     170,
+     76
+    ],
+    [
+     170,
+     82
+    ],
+    [
+     157,
+     82
+    ]
+   ],
+   "conf": "U",
+   "note": "Nook for the 11/12 elevator P6A (INDEX N4, UNVERIFIED x)."
+  },
+  {
+   "id": "lirr_east",
+   "level": "lower",
+   "kind": "hall",
+   "rr": "lirr",
+   "poly": [
+    [
+     184,
+     91.0
+    ],
+    [
+     238,
+     91.0
+    ],
+    [
+     238,
+     115.0
+    ],
+    [
+     258,
+     115.0
+    ],
+    [
+     258,
+     151.0
+    ],
+    [
+     221.0,
+     151.0
+    ],
+    [
+     184,
+     151.0
+    ]
+   ],
+   "conf": "M"
+  },
+  {
+   "id": "lirr_link",
+   "level": "lower",
+   "kind": "corridor",
+   "rr": "lirr",
+   "poly": [
+    [
+     205,
+     89
+    ],
+    [
+     222,
+     89
+    ],
+    [
+     222,
+     92
+    ],
+    [
+     205,
+     92
+    ]
+   ],
+   "conf": "M",
+   "note": "Opening from the Hilton Passageway north into the LIRR east hall, x about 205-222 (njt22 only)."
+  },
+  {
+   "id": "mezz",
+   "level": "lower",
+   "kind": "mezz",
+   "rr": "njt",
+   "name": "NJ Transit mezzanine",
+   "poly": [
+    [
+     194.5,
+     7
+    ],
+    [
+     205.5,
+     7
+    ],
+    [
+     205.5,
+     53
+    ],
+    [
+     218,
+     53
+    ],
+    [
+     218,
+     65
+    ],
+    [
+     205.5,
+     65
+    ],
+    [
+     205.5,
+     70
+    ],
+    [
+     194.5,
+     70
+    ]
+   ],
+   "conf": "M",
+   "note": "Half a level above the Hilton Passageway, half a level below the 7th Ave Concourse (vertical.truth 1a)."
+  },
+  {
+   "id": "njt_link",
+   "level": "lower",
+   "kind": "corridor",
+   "rr": "njt",
+   "poly": [
+    [
+     194.5,
+     70
+    ],
+    [
+     205.5,
+     70
+    ],
+    [
+     205.5,
+     82
+    ],
+    [
+     194.5,
+     82
+    ]
+   ],
+   "conf": "M",
+   "note": "Hilton-level link from the passageway to the mezzanine; the 11/12 gates leave from it."
+  },
+  {
+   "id": "r135_room",
+   "level": "lower",
+   "kind": "subway_free",
+   "name": "R135",
+   "poly": [
+    [
+     246,
+     83
+    ],
+    [
+     257,
+     83
+    ],
+    [
+     257,
+     91
+    ],
+    [
+     246,
+     91
+    ]
+   ],
+   "conf": "H",
+   "note": "Unpaid room; door west into Penn at x 246."
+  },
+  {
+   "id": "r135_paid",
+   "level": "lower",
+   "kind": "subway",
+   "name": "R135 paid landing",
+   "poly": [
+    [
+     250,
+     91
+    ],
+    [
+     260,
+     91
+    ],
+    [
+     260,
+     105
+    ],
+    [
+     250,
+     105
+    ]
+   ],
+   "conf": "H"
+  },
+  {
+   "id": "sub32",
+   "level": "lower",
+   "kind": "subway",
+   "name": "32nd St underpass (paid)",
+   "poly": [
+    [
+     258,
+     96
+    ],
+    [
+     265,
+     96
+    ],
+    [
+     271,
+     100
+    ],
+    [
+     290,
+     100
+    ],
+    [
+     290,
+     106
+    ],
+    [
+     270,
+     106
+    ],
+    [
+     264,
+     103
+    ],
+    [
+     258,
+     103
+    ]
+   ],
+   "conf": "H",
+   "note": "Dogleg under the tracks; west end three steps below R135."
+  },
+  {
+   "id": "free33",
+   "level": "lower",
+   "kind": "subway_free",
+   "name": "33rd St free underpass",
+   "poly": [
+    [
+     242,
+     156
+    ],
+    [
+     293,
+     156
+    ],
+    [
+     293,
+     168.6
+    ],
+    [
+     242,
+     168.6
+    ]
+   ],
+   "conf": "H",
+   "note": "GPP: \"widened existing free zone underpass\". Unpaid from the LIRR concourse to stair ML4 and the east-side 33rd St stairs."
+  },
+  {
+   "id": "mezz123",
+   "level": "lower",
+   "kind": "subway",
+   "name": "1/2/3 mezzanine (paid)",
+   "poly": [
+    [
+     242,
+     168.6
+    ],
+    [
+     293,
+     168.6
+    ],
+    [
+     293,
+     190
+    ],
+    [
+     242,
+     190
+    ]
+   ],
+   "conf": "H"
+  }
+ ],
+ "vertical": [
+  {
+   "level": "upper",
+   "x": 50,
+   "y": 51.1,
+   "type": "escalator",
+   "to": "trk",
+   "tracks": "7/8",
+   "conf": "H",
+   "note": "Reversible: up for arrivals, down for boarding (LIKELY).",
+   "side": "W",
+   "chip": "start"
+  },
+  {
+   "level": "upper",
+   "x": 88,
+   "y": 51.4,
+   "type": "escalator",
+   "to": "trk",
+   "tracks": "7/8",
+   "conf": "H",
+   "side": "E",
+   "chip": "end"
+  },
+  {
+   "level": "upper",
+   "x": 50,
+   "y": 65.1,
+   "type": "escalator",
+   "to": "trk",
+   "tracks": "9/10",
+   "conf": "H",
+   "note": "Reversible: up for arrivals, down for boarding (LIKELY).",
+   "side": "W",
+   "chip": "start"
+  },
+  {
+   "level": "upper",
+   "x": 88,
+   "y": 65.4,
+   "type": "escalator",
+   "to": "trk",
+   "tracks": "9/10",
+   "conf": "H",
+   "side": "E",
+   "chip": "end"
+  },
+  {
+   "level": "upper",
+   "x": 50,
+   "y": 78.6,
+   "type": "escalator",
+   "to": "trk",
+   "tracks": "11/12",
+   "conf": "H",
+   "note": "Reversible: up for arrivals, down for boarding (LIKELY).",
+   "side": "W",
+   "chip": "start"
+  },
+  {
+   "level": "upper",
+   "x": 88,
+   "y": 78.9,
+   "type": "escalator",
+   "to": "trk",
+   "tracks": "11/12",
+   "conf": "H",
+   "side": "E",
+   "chip": "end"
+  },
+  {
+   "level": "upper",
+   "x": 50,
+   "y": 92.1,
+   "type": "escalator",
+   "to": "trk",
+   "tracks": "13/14",
+   "conf": "H",
+   "note": "Reversible: up for arrivals, down for boarding (LIKELY).",
+   "side": "W",
+   "chip": "start"
+  },
+  {
+   "level": "upper",
+   "x": 88,
+   "y": 92.4,
+   "type": "escalator",
+   "to": "trk",
+   "tracks": "13/14",
+   "conf": "H",
+   "side": "E",
+   "chip": "end"
+  },
+  {
+   "level": "upper",
+   "x": 50,
+   "y": 106.1,
+   "type": "escalator",
+   "to": "trk",
+   "tracks": "15/16",
+   "conf": "H",
+   "note": "Reversible: up for arrivals, down for boarding (LIKELY).",
+   "side": "W",
+   "chip": "start"
+  },
+  {
+   "level": "upper",
+   "x": 88,
+   "y": 106.4,
+   "type": "escalator",
+   "to": "trk",
+   "tracks": "15/16",
+   "conf": "H",
+   "side": "E",
+   "chip": "end"
+  },
+  {
+   "level": "upper",
+   "x": 46,
+   "y": 119.5,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "17",
+   "leads": "down",
+   "conf": "H",
+   "note": "NW corner. Whether track 17 also has an escalator is disputed.",
+   "chip": "start"
+  },
+  {
+   "level": "upper",
+   "x": 50,
+   "y": 35.1,
+   "type": "escalator",
+   "to": "trk",
+   "tracks": "5/6",
+   "conf": "H",
+   "side": "W",
+   "chip": "start"
+  },
+  {
+   "level": "upper",
+   "x": 79,
+   "y": 35.8,
+   "type": "escalator",
+   "to": "trk",
+   "tracks": "5/6",
+   "conf": "H",
+   "side": "E",
+   "chip": "end"
+  },
+  {
+   "level": "upper",
+   "x": 80,
+   "y": 23.3,
+   "type": "escalator",
+   "to": "trk",
+   "tracks": "3/4",
+   "conf": "H",
+   "side": "E",
+   "chip": "end"
+  },
+  {
+   "level": "upper",
+   "x": 121.5,
+   "y": 13.6,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "1-4",
+   "leads": "down",
+   "conf": "H",
+   "note": "njt22: \"Up from Tracks 1, 2, 3, 4\".",
+   "chip": "start"
+  },
+  {
+   "level": "upper",
+   "x": 64,
+   "y": 83.2,
+   "type": "stair",
+   "to": "level",
+   "leads": "down",
+   "conf": "H",
+   "conn": 1
+  },
+  {
+   "level": "upper",
+   "x": 64,
+   "y": 75.2,
+   "type": "stair",
+   "to": "level",
+   "leads": "down",
+   "conf": "H",
+   "conn": 1
+  },
+  {
+   "level": "upper",
+   "x": 70,
+   "y": 83.2,
+   "type": "escalator",
+   "to": "level",
+   "conf": "H",
+   "conn": 1
+  },
+  {
+   "level": "upper",
+   "x": 70,
+   "y": 75.2,
+   "type": "escalator",
+   "to": "level",
+   "conf": "H",
+   "conn": 1
+  },
+  {
+   "level": "upper",
+   "x": 66,
+   "y": 56.2,
+   "type": "elevator",
+   "to": "level",
+   "conf": "H",
+   "note": "\"To Lower Level & Transfer to Tracks\".",
+   "conn": 1
+  },
+  {
+   "level": "upper",
+   "x": 65,
+   "y": 35.2,
+   "type": "stair",
+   "to": "level",
+   "leads": "down",
+   "conf": "M",
+   "conn": 1
+  },
+  {
+   "level": "upper",
+   "x": 61,
+   "y": 133.2,
+   "type": "stair",
+   "to": "level",
+   "leads": "down",
+   "conf": "H",
+   "conn": 2
+  },
+  {
+   "level": "upper",
+   "x": 128,
+   "y": 85.7,
+   "type": "stair",
+   "to": "level",
+   "leads": "down",
+   "conf": "H",
+   "conn": 3
+  },
+  {
+   "level": "upper",
+   "x": 128,
+   "y": 80.7,
+   "type": "escalator",
+   "to": "level",
+   "conf": "H",
+   "conn": 3
+  },
+  {
+   "level": "upper",
+   "x": 128,
+   "y": 75.2,
+   "type": "escalator",
+   "to": "level",
+   "conf": "H",
+   "conn": 3
+  },
+  {
+   "level": "upper",
+   "x": 128,
+   "y": 69.7,
+   "type": "stair",
+   "to": "level",
+   "leads": "down",
+   "conf": "H",
+   "conn": 3
+  },
+  {
+   "level": "upper",
+   "x": 138,
+   "y": 78.8,
+   "type": "stair",
+   "to": "level",
+   "leads": "down",
+   "conf": "H",
+   "note": "\"To Lower Level & W 33rd St\".",
+   "conn": 3
+  },
+  {
+   "level": "upper",
+   "x": 148,
+   "y": 80,
+   "type": "elevator",
+   "to": "level",
+   "conf": "U",
+   "note": "shops.truth m_e_elev \"To Lower Level & W 33rd St\": UNVERIFIED.",
+   "conn": 3
+  },
+  {
+   "level": "upper",
+   "x": 204,
+   "y": 100,
+   "type": "escalator",
+   "to": "level",
+   "conf": "H",
+   "conn": 4
+  },
+  {
+   "level": "upper",
+   "x": 209.5,
+   "y": 100,
+   "type": "stair",
+   "to": "level",
+   "leads": "down",
+   "conf": "H",
+   "conn": 4
+  },
+  {
+   "level": "upper",
+   "x": 167,
+   "y": 9.9,
+   "type": "elevator",
+   "to": "trk",
+   "tracks": "1/2",
+   "conf": "H",
+   "chip": "end",
+   "unit": "P1A"
+  },
+  {
+   "level": "upper",
+   "x": 167,
+   "y": 24.0,
+   "type": "elevator",
+   "to": "trk",
+   "tracks": "3/4",
+   "conf": "H",
+   "chip": "end",
+   "unit": "P2A"
+  },
+  {
+   "level": "upper",
+   "x": 167,
+   "y": 38.1,
+   "type": "elevator",
+   "to": "trk",
+   "tracks": "5/6",
+   "conf": "H",
+   "chip": "end",
+   "unit": "P3A"
+  },
+  {
+   "level": "upper",
+   "x": 167,
+   "y": 52.1,
+   "type": "elevator",
+   "to": "trk",
+   "tracks": "7/8",
+   "conf": "H",
+   "chip": "end",
+   "unit": "P4A"
+  },
+  {
+   "level": "upper",
+   "x": 167,
+   "y": 66.2,
+   "type": "elevator",
+   "to": "trk",
+   "tracks": "9/10",
+   "conf": "H",
+   "chip": "end",
+   "unit": "P5A"
+  },
+  {
+   "level": "upper",
+   "x": 191,
+   "y": 59,
+   "type": "stair",
+   "to": "mezz",
+   "leads": "down",
+   "conf": "H",
+   "unit": "U1"
+  },
+  {
+   "level": "upper",
+   "x": 191,
+   "y": 19,
+   "type": "stair",
+   "to": "mezz",
+   "leads": "down",
+   "conf": "H",
+   "unit": "U2"
+  },
+  {
+   "level": "upper",
+   "x": 207.5,
+   "y": 63,
+   "type": "stair",
+   "to": "mezz",
+   "leads": "down",
+   "conf": "M",
+   "unit": "U3"
+  },
+  {
+   "level": "upper",
+   "x": 207,
+   "y": 49,
+   "type": "stair",
+   "to": "mezz",
+   "leads": "down",
+   "conf": "M",
+   "unit": "U4"
+  },
+  {
+   "level": "upper",
+   "x": 208.5,
+   "y": 17.5,
+   "type": "stair",
+   "to": "mezz",
+   "leads": "down",
+   "conf": "M",
+   "unit": "U5"
+  },
+  {
+   "level": "upper",
+   "x": 36,
+   "y": 122,
+   "type": "escalator",
+   "to": "street",
+   "conf": "H"
+  },
+  {
+   "level": "upper",
+   "x": 39,
+   "y": 118,
+   "type": "stair",
+   "to": "street",
+   "leads": "up",
+   "conf": "H"
+  },
+  {
+   "level": "upper",
+   "x": 36,
+   "y": 23,
+   "type": "escalator",
+   "to": "street",
+   "conf": "H"
+  },
+  {
+   "level": "upper",
+   "x": 39,
+   "y": 27,
+   "type": "stair",
+   "to": "street",
+   "leads": "up",
+   "conf": "H"
+  },
+  {
+   "level": "upper",
+   "x": 244,
+   "y": 81,
+   "type": "escalator",
+   "to": "street",
+   "conf": "H",
+   "note": "Three reversible escalators."
+  },
+  {
+   "level": "upper",
+   "x": 249,
+   "y": 77.5,
+   "type": "stair",
+   "to": "street",
+   "leads": "up",
+   "conf": "H"
+  },
+  {
+   "level": "upper",
+   "x": 252.5,
+   "y": 82.5,
+   "type": "elevator",
+   "to": "street",
+   "conf": "H"
+  },
+  {
+   "level": "upper",
+   "x": 236.5,
+   "y": 19.5,
+   "type": "escalator",
+   "to": "street",
+   "conf": "H",
+   "unit": "7A/7B"
+  },
+  {
+   "level": "upper",
+   "x": 241,
+   "y": 15,
+   "type": "stair",
+   "to": "street",
+   "leads": "up",
+   "conf": "U",
+   "note": "Closed for repairs about Mar 2026; reopening UNVERIFIED (njt.truth S5)."
+  },
+  {
+   "level": "upper",
+   "x": 246,
+   "y": 21,
+   "type": "elevator",
+   "to": "street",
+   "conf": "U",
+   "unit": "P7A"
+  },
+  {
+   "level": "upper",
+   "x": 192.5,
+   "y": 88,
+   "type": "stair",
+   "to": "street",
+   "leads": "up",
+   "conf": "H",
+   "note": "\"To Street & Madison Square Garden\"."
+  },
+  {
+   "level": "upper",
+   "x": -84,
+   "y": 37.3,
+   "type": "escalator",
+   "to": "trk",
+   "tracks": "5/6",
+   "conf": "H",
+   "chip": "start"
+  },
+  {
+   "level": "upper",
+   "x": -84,
+   "y": 50.3,
+   "type": "escalator",
+   "to": "trk",
+   "tracks": "7/8",
+   "conf": "H",
+   "chip": "start"
+  },
+  {
+   "level": "upper",
+   "x": -90,
+   "y": 50.3,
+   "type": "escalator",
+   "to": "trk",
+   "conf": "H"
+  },
+  {
+   "level": "upper",
+   "x": -84,
+   "y": 64.3,
+   "type": "escalator",
+   "to": "trk",
+   "tracks": "9/10",
+   "conf": "H",
+   "chip": "start"
+  },
+  {
+   "level": "upper",
+   "x": -90,
+   "y": 64.3,
+   "type": "escalator",
+   "to": "trk",
+   "conf": "H"
+  },
+  {
+   "level": "upper",
+   "x": -84,
+   "y": 77.8,
+   "type": "escalator",
+   "to": "trk",
+   "tracks": "11/12",
+   "conf": "H",
+   "chip": "start"
+  },
+  {
+   "level": "upper",
+   "x": -90,
+   "y": 77.8,
+   "type": "escalator",
+   "to": "trk",
+   "conf": "H"
+  },
+  {
+   "level": "upper",
+   "x": -84,
+   "y": 91.3,
+   "type": "escalator",
+   "to": "trk",
+   "tracks": "13/14",
+   "conf": "H",
+   "chip": "start"
+  },
+  {
+   "level": "upper",
+   "x": -90,
+   "y": 91.3,
+   "type": "escalator",
+   "to": "trk",
+   "conf": "H"
+  },
+  {
+   "level": "upper",
+   "x": -84,
+   "y": 105.3,
+   "type": "escalator",
+   "to": "trk",
+   "tracks": "15/16",
+   "conf": "H",
+   "chip": "start"
+  },
+  {
+   "level": "upper",
+   "x": -90,
+   "y": 105.3,
+   "type": "escalator",
+   "to": "trk",
+   "conf": "H"
+  },
+  {
+   "level": "lower",
+   "x": 55,
+   "y": 9.6,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "1/2",
+   "leads": "down",
+   "conf": "H",
+   "side": "W",
+   "chip": "end"
+  },
+  {
+   "level": "lower",
+   "x": 77,
+   "y": 9.8,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "1/2",
+   "leads": "down",
+   "conf": "H",
+   "side": "E",
+   "chip": "start"
+  },
+  {
+   "level": "lower",
+   "x": 55,
+   "y": 23.1,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "3/4",
+   "leads": "down",
+   "conf": "H",
+   "side": "W",
+   "chip": "end"
+  },
+  {
+   "level": "lower",
+   "x": 77,
+   "y": 23.3,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "3/4",
+   "leads": "down",
+   "conf": "H",
+   "side": "E",
+   "chip": "start"
+  },
+  {
+   "level": "lower",
+   "x": 55,
+   "y": 38.1,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "5/6",
+   "leads": "down",
+   "conf": "H",
+   "side": "W",
+   "chip": "end"
+  },
+  {
+   "level": "lower",
+   "x": 77,
+   "y": 38.3,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "5/6",
+   "leads": "down",
+   "conf": "H",
+   "side": "E",
+   "chip": "start"
+  },
+  {
+   "level": "lower",
+   "x": 55,
+   "y": 51.1,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "7/8",
+   "leads": "down",
+   "conf": "H",
+   "side": "W",
+   "chip": "end"
+  },
+  {
+   "level": "lower",
+   "x": 77,
+   "y": 51.3,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "7/8",
+   "leads": "down",
+   "conf": "H",
+   "side": "E",
+   "chip": "start"
+  },
+  {
+   "level": "lower",
+   "x": 55,
+   "y": 65.1,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "9/10",
+   "leads": "down",
+   "conf": "H",
+   "side": "W",
+   "chip": "end"
+  },
+  {
+   "level": "lower",
+   "x": 77,
+   "y": 65.3,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "9/10",
+   "leads": "down",
+   "conf": "H",
+   "side": "E",
+   "chip": "start"
+  },
+  {
+   "level": "lower",
+   "x": 55,
+   "y": 78.6,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "11/12",
+   "leads": "down",
+   "conf": "H",
+   "side": "W",
+   "chip": "end"
+  },
+  {
+   "level": "lower",
+   "x": 77,
+   "y": 78.8,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "11/12",
+   "leads": "down",
+   "conf": "H",
+   "side": "E",
+   "chip": "start"
+  },
+  {
+   "level": "lower",
+   "x": 55,
+   "y": 92.1,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "13/14",
+   "leads": "down",
+   "conf": "H",
+   "side": "W",
+   "chip": "end"
+  },
+  {
+   "level": "lower",
+   "x": 77,
+   "y": 92.3,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "13/14",
+   "leads": "down",
+   "conf": "H",
+   "side": "E",
+   "chip": "start"
+  },
+  {
+   "level": "lower",
+   "x": 55,
+   "y": 106.1,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "15/16",
+   "leads": "down",
+   "conf": "H",
+   "side": "W",
+   "chip": "end"
+  },
+  {
+   "level": "lower",
+   "x": 77,
+   "y": 106.3,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "15/16",
+   "leads": "down",
+   "conf": "H",
+   "side": "E",
+   "chip": "start"
+  },
+  {
+   "level": "lower",
+   "x": 55,
+   "y": 119.6,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "17",
+   "leads": "down",
+   "conf": "H",
+   "side": "W",
+   "chip": "end"
+  },
+  {
+   "level": "lower",
+   "x": 77,
+   "y": 119.8,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "17",
+   "leads": "down",
+   "conf": "H",
+   "side": "E",
+   "chip": "start"
+  },
+  {
+   "level": "lower",
+   "x": 55,
+   "y": 132.1,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "18/19",
+   "leads": "down",
+   "conf": "H",
+   "side": "W",
+   "chip": "end"
+  },
+  {
+   "level": "lower",
+   "x": 77,
+   "y": 132.3,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "18/19",
+   "leads": "down",
+   "conf": "H",
+   "side": "E",
+   "chip": "start"
+  },
+  {
+   "level": "lower",
+   "x": 60,
+   "y": 149.2,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "20/21",
+   "leads": "down",
+   "conf": "H",
+   "chip": "start"
+  },
+  {
+   "level": "lower",
+   "x": 66,
+   "y": 12.7,
+   "type": "elevator",
+   "to": "trk",
+   "tracks": "1/2",
+   "conf": "H"
+  },
+  {
+   "level": "lower",
+   "x": 66,
+   "y": 26.2,
+   "type": "elevator",
+   "to": "trk",
+   "tracks": "3/4",
+   "conf": "H"
+  },
+  {
+   "level": "lower",
+   "x": 66,
+   "y": 41.2,
+   "type": "elevator",
+   "to": "trk",
+   "tracks": "5/6",
+   "conf": "H"
+  },
+  {
+   "level": "lower",
+   "x": 66,
+   "y": 54.2,
+   "type": "elevator",
+   "to": "trk",
+   "tracks": "7/8",
+   "conf": "H"
+  },
+  {
+   "level": "lower",
+   "x": 66,
+   "y": 81.7,
+   "type": "elevator",
+   "to": "trk",
+   "tracks": "11/12",
+   "conf": "H"
+  },
+  {
+   "level": "lower",
+   "x": 77,
+   "y": 60.8,
+   "type": "elevator",
+   "to": "trk",
+   "tracks": "9/10",
+   "conf": "H"
+  },
+  {
+   "level": "lower",
+   "x": 63,
+   "y": 88.2,
+   "type": "stair",
+   "to": "level",
+   "leads": "up",
+   "conf": "H",
+   "conn": 1
+  },
+  {
+   "level": "lower",
+   "x": 69,
+   "y": 88.2,
+   "type": "escalator",
+   "to": "level",
+   "conf": "H",
+   "conn": 1
+  },
+  {
+   "level": "lower",
+   "x": 64,
+   "y": 68.2,
+   "type": "stair",
+   "to": "level",
+   "leads": "up",
+   "conf": "H",
+   "conn": 1
+  },
+  {
+   "level": "lower",
+   "x": 64,
+   "y": 30.2,
+   "type": "stair",
+   "to": "level",
+   "leads": "up",
+   "conf": "H",
+   "conn": 1
+  },
+  {
+   "level": "lower",
+   "x": 42,
+   "y": 144.0,
+   "type": "stair",
+   "to": "level",
+   "leads": "up",
+   "conf": "H",
+   "conn": 2
+  },
+  {
+   "level": "lower",
+   "x": 143,
+   "y": 77.8,
+   "type": "stair",
+   "to": "level",
+   "leads": "up",
+   "conf": "M",
+   "conn": 3
+  },
+  {
+   "level": "lower",
+   "x": 203,
+   "y": 101,
+   "type": "stair",
+   "to": "level",
+   "leads": "up",
+   "conf": "H",
+   "conn": 4
+  },
+  {
+   "level": "lower",
+   "x": 208,
+   "y": 101,
+   "type": "escalator",
+   "to": "level",
+   "conf": "H",
+   "conn": 4
+  },
+  {
+   "level": "lower",
+   "x": 122,
+   "y": 92.6,
+   "type": "elevator",
+   "to": "trk",
+   "tracks": "13/14",
+   "conf": "H",
+   "chip": "end"
+  },
+  {
+   "level": "lower",
+   "x": 137,
+   "y": 92.8,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "13/14",
+   "leads": "down",
+   "conf": "H",
+   "chip": "start"
+  },
+  {
+   "level": "lower",
+   "x": 122,
+   "y": 106.6,
+   "type": "elevator",
+   "to": "trk",
+   "tracks": "15/16",
+   "conf": "H",
+   "chip": "end"
+  },
+  {
+   "level": "lower",
+   "x": 137,
+   "y": 106.8,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "15/16",
+   "leads": "down",
+   "conf": "H",
+   "chip": "start"
+  },
+  {
+   "level": "lower",
+   "x": 122,
+   "y": 120.1,
+   "type": "elevator",
+   "to": "trk",
+   "tracks": "17",
+   "conf": "H",
+   "chip": "end"
+  },
+  {
+   "level": "lower",
+   "x": 137,
+   "y": 120.3,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "17",
+   "leads": "down",
+   "conf": "H",
+   "chip": "start"
+  },
+  {
+   "level": "lower",
+   "x": 122,
+   "y": 132.6,
+   "type": "elevator",
+   "to": "trk",
+   "tracks": "18/19",
+   "conf": "H",
+   "chip": "end"
+  },
+  {
+   "level": "lower",
+   "x": 137,
+   "y": 132.8,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "18/19",
+   "leads": "down",
+   "conf": "H",
+   "chip": "start"
+  },
+  {
+   "level": "lower",
+   "x": 122,
+   "y": 144.6,
+   "type": "elevator",
+   "to": "trk",
+   "tracks": "20/21",
+   "conf": "H",
+   "chip": "end"
+  },
+  {
+   "level": "lower",
+   "x": 150,
+   "y": 86.9,
+   "type": "elevator",
+   "to": "trk",
+   "tracks": "13/14",
+   "conf": "M",
+   "chip": "start"
+  },
+  {
+   "level": "lower",
+   "x": 164,
+   "y": 79,
+   "type": "elevator",
+   "to": "trk",
+   "tracks": "11/12",
+   "conf": "U",
+   "note": "NJT P6A. x 158-170 (SWAG A shaft) vs 185-192 (NJT maps); INDEX N4 prefers 160-167.",
+   "chip": "start",
+   "unit": "P6A"
+  },
+  {
+   "level": "lower",
+   "x": 184,
+   "y": 93.0,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "13/14",
+   "leads": "down",
+   "conf": "H",
+   "chip": "start"
+  },
+  {
+   "level": "lower",
+   "x": 184,
+   "y": 107.0,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "15/16",
+   "leads": "down",
+   "conf": "H",
+   "chip": "start"
+  },
+  {
+   "level": "lower",
+   "x": 184,
+   "y": 120.5,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "17",
+   "leads": "down",
+   "conf": "H",
+   "chip": "start"
+  },
+  {
+   "level": "lower",
+   "x": 184,
+   "y": 133.0,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "18/19",
+   "leads": "down",
+   "conf": "H",
+   "chip": "start"
+  },
+  {
+   "level": "lower",
+   "x": 35,
+   "y": 152.0,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "20/21",
+   "leads": "down",
+   "conf": "M",
+   "chip": "start"
+  },
+  {
+   "level": "lower",
+   "x": 98,
+   "y": 152.5,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "20/21",
+   "leads": "down",
+   "conf": "M",
+   "chip": "start"
+  },
+  {
+   "level": "lower",
+   "x": 141,
+   "y": 152.8,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "20/21",
+   "leads": "down",
+   "conf": "M",
+   "chip": "start"
+  },
+  {
+   "level": "lower",
+   "x": 181,
+   "y": 153.0,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "20/21",
+   "leads": "down",
+   "conf": "M",
+   "chip": "start"
+  },
+  {
+   "level": "lower",
+   "x": 212,
+   "y": 133.0,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "18/19",
+   "leads": "down",
+   "conf": "M",
+   "chip": "start"
+  },
+  {
+   "level": "lower",
+   "x": 245,
+   "y": 134.0,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "18/19",
+   "leads": "down",
+   "conf": "M",
+   "chip": "start"
+  },
+  {
+   "level": "lower",
+   "x": 252,
+   "y": 120.5,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "17",
+   "leads": "down",
+   "conf": "M",
+   "chip": "end"
+  },
+  {
+   "level": "lower",
+   "x": 194.5,
+   "y": 12.3,
+   "type": "escalator",
+   "to": "trk",
+   "tracks": "1/2",
+   "conf": "H",
+   "side": "W",
+   "chip": "end",
+   "unit": "1B"
+  },
+  {
+   "level": "lower",
+   "x": 194.5,
+   "y": 7.7,
+   "type": "stair",
+   "to": "trk",
+   "leads": "down",
+   "conf": "H",
+   "side": "W",
+   "chip": "end"
+  },
+  {
+   "level": "lower",
+   "x": 194.5,
+   "y": 26.3,
+   "type": "escalator",
+   "to": "trk",
+   "tracks": "3/4",
+   "conf": "H",
+   "side": "W",
+   "chip": "end",
+   "unit": "2B"
+  },
+  {
+   "level": "lower",
+   "x": 194.5,
+   "y": 21.7,
+   "type": "stair",
+   "to": "trk",
+   "leads": "down",
+   "conf": "H",
+   "side": "W",
+   "chip": "end"
+  },
+  {
+   "level": "lower",
+   "x": 194.5,
+   "y": 38,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "5/6",
+   "leads": "down",
+   "conf": "H",
+   "side": "W",
+   "chip": "end"
+  },
+  {
+   "level": "lower",
+   "x": 194.5,
+   "y": 52,
+   "type": "escalator",
+   "to": "trk",
+   "tracks": "7/8",
+   "conf": "H",
+   "side": "W",
+   "chip": "end",
+   "unit": "4B"
+  },
+  {
+   "level": "lower",
+   "x": 194.5,
+   "y": 66,
+   "type": "escalator",
+   "to": "trk",
+   "tracks": "9/10",
+   "conf": "H",
+   "side": "W",
+   "chip": "end",
+   "unit": "5B"
+  },
+  {
+   "level": "lower",
+   "x": 205.5,
+   "y": 12.3,
+   "type": "escalator",
+   "to": "trk",
+   "tracks": "1/2",
+   "conf": "H",
+   "side": "E",
+   "chip": "start",
+   "unit": "1A"
+  },
+  {
+   "level": "lower",
+   "x": 205.5,
+   "y": 7.7,
+   "type": "stair",
+   "to": "trk",
+   "leads": "down",
+   "conf": "M",
+   "side": "E"
+  },
+  {
+   "level": "lower",
+   "x": 205.5,
+   "y": 26.3,
+   "type": "escalator",
+   "to": "trk",
+   "tracks": "3/4",
+   "conf": "H",
+   "side": "E",
+   "chip": "start",
+   "unit": "2A"
+  },
+  {
+   "level": "lower",
+   "x": 205.5,
+   "y": 21.7,
+   "type": "stair",
+   "to": "trk",
+   "leads": "down",
+   "conf": "M",
+   "side": "E"
+  },
+  {
+   "level": "lower",
+   "x": 210,
+   "y": 62.5,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "9/10",
+   "leads": "down",
+   "conf": "M",
+   "note": "In the NE lobe, the former Mendik elevator pit.",
+   "side": "E",
+   "chip": "end"
+  },
+  {
+   "level": "lower",
+   "x": 197.5,
+   "y": 69.5,
+   "type": "stair",
+   "to": "level",
+   "leads": "down",
+   "conf": "H",
+   "note": "A few steps (about 8-10 risers, UNVERIFIED).",
+   "unit": "north steps"
+  },
+  {
+   "level": "lower",
+   "x": 202.5,
+   "y": 69.5,
+   "type": "stair",
+   "to": "level",
+   "leads": "down",
+   "conf": "H",
+   "unit": "north steps"
+  },
+  {
+   "level": "lower",
+   "x": 194.5,
+   "y": 78.5,
+   "type": "escalator",
+   "to": "trk",
+   "tracks": "11/12",
+   "conf": "H",
+   "side": "W",
+   "chip": "end",
+   "unit": "6B"
+  },
+  {
+   "level": "lower",
+   "x": 194.5,
+   "y": 74.5,
+   "type": "stair",
+   "to": "trk",
+   "leads": "down",
+   "conf": "M",
+   "side": "W"
+  },
+  {
+   "level": "lower",
+   "x": 205.5,
+   "y": 76.5,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "11/12",
+   "leads": "down",
+   "conf": "M",
+   "side": "E",
+   "chip": "start"
+  },
+  {
+   "level": "lower",
+   "x": -48,
+   "y": 37.3,
+   "type": "elevator",
+   "to": "trk",
+   "tracks": "5/6",
+   "conf": "H",
+   "chip": "end"
+  },
+  {
+   "level": "lower",
+   "x": -30,
+   "y": 37.4,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "5/6",
+   "leads": "down",
+   "conf": "H",
+   "chip": "start"
+  },
+  {
+   "level": "lower",
+   "x": -48,
+   "y": 50.3,
+   "type": "elevator",
+   "to": "trk",
+   "tracks": "7/8",
+   "conf": "H",
+   "chip": "end"
+  },
+  {
+   "level": "lower",
+   "x": -30,
+   "y": 50.4,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "7/8",
+   "leads": "down",
+   "conf": "H",
+   "chip": "start"
+  },
+  {
+   "level": "lower",
+   "x": -48,
+   "y": 64.3,
+   "type": "elevator",
+   "to": "trk",
+   "tracks": "9/10",
+   "conf": "H",
+   "chip": "end"
+  },
+  {
+   "level": "lower",
+   "x": -30,
+   "y": 64.4,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "9/10",
+   "leads": "down",
+   "conf": "H",
+   "chip": "start"
+  },
+  {
+   "level": "lower",
+   "x": -48,
+   "y": 77.8,
+   "type": "elevator",
+   "to": "trk",
+   "tracks": "11/12",
+   "conf": "H",
+   "chip": "end"
+  },
+  {
+   "level": "lower",
+   "x": -30,
+   "y": 77.9,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "11/12",
+   "leads": "down",
+   "conf": "H",
+   "chip": "start"
+  },
+  {
+   "level": "lower",
+   "x": -48,
+   "y": 91.3,
+   "type": "elevator",
+   "to": "trk",
+   "tracks": "13/14",
+   "conf": "H",
+   "chip": "end"
+  },
+  {
+   "level": "lower",
+   "x": -30,
+   "y": 91.4,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "13/14",
+   "leads": "down",
+   "conf": "H",
+   "chip": "start"
+  },
+  {
+   "level": "lower",
+   "x": -48,
+   "y": 105.3,
+   "type": "elevator",
+   "to": "trk",
+   "tracks": "15/16",
+   "conf": "H",
+   "chip": "end"
+  },
+  {
+   "level": "lower",
+   "x": -30,
+   "y": 105.4,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "15/16",
+   "leads": "down",
+   "conf": "H",
+   "chip": "start"
+  },
+  {
+   "level": "lower",
+   "x": -48,
+   "y": 118.8,
+   "type": "elevator",
+   "to": "trk",
+   "tracks": "17",
+   "conf": "H",
+   "chip": "end"
+  },
+  {
+   "level": "lower",
+   "x": -30,
+   "y": 118.9,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "17",
+   "leads": "down",
+   "conf": "H",
+   "chip": "start"
+  },
+  {
+   "level": "lower",
+   "x": -30,
+   "y": 131.4,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "18/19",
+   "leads": "down",
+   "conf": "H",
+   "chip": "start"
+  },
+  {
+   "level": "lower",
+   "x": -30,
+   "y": 148.4,
+   "type": "stair",
+   "to": "trk",
+   "tracks": "20/21",
+   "leads": "down",
+   "conf": "H",
+   "chip": "start"
+  },
+  {
+   "level": "lower",
+   "x": -65,
+   "y": 127.3,
+   "type": "stair",
+   "to": "level",
+   "leads": "up",
+   "conf": "H",
+   "conn": 6
+  },
+  {
+   "level": "lower",
+   "x": -65,
+   "y": 122.3,
+   "type": "escalator",
+   "to": "level",
+   "conf": "H",
+   "conn": 6
+  },
+  {
+   "level": "lower",
+   "x": -48,
+   "y": 25.3,
+   "type": "elevator",
+   "to": "street",
+   "conf": "H",
+   "note": "EXIT, accessible: to Moynihan, 8th Ave & 31st St.",
+   "conn": 6
+  },
+  {
+   "level": "lower",
+   "x": -40,
+   "y": 169.4,
+   "type": "elevator",
+   "to": "street",
+   "conf": "H"
+  },
+  {
+   "level": "lower",
+   "x": -45,
+   "y": 171.3,
+   "type": "stair",
+   "to": "street",
+   "leads": "up",
+   "conf": "H"
+  },
+  {
+   "level": "lower",
+   "x": 78,
+   "y": 188.3,
+   "type": "stair",
+   "to": "street",
+   "leads": "up",
+   "conf": "H"
+  },
+  {
+   "level": "lower",
+   "x": 86,
+   "y": 188.4,
+   "type": "escalator",
+   "to": "street",
+   "conf": "H"
+  },
+  {
+   "level": "lower",
+   "x": 94,
+   "y": 188.4,
+   "type": "escalator",
+   "to": "street",
+   "conf": "H"
+  },
+  {
+   "level": "lower",
+   "x": 222,
+   "y": 152.5,
+   "type": "escalator",
+   "to": "street",
+   "conf": "H"
+  },
+  {
+   "level": "lower",
+   "x": 226,
+   "y": 152.5,
+   "type": "escalator",
+   "to": "street",
+   "conf": "H"
+  },
+  {
+   "level": "lower",
+   "x": 230,
+   "y": 152.5,
+   "type": "escalator",
+   "to": "street",
+   "conf": "H"
+  },
+  {
+   "level": "lower",
+   "x": 234.5,
+   "y": 152.5,
+   "type": "stair",
+   "to": "street",
+   "leads": "up",
+   "conf": "H"
+  },
+  {
+   "level": "lower",
+   "x": 246,
+   "y": 171.5,
+   "type": "elevator",
+   "to": "street",
+   "conf": "H",
+   "note": "Street at 7th Ave & 33rd St NW corner to the concourse.",
+   "unit": "EL618"
+  }
+ ],
+ "connectors": [
+  {
+   "n": 1,
+   "name": "8th Ave Concourse to Exit Concourse",
+   "upper": [
+    67,
+    67.2
+   ],
+   "lower": [
+    66,
+    82.2
+   ],
+   "types": [
+    "stair",
+    "escalator",
+    "elevator"
+   ],
+   "conf": "H",
+   "src": "njt22"
+  },
+  {
+   "n": 2,
+   "name": "8th Ave Concourse to LIRR Concourse",
+   "upper": [
+    61,
+    137.2
+   ],
+   "lower": [
+    35,
+    144.0
+   ],
+   "types": [
+    "stair"
+   ],
+   "conf": "M",
+   "src": "njt22"
+  },
+  {
+   "n": 3,
+   "name": "8th Ave Concourse (east end) to Hilton Passageway",
+   "upper": [
+    133,
+    84.7
+   ],
+   "lower": [
+    141,
+    74.8
+   ],
+   "types": [
+    "stair",
+    "escalator",
+    "elevator"
+   ],
+   "conf": "L",
+   "src": "njt22; that they are the same flight is inferred"
+  },
+  {
+   "n": 4,
+   "name": "corridor to LIRR east hall (\"To LIRR\")",
+   "upper": [
+    206.5,
+    106.5
+   ],
+   "lower": [
+    205.5,
+    106
+   ],
+   "types": [
+    "stair",
+    "escalator"
+   ],
+   "conf": "M",
+   "src": "njt22; SWAG A/B"
+  },
+  {
+   "n": 5,
+   "name": "NJ Transit concourse to its mezzanine (ramp)",
+   "upper": [
+    212.8,
+    59
+   ],
+   "lower": [
+    224.5,
+    60
+   ],
+   "types": [
+    "ramp",
+    "stair"
+   ],
+   "conf": "H",
+   "src": "njt22, SWAG A/B"
+  },
+  {
+   "n": 6,
+   "name": "Moynihan to West End Concourse",
+   "upper": [
+    -38,
+    118
+   ],
+   "lower": [
+    -73,
+    121.5
+   ],
+   "types": [
+    "stair",
+    "escalator",
+    "elevator"
+   ],
+   "conf": "H",
+   "src": "mth21, njt22"
+  }
+ ],
+ "ramp": {
+  "path": [
+   [
+    205,
+    52
+   ],
+   [
+    212.5,
+    52
+   ],
+   [
+    213.7,
+    52.1
+   ],
+   [
+    214.9,
+    52.5
+   ],
+   [
+    216.1,
+    53.1
+   ],
+   [
+    217.0,
+    53.9
+   ],
+   [
+    217.8,
+    54.8
+   ],
+   [
+    218.4,
+    56.0
+   ],
+   [
+    218.8,
+    57.2
+   ],
+   [
+    218.9,
+    58.4
+   ],
+   [
+    218.9,
+    65
+   ]
+  ],
+  "width": 2.6,
+  "leads": "up",
+  "conf": "M",
+  "note": "Quarter turn from the mezzanine up to the 7th Ave Concourse (vertical.truth 1b). Ends +-3 m; rise unknown, so no slope is printed."
+ },
+ "shops": [
+  {
+   "level": "upper",
+   "name": "Hudson News",
+   "rect": [
+    48,
+    126.1,
+    58,
+    132.1
+   ],
+   "kind": "news",
+   "status": "U",
+   "src": "njt22"
+  },
+  {
+   "level": "upper",
+   "name": "Häagen-Dazs",
+   "rect": [
+    48,
+    117.1,
+    57,
+    123.1
+   ],
+   "kind": "food",
+   "status": "U",
+   "src": "njt22"
+  },
+  {
+   "level": "upper",
+   "name": "Hudson Booksellers",
+   "rect": [
+    104,
+    113.5,
+    111,
+    125.5
+   ],
+   "kind": "news",
+   "status": "U",
+   "src": "njt22"
+  },
+  {
+   "level": "upper",
+   "name": "Zaro's Bakery",
+   "rect": [
+    112,
+    113.6,
+    124,
+    125.6
+   ],
+   "kind": "food",
+   "status": "U",
+   "src": "njt22"
+  },
+  {
+   "level": "upper",
+   "name": "Jamba",
+   "rect": [
+    124.5,
+    113.7,
+    132,
+    120.7
+   ],
+   "kind": "food",
+   "status": "U",
+   "src": "njt22"
+  },
+  {
+   "level": "upper",
+   "name": "Hudson News · Dunkin'",
+   "rect": [
+    135,
+    103.8,
+    147,
+    111.8
+   ],
+   "kind": "news",
+   "status": "U",
+   "src": "njt22"
+  },
+  {
+   "level": "upper",
+   "name": "Kabooz's",
+   "rect": [
+    142,
+    97.8,
+    151,
+    103.3
+   ],
+   "kind": "food",
+   "status": "U",
+   "src": "njt22"
+  },
+  {
+   "level": "upper",
+   "name": "Don Pepi Pizza",
+   "rect": [
+    146,
+    90.9,
+    154,
+    97.4
+   ],
+   "kind": "food",
+   "status": "U",
+   "src": "njt22"
+  },
+  {
+   "level": "upper",
+   "name": "Hudson News · Dunkin'",
+   "rect": [
+    72,
+    38.3,
+    87,
+    44.3
+   ],
+   "kind": "news",
+   "status": "C",
+   "src": "njt22"
+  },
+  {
+   "level": "upper",
+   "name": "Chickpea",
+   "rect": [
+    87.5,
+    38.4,
+    92,
+    44.4
+   ],
+   "kind": "food",
+   "status": "C",
+   "src": "njt22"
+  },
+  {
+   "level": "upper",
+   "name": "Penn Cafe",
+   "rect": [
+    92.5,
+    38.4,
+    102,
+    44.4
+   ],
+   "kind": "food",
+   "status": "C",
+   "src": "njt22"
+  },
+  {
+   "level": "upper",
+   "name": "Don Pepi Deli",
+   "rect": [
+    102.5,
+    38.5,
+    110,
+    44.5
+   ],
+   "kind": "food",
+   "status": "L",
+   "src": "njt22"
+  },
+  {
+   "level": "upper",
+   "name": "Penn Sushi",
+   "rect": [
+    125.5,
+    35.7,
+    131.5,
+    43.7
+   ],
+   "kind": "food",
+   "status": "C",
+   "src": "njt22"
+  },
+  {
+   "level": "upper",
+   "name": "Starbucks",
+   "rect": [
+    100,
+    89.5,
+    112,
+    102.5
+   ],
+   "kind": "food",
+   "status": "L",
+   "src": "njt22"
+  },
+  {
+   "level": "upper",
+   "name": "Häagen-Dazs",
+   "rect": [
+    133.5,
+    68.8,
+    140,
+    74.3
+   ],
+   "kind": "food",
+   "status": "U",
+   "src": "njt22"
+  },
+  {
+   "level": "upper",
+   "name": "New York New York",
+   "rect": [
+    140,
+    55.8,
+    152,
+    68.8
+   ],
+   "kind": "shop",
+   "status": "U",
+   "src": "njt22"
+  },
+  {
+   "level": "upper",
+   "name": "GNC",
+   "rect": [
+    133,
+    49.8,
+    139,
+    56.8
+   ],
+   "kind": "shop",
+   "status": "C",
+   "src": "njt22"
+  },
+  {
+   "level": "upper",
+   "name": "Elegance",
+   "rect": [
+    152,
+    68,
+    174,
+    75
+   ],
+   "kind": "shop",
+   "status": "C",
+   "src": "njt22"
+  },
+  {
+   "level": "upper",
+   "name": "Krispy Kreme",
+   "rect": [
+    151,
+    85,
+    156,
+    95
+   ],
+   "kind": "food",
+   "status": "C",
+   "src": "njt22"
+  },
+  {
+   "level": "upper",
+   "name": "PNC ATM",
+   "rect": [
+    156.5,
+    85,
+    160,
+    95
+   ],
+   "kind": "service",
+   "status": "U",
+   "src": "njt22"
+  },
+  {
+   "level": "upper",
+   "name": "Tiecoon",
+   "rect": [
+    160.5,
+    85,
+    165,
+    95
+   ],
+   "kind": "shop",
+   "status": "U",
+   "src": "njt22"
+  },
+  {
+   "level": "upper",
+   "name": "Penn Shoe Repair",
+   "rect": [
+    171,
+    85,
+    177,
+    95
+   ],
+   "kind": "shop",
+   "status": "C",
+   "src": "njt22"
+  },
+  {
+   "level": "upper",
+   "name": "Primo! Cappuccino",
+   "rect": [
+    177.5,
+    85,
+    189.5,
+    94
+   ],
+   "kind": "food",
+   "status": "C",
+   "src": "njt22"
+  },
+  {
+   "level": "upper",
+   "name": "Hudson News · Dunkin'",
+   "rect": [
+    208.5,
+    86,
+    218,
+    96
+   ],
+   "kind": "news",
+   "status": "C",
+   "src": "njt22"
+  },
+  {
+   "level": "upper",
+   "name": "Duane Reade",
+   "rect": [
+    231,
+    86,
+    246,
+    98
+   ],
+   "kind": "drug",
+   "status": "U",
+   "src": "njt22"
+  },
+  {
+   "level": "upper",
+   "name": "Transit Wine & Spirits",
+   "rect": [
+    181,
+    69.5,
+    189,
+    75
+   ],
+   "kind": "shop",
+   "status": "L",
+   "src": "njt22"
+  },
+  {
+   "level": "upper",
+   "name": "Seattle Cafe",
+   "rect": [
+    181,
+    64,
+    189,
+    69
+   ],
+   "kind": "food",
+   "status": "U",
+   "src": "njt22"
+  },
+  {
+   "level": "upper",
+   "name": "Häagen-Dazs",
+   "rect": [
+    208,
+    69,
+    215,
+    74.5
+   ],
+   "kind": "food",
+   "status": "U",
+   "src": "njt22"
+  },
+  {
+   "level": "upper",
+   "name": "Zaro's Bakery",
+   "rect": [
+    222,
+    66,
+    228,
+    75
+   ],
+   "kind": "food",
+   "status": "U",
+   "src": "njt22"
+  },
+  {
+   "level": "lower",
+   "name": "Primo! Snack Shop",
+   "rect": [
+    57,
+    72.1,
+    61,
+    76.6
+   ],
+   "kind": "food",
+   "status": "U",
+   "src": "njt22"
+  },
+  {
+   "level": "lower",
+   "name": "Hudson News",
+   "rect": [
+    62,
+    72.2,
+    67,
+    76.7
+   ],
+   "kind": "news",
+   "status": "U",
+   "src": "njt22"
+  },
+  {
+   "level": "lower",
+   "name": "Don Pepi Express",
+   "rect": [
+    58.5,
+    31.2,
+    63,
+    35.2
+   ],
+   "kind": "food",
+   "status": "U",
+   "src": "njt22"
+  },
+  {
+   "level": "lower",
+   "name": "Hudson News",
+   "rect": [
+    176,
+    92,
+    181,
+    100
+   ],
+   "kind": "news",
+   "status": "U",
+   "src": "njt22"
+  },
+  {
+   "level": "lower",
+   "name": "Tracks Raw Bar",
+   "rect": [
+    238,
+    140,
+    255,
+    150.5
+   ],
+   "kind": "food",
+   "status": "C",
+   "src": "njt22"
+  },
+  {
+   "level": "lower",
+   "name": "Pret",
+   "rect": [
+    231,
+    77,
+    240,
+    82
+   ],
+   "kind": "food",
+   "status": "U",
+   "src": "OSM n11372431807 (2023)"
+  }
+ ],
+ "services": [
+  {
+   "type": "wc",
+   "level": "upper",
+   "x": 71.5,
+   "y": 120.2,
+   "label": "Restrooms"
+  },
+  {
+   "type": "police",
+   "level": "upper",
+   "x": 114.5,
+   "y": 38.6,
+   "label": null
+  },
+  {
+   "type": "info",
+   "level": "upper",
+   "x": 109,
+   "y": 76.5,
+   "label": null
+  },
+  {
+   "type": "seating",
+   "level": "upper",
+   "x": 99,
+   "y": 79.5,
+   "label": "Seating"
+  },
+  {
+   "type": "info",
+   "level": "upper",
+   "x": 136,
+   "y": 56.8,
+   "label": "Tourist info",
+   "dag": true
+  },
+  {
+   "type": "wc",
+   "level": "upper",
+   "x": 184,
+   "y": 53.5,
+   "label": "Restrooms"
+  },
+  {
+   "type": "wc",
+   "level": "upper",
+   "x": 184,
+   "y": 24.5,
+   "label": null
+  },
+  {
+   "type": "seating",
+   "level": "upper",
+   "x": 182,
+   "y": 38,
+   "label": null
+  },
+  {
+   "type": "info",
+   "level": "upper",
+   "x": 187.5,
+   "y": 44,
+   "label": null,
+   "dag": true
+  },
+  {
+   "type": "police",
+   "level": "upper",
+   "x": 176,
+   "y": 33,
+   "label": null,
+   "dag": true
+  },
+  {
+   "type": "tvm",
+   "level": "upper",
+   "x": 178,
+   "y": 58,
+   "label": null
+  },
+  {
+   "type": "tvm",
+   "level": "upper",
+   "x": 178,
+   "y": 28.5,
+   "label": null
+  },
+  {
+   "type": "tvm",
+   "level": "upper",
+   "x": 178,
+   "y": 13,
+   "label": null
+  },
+  {
+   "type": "tvm",
+   "level": "upper",
+   "x": 213,
+   "y": 27,
+   "label": null
+  },
+  {
+   "type": "tvm",
+   "level": "upper",
+   "x": 214,
+   "y": 9,
+   "label": null
+  },
+  {
+   "type": "cs",
+   "level": "upper",
+   "x": 224,
+   "y": 18.5,
+   "label": "NJT Customer Service",
+   "dag": true
+  },
+  {
+   "type": "tvm",
+   "level": "lower",
+   "x": 64,
+   "y": 125.2,
+   "label": "LIRR"
+  },
+  {
+   "type": "tvm",
+   "level": "lower",
+   "x": 130,
+   "y": 120.7,
+   "label": "LIRR"
+  },
+  {
+   "type": "tvm",
+   "level": "lower",
+   "x": 186,
+   "y": 146.0,
+   "label": "LIRR"
+  },
+  {
+   "type": "tvm",
+   "level": "lower",
+   "x": 200,
+   "y": 96,
+   "label": "LIRR"
+  },
+  {
+   "type": "tvm",
+   "level": "lower",
+   "x": 69,
+   "y": 30.2,
+   "label": "NJT"
+  },
+  {
+   "type": "wc",
+   "level": "lower",
+   "x": 216,
+   "y": 110,
+   "label": "Restrooms",
+   "dag": true
+  },
+  {
+   "type": "seating",
+   "level": "lower",
+   "x": 226,
+   "y": 113,
+   "label": null,
+   "dag": true
+  }
+ ],
+ "njt_tickets": {
+  "path": [
+   [
+    227,
+    57
+   ],
+   [
+    224.4,
+    53.2
+   ],
+   [
+    219.4,
+    47.1
+   ],
+   [
+    216.4,
+    39.7
+   ],
+   [
+    215.4,
+    31.5
+   ],
+   [
+    215.4,
+    24
+   ]
+  ],
+  "label": "NJ Transit ticket windows",
+  "conf": "M"
+ },
+ "subway123": {
+  "box": [
+   258.6,
+   289
+  ],
+  "platforms": [
+   {
+    "id": "sb_local",
+    "name": "downtown 1",
+    "x": [
+     259,
+     262
+    ],
+    "y": [
+     100.4,
+     260.0
+    ],
+    "conf": "H"
+   },
+   {
+    "id": "island",
+    "name": "2 3",
+    "x": [
+     270.5,
+     278.4
+    ],
+    "y": [
+     62.4,
+     223.0
+    ],
+    "conf": "H",
+    "rooms": [
+     [
+      270.5,
+      62.4,
+      278.4,
+      71.5
+     ]
+    ]
+   },
+   {
+    "id": "nb_local",
+    "name": "uptown 1",
+    "x": [
+     285,
+     289
+    ],
+    "y": [
+     110,
+     271
+    ],
+    "conf": "M"
+   }
+  ],
+  "tracks": [
+   264.1,
+   268.4,
+   280.3,
+   283.2
+  ],
+  "trains": [
+   {
+    "id": "dt1",
+    "line": "1",
+    "track": 264.1,
+    "front": 101.5,
+    "cars": 10,
+    "car_m": 15.6,
+    "ride": 1,
+    "note": "Ride the front car; its rear doors face the O5/O6 doorway (y 111.5-115)."
+   },
+   {
+    "id": "dt23",
+    "line": "2 3",
+    "track": 268.4,
+    "front": 64.0,
+    "cars": 10,
+    "car_m": 15.6,
+    "ride": 4,
+    "note": "Ride car 4 (front doors) or the back of car 3, for stair U3 at y 113."
+   }
+  ],
+  "stairs": [
+   {
+    "id": "O5/O6",
+    "x": 256.5,
+    "y": 106,
+    "type": "stair",
+    "door": [
+     259,
+     111.5,
+     115
+    ],
+    "note": "Door under a painted IRT SUBWAY arch; 4.7 ft stair descending south to R135."
+   },
+   {
+    "id": "closed32",
+    "x": 252.5,
+    "y": 107.5,
+    "type": "closed",
+    "note": "STAIRS BARRICADED AS PER CONTRACT C-52038: the old 32nd St connection into Penn, closed since the 1980s."
+   },
+   {
+    "id": "U3",
+    "x": 273.5,
+    "y": 109.5,
+    "type": "stair",
+    "note": "Island south stair, entered at y 113, down to the 32nd St underpass."
+   },
+   {
+    "id": "U10/U14",
+    "x": 261,
+    "y": 99.5,
+    "type": "stair",
+    "small": true,
+    "note": "Three steps UP from the underpass to R135."
+   },
+   {
+    "id": "ML5/7",
+    "x": 260.5,
+    "y": 166,
+    "type": "stair"
+   },
+   {
+    "id": "EL216",
+    "x": 260.5,
+    "y": 171,
+    "type": "elevator"
+   },
+   {
+    "id": "ML9/11",
+    "x": 260.5,
+    "y": 187,
+    "type": "stair"
+   },
+   {
+    "id": "ML12",
+    "x": 274.5,
+    "y": 167.5,
+    "type": "stair"
+   },
+   {
+    "id": "EL215",
+    "x": 274.5,
+    "y": 173,
+    "type": "elevator"
+   },
+   {
+    "id": "ML14",
+    "x": 274.5,
+    "y": 185,
+    "type": "stair"
+   },
+   {
+    "id": "ML4",
+    "x": 289,
+    "y": 162,
+    "type": "stair",
+    "note": "Free stair up to R139 and the east-side 33rd St stairs."
+   }
+  ],
+  "r135": {
+   "turnstiles": {
+    "y": 91,
+    "x": [
+     251.6,
+     256
+    ],
+    "n": 6
+   },
+   "ramp_s": [
+    [
+     254,
+     92.5
+    ],
+    [
+     254,
+     102
+    ]
+   ],
+   "ramp_w": [
+    [
+     239,
+     86.5
+    ],
+    [
+     246,
+     86.5
+    ]
+   ],
+   "door": [
+    246,
+    83,
+    93
+   ]
+  },
+  "r138": {
+   "turnstiles": [
+    {
+     "y": 168.6,
+     "x": [
+      250,
+      255
+     ]
+    },
+    {
+     "y": 168.6,
+     "x": [
+      262,
+      269
+     ]
+    }
+   ]
+  },
+  "route_1": [
+   [
+    262.5,
+    112.5
+   ],
+   [
+    257.5,
+    112.5
+   ],
+   [
+    256.5,
+    109
+   ],
+   [
+    256.5,
+    103
+   ],
+   [
+    254,
+    101
+   ],
+   [
+    254,
+    91
+   ],
+   [
+    252,
+    87
+   ],
+   [
+    246,
+    86.5
+   ]
+  ],
+  "route_23": [
+   [
+    269.8,
+    116
+   ],
+   [
+    272,
+    113
+   ],
+   [
+    273.5,
+    104
+   ],
+   [
+    270,
+    103
+   ],
+   [
+    264,
+    100.5
+   ],
+   [
+    260,
+    99.5
+   ],
+   [
+    256,
+    98
+   ]
+  ],
+  "note": "Positions from NYCT Fig 14-9, +-2 m. There are no escalators in the 1/2/3 station. The NE 32nd St street exit (R137) is closed and not drawn.",
+  "conf": "H"
+ },
+ "arrivals": [
+  {
+   "id": "a_s",
+   "level": "lower",
+   "at": [
+    244,
+    86.5
+   ],
+   "facing": 180,
+   "name": "1/2/3, south end (R135)",
+   "note": "Through R135 and the door at x 246: the east end of the Hilton Passageway; you face west.",
+   "conf": "H"
+  },
+  {
+   "id": "a_n",
+   "level": "lower",
+   "at": [
+    245,
+    160
+   ],
+   "facing": 180,
+   "name": "1/2/3, 33rd St (R138)",
+   "note": "The unpaid R138 lobby opens west onto the east end of the LIRR Concourse.",
+   "conf": "H"
+  }
+ ],
+ "platform_y": {
+  "1/2": 10.0,
+  "3/4": 23.5,
+  "5/6": 38.5,
+  "7/8": 51.5,
+  "9/10": 65.5,
+  "11/12": 79.0,
+  "13/14": 92.5,
+  "15/16": 106.5,
+  "17": 120.0,
+  "18/19": 132.5,
+  "20/21": 149.5
+ },
+ "platform_y_osm": {
+  "1/2": 5.5,
+  "3/4": 19.0,
+  "5/6": 34.0,
+  "7/8": 47.0,
+  "9/10": 61.0,
+  "11/12": 74.5,
+  "13/14": 88.0,
+  "15/16": 102.0,
+  "17": 115.5,
+  "18/19": 128.0,
+  "20/21": 145.0
+ },
+ "platform_bands": [
+  {
+   "tracks": "1/2",
+   "poly": [
+    [
+     -160,
+     12.15
+    ],
+    [
+     -47.0,
+     12.15
+    ],
+    [
+     60,
+     13.0
+    ],
+    [
+     167.0,
+     13.85
+    ],
+    [
+     300,
+     13.85
+    ],
+    [
+     300,
+     7.15
+    ],
+    [
+     167.0,
+     7.15
+    ],
+    [
+     60,
+     6.3
+    ],
+    [
+     -47.0,
+     5.45
+    ],
+    [
+     -160,
+     5.45
+    ]
+   ],
+   "y_east": 10.5,
+   "w": 6.7
+  },
+  {
+   "tracks": "3/4",
+   "poly": [
+    [
+     -160,
+     25.35
+    ],
+    [
+     -47.0,
+     25.35
+    ],
+    [
+     60,
+     26.2
+    ],
+    [
+     167.0,
+     27.05
+    ],
+    [
+     300,
+     27.05
+    ],
+    [
+     300,
+     20.95
+    ],
+    [
+     167.0,
+     20.95
+    ],
+    [
+     60,
+     20.1
+    ],
+    [
+     -47.0,
+     19.25
+    ],
+    [
+     -160,
+     19.25
+    ]
+   ],
+   "y_east": 24.0,
+   "w": 6.1
+  },
+  {
+   "tracks": "5/6",
+   "poly": [
+    [
+     -160,
+     40.35
+    ],
+    [
+     -47.0,
+     40.35
+    ],
+    [
+     60,
+     41.2
+    ],
+    [
+     167.0,
+     42.05
+    ],
+    [
+     300,
+     42.05
+    ],
+    [
+     300,
+     35.95
+    ],
+    [
+     167.0,
+     35.95
+    ],
+    [
+     60,
+     35.1
+    ],
+    [
+     -47.0,
+     34.25
+    ],
+    [
+     -160,
+     34.25
+    ]
+   ],
+   "y_east": 39.0,
+   "w": 6.1
+  },
+  {
+   "tracks": "7/8",
+   "poly": [
+    [
+     -160,
+     53.35
+    ],
+    [
+     -47.0,
+     53.35
+    ],
+    [
+     60,
+     54.2
+    ],
+    [
+     167.0,
+     55.05
+    ],
+    [
+     300,
+     55.05
+    ],
+    [
+     300,
+     48.95
+    ],
+    [
+     167.0,
+     48.95
+    ],
+    [
+     60,
+     48.1
+    ],
+    [
+     -47.0,
+     47.25
+    ],
+    [
+     -160,
+     47.25
+    ]
+   ],
+   "y_east": 52.0,
+   "w": 6.1
+  },
+  {
+   "tracks": "9/10",
+   "poly": [
+    [
+     -160,
+     67.2
+    ],
+    [
+     -47.0,
+     67.2
+    ],
+    [
+     60,
+     68.05
+    ],
+    [
+     167.0,
+     68.9
+    ],
+    [
+     300,
+     68.9
+    ],
+    [
+     300,
+     63.1
+    ],
+    [
+     167.0,
+     63.1
+    ],
+    [
+     60,
+     62.25
+    ],
+    [
+     -47.0,
+     61.4
+    ],
+    [
+     -160,
+     61.4
+    ]
+   ],
+   "y_east": 66.0,
+   "w": 5.8
+  },
+  {
+   "tracks": "11/12",
+   "poly": [
+    [
+     -160,
+     80.4
+    ],
+    [
+     -47.0,
+     80.4
+    ],
+    [
+     60,
+     81.25
+    ],
+    [
+     167.0,
+     82.1
+    ],
+    [
+     300,
+     82.1
+    ],
+    [
+     300,
+     76.9
+    ],
+    [
+     167.0,
+     76.9
+    ],
+    [
+     60,
+     76.05
+    ],
+    [
+     -47.0,
+     75.2
+    ],
+    [
+     -160,
+     75.2
+    ]
+   ],
+   "y_east": 79.5,
+   "w": 5.2
+  },
+  {
+   "tracks": "13/14",
+   "poly": [
+    [
+     -160,
+     94.35
+    ],
+    [
+     -47.0,
+     94.35
+    ],
+    [
+     60,
+     95.2
+    ],
+    [
+     167.0,
+     96.05
+    ],
+    [
+     300,
+     96.05
+    ],
+    [
+     300,
+     89.95
+    ],
+    [
+     167.0,
+     89.95
+    ],
+    [
+     60,
+     89.1
+    ],
+    [
+     -47.0,
+     88.25
+    ],
+    [
+     -160,
+     88.25
+    ]
+   ],
+   "y_east": 93.0,
+   "w": 6.1
+  },
+  {
+   "tracks": "15/16",
+   "poly": [
+    [
+     -160,
+     108.35
+    ],
+    [
+     -47.0,
+     108.35
+    ],
+    [
+     60,
+     109.2
+    ],
+    [
+     167.0,
+     110.05
+    ],
+    [
+     300,
+     110.05
+    ],
+    [
+     300,
+     103.95
+    ],
+    [
+     167.0,
+     103.95
+    ],
+    [
+     60,
+     103.1
+    ],
+    [
+     -47.0,
+     102.25
+    ],
+    [
+     -160,
+     102.25
+    ]
+   ],
+   "y_east": 107.0,
+   "w": 6.1
+  },
+  {
+   "tracks": "17",
+   "poly": [
+    [
+     -160,
+     121.85
+    ],
+    [
+     -47.0,
+     121.85
+    ],
+    [
+     60,
+     122.7
+    ],
+    [
+     167.0,
+     123.55
+    ],
+    [
+     300,
+     123.55
+    ],
+    [
+     300,
+     117.45
+    ],
+    [
+     167.0,
+     117.45
+    ],
+    [
+     60,
+     116.6
+    ],
+    [
+     -47.0,
+     115.75
+    ],
+    [
+     -160,
+     115.75
+    ]
+   ],
+   "y_east": 120.5,
+   "w": 6.1
+  },
+  {
+   "tracks": "18/19",
+   "poly": [
+    [
+     -160,
+     137.1
+    ],
+    [
+     -47.0,
+     137.1
+    ],
+    [
+     60,
+     137.95
+    ],
+    [
+     167.0,
+     138.8
+    ],
+    [
+     300,
+     138.8
+    ],
+    [
+     300,
+     127.2
+    ],
+    [
+     167.0,
+     127.2
+    ],
+    [
+     60,
+     126.35
+    ],
+    [
+     -47.0,
+     125.5
+    ],
+    [
+     -160,
+     125.5
+    ]
+   ],
+   "y_east": 133.0,
+   "w": 11.6
+  },
+  {
+   "tracks": "20/21",
+   "poly": [
+    [
+     -160,
+     151.35
+    ],
+    [
+     -47.0,
+     151.35
+    ],
+    [
+     60,
+     152.2
+    ],
+    [
+     167.0,
+     153.05
+    ],
+    [
+     300,
+     153.05
+    ],
+    [
+     300,
+     146.95
+    ],
+    [
+     167.0,
+     146.95
+    ],
+    [
+     60,
+     146.1
+    ],
+    [
+     -47.0,
+     145.25
+    ],
+    [
+     -160,
+     145.25
+    ]
+   ],
+   "y_east": 150.0,
+   "w": 6.1
+  }
+ ]
+}

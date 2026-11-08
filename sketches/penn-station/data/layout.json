@@ -1,0 +1,3333 @@
+{
+ "frame": "prep/frame.md: x grid east (toward 7th Ave), y grid north, z m NAVD88; origin 8th Ave x W 31st St centerlines. 7th Ave x=274, 33rd St y=156.",
+ "as_of": "2026-11; layout per the Sept 2022 NJT directory and 2021 Moynihan map. The 2026 rebuild design has not changed the station yet (groundbreaking targeted for end of 2027).",
+ "sources": {
+  "wiki": "https://en.wikipedia.org/wiki/New_York_Penn_Station",
+  "wiki_mth": "https://en.wikipedia.org/wiki/Moynihan_Train_Hall",
+  "wiki_wsl": "https://en.wikipedia.org/wiki/West_Side_Line#Empire_Connection",
+  "white": "https://liamblank.com/wp-content/uploads/2025/09/WhitePaper.pdf (NY Penn Station Master Plan White Paper: Through-Running, Amtrak/MTA/NJT, Apr 2021)",
+  "njt22": "https://content.njtransit.com/sites/default/files/pdfs/maps/directories/NY%20Penn%20Station%20Directory_091922.pdf",
+  "njt14": "https://web.archive.org/web/20180730191846/https://www.njtransit.com/pdf/rail/NYPENN_Directory.pdf",
+  "mth21": "https://moynihantrainhall.nyc/wp-content/uploads/2021/01/station-map.pdf",
+  "amtrak_env": "https://www.amtrak.com/about-amtrak/environmental-restoration/new-york-penn-station",
+  "asce1910": "https://www.gutenberg.org/ebooks/18408 (Clarke, The Site of the Terminal Station, ASCE Trans. LXVIII, 1910)",
+  "usgs": "https://epqs.nationalmap.gov/v1/json (USGS 1 m DEM point queries, NAVD88; raw in ~/penn-station-data/raw/usgs/)",
+  "pavilion": "https://rmcelhiney.com/project/lirr-entrance-pavilion/",
+  "som_eeg": "https://www.som.com/projects/long-island-rail-road-penn-station-east-end-gateway/",
+  "asce_mth": "https://asce.org/publications-and-news/civil-engineering-source/civil-engineering-magazine/issues/magazine-issue/article/2022/03/how-new-yorks-moynihan-train-hall-brings-back-glamour-to-train-travel",
+  "po2015": "https://pedestrianobservations.com/2015/07/16/penn-station-elimination-followup/",
+  "osm": "OpenStreetMap via Overpass, raw/rail.json (ODbL)"
+ },
+ "levels": [
+  {
+   "id": "farley1",
+   "name": "Moynihan Level 1 / Farley first floor",
+   "z": null,
+   "note": "Post office lobby, Metropolitan Lounge, 31st and 33rd St midblock doors. Above the train hall floor; height not found.",
+   "conf": "low"
+  },
+  {
+   "id": "street",
+   "name": "Street",
+   "z": 9.7,
+   "range": [
+    9.6,
+    12.4
+   ],
+   "note": "USGS ground: 8th & 31st 9.6, 8th & 33rd 10.4, 7th & 31st 11.3, 7th & 33rd 12.0, 7th & 34th 12.4, 9th & 33rd 14.1. Low point of 31st St is at 8th Ave.",
+   "src": [
+    "usgs"
+   ],
+   "conf": "high"
+  },
+  {
+   "id": "moynihan",
+   "name": "Moynihan train hall floor (Concourse \"C\")",
+   "z": 9.7,
+   "note": "At about 8th Ave grade: the Moynihan section drawing puts the concourse at the 8th Ave sidewalk line, and the 8th Ave corner doors open at grade. Exact elevation not found.",
+   "src": [
+    "mth21",
+    "asce_mth"
+   ],
+   "conf": "low"
+  },
+  {
+   "id": "upper",
+   "name": "Upper concourse level (main/8th Ave concourse, NJT 7th Ave concourse)",
+   "z": 6.0,
+   "note": "Estimate, about 4-6 m below street. Bounded below by the lower concourse plus about 3 m headroom and slab. No published elevation found.",
+   "conf": "low"
+  },
+  {
+   "id": "lower",
+   "name": "Lower concourse level (LIRR, Exit, Central, Hilton, NJT mezzanine, WEC)",
+   "z": 3.0,
+   "note": "The 1994 LIRR 34th St pavilion links \"street level to the concourse 30 feet below\"; ground there is about 12 m, giving about 3 m. It also needs about 4.9 m catenary clearance over track 21 (top of rail -2.3), giving at least about 3 m.",
+   "src": [
+    "pavilion",
+    "usgs"
+   ],
+   "conf": "medium"
+  },
+  {
+   "id": "platform",
+   "name": "Platform level (platform surface)",
+   "z": -1.1,
+   "note": "Top of rail plus 4 ft (Amtrak: track structures are about 4 ft below the platforms).",
+   "src": [
+    "amtrak_env",
+    "asce1910"
+   ],
+   "conf": "medium"
+  },
+  {
+   "id": "rail",
+   "name": "Top of rail",
+   "z": -2.3,
+   "note": "1910: \"the top of the rail is 40 ft. below the 31st Street curb line\" at 320 ft east of 8th Ave, its nearest approach to the surface; USGS ground there is 9.9 m. Depth below street is then about 12-14.5 m (40-47 ft) across the block. Amtrak rounds it to \"approximately 50 feet below the street\"; Pedestrian Observations read 13 m off a 1910 plate.",
+   "src": [
+    "asce1910",
+    "usgs",
+    "amtrak_env",
+    "po2015"
+   ],
+   "conf": "medium"
+  }
+ ],
+ "concourses": [
+  {
+   "id": "moynihan",
+   "name": "Moynihan Train Hall",
+   "level": "moynihan",
+   "operator": "Amtrak, LIRR",
+   "poly": [
+    [
+     -152,
+     19
+    ],
+    [
+     -38,
+     19
+    ],
+    [
+     -38,
+     134
+    ],
+    [
+     -152,
+     134
+    ]
+   ],
+   "tracks": "5-16 directly; 17-21 only via the WEC",
+   "opened": "2021-01-01",
+   "hours": "closed 1-5 AM",
+   "src": [
+    "osm",
+    "mth21",
+    "wiki_mth"
+   ],
+   "conf": "high",
+   "note": "Polygon from OSM way 928018701. Does not reach tracks 1-4."
+  },
+  {
+   "id": "wec",
+   "name": "West End Concourse",
+   "level": "lower",
+   "operator": "Amtrak/LIRR",
+   "poly": [
+    [
+     -52,
+     26
+    ],
+    [
+     -26,
+     26
+    ],
+    [
+     -26,
+     160
+    ],
+    [
+     -52,
+     160
+    ]
+   ],
+   "tracks": "5-21",
+   "opened": "1986 per the Penn Station article (the Moynihan Train Hall article says 1994; unresolved); widened and extended to tracks 5-21, opened June 2017",
+   "src": [
+    "wiki",
+    "mth21",
+    "njt22",
+    "osm"
+   ],
+   "conf": "medium",
+   "note": "Runs north-south under the Farley grand stair, on the west side of 8th Ave. x from the OSM WEC elevators (x=-48) and the Moynihan plan (about -49 to -24). North end meets the A/C/E and the LIRR concourse at 33rd St."
+  },
+  {
+   "id": "main",
+   "name": "8th Ave Concourse (main concourse; former Amtrak concourse)",
+   "level": "upper",
+   "operator": "Amtrak-owned, used mostly by NJT since 2021",
+   "poly": [
+    [
+     32,
+     24
+    ],
+    [
+     131,
+     24
+    ],
+    [
+     131,
+     125
+    ],
+    [
+     32,
+     125
+    ]
+   ],
+   "tracks": "3-17 (W and E stairs to 7/8-15/16; escalators to 5/6 and 3/4; stair to 17)",
+   "src": [
+    "njt22",
+    "wiki",
+    "osm"
+   ],
+   "conf": "high",
+   "note": "Under the west half of MSG. Diagonal ramps to the 8th Ave & 31st and 8th Ave & 33rd corners. Polygon georeferenced from njt22 (upper-level plan is close to scale, about 0.137 m per display px)."
+  },
+  {
+   "id": "main_link",
+   "name": "Upper corridor between the 8th Ave and 7th Ave concourses",
+   "level": "upper",
+   "poly": [
+    [
+     131,
+     58
+    ],
+    [
+     175,
+     58
+    ],
+    [
+     175,
+     77
+    ],
+    [
+     131,
+     77
+    ]
+   ],
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium"
+  },
+  {
+   "id": "njt7",
+   "name": "NJ Transit 7th Ave Concourse",
+   "level": "upper",
+   "operator": "NJT",
+   "poly": [
+    [
+     175,
+     10
+    ],
+    [
+     256,
+     10
+    ],
+    [
+     256,
+     75
+    ],
+    [
+     175,
+     75
+    ]
+   ],
+   "tracks": "1-10 from the upper hall (elevators and mezzanine stairs); the lower mezzanine adds 11/12",
+   "opened": "Platform escalators/stairs Nov 19 2001, concourse 2002; 31st St & 7th Ave entrance Aug 31 2009",
+   "src": [
+    "njt22",
+    "wiki",
+    "osm"
+   ],
+   "conf": "high",
+   "note": "Under Two Penn Plaza. OSM elevators to tracks 1/2-9/10 at x=166."
+  },
+  {
+   "id": "mezz",
+   "name": "NJT mezzanine",
+   "level": "lower",
+   "operator": "NJT",
+   "poly": [
+    [
+     187,
+     2
+    ],
+    [
+     215,
+     2
+    ],
+    [
+     215,
+     82
+    ],
+    [
+     187,
+     82
+    ]
+   ],
+   "tracks": "1-12",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium",
+   "note": "Drawn on both levels of the NJT map; modelled at lower-concourse height (unverified)."
+  },
+  {
+   "id": "exit",
+   "name": "Exit Concourse",
+   "level": "lower",
+   "poly": [
+    [
+     53,
+     0
+    ],
+    [
+     79,
+     0
+    ],
+    [
+     79,
+     150
+    ],
+    [
+     53,
+     150
+    ]
+   ],
+   "tracks": "1-21 (every platform)",
+   "src": [
+    "njt22",
+    "wiki"
+   ],
+   "conf": "medium",
+   "note": "North-south below the 8th Ave Concourse. Stairs on both sides to all 11 platforms; elevators to 1/2-11/12."
+  },
+  {
+   "id": "central",
+   "name": "Central Corridor",
+   "level": "lower",
+   "poly": [
+    [
+     118,
+     82
+    ],
+    [
+     137,
+     82
+    ],
+    [
+     137,
+     148
+    ],
+    [
+     118,
+     148
+    ]
+   ],
+   "tracks": "13-21",
+   "src": [
+    "njt22",
+    "wiki"
+   ],
+   "conf": "medium"
+  },
+  {
+   "id": "hilton",
+   "name": "Hilton Passageway",
+   "level": "lower",
+   "poly": [
+    [
+     79,
+     79
+    ],
+    [
+     262,
+     79
+    ],
+    [
+     262,
+     86
+    ],
+    [
+     79,
+     86
+    ]
+   ],
+   "tracks": "none directly",
+   "src": [
+    "njt22",
+    "wiki"
+   ],
+   "conf": "medium",
+   "note": "East-west link from the Exit Concourse to the 1/2/3 at 7th Ave, between platforms 6 and 7."
+  },
+  {
+   "id": "lirr",
+   "name": "LIRR Concourse (33rd St corridor)",
+   "level": "lower",
+   "operator": "LIRR",
+   "poly": [
+    [
+     -26,
+     146
+    ],
+    [
+     262,
+     146
+    ],
+    [
+     262,
+     164
+    ],
+    [
+     -26,
+     164
+    ]
+   ],
+   "tracks": "13-21",
+   "opened": "1910 corridor; 1994 renovation; widened 30 ft to 57 ft with 18 ft ceilings 2022-23",
+   "src": [
+    "wiki",
+    "som_eeg",
+    "njt22"
+   ],
+   "conf": "medium",
+   "note": "Under W 33rd St from 8th Ave to 7th Ave. The LIRR ticketing block south of it (x 137-184) has stairs to 13/14-18/19 on both sides."
+  },
+  {
+   "id": "lirr_block",
+   "name": "LIRR ticketing block",
+   "level": "lower",
+   "poly": [
+    [
+     137,
+     86
+    ],
+    [
+     184,
+     86
+    ],
+    [
+     184,
+     146
+    ],
+    [
+     137,
+     146
+    ]
+   ],
+   "tracks": "13-19",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium"
+  }
+ ],
+ "tracks": [
+  {
+   "id": 1,
+   "y": 0.5,
+   "stub": true,
+   "usage": [
+    "NJT"
+   ],
+   "west": [
+    "North River Tunnels",
+    "Empire Connection"
+   ],
+   "east": [],
+   "conf": "high",
+   "bumper_x": 239,
+   "note": "Stub end at the 7th Ave end. Every train on this track departs west toward New Jersey."
+  },
+  {
+   "id": 2,
+   "y": 11.0,
+   "stub": true,
+   "usage": [
+    "NJT"
+   ],
+   "west": [
+    "North River Tunnels",
+    "Empire Connection"
+   ],
+   "east": [],
+   "conf": "high",
+   "bumper_x": 239,
+   "note": "Stub end at the 7th Ave end. Every train on this track departs west toward New Jersey."
+  },
+  {
+   "id": 3,
+   "y": 13.5,
+   "stub": true,
+   "usage": [
+    "NJT"
+   ],
+   "west": [
+    "North River Tunnels",
+    "Empire Connection"
+   ],
+   "east": [],
+   "conf": "high",
+   "bumper_x": 243,
+   "note": "Stub end at the 7th Ave end. Every train on this track departs west toward New Jersey."
+  },
+  {
+   "id": 4,
+   "y": 24.0,
+   "stub": true,
+   "usage": [
+    "NJT"
+   ],
+   "west": [
+    "North River Tunnels",
+    "Empire Connection"
+   ],
+   "east": [],
+   "conf": "high",
+   "bumper_x": 248,
+   "note": "Stub end at the 7th Ave end. Every train on this track departs west toward New Jersey."
+  },
+  {
+   "id": 5,
+   "y": 29.0,
+   "stub": false,
+   "usage": [
+    "Amtrak",
+    "NJT"
+   ],
+   "west": [
+    "North River Tunnels",
+    "Empire Connection"
+   ],
+   "east": [
+    "East River Tunnel lines 1-2 (32nd St tubes)"
+   ],
+   "conf": "high"
+  },
+  {
+   "id": 6,
+   "y": 39.0,
+   "stub": false,
+   "usage": [
+    "Amtrak",
+    "NJT"
+   ],
+   "west": [
+    "North River Tunnels",
+    "Empire Connection"
+   ],
+   "east": [
+    "East River Tunnel lines 1-2 (32nd St tubes)"
+   ],
+   "conf": "high"
+  },
+  {
+   "id": 7,
+   "y": 42.0,
+   "stub": false,
+   "usage": [
+    "Amtrak",
+    "NJT"
+   ],
+   "west": [
+    "North River Tunnels",
+    "Empire Connection"
+   ],
+   "east": [
+    "East River Tunnel lines 1-2 (32nd St tubes)"
+   ],
+   "conf": "high"
+  },
+  {
+   "id": 8,
+   "y": 51.5,
+   "stub": false,
+   "usage": [
+    "Amtrak",
+    "NJT"
+   ],
+   "west": [
+    "North River Tunnels",
+    "Empire Connection"
+   ],
+   "east": [
+    "East River Tunnel lines 1-2 (32nd St tubes)"
+   ],
+   "conf": "high"
+  },
+  {
+   "id": 9,
+   "y": 56.0,
+   "stub": false,
+   "usage": [
+    "Amtrak",
+    "NJT"
+   ],
+   "west": [
+    "North River Tunnels",
+    "Empire Connection"
+   ],
+   "east": [
+    "East River Tunnel lines 1-2 (32nd St tubes)"
+   ],
+   "conf": "high"
+  },
+  {
+   "id": 10,
+   "y": 66.0,
+   "stub": false,
+   "usage": [
+    "Amtrak",
+    "NJT"
+   ],
+   "west": [
+    "North River Tunnels",
+    "West Side Yard"
+   ],
+   "east": [
+    "East River Tunnel lines 1-2 (32nd St tubes)"
+   ],
+   "conf": "high"
+  },
+  {
+   "id": 11,
+   "y": 70.0,
+   "stub": false,
+   "usage": [
+    "Amtrak",
+    "NJT"
+   ],
+   "west": [
+    "North River Tunnels",
+    "West Side Yard"
+   ],
+   "east": [
+    "East River Tunnel lines 1-2 (32nd St tubes)"
+   ],
+   "conf": "high"
+  },
+  {
+   "id": 12,
+   "y": 79.0,
+   "stub": false,
+   "usage": [
+    "Amtrak",
+    "NJT"
+   ],
+   "west": [
+    "North River Tunnels",
+    "West Side Yard"
+   ],
+   "east": [
+    "East River Tunnel lines 1-2 (32nd St tubes)"
+   ],
+   "conf": "high"
+  },
+  {
+   "id": 13,
+   "y": 83.5,
+   "stub": false,
+   "usage": [
+    "Amtrak",
+    "NJT",
+    "LIRR"
+   ],
+   "west": [
+    "North River Tunnels",
+    "West Side Yard"
+   ],
+   "east": [
+    "East River Tunnel lines 1-2 (32nd St tubes)"
+   ],
+   "conf": "high"
+  },
+  {
+   "id": 14,
+   "y": 92.5,
+   "stub": false,
+   "usage": [
+    "Amtrak",
+    "NJT",
+    "LIRR"
+   ],
+   "west": [
+    "North River Tunnels",
+    "West Side Yard"
+   ],
+   "east": [
+    "East River Tunnel lines 1-2 (32nd St tubes)",
+    "East River Tunnel lines 3-4 (33rd St tubes)"
+   ],
+   "conf": "high"
+  },
+  {
+   "id": 15,
+   "y": 97.5,
+   "stub": false,
+   "usage": [
+    "Amtrak",
+    "NJT",
+    "LIRR"
+   ],
+   "west": [
+    "North River Tunnels",
+    "West Side Yard"
+   ],
+   "east": [
+    "East River Tunnel lines 1-2 (32nd St tubes)",
+    "East River Tunnel lines 3-4 (33rd St tubes)"
+   ],
+   "conf": "high"
+  },
+  {
+   "id": 16,
+   "y": 107.0,
+   "stub": false,
+   "usage": [
+    "Amtrak",
+    "NJT",
+    "LIRR"
+   ],
+   "west": [
+    "North River Tunnels",
+    "West Side Yard"
+   ],
+   "east": [
+    "East River Tunnel lines 1-2 (32nd St tubes)",
+    "East River Tunnel lines 3-4 (33rd St tubes)"
+   ],
+   "conf": "high"
+  },
+  {
+   "id": 17,
+   "y": 111.0,
+   "stub": false,
+   "usage": [
+    "LIRR"
+   ],
+   "west": [
+    "North River Tunnels",
+    "West Side Yard"
+   ],
+   "east": [
+    "East River Tunnel lines 1-2 (32nd St tubes)",
+    "East River Tunnel lines 3-4 (33rd St tubes)"
+   ],
+   "conf": "high"
+  },
+  {
+   "id": 18,
+   "y": 120.5,
+   "stub": false,
+   "usage": [
+    "LIRR"
+   ],
+   "west": [
+    "North River Tunnels",
+    "West Side Yard"
+   ],
+   "east": [
+    "East River Tunnel lines 3-4 (33rd St tubes)"
+   ],
+   "conf": "high"
+  },
+  {
+   "id": 19,
+   "y": 135.0,
+   "stub": false,
+   "usage": [
+    "LIRR"
+   ],
+   "west": [
+    "North River Tunnels",
+    "West Side Yard"
+   ],
+   "east": [
+    "East River Tunnel lines 3-4 (33rd St tubes)"
+   ],
+   "conf": "high"
+  },
+  {
+   "id": 20,
+   "y": 140.5,
+   "stub": false,
+   "usage": [
+    "LIRR"
+   ],
+   "west": [
+    "West Side Yard"
+   ],
+   "east": [
+    "East River Tunnel lines 3-4 (33rd St tubes)"
+   ],
+   "conf": "high"
+  },
+  {
+   "id": 21,
+   "y": 149.5,
+   "stub": false,
+   "usage": [
+    "LIRR"
+   ],
+   "west": [
+    "West Side Yard"
+   ],
+   "east": [
+    "East River Tunnel lines 3-4 (33rd St tubes)"
+   ],
+   "conf": "high"
+  }
+ ],
+ "platforms": [
+  {
+   "id": 1,
+   "tracks": [
+    1,
+    2
+   ],
+   "x0": -2,
+   "x1": 236,
+   "y": 5.5,
+   "width_m": 6.7,
+   "width_src": "white (Figure A-3, nominal width)",
+   "x_src": "osm",
+   "conf": "medium",
+   "note": "Ends at 8th Ave. Not reachable from Moynihan or the WEC (wiki_mth, mth21).",
+   "width_ft": 22,
+   "cars": "8",
+   "cars_src": "white (Figure A-3, relative length in cars per train)"
+  },
+  {
+   "id": 2,
+   "tracks": [
+    3,
+    4
+   ],
+   "x0": -2,
+   "x1": 235,
+   "y": 19.0,
+   "width_m": 6.1,
+   "width_src": "white (Figure A-3, nominal width)",
+   "x_src": "osm",
+   "conf": "medium",
+   "note": "Ends at 8th Ave. Not reachable from Moynihan or the WEC (wiki_mth, mth21).",
+   "width_ft": 20,
+   "cars": "8",
+   "cars_src": "white (Figure A-3, relative length in cars per train)"
+  },
+  {
+   "id": 3,
+   "tracks": [
+    5,
+    6
+   ],
+   "x0": -96,
+   "x1": 200,
+   "y": 34.0,
+   "width_m": 6.1,
+   "width_src": "white (Figure A-3, nominal width)",
+   "x_src": "osm",
+   "conf": "medium",
+   "fix": "OSM east end 176 m extended to 200 m: the NJT mezzanine has a 5/6 stair at x~189 (njt22).",
+   "width_ft": 20,
+   "cars": "10/8",
+   "cars_src": "white (Figure A-3, relative length in cars per train)"
+  },
+  {
+   "id": 4,
+   "tracks": [
+    7,
+    8
+   ],
+   "x0": -155,
+   "x1": 197,
+   "y": 47.0,
+   "width_m": 6.1,
+   "width_src": "white (Figure A-3, nominal width)",
+   "x_src": "osm",
+   "conf": "medium",
+   "width_ft": 20,
+   "cars": "12",
+   "cars_src": "white (Figure A-3, relative length in cars per train)"
+  },
+  {
+   "id": 5,
+   "tracks": [
+    9,
+    10
+   ],
+   "x0": -242,
+   "x1": 222,
+   "y": 61.0,
+   "width_m": 5.8,
+   "width_src": "white (Figure A-3, nominal width)",
+   "x_src": "osm",
+   "conf": "medium",
+   "width_ft": 19,
+   "cars": "12",
+   "cars_src": "white (Figure A-3, relative length in cars per train)"
+  },
+  {
+   "id": 6,
+   "tracks": [
+    11,
+    12
+   ],
+   "x0": -227,
+   "x1": 233,
+   "y": 74.5,
+   "width_m": 5.2,
+   "width_src": "white (Figure A-3, nominal width)",
+   "x_src": "osm",
+   "conf": "medium",
+   "width_ft": 17,
+   "cars": "12",
+   "cars_src": "white (Figure A-3, relative length in cars per train)"
+  },
+  {
+   "id": 7,
+   "tracks": [
+    13,
+    14
+   ],
+   "x0": -242,
+   "x1": 222,
+   "y": 88.0,
+   "width_m": 6.1,
+   "width_src": "white (Figure A-3, nominal width)",
+   "x_src": "osm",
+   "conf": "medium",
+   "width_ft": 20,
+   "cars": "12",
+   "cars_src": "white (Figure A-3, relative length in cars per train)"
+  },
+  {
+   "id": 8,
+   "tracks": [
+    15,
+    16
+   ],
+   "x0": -155,
+   "x1": 205,
+   "y": 102.0,
+   "width_m": 6.1,
+   "width_src": "white (Figure A-3, nominal width)",
+   "x_src": "osm",
+   "conf": "medium",
+   "width_ft": 20,
+   "cars": "12",
+   "cars_src": "white (Figure A-3, relative length in cars per train)"
+  },
+  {
+   "id": 9,
+   "tracks": [
+    17
+   ],
+   "x0": -86,
+   "x1": 247,
+   "y": 115.5,
+   "width_m": 6.1,
+   "width_src": "white (Figure A-3, nominal width)",
+   "x_src": "osm",
+   "conf": "medium",
+   "note": "Serves track 17 only. Track 18 trains open their doors on the north side, onto platform 10 (wiki).",
+   "width_ft": 20,
+   "cars": "12",
+   "cars_src": "white (Figure A-3, relative length in cars per train)"
+  },
+  {
+   "id": 10,
+   "tracks": [
+    18,
+    19
+   ],
+   "x0": -68,
+   "x1": 267,
+   "y": 128.0,
+   "width_m": 11.6,
+   "width_src": "white (Figure A-3, nominal width)",
+   "x_src": "osm",
+   "conf": "medium",
+   "width_ft": 38,
+   "cars": "12",
+   "cars_src": "white (Figure A-3, relative length in cars per train)"
+  },
+  {
+   "id": 11,
+   "tracks": [
+    20,
+    21
+   ],
+   "x0": -45,
+   "x1": 291,
+   "y": 145.0,
+   "width_m": 6.1,
+   "width_src": "white (Figure A-3, nominal width)",
+   "x_src": "osm",
+   "conf": "medium",
+   "fix": "OSM west end -7 m extended to -45 m: the WEC under the Farley east edge has stairs and an elevator to 20/21 (njt22, mth21).",
+   "width_ft": 20,
+   "cars": "12",
+   "cars_src": "white (Figure A-3, relative length in cars per train)"
+  }
+ ],
+ "platform_connections": [
+  {
+   "from": "main",
+   "platform": 4,
+   "tracks": [
+    7,
+    8
+   ],
+   "x": 48,
+   "y": 47.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high",
+   "side": "W"
+  },
+  {
+   "from": "main",
+   "platform": 4,
+   "tracks": [
+    7,
+    8
+   ],
+   "x": 84,
+   "y": 47.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high",
+   "side": "E"
+  },
+  {
+   "from": "main",
+   "platform": 5,
+   "tracks": [
+    9,
+    10
+   ],
+   "x": 48,
+   "y": 61.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high",
+   "side": "W"
+  },
+  {
+   "from": "main",
+   "platform": 5,
+   "tracks": [
+    9,
+    10
+   ],
+   "x": 84,
+   "y": 61.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high",
+   "side": "E"
+  },
+  {
+   "from": "main",
+   "platform": 6,
+   "tracks": [
+    11,
+    12
+   ],
+   "x": 48,
+   "y": 74.5,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high",
+   "side": "W"
+  },
+  {
+   "from": "main",
+   "platform": 6,
+   "tracks": [
+    11,
+    12
+   ],
+   "x": 84,
+   "y": 74.5,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high",
+   "side": "E"
+  },
+  {
+   "from": "main",
+   "platform": 7,
+   "tracks": [
+    13,
+    14
+   ],
+   "x": 48,
+   "y": 88.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high",
+   "side": "W"
+  },
+  {
+   "from": "main",
+   "platform": 7,
+   "tracks": [
+    13,
+    14
+   ],
+   "x": 84,
+   "y": 88.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high",
+   "side": "E"
+  },
+  {
+   "from": "main",
+   "platform": 8,
+   "tracks": [
+    15,
+    16
+   ],
+   "x": 48,
+   "y": 102.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high",
+   "side": "W"
+  },
+  {
+   "from": "main",
+   "platform": 8,
+   "tracks": [
+    15,
+    16
+   ],
+   "x": 84,
+   "y": 102.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high",
+   "side": "E"
+  },
+  {
+   "from": "main",
+   "platform": 3,
+   "tracks": [
+    5,
+    6
+   ],
+   "x": 50,
+   "y": 34.0,
+   "kind": "escalator",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high",
+   "side": "W"
+  },
+  {
+   "from": "main",
+   "platform": 3,
+   "tracks": [
+    5,
+    6
+   ],
+   "x": 79,
+   "y": 34.0,
+   "kind": "escalator",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high",
+   "side": "E"
+  },
+  {
+   "from": "main",
+   "platform": 2,
+   "tracks": [
+    3,
+    4
+   ],
+   "x": 79,
+   "y": 19.0,
+   "kind": "escalator",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high",
+   "side": "E"
+  },
+  {
+   "from": "main",
+   "platform": 9,
+   "tracks": [
+    17
+   ],
+   "x": 48,
+   "y": 115.5,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high",
+   "side": "W"
+  },
+  {
+   "from": "main",
+   "platform": null,
+   "tracks": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "x": 123,
+   "y": 28,
+   "kind": "stair",
+   "label": "Up from Tracks 1, 2, 3, 4",
+   "src": [
+    "njt22",
+    "njt14"
+   ],
+   "conf": "low",
+   "note": "Exit-only stair on the south side of the 8th Ave Concourse. Which platform it rises from is not shown."
+  },
+  {
+   "from": "njt7",
+   "platform": 1,
+   "tracks": [
+    1,
+    2
+   ],
+   "x": 166,
+   "y": 5.5,
+   "kind": "elevator",
+   "src": [
+    "osm",
+    "njt22"
+   ],
+   "conf": "high"
+  },
+  {
+   "from": "njt7",
+   "platform": 2,
+   "tracks": [
+    3,
+    4
+   ],
+   "x": 166,
+   "y": 19.0,
+   "kind": "elevator",
+   "src": [
+    "osm",
+    "njt22"
+   ],
+   "conf": "high"
+  },
+  {
+   "from": "njt7",
+   "platform": 3,
+   "tracks": [
+    5,
+    6
+   ],
+   "x": 166,
+   "y": 34.0,
+   "kind": "elevator",
+   "src": [
+    "osm",
+    "njt22"
+   ],
+   "conf": "high"
+  },
+  {
+   "from": "njt7",
+   "platform": 4,
+   "tracks": [
+    7,
+    8
+   ],
+   "x": 166,
+   "y": 47.0,
+   "kind": "elevator",
+   "src": [
+    "osm",
+    "njt22"
+   ],
+   "conf": "high"
+  },
+  {
+   "from": "njt7",
+   "platform": 5,
+   "tracks": [
+    9,
+    10
+   ],
+   "x": 166,
+   "y": 61.0,
+   "kind": "elevator",
+   "src": [
+    "osm",
+    "njt22"
+   ],
+   "conf": "high"
+  },
+  {
+   "from": "mezz",
+   "platform": 1,
+   "tracks": [
+    1,
+    2
+   ],
+   "x": 189,
+   "y": 5.5,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium",
+   "side": "W"
+  },
+  {
+   "from": "mezz",
+   "platform": 2,
+   "tracks": [
+    3,
+    4
+   ],
+   "x": 189,
+   "y": 19.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium",
+   "side": "W"
+  },
+  {
+   "from": "mezz",
+   "platform": 3,
+   "tracks": [
+    5,
+    6
+   ],
+   "x": 189,
+   "y": 34.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium",
+   "side": "W"
+  },
+  {
+   "from": "mezz",
+   "platform": 4,
+   "tracks": [
+    7,
+    8
+   ],
+   "x": 189,
+   "y": 47.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium",
+   "side": "W"
+  },
+  {
+   "from": "mezz",
+   "platform": 5,
+   "tracks": [
+    9,
+    10
+   ],
+   "x": 189,
+   "y": 61.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium",
+   "side": "W"
+  },
+  {
+   "from": "mezz",
+   "platform": 6,
+   "tracks": [
+    11,
+    12
+   ],
+   "x": 189,
+   "y": 74.5,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium",
+   "side": "W"
+  },
+  {
+   "from": "mezz",
+   "platform": 1,
+   "tracks": [
+    1,
+    2
+   ],
+   "x": 213,
+   "y": 5.5,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium",
+   "side": "E"
+  },
+  {
+   "from": "mezz",
+   "platform": 2,
+   "tracks": [
+    3,
+    4
+   ],
+   "x": 213,
+   "y": 19.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium",
+   "side": "E"
+  },
+  {
+   "from": "mezz",
+   "platform": 5,
+   "tracks": [
+    9,
+    10
+   ],
+   "x": 213,
+   "y": 61.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium",
+   "side": "E"
+  },
+  {
+   "from": "mezz",
+   "platform": 6,
+   "tracks": [
+    11,
+    12
+   ],
+   "x": 213,
+   "y": 74.5,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium",
+   "side": "E"
+  },
+  {
+   "from": "exit",
+   "platform": 1,
+   "tracks": [
+    1,
+    2
+   ],
+   "x": 55,
+   "y": 5.5,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high",
+   "side": "W"
+  },
+  {
+   "from": "exit",
+   "platform": 1,
+   "tracks": [
+    1,
+    2
+   ],
+   "x": 77,
+   "y": 5.5,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high",
+   "side": "E"
+  },
+  {
+   "from": "exit",
+   "platform": 2,
+   "tracks": [
+    3,
+    4
+   ],
+   "x": 55,
+   "y": 19.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high",
+   "side": "W"
+  },
+  {
+   "from": "exit",
+   "platform": 2,
+   "tracks": [
+    3,
+    4
+   ],
+   "x": 77,
+   "y": 19.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high",
+   "side": "E"
+  },
+  {
+   "from": "exit",
+   "platform": 3,
+   "tracks": [
+    5,
+    6
+   ],
+   "x": 55,
+   "y": 34.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high",
+   "side": "W"
+  },
+  {
+   "from": "exit",
+   "platform": 3,
+   "tracks": [
+    5,
+    6
+   ],
+   "x": 77,
+   "y": 34.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high",
+   "side": "E"
+  },
+  {
+   "from": "exit",
+   "platform": 4,
+   "tracks": [
+    7,
+    8
+   ],
+   "x": 55,
+   "y": 47.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high",
+   "side": "W"
+  },
+  {
+   "from": "exit",
+   "platform": 4,
+   "tracks": [
+    7,
+    8
+   ],
+   "x": 77,
+   "y": 47.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high",
+   "side": "E"
+  },
+  {
+   "from": "exit",
+   "platform": 5,
+   "tracks": [
+    9,
+    10
+   ],
+   "x": 55,
+   "y": 61.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high",
+   "side": "W"
+  },
+  {
+   "from": "exit",
+   "platform": 5,
+   "tracks": [
+    9,
+    10
+   ],
+   "x": 77,
+   "y": 61.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high",
+   "side": "E"
+  },
+  {
+   "from": "exit",
+   "platform": 6,
+   "tracks": [
+    11,
+    12
+   ],
+   "x": 55,
+   "y": 74.5,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high",
+   "side": "W"
+  },
+  {
+   "from": "exit",
+   "platform": 6,
+   "tracks": [
+    11,
+    12
+   ],
+   "x": 77,
+   "y": 74.5,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high",
+   "side": "E"
+  },
+  {
+   "from": "exit",
+   "platform": 7,
+   "tracks": [
+    13,
+    14
+   ],
+   "x": 55,
+   "y": 88.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high",
+   "side": "W"
+  },
+  {
+   "from": "exit",
+   "platform": 7,
+   "tracks": [
+    13,
+    14
+   ],
+   "x": 77,
+   "y": 88.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high",
+   "side": "E"
+  },
+  {
+   "from": "exit",
+   "platform": 8,
+   "tracks": [
+    15,
+    16
+   ],
+   "x": 55,
+   "y": 102.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high",
+   "side": "W"
+  },
+  {
+   "from": "exit",
+   "platform": 8,
+   "tracks": [
+    15,
+    16
+   ],
+   "x": 77,
+   "y": 102.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high",
+   "side": "E"
+  },
+  {
+   "from": "exit",
+   "platform": 9,
+   "tracks": [
+    17
+   ],
+   "x": 55,
+   "y": 115.5,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high",
+   "side": "W"
+  },
+  {
+   "from": "exit",
+   "platform": 9,
+   "tracks": [
+    17
+   ],
+   "x": 77,
+   "y": 115.5,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high",
+   "side": "E"
+  },
+  {
+   "from": "exit",
+   "platform": 10,
+   "tracks": [
+    18,
+    19
+   ],
+   "x": 55,
+   "y": 128.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high",
+   "side": "W"
+  },
+  {
+   "from": "exit",
+   "platform": 10,
+   "tracks": [
+    18,
+    19
+   ],
+   "x": 77,
+   "y": 128.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high",
+   "side": "E"
+  },
+  {
+   "from": "exit",
+   "platform": 11,
+   "tracks": [
+    20,
+    21
+   ],
+   "x": 60,
+   "y": 145.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium",
+   "note": "20/21 stair at the north end where the Exit Concourse meets the LIRR concourse"
+  },
+  {
+   "from": "exit",
+   "platform": 1,
+   "tracks": [
+    1,
+    2
+   ],
+   "x": 65,
+   "y": 5.5,
+   "kind": "elevator",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "exit",
+   "platform": 2,
+   "tracks": [
+    3,
+    4
+   ],
+   "x": 65,
+   "y": 19.0,
+   "kind": "elevator",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "exit",
+   "platform": 3,
+   "tracks": [
+    5,
+    6
+   ],
+   "x": 65,
+   "y": 34.0,
+   "kind": "elevator",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "exit",
+   "platform": 4,
+   "tracks": [
+    7,
+    8
+   ],
+   "x": 65,
+   "y": 47.0,
+   "kind": "elevator",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "exit",
+   "platform": 6,
+   "tracks": [
+    11,
+    12
+   ],
+   "x": 65,
+   "y": 74.5,
+   "kind": "elevator",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "exit",
+   "platform": 5,
+   "tracks": [
+    9,
+    10
+   ],
+   "x": 78,
+   "y": 61.0,
+   "kind": "elevator",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "central",
+   "platform": 7,
+   "tracks": [
+    13,
+    14
+   ],
+   "x": 120,
+   "y": 88.0,
+   "kind": "elevator",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "central",
+   "platform": 7,
+   "tracks": [
+    13,
+    14
+   ],
+   "x": 135,
+   "y": 88.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "central",
+   "platform": 8,
+   "tracks": [
+    15,
+    16
+   ],
+   "x": 120,
+   "y": 102.0,
+   "kind": "elevator",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "central",
+   "platform": 8,
+   "tracks": [
+    15,
+    16
+   ],
+   "x": 135,
+   "y": 102.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "central",
+   "platform": 9,
+   "tracks": [
+    17
+   ],
+   "x": 120,
+   "y": 115.5,
+   "kind": "elevator",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "central",
+   "platform": 9,
+   "tracks": [
+    17
+   ],
+   "x": 135,
+   "y": 115.5,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "central",
+   "platform": 10,
+   "tracks": [
+    18,
+    19
+   ],
+   "x": 120,
+   "y": 128.0,
+   "kind": "elevator",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "central",
+   "platform": 10,
+   "tracks": [
+    18,
+    19
+   ],
+   "x": 135,
+   "y": 128.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "central",
+   "platform": 11,
+   "tracks": [
+    20,
+    21
+   ],
+   "x": 120,
+   "y": 145.0,
+   "kind": "elevator",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "central",
+   "platform": 11,
+   "tracks": [
+    20,
+    21
+   ],
+   "x": 135,
+   "y": 145.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "lirr_block",
+   "platform": 7,
+   "tracks": [
+    13,
+    14
+   ],
+   "x": 182,
+   "y": 88.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "lirr_block",
+   "platform": 8,
+   "tracks": [
+    15,
+    16
+   ],
+   "x": 182,
+   "y": 102.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "lirr_block",
+   "platform": 9,
+   "tracks": [
+    17
+   ],
+   "x": 182,
+   "y": 115.5,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "lirr_block",
+   "platform": 10,
+   "tracks": [
+    18,
+    19
+   ],
+   "x": 182,
+   "y": 128.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "lirr_block",
+   "platform": 7,
+   "tracks": [
+    13,
+    14
+   ],
+   "x": 148,
+   "y": 88.0,
+   "kind": "elevator",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "lirr",
+   "platform": 11,
+   "tracks": [
+    20,
+    21
+   ],
+   "x": 34,
+   "y": 145.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "lirr",
+   "platform": 11,
+   "tracks": [
+    20,
+    21
+   ],
+   "x": 97,
+   "y": 145.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "lirr",
+   "platform": 11,
+   "tracks": [
+    20,
+    21
+   ],
+   "x": 139,
+   "y": 145.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "lirr",
+   "platform": 11,
+   "tracks": [
+    20,
+    21
+   ],
+   "x": 177,
+   "y": 145.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "lirr",
+   "platform": 11,
+   "tracks": [
+    20,
+    21
+   ],
+   "x": 258,
+   "y": 145.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "lirr",
+   "platform": 11,
+   "tracks": [
+    20,
+    21
+   ],
+   "x": 120,
+   "y": 145.0,
+   "kind": "elevator",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "lirr",
+   "platform": 10,
+   "tracks": [
+    18,
+    19
+   ],
+   "x": 210,
+   "y": 128.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium",
+   "note": "east end, west of the 1/2/3"
+  },
+  {
+   "from": "lirr",
+   "platform": 10,
+   "tracks": [
+    18,
+    19
+   ],
+   "x": 243,
+   "y": 128.0,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium",
+   "note": "east end, next to the 1/2/3"
+  },
+  {
+   "from": "lirr",
+   "platform": 9,
+   "tracks": [
+    17
+   ],
+   "x": 252,
+   "y": 115.5,
+   "kind": "stair",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium",
+   "note": "east end, next to the 1/2/3"
+  },
+  {
+   "from": "wec",
+   "platform": 3,
+   "tracks": [
+    5,
+    6
+   ],
+   "x": -48,
+   "y": 34.0,
+   "kind": "elevator",
+   "src": [
+    "osm",
+    "njt22"
+   ],
+   "conf": "high"
+  },
+  {
+   "from": "wec",
+   "platform": 4,
+   "tracks": [
+    7,
+    8
+   ],
+   "x": -48,
+   "y": 47.0,
+   "kind": "elevator",
+   "src": [
+    "osm",
+    "njt22"
+   ],
+   "conf": "high"
+  },
+  {
+   "from": "wec",
+   "platform": 5,
+   "tracks": [
+    9,
+    10
+   ],
+   "x": -48,
+   "y": 61.0,
+   "kind": "elevator",
+   "src": [
+    "osm",
+    "njt22"
+   ],
+   "conf": "high"
+  },
+  {
+   "from": "wec",
+   "platform": 6,
+   "tracks": [
+    11,
+    12
+   ],
+   "x": -48,
+   "y": 74.5,
+   "kind": "elevator",
+   "src": [
+    "osm",
+    "njt22"
+   ],
+   "conf": "high"
+  },
+  {
+   "from": "wec",
+   "platform": 7,
+   "tracks": [
+    13,
+    14
+   ],
+   "x": -48,
+   "y": 88.0,
+   "kind": "elevator",
+   "src": [
+    "osm",
+    "njt22"
+   ],
+   "conf": "high"
+  },
+  {
+   "from": "wec",
+   "platform": 8,
+   "tracks": [
+    15,
+    16
+   ],
+   "x": -48,
+   "y": 102.0,
+   "kind": "elevator",
+   "src": [
+    "osm",
+    "njt22"
+   ],
+   "conf": "high"
+  },
+  {
+   "from": "wec",
+   "platform": 9,
+   "tracks": [
+    17
+   ],
+   "x": -48,
+   "y": 115.5,
+   "kind": "elevator",
+   "src": [
+    "osm",
+    "njt22"
+   ],
+   "conf": "high"
+  },
+  {
+   "from": "wec",
+   "platform": 10,
+   "tracks": [
+    18,
+    19
+   ],
+   "x": -48,
+   "y": 128.0,
+   "kind": "elevator",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "wec",
+   "platform": 11,
+   "tracks": [
+    20,
+    21
+   ],
+   "x": -48,
+   "y": 145.0,
+   "kind": "elevator",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "wec",
+   "platform": 3,
+   "tracks": [
+    5,
+    6
+   ],
+   "x": -36,
+   "y": 34.0,
+   "kind": "stair+escalator",
+   "src": [
+    "njt22",
+    "mth21"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "wec",
+   "platform": 4,
+   "tracks": [
+    7,
+    8
+   ],
+   "x": -36,
+   "y": 47.0,
+   "kind": "stair+escalator",
+   "src": [
+    "njt22",
+    "mth21"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "wec",
+   "platform": 5,
+   "tracks": [
+    9,
+    10
+   ],
+   "x": -36,
+   "y": 61.0,
+   "kind": "stair+escalator",
+   "src": [
+    "njt22",
+    "mth21"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "wec",
+   "platform": 6,
+   "tracks": [
+    11,
+    12
+   ],
+   "x": -36,
+   "y": 74.5,
+   "kind": "stair+escalator",
+   "src": [
+    "njt22",
+    "mth21"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "wec",
+   "platform": 7,
+   "tracks": [
+    13,
+    14
+   ],
+   "x": -36,
+   "y": 88.0,
+   "kind": "stair+escalator",
+   "src": [
+    "njt22",
+    "mth21"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "wec",
+   "platform": 8,
+   "tracks": [
+    15,
+    16
+   ],
+   "x": -36,
+   "y": 102.0,
+   "kind": "stair+escalator",
+   "src": [
+    "njt22",
+    "mth21"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "wec",
+   "platform": 9,
+   "tracks": [
+    17
+   ],
+   "x": -36,
+   "y": 115.5,
+   "kind": "stair+escalator",
+   "src": [
+    "njt22",
+    "mth21"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "wec",
+   "platform": 10,
+   "tracks": [
+    18,
+    19
+   ],
+   "x": -36,
+   "y": 128.0,
+   "kind": "stair+escalator",
+   "src": [
+    "njt22",
+    "mth21"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "wec",
+   "platform": 11,
+   "tracks": [
+    20,
+    21
+   ],
+   "x": -36,
+   "y": 145.0,
+   "kind": "stair+escalator",
+   "src": [
+    "njt22",
+    "mth21"
+   ],
+   "conf": "medium"
+  },
+  {
+   "from": "moynihan",
+   "platform": 3,
+   "tracks": [
+    5,
+    6
+   ],
+   "x": -95,
+   "y": 34.0,
+   "kind": "stair+escalator",
+   "src": [
+    "mth21",
+    "wiki_mth"
+   ],
+   "conf": "medium",
+   "note": "x is a placement estimate from the Moynihan 3D map; the hall reaches these six platforms directly"
+  },
+  {
+   "from": "moynihan",
+   "platform": 4,
+   "tracks": [
+    7,
+    8
+   ],
+   "x": -95,
+   "y": 47.0,
+   "kind": "stair+escalator",
+   "src": [
+    "mth21",
+    "wiki_mth"
+   ],
+   "conf": "medium",
+   "note": "x is a placement estimate from the Moynihan 3D map; the hall reaches these six platforms directly"
+  },
+  {
+   "from": "moynihan",
+   "platform": 5,
+   "tracks": [
+    9,
+    10
+   ],
+   "x": -95,
+   "y": 61.0,
+   "kind": "stair+escalator",
+   "src": [
+    "mth21",
+    "wiki_mth"
+   ],
+   "conf": "medium",
+   "note": "x is a placement estimate from the Moynihan 3D map; the hall reaches these six platforms directly"
+  },
+  {
+   "from": "moynihan",
+   "platform": 6,
+   "tracks": [
+    11,
+    12
+   ],
+   "x": -95,
+   "y": 74.5,
+   "kind": "stair+escalator",
+   "src": [
+    "mth21",
+    "wiki_mth"
+   ],
+   "conf": "medium",
+   "note": "x is a placement estimate from the Moynihan 3D map; the hall reaches these six platforms directly"
+  },
+  {
+   "from": "moynihan",
+   "platform": 7,
+   "tracks": [
+    13,
+    14
+   ],
+   "x": -95,
+   "y": 88.0,
+   "kind": "stair+escalator",
+   "src": [
+    "mth21",
+    "wiki_mth"
+   ],
+   "conf": "medium",
+   "note": "x is a placement estimate from the Moynihan 3D map; the hall reaches these six platforms directly"
+  },
+  {
+   "from": "moynihan",
+   "platform": 8,
+   "tracks": [
+    15,
+    16
+   ],
+   "x": -95,
+   "y": 102.0,
+   "kind": "stair+escalator",
+   "src": [
+    "mth21",
+    "wiki_mth"
+   ],
+   "conf": "medium",
+   "note": "x is a placement estimate from the Moynihan 3D map; the hall reaches these six platforms directly"
+  }
+ ],
+ "links": [
+  {
+   "a": "main",
+   "b": "njt7",
+   "via": "upper corridor (main_link)",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high"
+  },
+  {
+   "a": "main",
+   "b": "exit",
+   "via": "stairs and elevator \"To Lower Level & Transfer to Tracks\" near x 65, y 59-83",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high"
+  },
+  {
+   "a": "main",
+   "b": "lirr",
+   "via": "\"To LIRR\" stair at the NW corner, x~60 y~127",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium"
+  },
+  {
+   "a": "main",
+   "b": "sace",
+   "via": "\"Down to Subway A C E\" stair near 8th Ave & 33rd St, x~15 y~138",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium"
+  },
+  {
+   "a": "njt7",
+   "b": "mezz",
+   "via": "several \"To Mezzanine\" stairs",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high"
+  },
+  {
+   "a": "njt7",
+   "b": "lirr_block",
+   "via": "\"To LIRR\" stairs at x~208 y~98",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium"
+  },
+  {
+   "a": "mezz",
+   "b": "hilton",
+   "via": "north end of the mezzanine",
+   "src": [
+    "njt22"
+   ],
+   "conf": "medium"
+  },
+  {
+   "a": "exit",
+   "b": "hilton",
+   "via": "level",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high"
+  },
+  {
+   "a": "hilton",
+   "b": "central",
+   "via": "level",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high"
+  },
+  {
+   "a": "central",
+   "b": "lirr",
+   "via": "level",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high"
+  },
+  {
+   "a": "exit",
+   "b": "lirr",
+   "via": "level, north end",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high"
+  },
+  {
+   "a": "lirr",
+   "b": "wec",
+   "via": "level, west end at 8th Ave & 33rd St",
+   "src": [
+    "njt22",
+    "mth21"
+   ],
+   "conf": "high"
+  },
+  {
+   "a": "wec",
+   "b": "moynihan",
+   "via": "stairs, escalators and elevators up into the train hall",
+   "src": [
+    "mth21"
+   ],
+   "conf": "high"
+  },
+  {
+   "a": "wec",
+   "b": "sace",
+   "via": "\"Downtown Subway Entrance A C E\" and \"Uptown C E\" at the north end",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high"
+  },
+  {
+   "a": "hilton",
+   "b": "s123",
+   "via": "east end, 1/2/3 at 7th Ave",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high"
+  },
+  {
+   "a": "lirr",
+   "b": "s123",
+   "via": "east end, 1/2/3 at 7th Ave & 33rd/34th St",
+   "src": [
+    "njt22"
+   ],
+   "conf": "high"
+  }
+ ],
+ "subway": [
+  {
+   "id": "sace",
+   "name": "34 St-Penn Station (A/C/E), under 8th Ave",
+   "platforms_x": [
+    -15,
+    15
+   ],
+   "platforms_y": [
+    126,
+    345
+   ],
+   "src": [
+    "osm",
+    "njt22"
+   ],
+   "conf": "high",
+   "note": "Arrival point only. Meets Penn at its north-west corner (33rd St)."
+  },
+  {
+   "id": "s123",
+   "name": "34 St-Penn Station (1/2/3), under 7th Ave",
+   "platforms_x": [
+    261,
+    285
+   ],
+   "platforms_y": [
+    122,
+    310
+   ],
+   "src": [
+    "osm",
+    "njt22"
+   ],
+   "conf": "high",
+   "note": "Arrival point only. Meets Penn at its east end (LIRR concourse and Hilton Passageway)."
+  }
+ ],
+ "approaches": [
+  {
+   "id": "nrt",
+   "name": "North River Tunnels (to New Jersey)",
+   "side": "west",
+   "reaches_tracks": "1-19",
+   "lines": [
+    [
+     [
+      -559.0,
+      80.0
+     ],
+     [
+      -805.0,
+      80.0
+     ],
+     [
+      -957.5,
+      82.0
+     ],
+     [
+      -1330.0,
+      82.5
+     ],
+     [
+      -1367.5,
+      83.0
+     ],
+     [
+      -4610.0,
+      130.5
+     ]
+    ],
+    [
+     [
+      -4876.0,
+      97.5
+     ],
+     [
+      -4898.5,
+      91.5
+     ],
+     [
+      -4916.0,
+      86.5
+     ],
+     [
+      -4933.0,
+      81.0
+     ],
+     [
+      -4951.0,
+      75.5
+     ],
+     [
+      -4970.5,
+      69.0
+     ],
+     [
+      -4992.5,
+      60.5
+     ]
+    ],
+    [
+     [
+      -4674.5,
+      129.5
+     ],
+     [
+      -4678.0,
+      129.5
+     ],
+     [
+      -4697.5,
+      128.0
+     ],
+     [
+      -4707.0,
+      127.0
+     ],
+     [
+      -4725.5,
+      124.5
+     ],
+     [
+      -4742.5,
+      122.5
+     ],
+     [
+      -4763.0,
+      119.5
+     ],
+     [
+      -4780.0,
+      116.5
+     ],
+     [
+      -4800.5,
+      113.5
+     ],
+     [
+      -4835.5,
+      107.0
+     ]
+    ],
+    [
+     [
+      -4835.5,
+      102.0
+     ],
+     [
+      -4807.0,
+      107.0
+     ],
+     [
+      -4794.0,
+      109.5
+     ],
+     [
+      -4776.5,
+      112.0
+     ],
+     [
+      -4759.0,
+      114.0
+     ],
+     [
+      -4741.5,
+      116.0
+     ],
+     [
+      -4720.0,
+      117.5
+     ],
+     [
+      -4706.5,
+      119.0
+     ],
+     [
+      -4696.5,
+      119.0
+     ],
+     [
+      -4673.5,
+      119.5
+     ]
+    ],
+    [
+     [
+      -4875.5,
+      93.0
+     ],
+     [
+      -4835.5,
+      102.0
+     ]
+    ],
+    [
+     [
+      -4835.5,
+      107.0
+     ],
+     [
+      -4876.0,
+      97.5
+     ]
+    ],
+    [
+     [
+      -4610.0,
+      119.0
+     ],
+     [
+      -1367.5,
+      71.5
+     ],
+     [
+      -1330.5,
+      71.0
+     ],
+     [
+      -957.5,
+      71.0
+     ],
+     [
+      -805.0,
+      74.5
+     ],
+     [
+      -559.0,
+      76.0
+     ]
+    ],
+    [
+     [
+      -4990.5,
+      56.5
+     ],
+     [
+      -4969.0,
+      64.0
+     ],
+     [
+      -4950.0,
+      70.5
+     ],
+     [
+      -4931.0,
+      76.5
+     ],
+     [
+      -4915.5,
+      81.5
+     ],
+     [
+      -4895.0,
+      88.0
+     ],
+     [
+      -4875.5,
+      93.0
+     ]
+    ],
+    [
+     [
+      -551.0,
+      80.0
+     ],
+     [
+      -559.0,
+      80.0
+     ]
+    ],
+    [
+     [
+      -559.0,
+      76.0
+     ],
+     [
+      -551.0,
+      76.0
+     ]
+    ],
+    [
+     [
+      -4673.5,
+      119.5
+     ],
+     [
+      -4657.0,
+      119.5
+     ],
+     [
+      -4636.5,
+      120.0
+     ],
+     [
+      -4610.0,
+      119.0
+     ]
+    ],
+    [
+     [
+      -4610.0,
+      130.5
+     ],
+     [
+      -4649.0,
+      131.0
+     ],
+     [
+      -4674.5,
+      129.5
+     ]
+    ]
+   ],
+   "note": "Two single-track tubes. Every NJ Transit revenue train leaves Penn this way, heading west.",
+   "src": [
+    "wiki",
+    "white",
+    "osm"
+   ],
+   "conf": "high"
+  },
+  {
+   "id": "empire",
+   "name": "Empire Connection (Empire Tunnel, to Albany)",
+   "side": "west",
+   "reaches_tracks": "1-9",
+   "lines": [
+    [
+     [
+      -565.5,
+      59.5
+     ],
+     [
+      -583.0,
+      59.0
+     ],
+     [
+      -599.5,
+      57.5
+     ],
+     [
+      -614.5,
+      54.0
+     ],
+     [
+      -664.5,
+      39.0
+     ],
+     [
+      -677.5,
+      36.0
+     ],
+     [
+      -690.5,
+      34.0
+     ],
+     [
+      -704.0,
+      33.5
+     ],
+     [
+      -717.5,
+      34.0
+     ],
+     [
+      -731.0,
+      36.0
+     ],
+     [
+      -744.0,
+      39.0
+     ],
+     [
+      -756.5,
+      43.5
+     ],
+     [
+      -769.0,
+      49.0
+     ],
+     [
+      -780.5,
+      56.0
+     ],
+     [
+      -791.5,
+      63.5
+     ],
+     [
+      -801.5,
+      72.5
+     ],
+     [
+      -810.5,
+      82.5
+     ],
+     [
+      -826.0,
+      104.5
+     ],
+     [
+      -832.0,
+      116.5
+     ],
+     [
+      -837.0,
+      129.0
+     ],
+     [
+      -840.5,
+      142.0
+     ],
+     [
+      -843.0,
+      155.0
+     ],
+     [
+      -844.0,
+      168.5
+     ],
+     [
+      -844.0,
+      182.5
+     ],
+     [
+      -842.0,
+      199.0
+     ],
+     [
+      -837.5,
+      216.0
+     ]
+    ],
+    [
+     [
+      -319.5,
+      57.5
+     ],
+     [
+      -539.5,
+      59.5
+     ],
+     [
+      -565.5,
+      59.5
+     ]
+    ],
+    [
+     [
+      -837.5,
+      216.0
+     ],
+     [
+      -808.5,
+      295.5
+     ],
+     [
+      -803.5,
+      308.0
+     ],
+     [
+      -796.0,
+      320.5
+     ],
+     [
+      -736.0,
+      413.0
+     ]
+    ]
+   ],
+   "note": "Single track, about 0.3 mi of tunnel. Leaves the station throat at x~-320, runs west under 31st-32nd St and turns north between 10th and 11th Aves. Amtrak only; opened April 7, 1991.",
+   "src": [
+    "wiki",
+    "wiki_wsl",
+    "white",
+    "osm"
+   ],
+   "conf": "high"
+  },
+  {
+   "id": "wsy",
+   "name": "West Side Yard (LIRR storage)",
+   "side": "west",
+   "reaches_tracks": "10-21",
+   "bbox": [
+    -838,
+    -6,
+    -564,
+    143
+   ],
+   "note": "Yard between 10th and 11th Aves, 30th to 33rd St, under Hudson Yards.",
+   "src": [
+    "wiki",
+    "osm"
+   ],
+   "conf": "high"
+  },
+  {
+   "id": "ert12",
+   "name": "East River Tunnels lines 1-2 (32nd St)",
+   "side": "east",
+   "reaches_tracks": "5-17",
+   "note": "Mostly Amtrak and NJ Transit (NJT only for empty moves to Sunnyside Yard).",
+   "src": [
+    "wiki"
+   ],
+   "conf": "high"
+  },
+  {
+   "id": "ert34",
+   "name": "East River Tunnels lines 3-4 (33rd St)",
+   "side": "east",
+   "reaches_tracks": "14-21",
+   "note": "Mostly LIRR.",
+   "src": [
+    "wiki"
+   ],
+   "conf": "high"
+  }
+ ],
+ "direction": {
+  "njt_departs": "west",
+  "front_of_train": "8th Ave end (west)",
+  "statement": "NJ Transit revenue trains leave Penn westbound through the North River Tunnels, so the front of a departing train is at the 8th Ave end of the platform.",
+  "exceptions": [
+   "Tracks 1-4 dead-end at the 7th Ave end; trains there can only leave west (white, wiki). No exception.",
+   "Some NJT trains continue east, out of service, to Sunnyside Yard in Queens: 21 in the AM peak period, with 19 coming back from Sunnyside in the PM peak period (white Table A-2; the table is titled 'peak hour' but its counts are peak-period totals). Passengers do not ride these east of Penn. A train arriving from Sunnyside before the PM rush still departs west for New Jersey.",
+   "No NJT revenue service runs east of Penn (no NJT service to Queens or Long Island; Metro-North Penn Station Access is a different railroad)."
+  ],
+  "src": [
+   "white",
+   "wiki"
+  ],
+  "conf": "high"
+ },
+ "box": {
+  "track_level_y": [
+   0,
+   155
+  ],
+  "note": "1910: track-level area 509 ft (155 m) wide from 9th Ave to 7th Ave; retaining-wall toes 254.5 ft south and 258.5 ft north of the terminal centerline, i.e. about at the 31st and 33rd St centerlines (asce1910)."
+ },
+ "generated_by": "prep/layout_build.py"
+}

@@ -1,0 +1,74 @@
+<!doctype html>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>Finding your NJ Transit train in Penn Station</title>
+<link rel='stylesheet' href='style.css'>
+<link rel='stylesheet' href='schematic.css'>
+<link rel='stylesheet' href='concourse.css'>
+
+<div class='penn'>
+  <h1>Finding your NJ Transit train in Penn Station</h1>
+  <p class='dek'>Penn Station is a long box under Madison Square Garden, with 7th Avenue at its east end and 8th Avenue and Moynihan Train Hall at its west end. The tracks run east to west beneath it, and every NJ Transit train with riders leaves heading west.</p>
+
+  <ol class='rules'>
+    <li>Ride the front car of a downtown 1 (car 4 on a 2 or 3) and leave the platform through the door under the painted IRT SUBWAY sign.</li>
+    <li>Go through turnstiles R135 and walk west along the Hilton Passageway. After about 45 m (150 ft), turn left into the NJ Transit link and go up a few steps into the pit.</li>
+    <li>Walking south, you pass the doors to tracks 11 and 12 in the link, then 9 and 10, 7 and 8, 5 and 6, 3 and 4, and 1 and 2. Tracks 9 and 10 are first in the pit, on your right at escalator 5B.</li>
+  </ol>
+
+  <div id='schematic'></div>
+
+  <h2>Walk it</h2>
+  <p class='note'>The seven steps at eye level, to the track you choose. Drag to look around at each stop.</p>
+  <div id='walk3d'></div>
+
+  <h2>Seven steps from the 1 2 3</h2>
+  <div id='walk'></div>
+
+  <h2>On the concourse</h2>
+  <div id='plans'></div>
+  <div id='sch-reach' class='sch-ext'></div>
+
+  <h2>Getting out, and where you are</h2>
+  <div id='sch-street' class='sch-ext'></div>
+
+  <h2>Explore in 3D</h2>
+  <div id='explore'></div>
+
+  <h2>To New Jersey</h2>
+  <div id='tunnel'></div>
+
+  <h2>Under the city</h2>
+  <p class='undercity-link'><a href='undercity.html'>The train lines under Manhattan</a> draws every subway, PATH and railroad tunnel on the island at its depth, with the Hudson and East River crossings.</p>
+
+  <h2>Sources and notes</h2>
+  <div class='sources'>
+    <p>The station plan follows NJ Transit&rsquo;s <a href='https://www.njtransit.com/'>Penn Station directory</a> of September 2022, the newest published plan of the station, and the railroads&rsquo; existing-conditions plans of November 2024 for NJ Transit&rsquo;s ticket hall, mezzanine and stairs. Shop positions are from the 2022 directory. The 1 2 3 station follows the NYCT drawing of the station (Figure 14-9, dated December 2021). Depths below the street follow the spot elevations on the drawings in Exhibit D of the state&rsquo;s 2022 Penn Station area General Project Plan, on the New York City Transit datum. The 1 2 3 platforms are about 15 feet down, the lower concourses about 30 feet, and the rails 39 to 58 feet.</p>
+    <p>Tracks, platforms and stair, escalator and elevator counts follow the 2021 Amtrak, MTA and NJ Transit <em>New York Penn Station Master Plan White Paper</em>. NJ Transit&rsquo;s station advisories from 2021 to 2026 name its escalators 1B, 2B, 4B, 5B and 6B, with only a stair to tracks 5 and 6. Tracks 13 to 16 are drawn as shared by all three railroads, following the white paper. Amtrak&rsquo;s own station page groups 13 and 14 with Amtrak and NJ Transit, and 15 and 16 with the LIRR. Moynihan Train Hall follows its own <a href='https://moynihantrainhall.nyc/'>maps and FAQ</a>.</p>
+    <p>The North River Tunnels follow the Pennsylvania Railroad&rsquo;s final grades of 1908, read from Plate VII of Charles M. Jacobs&rsquo;s paper in the 1910 <em>Transactions of the American Society of Civil Engineers</em>, on the railroad&rsquo;s own datum. The Gateway tunnel follows the Hudson Tunnel Project&rsquo;s 2021 final environmental impact statement. Streets, tracks and buildings come from OpenStreetMap and NYC open data, and ground heights from USGS and NOAA lidar. Signs are redrawn, and their colors are approximate. The West track sign at the 8th Ave Concourse in the 3D model is drawn in the style of the East sign in a 2008 photo.</p>
+    <p>These items, marked &dagger;, are not confirmed by a current official source:</p>
+    <ul>
+      <li>The depths of NJ Transit&rsquo;s ticket hall and mezzanine, estimated from the lengths of their stairs, and how far its ramp and the ramp into the Hilton Passageway drop.</li>
+      <li>Which wall each NJ Transit escalator is on, read from its A or B letter, and which way each one runs.</li>
+      <li>The hours of the R135 turnstiles. The last photo of them is from August 2023.</li>
+      <li>How long before departure NJ Transit posts the track. Unofficial reports range from about 5 to about 10 minutes.</li>
+      <li>Where a short NJ Transit train stops along the longer platforms of tracks 5 to 12.</li>
+      <li>Shops shown only in the 2022 directory.</li>
+      <li>Where the departure boards hang, the wording of exit signs, and whether station screens use NJ Transit&rsquo;s line colors. In the 3D walk, columns are drawn at an assumed spacing.</li>
+      <li>Whether a public mid-block door on 31st Street leads into the Exit Concourse. It is not drawn.</li>
+      <li>The stair at the 7th Avenue and 31st Street entrance, closed for repairs in early 2026.</li>
+      <li>Which curb of 7th Avenue has the taxi stand, and whether a taxi stand is still in use on 31st Street beside the Garden.</li>
+      <li>Post office window service in the Farley Building in 2026.</li>
+      <li>The depth of the Gateway tunnel, read from the impact statement&rsquo;s profile to within about 10 feet.</li>
+      <li>Building heights, including the Garden&rsquo;s roof, and the height of the High Line deck.</li>
+      <li>The OSM platform lengths, and the opening year of the West End Concourse (1986 or 1994).</li>
+    </ul>
+  </div>
+</div>
+
+<script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
+<script src='palette.js'></script>
+<script src='schematic.js'></script>
+<script src='concourse.js'></script>
+<script src='tunnel.js'></script>
+<script type='module' src='explore.js'></script>

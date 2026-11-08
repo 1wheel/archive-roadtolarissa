@@ -1,0 +1,110 @@
+/* Penn Station cutaway schematic. Mounted into div:is(#schematic,.sch-ext) by schematic.js. */
+#schematic, .sch-ext{ position: relative; background: #fff; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+:is(#schematic,.sch-ext) svg{ display: block; width: 100%; height: auto; }
+:is(#schematic,.sch-ext) svg.loc{ margin-top: 26px; }
+
+:is(#schematic,.sch-ext) svg text{
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 12px; fill: #222;
+}
+:is(#schematic,.sch-ext) .halo{ paint-order: stroke; stroke: #fff; stroke-opacity: .85; stroke-width: 2px; stroke-linejoin: round; }
+:is(#schematic,.sch-ext) .ann{ font-size: 12px; fill: #222; }
+:is(#schematic,.sch-ext) .ann tspan.b, :is(#schematic,.sch-ext) .b{ font-weight: 700; }
+:is(#schematic,.sch-ext) .ann tspan.dest{ font-size: 11px; font-weight: 700; }
+:is(#schematic,.sch-ext) .small{ font-size: 10.5px; fill: #555; }
+:is(#schematic,.sch-ext) .tiny{ font-size: 9.5px; fill: #666; }
+:is(#schematic,.sch-ext) .callout{ font-size: 10.5px; fill: #222; font-weight: 600; }
+:is(#schematic,.sch-ext) .plat-num{ font-size: 11px; fill: #333; }
+:is(#schematic,.sch-ext) .nj-tag{ font-size: 10px; font-weight: 700; fill: #d8651f; letter-spacing: .02em; }
+:is(#schematic,.sch-ext) .lvl-name{ font-size: 13px; font-weight: 700; letter-spacing: .06em; fill: #111; }
+:is(#schematic,.sch-ext) .lvl-sub{ font-size: 11px; fill: #666; }
+:is(#schematic,.sch-ext) .hed{ font-size: 13px; font-weight: 700; letter-spacing: .06em; fill: #111; }
+:is(#schematic,.sch-ext) .conc{ font-size: 12px; font-weight: 700; fill: #222; }
+:is(#schematic,.sch-ext) .conc-sub{ font-size: 10.5px; fill: #444; }
+:is(#schematic,.sch-ext) .street-name{ font-size: 10.5px; fill: #777; letter-spacing: .02em; }
+:is(#schematic,.sch-ext) .ave-name{ font-size: 11px; font-weight: 700; fill: #555; letter-spacing: .03em; }
+:is(#schematic,.sch-ext) .bldg{ font-size: 10.5px; fill: #555; }
+:is(#schematic,.sch-ext) .bldg-b{ font-size: 11px; font-weight: 700; fill: #444; }
+:is(#schematic,.sch-ext) .leader{ fill: none; stroke: #444; stroke-width: .8px; }
+:is(#schematic,.sch-ext) .leader-light{ fill: none; stroke: #999; stroke-width: .7px; }
+:is(#schematic,.sch-ext) .step-num{ font-size: 12px; font-weight: 700; fill: #fff; text-anchor: middle; }
+:is(#schematic,.sch-ext) .glyph text{ font-family: 'DIN Alternate', 'DIN Condensed', 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+:is(#schematic,.sch-ext) .unv{ fill: #8a6d3b; }
+
+/* narrow drawing: the viewBox is 400 wide and renders at about 0.92x on a
+   390 px phone, so 12px here is about 11px on screen */
+:is(#schematic,.sch-ext) .hed-n{ font-size: 13px; font-weight: 700; letter-spacing: .04em; }
+:is(#schematic,.sch-ext) .lvl-n{ font-size: 12.5px; font-weight: 700; letter-spacing: .05em; fill: #111; }
+:is(#schematic,.sch-ext) .name-n{ font-size: 12.5px; font-weight: 700; fill: #333; }
+:is(#schematic,.sch-ext) .ent-n{ font-size: 12px; font-weight: 700; fill: #222; }
+:is(#schematic,.sch-ext) .tiny-n{ font-size: 12px; fill: #555; }
+:is(#schematic,.sch-ext) .nj-tag-n{ font-size: 12px; font-weight: 700; fill: #d8651f; }
+
+/* HTML panels */
+:is(#schematic,.sch-ext) .sch-html{ font-size: 14px; line-height: 1.45; color: #222; margin-top: 30px; }
+:is(#schematic,.sch-ext) .sh-block{ margin: 0 0 28px; }
+:is(#schematic,.sch-ext) .sh-block h3{ font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 12px; color: #111; }
+:is(#schematic,.sch-ext) .sh-block p{ margin: 0 0 10px; max-width: 540px; }
+:is(#schematic,.sch-ext) .sh-two{ display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; }
+:is(#schematic,.sch-ext) .sh-sub{ font-weight: 700; margin: 6px 0 6px; }
+:is(#schematic,.sch-ext) .sh-steps{ list-style: none; margin: 0 0 12px; padding: 0; }
+:is(#schematic,.sch-ext) .sh-steps li{ display: flex; gap: 10px; margin: 0 0 8px; }
+:is(#schematic,.sch-ext) .mk{ flex: none; display: inline-block; width: 19px; height: 19px; line-height: 19px; text-align: center; color: #fff; font-size: 12px; font-weight: 700; margin-top: 1px; }
+:is(#schematic,.sch-ext) .mk-r{ background: #ee352e; }
+:is(#schematic,.sch-ext) .mk-b{ background: #0039a6; border-radius: 50%; }
+:is(#schematic,.sch-ext) .mk-l{ background: #222; }
+:is(#schematic,.sch-ext) .sh-ent{ list-style: none; margin: 0; padding: 0; }
+:is(#schematic,.sch-ext) .sh-ent li{ margin: 0 0 8px; padding-left: 24px; position: relative; }
+:is(#schematic,.sch-ext) .sh-ent .chip{ position: absolute; left: 0; top: 2px; width: 16px; height: 16px; color: #fff; font-size: 11px; font-weight: 700; line-height: 16px; text-align: center; }
+:is(#schematic,.sch-ext) .sh-rec{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 32px; }
+:is(#schematic,.sch-ext) .sh-rec > div{ display: flex; gap: 10px; }
+:is(#schematic,.sch-ext) .sh-note{ font-size: 12.5px; color: #555; margin-top: 10px !important; }
+:is(#schematic,.sch-ext) .sh-foot{ font-size: 11.5px; color: #666; max-width: 900px; line-height: 1.45; }
+:is(#schematic,.sch-ext) .mx{ font-size: 12px; }
+:is(#schematic,.sch-ext) .mx-row{ display: grid; grid-template-columns: 190px repeat(21, minmax(0, 1fr)); gap: 2px; margin-bottom: 2px; align-items: center; }
+:is(#schematic,.sch-ext) .mx-lab{ text-align: right; padding-right: 8px; color: #333; white-space: nowrap; }
+:is(#schematic,.sch-ext) .mx-head .mx-lab{ font-weight: 700; font-size: 11px; }
+:is(#schematic,.sch-ext) .mx-k{ text-align: center; font-size: 11px; font-weight: 700; border-top: 4px solid; padding-top: 2px; }
+:is(#schematic,.sch-ext) .mx-c{ height: 16px; }
+
+@media (max-width: 900px){
+  :is(#schematic,.sch-ext) .sh-two{ grid-template-columns: 1fr; gap: 0; }
+  :is(#schematic,.sch-ext) .sh-rec{ grid-template-columns: 1fr; }
+}
+@media (max-width: 699px){
+  :is(#schematic,.sch-ext) .sch-html{ font-size: 15px; margin-top: 18px; }
+  :is(#schematic,.sch-ext) .mx-row{ grid-template-columns: repeat(21, minmax(0, 1fr)); gap: 1px; }
+  :is(#schematic,.sch-ext) .mx-lab{ grid-column: 1 / -1; text-align: left; padding: 6px 0 1px; font-size: 13px; }
+  :is(#schematic,.sch-ext) .mx-head .mx-lab{ display: none; }
+  :is(#schematic,.sch-ext) .mx-k{ font-size: 11px; overflow: visible; white-space: nowrap; }
+}
+:is(#schematic,.sch-ext) .ave-ref{ font-size: 10px; font-weight: 700; fill: #6f6a5c; letter-spacing: .03em; }
+:is(#schematic,.sch-ext) .land{ font-size: 10.5px; font-weight: 700; }
+:is(#schematic,.sch-ext) .rtag text.ann{ font-weight: 700; }
+:is(#schematic,.sch-ext) .sh-tk{ list-style: none; margin: 0; padding: 0; }
+:is(#schematic,.sch-ext) .sh-tk li{ display: flex; gap: 10px; margin: 0 0 8px; }
+:is(#schematic,.sch-ext) .sh-tk .tk{ flex: none; width: 42px; height: 19px; line-height: 19px; text-align: center; background: #1d3a6e; color: #fff; font-size: 12px; font-weight: 700; margin-top: 1px; }
+:is(#schematic,.sch-ext) svg.loc-n{ display: block; margin-top: 8px; }
+:is(#schematic,.sch-ext) .sh-rec-short{ gap: 6px; }
+:is(#schematic,.sch-ext) svg.loc-n .bldg, :is(#schematic,.sch-ext) svg.loc-n .street-name, :is(#schematic,.sch-ext) svg.loc-n .callout{ font-size: 11px; }
+:is(#schematic,.sch-ext) svg.loc-n .bldg-b{ font-size: 11.5px; }
+/* the route close-up under the cutaway */
+:is(#schematic) .sch-zoom{ margin: 18px 0 6px; }
+:is(#schematic) .sch-zoom h3{ font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 6px; color: #111; }
+:is(#schematic) svg.cut-zoom{ border: 1px solid #000; }
+:is(#schematic) svg.cut-zoom path, :is(#schematic) svg.cut-zoom line, :is(#schematic) svg.cut-zoom rect, :is(#schematic) svg.cut-zoom circle, :is(#schematic) svg.cut-zoom polyline{ vector-effect: non-scaling-stroke; }
+:is(#schematic) .sch-zoom-row{ display: flex; gap: 28px; align-items: flex-start; }
+:is(#schematic) .sch-zoom-row svg.cut-zoom{ flex: 1 1 auto; }
+:is(#schematic) .sch-zoom-key{ flex: 0 0 300px; font-size: 14px; line-height: 1.4; }
+:is(#schematic) .sch-zoom-key .sh-rec{ grid-template-columns: 1fr; gap: 8px; }
+/* wide screens: the entrance list in two columns of readable length */
+.sch-ext:not(.narrow) .sh-ent{ columns: 2; column-gap: 44px; max-width: 1180px; }
+.sch-ext:not(.narrow) .sh-ent li{ break-inside: avoid; }
+/* wide screens: no label under 11 px, key labels 12 px */
+@media (min-width: 700px){
+  :is(#schematic,.sch-ext) .small, :is(#schematic,.sch-ext) .callout, :is(#schematic,.sch-ext) .conc-sub,
+  :is(#schematic,.sch-ext) .street-name, :is(#schematic,.sch-ext) .bldg, :is(#schematic,.sch-ext) .land{ font-size: 11.5px; }
+  :is(#schematic,.sch-ext) .tiny, :is(#schematic,.sch-ext) .nj-tag, :is(#schematic,.sch-ext) .ave-ref{ font-size: 11px; }
+  :is(#schematic,.sch-ext) .plat-num, :is(#schematic,.sch-ext) .ann tspan.dest{ font-size: 11.5px; }
+}
+@media (min-width: 700px){ :is(#schematic) .sch-zoom{ margin-left: 24px; } }
