@@ -1,2 +1,49 @@
 node_modules
 temp
+# symlinks into a separate private checkout, kept so local scripts using these paths still work
+/data/company-history
+/data/open-equity-history
+/data/sp500-tenure-fixes
+/data/sp500-founding
+/data/sp500-market
+__pycache__/
+.venv/
+venv/
+.DS_Store
+# repo notes for agents: kept local, not published
+/CLAUDE.md
+
+# Sketch dev material is versioned in the private repo ~/sketches-private (1wheel/sketches-private).
+# This repo holds only the runtime files roadtolarissa.com serves; mirrors .rsync-filter.
+/sketches/*/raw/
+/sketches/*/research/
+/sketches/*/prep/
+/sketches/*/analysis/
+/sketches/*/cache/
+/sketches/*/.cache/
+/sketches/**/.qa/
+/sketches/**/_shots/
+/sketches/**/shots/
+/sketches/**/.gitignore
+/sketches/**/*.py
+/sketches/**/*.pyc
+/sketches/**/*.sh
+/sketches/**/*.swift
+/sketches/**/*.log
+/sketches/**/*.md
+/sketches/**/prep.js
+/sketches/**/prep-*.js
+/sketches/**/shot-*.png
+/sketches/**/*-test.html
+# per-sketch data files the pages don't load
+/sketches/headcount-value/data/*
+!/sketches/headcount-value/data/bulk.json
+!/sketches/headcount-value/data/cpi.json
+!/sketches/headcount-value/data/curated.json
+/sketches/headcount-value/v5-billion/members.json
+/sketches/penn-station/data/grid.json
+/sketches/penn-station/data/streets.json
+/sketches/nyc-school-enrollment-article/data/data.json
+/sketches/podcast-tours/themes.json
+/sketches/wealth-distribution/data.json
+/sketches/wealth-distribution/forbes.json
