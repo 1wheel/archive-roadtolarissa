@@ -2,6 +2,7 @@
   "name": "archive-roadtolarissa",
   "license": "MIT",
   "dependencies": {
+    "scrape-stl": "^1.0.3",
     "sharp": "^0.31.2"
   },
   "scripts": {
