@@ -1,0 +1,203 @@
+html, body{ margin: 0; background: #fff; }
+body{
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  color: #222; -webkit-font-smoothing: antialiased;
+}
+.hv{ max-width: 1180px; margin: 0 auto; padding: 22px 16px 44px; box-sizing: border-box; }
+.hv h1{ font-size: 26px; line-height: 1.15; font-weight: 700; letter-spacing: -.2px; margin: 0 0 12px; }
+.hv .source{ font-size: 11px; line-height: 1.5; color: #8a8a8a; margin: 14px 0 0; max-width: 860px; }
+/* until the data is in, only the reserved chart box shows */
+.hv.loading .year-ctl, .hv.loading .side, .hv.loading .controls{ visibility: hidden; }
+
+/* controls: black, square, thin; built once (see init.js) */
+.hv .controls{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 12px; font-size: 12px; color: #444; }
+.hv .toggle{ display: inline-flex; }
+.hv button{ font-family: inherit; -webkit-tap-highlight-color: transparent; }
+.hv .toggle button, .hv .year-ctl button{
+  font-size: 12px; line-height: 1.3; color: #111;
+  background: #fff; border: 1px solid #111; border-radius: 0; box-shadow: none;
+  padding: 3px 9px; margin: 0 -1px 0 0; min-height: 28px; cursor: pointer;
+}
+.hv .toggle button.on, .hv .year-ctl button.on{ background: #000; color: #fff; border-color: #000; }
+.hv .toggle button.on{ position: relative; z-index: 1; }
+.hv button:focus-visible, .hv .scrub svg:focus-visible{ outline: 2px solid #e4572e; outline-offset: 1px; }
+@media (hover: hover){
+  .hv .toggle button:not(.on):hover, .hv .year-ctl button:not(.on):hover{ background: #f0f0f0; }
+}
+
+/* chart and side panel */
+.hv .main{ display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 0 28px; align-items: start; }
+.hv .chart-col{ position: relative; }
+.hv .chart{ position: relative; -webkit-tap-highlight-color: transparent; }
+.hv .chart svg, .hv .chart canvas{ position: absolute; left: 0; top: 0; display: block; overflow: visible; }
+/* only the mouse rects take the pointer: tick labels outside the panel must never cover the buttons */
+.hv .chart svg{ pointer-events: none; }
+.hv .chart svg.over{ touch-action: manipulation; }
+.hv .chart text{ font-size: 11px; fill: #666; font-variant-numeric: tabular-nums; }
+.hv .chart .tick-label{ fill: #666b71; font-size: 11px; }
+.hv .chart .axis-title{ fill: #444; font-size: 12px; }
+.hv .chart .iso-label{
+  fill: #6f757b; font-size: 11px;
+  paint-order: stroke; stroke: #EAECED; stroke-width: 3px; stroke-linejoin: round;
+}
+.hv .chart .bench{
+  fill: #333; font-size: 11.5px; font-weight: 600;
+  paint-order: stroke; stroke: #EAECED; stroke-width: 3.5px; stroke-linejoin: round;
+}
+.hv .chart .small-zone{ fill: #8d949b; font-size: 10.5px; }
+.hv .chart .label.lead-n{ fill: #4f565e; font-weight: 600; }
+.hv .chart .label.tiny{ fill: #4f565e; }
+.hv .chart .label.tiny .p0{ font-weight: 600; }
+.hv .chart .big-year{ font-size: 72px; font-weight: 700; fill: #c6cbd0; letter-spacing: -1px; }
+.hv .chart .held-note{ font-size: 11px; fill: #80868d; }
+
+.hv .chart .label{
+  paint-order: stroke; stroke: #EAECED; stroke-width: 3.5px; stroke-linejoin: round;
+  font-size: 12px; fill: #333;
+}
+.hv .chart .label.name{ fill: #1d3557; }
+.hv .chart .label.name .p0{ font-weight: 600; }
+.hv .chart .label.name.end{ fill: #1d3557; }
+.hv .chart .label.name.held{ fill: #7d8590; }
+.hv .chart .label.lead{ fill: #3d434a; }
+.hv .chart .label.lead .p0{ font-weight: 600; }
+.hv .chart .label.yr{ fill: #555b62; }
+.hv .chart .label.hover, .hv .chart .label.hover tspan{ fill: #d2401b; }
+.hv .chart .leader-halo{ stroke: #EAECED; stroke-width: 3px; fill: none; }
+.hv .chart .leader{ stroke: #7d848b; stroke-width: 1px; stroke-dasharray: 1.5 2; fill: none; }
+
+/* year control: play, the track with each full list's #1 above it, and all years */
+.hv .year-ctl{ position: relative; height: 74px; margin-top: 4px; }
+.hv .year-ctl .play{ position: absolute; top: 22px; width: 36px; height: 32px; padding: 0; margin: 0; }
+.hv .year-ctl .play::before{ /* triangle */
+  content: ''; position: absolute; left: 13px; top: 9px;
+  border-style: solid; border-width: 6.5px 0 6.5px 11px; border-color: transparent transparent transparent #111;
+}
+.hv .year-ctl .play.playing::before{ /* two bars */
+  left: 12px; top: 9px; width: 4px; height: 13px; border: 0; background: #111; box-shadow: 7px 0 0 #111;
+}
+.hv .year-ctl .scrub{ position: absolute; top: 0; height: 74px; cursor: pointer; touch-action: none; }
+.hv .year-ctl .scrub svg{ display: block; overflow: visible; }
+.hv .year-ctl .all{ position: absolute; top: 22px; min-height: 32px; padding: 3px 9px; margin: 0; }
+.hv .scrub-label{ font-size: 11px; fill: #666; font-variant-numeric: tabular-nums; }
+.hv .scrub-note{ font-size: 10.5px; fill: #8a8f95; }
+.hv .strip-rec, .hv .strip-tip{ font-size: 10.5px; fill: #3b4048; font-variant-numeric: tabular-nums; }
+.hv .strip-tip{ font-weight: 600; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+
+/* the small charts, one per group */
+.hv .grid{ display: none; position: relative; }
+.hv.grid-view .grid{ display: block; margin-bottom: 18px; }
+.hv.grid-view .chart, .hv.grid-view .year-ctl{ display: none; }
+.hv .gtitle{
+  position: absolute; left: 0; top: 0; z-index: 2; font-size: 12.5px; font-weight: 700; color: #111;
+  background: none; border: 0; border-radius: 0; padding: 2px 0; cursor: pointer; text-align: left;
+}
+.hv .gtitle .go{ font-weight: 400; color: #777; margin-left: 4px; }
+@media (hover: hover){ .hv .gtitle:hover .go{ color: #111; text-decoration: underline; } }
+.hv .grid text{ font-size: 10.5px; fill: #666b71; font-variant-numeric: tabular-nums; }
+.hv .grid .gtick{ paint-order: stroke; stroke: #EAECED; stroke-width: 3px; stroke-linejoin: round; }
+.hv .grid .glabel{ paint-order: stroke; stroke: #EAECED; stroke-width: 3px; stroke-linejoin: round; fill: #1d3557; font-size: 11px; }
+.hv .grid .glabel .p0{ font-weight: 600; }
+.hv .grid .glabel.hover, .hv .grid .glabel.hover tspan{ fill: #d2401b; }
+.hv .grid .gbench{ fill: #444; font-size: 10.5px; font-weight: 600; paint-order: stroke; stroke: #EAECED; stroke-width: 3px; }
+.hv .fly{ position: absolute; left: 0; top: 0; pointer-events: none; z-index: 5; }
+
+/* readout: the number for whatever is pointed at; a fixed height, so nothing below it moves */
+.hv .side{ font-size: 12px; color: #333; }
+.hv .readout{ height: 252px; overflow: hidden; padding: 2px 0 0; border-bottom: 1px solid #e3e3e3; box-sizing: border-box; }
+.hv .ro-k{ font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: #6d6d6d; margin: 0 0 2px; }
+.hv .ro-big{ font-size: 36px; line-height: 1.08; font-weight: 700; color: #e4572e; font-variant-numeric: tabular-nums; letter-spacing: -.5px; }
+.hv .readout.bench .ro-big{ color: #3b4048; }
+.hv .ro-name{ font-size: 15px; font-weight: 700; color: #111; margin: 4px 0 2px; line-height: 1.25; max-height: 38px; overflow: hidden; }
+.hv .ro-line{ font-size: 12px; line-height: 1.45; color: #444; font-variant-numeric: tabular-nums; }
+.hv .ro-dim{ color: #7a7a7a; font-size: 11.5px; }
+.hv .ro-keep{ margin: 8px 0 2px; font-size: 12px; color: #111; background: #fff; border: 1px solid #111; border-radius: 0; padding: 4px 10px; min-height: 30px; cursor: pointer; }
+@media (hover: hover){ .hv .ro-keep:hover{ background: #000; color: #fff; } }
+.hv .ro-top{ margin-top: 14px; }
+.hv .ro-strong{ font-weight: 700; color: #111; }
+.hv .ro-src{ font-size: 10.5px; color: #7a7a7a; margin-top: 6px; line-height: 1.4; max-height: 30px; overflow: hidden; }
+.hv .ro-src a{ color: #555; }
+
+/* the companies on the chart */
+.hv .picked{ padding: 12px 0 10px; border-bottom: 1px solid #e3e3e3; }
+.hv .search-wrap{ position: relative; margin: 0 0 8px; }
+.hv .search{
+  font: inherit; font-size: 12px; color: #111; width: 100%; height: 32px; box-sizing: border-box;
+  border: 1px solid #111; border-radius: 0; padding: 3px 8px; background: #fff; outline: none;
+}
+.hv .search::placeholder{ color: #888; }
+.hv .search:focus{ box-shadow: inset 0 0 0 1px #111; }
+.hv .suggest{
+  display: none; position: absolute; z-index: 30; top: 31px; left: 0; right: 0; max-height: 320px; overflow-y: auto;
+  background: #fff; border: 1px solid #111;
+}
+.hv .suggest.open{ display: block; }
+.hv .suggest button{
+  display: flex; justify-content: space-between; gap: 8px; width: 100%; text-align: left; font-size: 12px; color: #111;
+  padding: 6px 8px; border: 0; border-radius: 0; background: #fff; cursor: pointer;
+}
+.hv .suggest button span:first-child{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hv .suggest button.active{ background: #000; color: #fff; }
+.hv .suggest button .n{ color: #888; font-size: 10.5px; flex: none; font-variant-numeric: tabular-nums; }
+.hv .suggest button.active .n{ color: #bbb; }
+.hv .suggest button.on span:first-child::before{ content: '\2713'; margin-right: 5px; }
+.hv .suggest .none{ padding: 7px 8px; color: #777; font-size: 12px; }
+.hv .chips{ display: flex; flex-wrap: wrap; gap: 5px; }
+.hv .chip{ display: inline-flex; align-items: stretch; border: 1px solid #1d3557; font-size: 11.5px; color: #1d3557; line-height: 1; }
+.hv .chip-name{ padding: 6px 2px 6px 7px; cursor: pointer; border: 0; background: none; color: inherit; font-size: inherit; border-radius: 0; text-align: left; }
+.hv .chip-name span:first-child{ font-weight: 600; }
+.hv .chip-v{ font-variant-numeric: tabular-nums; }
+.hv .chip.nodata{ border-color: #b6bcc3; color: #7d8590; }
+.hv .chip-x{ border: 0; background: none; color: inherit; font-size: 14px; line-height: 1; padding: 0 6px; cursor: pointer; border-radius: 0; }
+@media (hover: hover){ .hv .chip-x:hover{ background: #1d3557; color: #fff; } }
+.hv .chips .reset{ border: 0; background: none; color: #555; text-decoration: underline; font-size: 11.5px; padding: 4px 2px; cursor: pointer; }
+
+/* leaders */
+.hv .ranks{ padding: 12px 0 0; }
+.hv .rk-k{ font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: #6d6d6d; margin: 0 0 6px; }
+.hv .rk-row{
+  display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 6px; width: 100%; align-items: baseline;
+  border: 0; border-radius: 0; background: none; padding: 3px 2px; font-size: 12px; color: #333; text-align: left; cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+@media (hover: hover){ .hv .rk-row:hover{ background: #f1f2f3; } }
+.hv .rk-row.hover{ box-shadow: inset 2px 0 0 #e4572e; background: #f6f6f6; }
+.hv .rk-row.on{ color: #1d3557; font-weight: 600; }
+.hv .rk-row.pick{ background: #eef1f5; }
+.hv .rk-gap{ height: 1px; margin: 4px 0; border-top: 1px dotted #c8ccd0; }
+.hv .rk-n{ color: #888; font-weight: 400; text-align: right; }
+.hv .rk-name{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hv .rk-y{ color: #888; font-weight: 400; }
+.hv .rk-note{ font-size: 10.5px; color: #888; margin-top: 6px; line-height: 1.4; }
+
+@media (max-width: 900px){
+  .hv .main{ grid-template-columns: minmax(0, 1fr); }
+  .hv .side{ display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
+  .hv .readout{ grid-column: 1 / -1; }
+}
+@media (max-width: 600px){
+  .hv{ padding: 16px 16px 40px; }
+  .hv h1{ font-size: 21px; margin-bottom: 10px; }
+  .hv .controls{ gap: 8px 8px; }
+  .hv .toggle button{ min-height: 44px; padding: 4px 10px; font-size: 12.5px; }
+  /* phones: the search and the picked companies come right under the readout, then the leaders */
+  .hv .side{ display: flex; flex-direction: column; }
+  .hv .readout{ order: 1; height: auto; min-height: 132px; padding-bottom: 12px; }
+  .hv .picked{ order: 2; }
+  .hv .ranks{ order: 3; padding-bottom: 10px; }
+  .hv .ro-big{ font-size: 30px; }
+  .hv .year-ctl{ height: 58px; }
+  .hv .year-ctl .scrub{ height: 58px; }
+  .hv .year-ctl .play{ top: 8px; width: 44px; height: 44px; }
+  .hv .year-ctl .play::before{ left: 17px; top: 15px; }
+  .hv .year-ctl .play.playing::before{ left: 15px; top: 15px; }
+  .hv .year-ctl .all{ top: 8px; min-height: 44px; font-size: 12px; padding: 3px 7px; }
+  .hv .search{ height: 44px; font-size: 16px; }
+  .hv .suggest{ top: 43px; }
+  .hv .suggest button{ padding: 12px 8px; font-size: 14px; }
+  .hv .chip-name{ padding: 0 2px 0 10px; min-height: 44px; font-size: 13px; }
+  .hv .chip-x{ min-width: 44px; min-height: 44px; font-size: 18px; }
+  .hv .chips .reset{ min-height: 44px; font-size: 13px; }
+  .hv .rk-row{ padding: 4px 2px; min-height: 44px; align-items: center; font-size: 13px; }
+  .hv .ro-keep{ min-height: 44px; }
+}

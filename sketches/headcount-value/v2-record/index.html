@@ -1,0 +1,64 @@
+<!doctype html>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<script>/* stacked in ../index.html: size from that window's height, not the frame's */ try{ if (window.frameElement) window.innerHeight = window.parent.innerHeight }catch(e){}</script>
+<title>The Per-Employee Record</title>
+<link rel='stylesheet' href='style.css'>
+<script>
+// Start the four data downloads before d3 arrives; the first fetch() of each URL (from shared/load.js and init.js)
+// gets the response already on its way. A <link rel=preload as=fetch> does this in Chromium, but WebKit downloads
+// every preloaded file a second time.
+;(function(){
+  var pre = {}, f = window.fetch
+  if (!f) return
+  ;['../data/curated.json', '../data/bulk.json', '../data/cpi.json', 'v2data.json?v=20261123'].forEach(function(u){
+    var k = new URL(u, location.href).href
+    pre[k] = f(k)
+  })
+  window.fetch = function(u, o){
+    var k = typeof u == 'string' && !o ? new URL(u, location.href).href : null
+    if (k && pre[k]){ var p = pre[k]; delete pre[k]; return p }
+    return f.apply(this, arguments)
+  }
+})()
+</script>
+
+<div class='hv-record'>
+  <h1>The per-employee record</h1>
+
+  <div class='controls'></div>
+  <div class='presets' role='group' aria-label='Examples'></div>
+  <div class='chip-row' aria-label='Pinned companies'></div>
+
+  <div class='readout'>
+    <div class='ro-year'></div>
+    <div class='ro-body'>
+      <div class='ro-main'></div>
+      <div class='ro-sub'></div>
+    </div>
+  </div>
+  <div class='card' role='dialog' aria-label='Figures and sources'></div>
+
+  <div class='chart'></div>
+
+  <div class='table'>
+    <div class='t-head'><span class='t-title'></span><span class='t-what'></span></div>
+    <div class='rows-heads'>
+      <div class='rows-head'><span class='rk'></span><span class='nm'></span><span class='st'>staff</span><span class='pe'>per employee</span><span class='mx'>&times; median</span></div>
+      <div class='rows-head c2'><span class='rk'></span><span class='nm'></span><span class='st'>staff</span><span class='pe'>per employee</span><span class='mx'>&times; median</span></div>
+    </div>
+    <div class='rows'></div>
+    <button class='t-more' type='button'></button>
+    <div class='t-foot'></div>
+  </div>
+  <div class='na-list'></div>
+
+  <p class='notes'>Ranked: fiscal years with at least the chosen number of staff. Not ranked: private rounds and run rates, hedge funds’ fund gains, commodity traders’ gross sales, REITs whose hotel and senior-housing staff work for operators, and one-off years. An estimate (~) or a headcount floor (≤) can rank but can’t set the record. Before 1993: Fortune 500 industrials in the S&amp;P 500. Dollars are 2025 dollars.</p>
+  <p class='sources'>Sources: S&amp;P 500 members from Fortune 500 lists, SEC filings, Forbes, companiesmarketcap.com, stockanalysis.com, Wikidata and 10-K text; 150 hand-researched companies from their filings and reports (<a href='../data/curated.json'>curated.json</a>, <a href='../data/bulk.json'>bulk.json</a>); CPI-U from FRED.</p>
+  <div class='live' aria-live='polite'></div>
+</div>
+
+<script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
+<script src='../shared/load.js?v=20261123'></script>
+<script src='draw.js?v=20261123'></script>
+<script src='init.js?v=20261123'></script>

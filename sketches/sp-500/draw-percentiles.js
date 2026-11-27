@@ -1,6 +1,8 @@
 // Decile line chart: years a company has been in the S&P 500 at each decile,
-// per quarter 1963-2026. Deciles 10th-80th; 50th emphasised. Each decile "pops
-// in" only once measurable above the 1962 data floor (cens <= (100-p)/100).
+// per quarter 1963-2026 (tenure per util.js: OG members counted from the 1962.5
+// floor). Deciles 10th-80th; 50th emphasised. A decile is drawn only in quarters
+// where it is measured, i.e. its interpolation uses no pre-1962 lower bound
+// (util.parse sets d.meas).
 // No tooltip: a dot sits at the end of each line and the value after each label
 // updates as you mouse across.
 window.drawPercentiles = function(data){
@@ -19,14 +21,13 @@ window.drawPercentiles = function(data){
   var drawOrder = ['p80', 'p70', 'p60', 'p40', 'p30', 'p20', 'p10', 'p50']  // 50th on top
   var topDown   = ['p80', 'p70', 'p60', 'p50', 'p40', 'p30', 'p20', 'p10']
 
-  var chartSel = d3.select('.c-percentiles .chart').html('')
+  // resetChart also drops the inline size d3.conventions left on the div last time
+  var chartSel = util.resetChart('.c-percentiles .chart')
   if (!chartSel.node()) return
 
-  var measured = chartSel.node().getBoundingClientRect().width || window.innerWidth
-  var availWidth = Math.min(measured, document.documentElement.clientWidth - 10)
-  var isMobile = availWidth < 640
-
-  var totalWidth = Math.min(availWidth, 940)
+  // width / breakpoint / x-domain / left margin shared with the other time-axis charts
+  var totalWidth = util.chartWidth(chartSel)
+  var isMobile = util.isMobile(chartSel)
   var margin = isMobile
     ? {top: 34, right: 64, bottom: 40, left: 36}
     : {top: 38, right: 150, bottom: 48, left: 50}
@@ -38,38 +39,27 @@ window.drawPercentiles = function(data){
     margin: margin
   })
 
-  // ---- scales ---- (y domain runs to 48 so the 80th decile, which climbs to
-  // ~46 yrs in the recent era, is fully drawn rather than clamped into a flat
-  // confusing line along the top. clamp() is kept as a harmless safety net.)
-  c.x = d3.scaleLinear().domain([1962, 2027]).range([0, c.width])
-  c.y = d3.scaleLinear().domain([0, 48]).range([c.height, 0]).clamp(true)
+  // ---- scales ---- y runs past the highest measured 80th decile (42.1 yrs in
+  // 2026), in steps of 8, so that line is drawn in full rather than clamped
+  var p80max = d3.max(rows, function(d){ return d.meas.p80 ? d.p80 : 0 })
+  var yMax = Math.max(48, Math.ceil((p80max + 4) / 8) * 8)
+  c.x = d3.scaleLinear().domain(util.X_DOMAIN).range([0, c.width])
+  c.y = d3.scaleLinear().domain([0, yMax]).range([c.height, 0]).clamp(true)
 
-  var yTicks = [0, 10, 20, 30, 40]
+  var yTicks = d3.range(0, yMax, 10)
+  var xTicks = c.x.ticks(isMobile ? 5 : 8)
   c.xAxis = d3.axisBottom(c.x).ticks(isMobile ? 5 : 8).tickFormat(d3.format('d'))
   c.yAxis = d3.axisLeft(c.y).tickValues(yTicks).tickFormat(function(d){ return d })
 
-  // ggPlot panel (Adam's style): light-grey #EAECED background + white gridlines,
-  // lowered so they sit behind the data.
-  var gg = c.svg.append('g.gg').lower()
-  gg.append('rect').at({width: c.width, height: c.height, fill: '#EAECED'})
-  gg.appendMany('line', yTicks).at({x1: 0, x2: c.width, y1: c.y, y2: c.y, stroke: '#fff', strokeWidth: 1})
-  gg.appendMany('line', c.x.ticks(isMobile ? 5 : 8)).at({y1: 0, y2: c.height, x1: c.x, x2: c.x, stroke: '#fff', strokeWidth: 1})
+  function measurable(key, d){ return d.meas[key] }
 
-  // A decile is measurable once censored (pre-1962) share <= (100-p)/100.
-  function measurable(key, d){ return d.cens <= (100 - +key.slice(1)) / 100 }
-  function measurableSpan(key){
-    for (var i = 0; i < rows.length; i++) if (measurable(key, rows[i])) return rows.slice(i)
-    return []
-  }
-
-  // ---- decile lines (solid only where measurable) ----
-  function lineGen(key){
-    return d3.line().x(function(d){ return c.x(d.t) }).y(function(d){ return c.y(d[key]) })
-  }
+  // ---- decile lines (drawn only where measured; a gap if a decile ever drops out) ----
   drawOrder.forEach(function(k){
-    var m = pctMeta[k], solid = measurableSpan(k)
-    if (solid.length > 1) c.svg.append('path')
-      .at({d: lineGen(k)(solid), stroke: m.color, strokeWidth: m.width, fill: 'none',
+    var m = pctMeta[k]
+    var line = d3.line().defined(function(d){ return measurable(k, d) })
+      .x(function(d){ return c.x(d.t) }).y(function(d){ return c.y(d[k]) })
+    c.svg.append('path')
+      .at({d: line(rows), stroke: m.color, strokeWidth: m.width, fill: 'none',
         opacity: m.op, strokeLinejoin: 'round', strokeLinecap: 'round'})
   })
 
@@ -114,7 +104,7 @@ window.drawPercentiles = function(data){
     return rows.reduce(function(a, b){ return Math.abs(b.t - t) < Math.abs(a.t - t) ? b : a })
   }
   // Update every decile's value text AND slide its end dot to row d's point.
-  // A decile only shows a dot/value where it is measurable at that quarter.
+  // A decile only shows a dot/value where it is measured at that quarter.
   function update(d){
     topDown.forEach(function(k){
       var isMed = k == 'p50', meas = measurable(k, d)
@@ -128,24 +118,25 @@ window.drawPercentiles = function(data){
 
   // ============ HOVER: vertical guide + slide dots + update values (no tooltip) ============
   var guide = c.svg.append('line.guide').at({y1: 0, y2: c.height, stroke: '#bbb', strokeWidth: 1, opacity: 0})
-  c.svg.append('rect.hit')
-    .at({width: c.width, height: c.height, fill: 'transparent'})
-    .on('mousemove', function(){
-      var d = rowAt(c.x.invert(d3.mouse(this)[0]))
+  util.hover(c.svg.append('rect.hit').at({width: c.width, height: c.height, fill: 'transparent'}),
+    function(){
+      var d = rowAt(c.x.invert(util.pointer(this)[0]))
       guide.at({x1: c.x(d.t), x2: c.x(d.t), opacity: 1})
       update(d)   // dots move to the hovered quarter; values follow
-    })
-    .on('mouseout', function(){ guide.at({opacity: 0}); update(last) })  // dots snap back to the latest point
+    },
+    function(){ guide.at({opacity: 0}); update(last) })  // dots snap back to the latest point
+
+  // ---- why the lines start in different years (the empty top-left corner) ----
+  var note = isMobile
+    ? ['Each line starts once its', 'decile no longer rests on', 'firms already in by 1962']
+    : ['Each line starts once its decile no longer rests on', 'firms already in by 1962, whose tenure is only a lower bound']
+  c.svg.append('text').at({x: 6, y: 14, fontSize: 10.5, fill: '#888'}).st({pointerEvents: 'none'})
+    .appendMany('tspan', note).text(function(d){ return d }).at({x: 6, dy: function(d, i){ return i ? 13 : 0 }})
 
   // ============ MINIMAL SUBTITLE ============
   c.svg.append('text.subtitle').text('Years in the index, by decile')
     .at({x: 0, y: -margin.top + 22, fontSize: 13, fontWeight: 600, fill: '#444'})
 
   // ---- axes ---- (ggPlot: no domain, no tick marks; white gridlines do the work)
-  d3.drawAxis(c)
-  c.svg.selectAll('.x, .y').classed('axis', 1)
-  c.svg.selectAll('.domain').remove()
-  c.svg.selectAll('.tick line').st({display: 'none'})
-  c.svg.selectAll('.x text').at({y: 9, fontSize: 11, fill: '#8a8a8a'})
-  c.svg.selectAll('.y text').at({x: -6, fontSize: 11, fill: '#8a8a8a'})
+  util.ggAxes(c, {yTicks: yTicks, xTicks: xTicks})
 }

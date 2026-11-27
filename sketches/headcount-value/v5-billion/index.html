@@ -1,0 +1,42 @@
+<!doctype html>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<script>/* stacked in ../index.html: size from that window's height, not the frame's */ try{ if (window.frameElement) window.innerHeight = window.parent.innerHeight }catch(e){}</script>
+<title>Workers per $1 billion</title>
+<link rel='preload' href='v5.json?v=20261123' as='fetch' crossorigin>
+<link rel='stylesheet' href='style.css?v=20261123'>
+
+<div class='page'>
+  <h1><span class='h-lead'>Workers it takes to earn</span> $1 billion of <span class='h-metric'>profit</span></h1>
+
+  <div class='controls'>
+    <button class='play' type='button' aria-label='Play the years'><svg width='10' height='12' viewBox='0 0 10 12'><path class='i-play' d='M0 0L10 6L0 12Z'/><path class='i-stop' d='M0 1H9V11H0Z'/></svg></button>
+    <div class='toggle metric' role='group' aria-label='Measure'><button type='button' data-v='prof'>Profit</button><button type='button' data-v='rev'>Revenue</button><button type='button' data-v='value'>Value</button></div>
+    <div class='picker'>
+      <input type='search' placeholder='Find a company' autocomplete='off' spellcheck='false' aria-label='Find a company' enterkeyhint='go'>
+      <div class='picker-list' role='listbox'></div>
+    </div>
+  </div>
+
+  <div class='readout' aria-live='polite'>
+    <div class='ro-n'></div>
+    <div class='ro-txt'><div class='ro-unit'></div><div class='ro-who'></div><div class='ro-calc'></div></div>
+  </div>
+  <div class='hist' aria-describedby='hist-help'></div>
+  <p class='note' hidden></p>
+
+  <div class='blocks-head'><span class='bh-yr'></span><span class='bh-key'><i class='k100'></i>100 workers</span></div>
+  <div class='blocks'></div>
+
+  <p class='source'></p>
+  <p id='hist-help' class='sr-only'>Click or drag across the chart, or use the arrow keys, to change the year.</p>
+</div>
+
+<div class='yearbar' aria-hidden='true'></div>
+<div class='tooltip tooltip-hidden'></div>
+
+<script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
+<script src='model.js?v=20261123'></script>
+<script src='draw.js?v=20261123'></script>
+<script src='chart.js?v=20261123'></script>
+<script src='init.js?v=20261123'></script>

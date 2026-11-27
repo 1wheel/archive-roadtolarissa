@@ -1,0 +1,44 @@
+<!doctype html>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<script>/* stacked in ../index.html: size from that window's height, not the frame's */ try{ if (window.frameElement) window.innerHeight = window.parent.innerHeight }catch(e){}</script>
+<link rel='stylesheet' href='style.css?v=20261123'>
+<title>Revenue and profit per employee</title>
+
+<div class='hv4'>
+  <h1><span class='h-lens'>Revenue per employee</span>, <span class='h-year'>2025</span></h1>
+
+  <div class='controls'>
+    <div class='views seg' role='group' aria-label='Measure'></div>
+    <div class='toggles'></div>
+    <div class='find'>
+      <input type='text' placeholder='Find a company' autocomplete='off' spellcheck='false' aria-label='Find a company'>
+      <div class='find-list'></div>
+    </div>
+  </div>
+
+  <div class='graphic'>
+    <div class='main-col'>
+      <div class='timebar'></div>
+      <div class='key'></div>
+      <div class='chart-wrap'>
+        <canvas class='dots'></canvas>
+        <svg class='overlay'></svg>
+      </div>
+      <div class='record record-under'></div>
+      <p class='foot'></p>
+    </div>
+    <div class='side'>
+      <div class='top-head'></div>
+      <div class='top-list'></div>
+      <div class='top-rule'></div>
+      <div class='record record-side'></div>
+    </div>
+  </div>
+
+  <p class='source'>Company filings and reports, Fortune 500, Forbes, SEC, companiesmarketcap.com, stockanalysis.com. 2025 dollars (CPI-U).</p>
+</div>
+
+<script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
+<script src='init.js?v=20261123'></script>
+<script src='draw.js?v=20261123'></script>

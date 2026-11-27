@@ -1,0 +1,65 @@
+<!doctype html>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>Revenue per employee</title>
+<style>
+  html, body{ margin: 0; background: #fff; }
+  body{ font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #222; }
+  .v{ margin: 0 0 56px; }
+  .lab{ display: block; max-width: 1180px; margin: 0 auto; padding: 14px 16px 0; box-sizing: border-box;
+    font-size: 11px; letter-spacing: .04em; color: #9a9fa5; text-decoration: none; font-variant-numeric: tabular-nums; }
+  .lab:hover{ color: #555; text-decoration: underline; }
+  .v + .v .lab{ border-top: 1px solid #ececec; padding-top: 18px; }
+  iframe{ display: block; width: 100%; border: 0; height: 100vh; }
+</style>
+
+<!-- the versions, best first by the judges' scores; each is its own page, stacked here at its full height -->
+<div class='v'><a class='lab' href='v1-scatter/'>v1 · log-log scatter</a><iframe src='v1-scatter/' title='v1 log-log scatter'></iframe></div>
+<div class='v'><a class='lab' href='v2-record/'>v2 · the record</a><iframe src='v2-record/' title='v2 the record' loading='lazy'></iframe></div>
+<div class='v'><a class='lab' href='v3-models/'>v3 · every company, one year</a><iframe src='v3-models/' title='v3 every company, one year' loading='lazy'></iframe></div>
+<div class='v'><a class='lab' href='v4-3d/'>v4 · staff and dollars, one year</a><iframe src='v4-3d/' title='v4 staff and dollars, one year' loading='lazy'></iframe></div>
+<div class='v'><a class='lab' href='v5-billion/'>v5 · workers per $1 billion</a><iframe src='v5-billion/' title='v5 workers per $1 billion' loading='lazy'></iframe></div>
+
+<script>
+// Each frame is sized to its page's content. The pages size their charts from the window's height, so inside a frame
+// they read this window's height instead (see the line at the top of each version's page), and resizing the frame to
+// fit never feeds back into the layout.
+;(function(){
+  function contentH(d){
+    var w = d.defaultView, h = 0
+    Array.prototype.forEach.call(d.body.children, function(el){
+      var cs = w.getComputedStyle(el)
+      if (cs.position == 'fixed' || cs.position == 'absolute' || cs.display == 'none' || el.tagName == 'SCRIPT') return
+      h = Math.max(h, el.getBoundingClientRect().bottom + w.scrollY + (parseFloat(cs.marginBottom) || 0))
+    })
+    return Math.ceil(h)
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('iframe'), function(f){
+    function fit(){
+      try {
+        var d = f.contentDocument
+        if (!d || !d.body) return
+        var h = contentH(d)
+        if (h > 100 && Math.abs(h - f.offsetHeight) > 1) f.style.height = h + 'px'
+      } catch (e){}
+    }
+    f.addEventListener('load', function(){
+      fit()
+      try {
+        var ro = new ResizeObserver(fit)
+        Array.prototype.forEach.call(f.contentDocument.body.children, function(el){ ro.observe(el) })
+      } catch (e){}
+      // late layout (fonts, data) settles within a few seconds
+      ;[300, 1000, 2500, 5000].forEach(function(t){ setTimeout(fit, t) })
+    })
+  })
+  var lastW = innerWidth
+  addEventListener('resize', function(){
+    if (innerWidth == lastW) return
+    lastW = innerWidth
+    Array.prototype.forEach.call(document.querySelectorAll('iframe'), function(f){
+      try { f.contentWindow.innerHeight = innerHeight } catch (e){}
+    })
+  })
+})()
+</script>

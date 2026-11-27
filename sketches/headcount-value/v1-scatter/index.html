@@ -1,0 +1,63 @@
+<!doctype html>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<script>/* stacked in ../index.html: size from that window's height, not the frame's */ try{ if (window.frameElement) window.innerHeight = window.parent.innerHeight }catch(e){}</script>
+<link rel='stylesheet' href='style.css?v=20261123'>
+<title>Revenue per employee</title>
+
+<div class='hv loading'>
+  <h1>Revenue per employee</h1>
+
+  <div class='controls'>
+    <div class='toggle measure' role='group' aria-label='measure'>
+      <button type='button' data-m='rev' class='on'>Revenue</button><button type='button' data-m='prof'>Profit</button><button type='button' data-m='value'>Market value</button>
+    </div>
+    <div class='toggle frame' role='group' aria-label='vertical axis'>
+      <button type='button' data-f='per' class='on'>Per employee</button><button type='button' data-f='tot'>Total</button>
+    </div>
+    <div class='toggle view' role='group' aria-label='layout'>
+      <button type='button' data-v='one' class='on'>One chart</button><button type='button' data-v='grid'>By group</button>
+    </div>
+  </div>
+
+  <div class='main'>
+    <div class='chart-col'>
+      <div class='chart' role='img' aria-label='Log-log scatter of every S&amp;P 500 member since 1957 and 150 hand-researched companies: employees across, revenue, profit or market value per employee up, one line per company over time.'></div>
+      <script>
+        // reserve the chart's box before the data arrives (the same sizes as S.layout in draw.js)
+        !function(){
+          var c = document.querySelector('.hv .chart'), W = c.getBoundingClientRect().width || 800, m = W < 560
+          var pw = W - (m ? 50 : 68), ph = m ? Math.min(pw*1.3, innerHeight*.64) : Math.min(pw*.75, Math.max(420, innerHeight - 290))
+          c.style.height = Math.round(30 + Math.round(ph) + (m ? 36 : 40)) + 'px'
+        }()
+      </script>
+      <div class='grid'></div>
+      <div class='year-ctl'>
+        <button type='button' class='play' aria-label='play'></button>
+        <div class='scrub'></div>
+        <button type='button' class='all on' aria-pressed='true'>All years</button>
+      </div>
+    </div>
+    <div class='side'>
+      <div class='readout' aria-live='polite'></div>
+      <div class='picked'>
+        <div class='search-wrap'>
+          <input class='search' type='text' placeholder='Add a company or ticker' autocomplete='off' spellcheck='false' aria-label='add a company'>
+          <div class='suggest'></div>
+        </div>
+        <div class='chips'></div>
+      </div>
+      <div class='ranks'></div>
+    </div>
+  </div>
+
+  <p class='source'>S&amp;P 500 members 1957&ndash;2025 from Fortune 500 lists, SEC filings, Forbes, companiesmarketcap.com and stockanalysis.com, plus 150 companies researched by hand. Before 1995 the Fortune lists cover industrial companies only, and before 1993 they come about one year in five. Dotted lines and ~ mark estimates, run-rates and private valuations; &le; marks a headcount on file that is a floor; hollow dots are off the scale. * Gross revenue: the full value of the commodities, metals, energy or crypto traded, or interest and reserve income before funding costs. &dagger; REITs whose hotels and senior housing are staffed by the operators. Hedge funds&rsquo; fund gains and one-off years are drawn but not ranked. 2025 dollars (CPI-U).</p>
+</div>
+
+<script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
+<script src='../shared/load.js?v=20261123'></script>
+<script src='labels.js?v=20261123'></script>
+<script src='ui.js?v=20261123'></script>
+<script src='draw.js?v=20261123'></script>
+<script src='grid.js?v=20261123'></script>
+<script src='init.js?v=20261123'></script>

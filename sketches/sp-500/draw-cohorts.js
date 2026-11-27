@@ -1,146 +1,138 @@
 // Cohort lifespan distributions: group companies by the decade they ENTERED (or
-// EXITED) the S&P 500, and show how long each lasted as a dot-histogram per decade
-// (one dot = one company-stint, stacked by lifespan bin). Still-in companies are
-// right-censored (their true lifespan is a lower bound) and drawn hollow.
+// EXITED) the S&P 500 and show how long each lasted as a dot histogram per decade
+// (one dot = one company-stint). Still-in companies are right-censored (their true
+// lifespan is a lower bound) and drawn hollow; pre-1962 entrants are left-censored
+// (counted from the 1962.5 data floor), flagged in the row label. Colour: lifespan
+// (turbo) or exit reason.
+// Bins are sized in pixels: each bin holds `cols` dot columns side by side and
+// stacks upward, so no dot leaves its bin, and each row is as tall as its tallest
+// bin. The x axis ends where the longest lifespan's bin ends.
 window.drawCohorts = function(data){
-  var STILL_IN = 2026.3
-  var mode = window.__cohortMode || 'entry'   // 'entry' | 'exit'
-  var floor = data.floor
-
   var sel = d3.select('.c-cohorts .chart').html('')
   if (!sel.node()) return
+  function mode(){ return window.__cohortMode === 'exit' ? 'exit' : 'entry' }
+  function colorMode(){ return data.hasFacts && window.__cohortColor === 'reason' ? 'reason' : 'life' }
 
-  // ---- toggle ----
-  var head = sel.append('div.co-head')
-  head.append('span.co-sub')
-    .text(mode === 'entry' ? 'How long companies lasted, by the decade they joined'
-                           : 'How long companies lasted, by the decade they left')
-  var toggle = head.append('span.co-toggle')
-  ;[['entry', 'by entry decade'], ['exit', 'by exit decade']].forEach(function(d){
-    toggle.append('button').classed('on', mode === d[0]).text(d[1])
-      .on('click', function(){ window.__cohortMode = d[0]; window.drawCohorts(data) })
-  })
-
-  // ---- per-stint lifespan + cohort bucket ----
-  var items = data.spans.map(function(s){
-    var stillIn = s.exit_t >= STILL_IN
-    return {id: s.id, ticker: s.ticker, name: s.name, entry: s.entry, og: s.og,
-            enter_t: s.enter_t, exit_t: s.exit_t, stillIn: stillIn,
-            life: Math.max(0, s.exit_t - s.enter_t)}
-  })
-
-  // bucket rows. entry: pre-1962 (og) then 1960s..2020s. exit: 1960s..2020s then "still in".
-  var DEC = [1960,1970,1980,1990,2000,2010,2020]
-  var rows
-  if (mode === 'entry'){
-    rows = [{key:'og', label:'pre-1962', items: items.filter(function(d){ return d.og })}]
-      .concat(DEC.map(function(dd){ return {key:dd, label:(dd%100)+'s',
-        items: items.filter(function(d){ return !d.og && Math.floor(d.entry/10)*10 === dd })} }))
-  } else {
-    rows = DEC.map(function(dd){ return {key:dd, label:(dd%100)+'s',
-        items: items.filter(function(d){ return !d.stillIn && Math.floor(d.exit_t/10)*10 === dd })} })
-      .concat([{key:'in', label:'still in', items: items.filter(function(d){ return d.stillIn })}])
+  // ---- header + toggles (built once; a click redraws the plot) ----
+  var head = sel.append('div.sp-head')
+  var title = head.append('span.sp-title')
+  util.buttons(head, [['entry', 'by entry decade'], ['exit', 'by exit decade']], mode,
+    function(m){ window.__cohortMode = m; render() })
+  if (data.hasFacts){
+    head.append('span.sp-label').text('colour')
+    util.buttons(head, [['life', 'lifespan'], ['reason', 'exit reason']], colorMode,
+      function(m){ window.__cohortColor = m; render() })
   }
-  rows = rows.filter(function(r){ return r.items.length })
-
-  // ---- layout ----
-  var isMobile = window.innerWidth < 620
-  var totalWidth = Math.min(window.innerWidth - 32, 960)
-  var margin = {top: 30, right: 20, bottom: 38, left: isMobile ? 64 : 78}
-  var rowH = isMobile ? 56 : 64
-  var W = totalWidth - margin.left - margin.right
-  var H = rows.length * rowH
-
+  var legend = sel.append('div.co-legend')
   var plot = sel.append('div.co-plot')
-  var c = d3.conventions({sel: plot, totalWidth: totalWidth, height: H, margin: margin})
-  c.x = d3.scaleLinear().domain([0, 64]).range([0, c.width])
-  c.xAxis = d3.axisBottom(c.x).ticks(isMobile ? 6 : 10).tickFormat(function(d){ return d })
 
-  // ggPlot panel + white vertical gridlines, lowered behind the dots
-  var gg = c.svg.append('g.gg').lower()
-  gg.append('rect').at({width: c.width, height: c.height, fill: '#EAECED'})
-  gg.appendMany('line', c.x.ticks(isMobile ? 6 : 10))
-    .at({y1: 0, y2: c.height, x1: c.x, x2: c.x, stroke: '#fff', strokeWidth: 1})
+  // ---- per-stint lifespan = util's span.tenure (exit - entry; still in: to the as-of
+  // date; pre-1962 OG: counted from the 1962.5 floor, i.e. a LOWER bound) ----
+  var items = data.spans.map(function(s){ return Object.assign({}, s, {life: s.tenure}) })
+  var lifeMax = d3.max(items, function(d){ return d.life })
+  var DEC = d3.range(1960, Math.floor(data.asOf / 10) * 10 + 1, 10)
+  var order = {}
+  util.REASONS.concat(['not_a_real_exit', 'unknown', 'still_in']).forEach(function(k, i){ order[k] = i })
 
-  // turbo by lifespan, hollow for still-in (censored)
-  var LIFE_MAX = 64
-  function turbo(t){
-    t = t < 0 ? 0 : t > 1 ? 1 : t
-    var r = 0.13572138 + t*(4.61539260 + t*(-42.66032258 + t*(132.13108234 + t*(-152.94239396 + t*59.28637943))))
-    var g = 0.09140261 + t*(2.19418839 + t*(4.84296658 + t*(-14.18503333 + t*(4.27729857 + t*2.82956604))))
-    var b = 0.10667330 + t*(12.64194608 + t*(-60.58204836 + t*(110.36276771 + t*(-89.90310912 + t*27.34824973))))
-    function cc(v){ return Math.round(255*(v < 0 ? 0 : v > 1 ? 1 : v)) }
-    return 'rgb(' + cc(r) + ',' + cc(g) + ',' + cc(b) + ')'
-  }
-  function colr(d){ return turbo(d.life / LIFE_MAX) }
+  function render(){
+    var md = mode(), cm = colorMode()
+    title.text(md === 'entry' ? 'How long companies lasted, by the decade they joined'
+                              : 'How long companies lasted, by the decade they left')
 
-  // ---- dot histogram per row (Wilkinson-style stacking) ----
-  var binW = 1.6                                  // years per bin
-  var dotR = isMobile ? 1.9 : 2.1
-  var dotGap = dotR * 2 + 0.6
-  var ttSel = window.ttSel
+    // rows. entry: pre-1962 (og) then the 1960s on; exit: the 1960s on, then "still in"
+    var rows
+    if (md === 'entry'){
+      rows = [{key: 'og', label: 'before 1962', items: items.filter(function(d){ return d.og })}]
+        .concat(DEC.map(function(dd){ return {key: dd, label: util.decLabel(dd),
+          items: items.filter(function(d){ return !d.og && Math.floor(d.start / 10) * 10 === dd })} }))
+    } else {
+      rows = DEC.map(function(dd){ return {key: dd, label: util.decLabel(dd),
+          items: items.filter(function(d){ return !d.stillIn && Math.floor(d.exit / 10) * 10 === dd })} })
+        .concat([{key: 'in', label: 'still in', items: items.filter(function(d){ return d.stillIn })}])
+    }
+    rows = rows.filter(function(r){ return r.items.length })
 
-  rows.forEach(function(row, ri){
-    var base = ri * rowH + rowH - 12              // row baseline (dots stack upward)
-    var maxStack = Math.floor((rowH - 20) / dotGap)
-    // bin + stack
-    var byBin = d3.nestBy(row.items.slice().sort(function(a,b){ return a.life - b.life }),
-      function(d){ return Math.floor(d.life / binW) })
-    byBin.forEach(function(bin){
-      bin.forEach(function(d, i){
-        var col = i % maxStack, extra = Math.floor(i / maxStack)   // overflow -> slight x jitter
-        d._x = c.x((+bin.key + 0.5) * binW) + extra * 1.1
-        d._y = base - col * dotGap
+    legend.html('')
+    if (cm === 'reason') util.reasonLegendHtml(legend.append('div'), util.legendKeys(data), {hollowStillIn: true})
+    else legend.append('div').html('<svg width="9" height="9"><circle cx="4.5" cy="4.5" r="3.5" fill="#fff" stroke="#9aa6b8"></circle></svg>'
+      + 'still in the index &middot; pre-1962 lifespans counted from mid-1962 (lower bounds)')
+
+    // ---- layout: the narrowest bin whose busiest stack fits in maxStack px ----
+    var isMobile = util.isMobile(sel), totalWidth = util.chartWidth(sel)
+    var margin = {top: 4, right: isMobile ? 10 : 20, bottom: 38, left: isMobile ? 76 : 92}
+    var W = totalWidth - margin.left - margin.right
+    var dotR = isMobile ? 1.5 : 2.1, gap = 2 * dotR + (isMobile ? 0.4 : 0.6)
+    var maxStack = isMobile ? 90 : 66
+    var lay
+    ;[1.6, 2, 2.5, 3.2, 4, 5].some(function(bw){
+      var xMax = Math.ceil(lifeMax / bw + 1e-9) * bw          // the longest lifespan's bin ends on the axis
+      var binPx = W * bw / xMax, cols = Math.max(1, Math.floor(binPx / gap)), lev = 0
+      rows.forEach(function(row){
+        var n = {}
+        row.items.forEach(function(d){ var b = Math.floor(d.life / bw); n[b] = (n[b] || 0) + 1 })
+        d3.values(n).forEach(function(v){ lev = Math.max(lev, Math.ceil(v / cols)) })
       })
+      lay = {bw: bw, xMax: xMax, binPx: binPx, cols: cols, lev: lev}
+      return lev * gap <= maxStack
     })
-    // row label + n
-    c.svg.append('text.co-row-label').text(row.label)
-      .at({x: -10, y: base - 1, textAnchor: 'end', fontSize: 12, fontWeight: 600, fill: '#444'})
-    c.svg.append('text.co-row-n').text(row.items.length)
-      .at({x: -10, y: base + 12, textAnchor: 'end', fontSize: 9.5, fill: '#aaa'})
+    var colW = lay.binPx / lay.cols
 
-    // median lifespan tick (lower bound where the row holds still-in companies)
-    var lifes = row.items.map(function(d){ return d.life }).sort(d3.ascending)
-    var med = d3.quantile(lifes, 0.5)
-    var hasCensored = row.items.some(function(d){ return d.stillIn })
-    c.svg.append('line').at({x1: c.x(med), x2: c.x(med), y1: base + 4, y2: base - maxStack*dotGap - 2,
-      stroke: '#1d3557', strokeWidth: 1, opacity: 0.5, strokeDasharray: hasCensored ? '2 2' : null})
-    c.svg.append('text').text('med ' + med.toFixed(0))
-      .at({x: c.x(med) + 3, y: ri*rowH + 11, fontSize: 9, fill: '#1d3557', opacity: 0.7})
+    // stack each row's bins (by lifespan, or by reason then lifespan so colours group)
+    var y0 = 0
+    rows.forEach(function(row){
+      var sorted = row.items.slice().sort(cm === 'reason'
+        ? function(a, b){ return order[a.reason] - order[b.reason] || a.life - b.life }
+        : function(a, b){ return a.life - b.life })
+      row.bins = d3.nestBy(sorted, function(d){ return Math.floor(d.life / lay.bw) })
+      var lev = d3.max(row.bins, function(b){ return Math.ceil(b.length / lay.cols) })
+      row.top = y0
+      row.h = Math.max(isMobile ? 36 : 40, lev * gap + 26)
+      row.base = y0 + row.h - 12
+      y0 += row.h
+    })
 
-    // dots
-    c.svg.appendMany('circle.co-dot', row.items)
-      .at({cx: function(d){ return d._x }, cy: function(d){ return d._y }, r: dotR,
-        fill: function(d){ return d.stillIn ? '#fff' : colr(d) },
-        stroke: function(d){ return d.stillIn ? '#9aa6b8' : 'none' },
-        strokeWidth: function(d){ return d.stillIn ? 1 : 0 }})
-      .on('mousemove', function(d){
-        if (!ttSel) return
-        var joined = d.og ? 'before 1962' : Math.floor(d.entry)
-        var left = d.stillIn ? 'still in' : Math.floor(d.exit_t)
-        ttSel.classed('tooltip-hidden', false).html(
-          '<div class="tt-tick">' + (d.name || d.ticker || d.id) + '</div>' +
-          (d.ticker ? '<div class="tt-row">' + d.ticker + '</div>' : '') +
-          '<div class="tt-row">joined <b>' + joined + '</b></div>' +
-          '<div class="tt-row">left <b>' + left + '</b></div>' +
-          '<div class="tt-row">lasted <b>' + d.life.toFixed(1) + ' yr</b></div>')
-        ttSel.st({left: Math.min(d3.event.pageX + 14, window.innerWidth - 200) + 'px', top: (d3.event.pageY + 14) + 'px'})
+    plot.html('').attr('style', null)
+    var c = d3.conventions({sel: plot, totalWidth: totalWidth, height: y0, margin: margin})
+    c.x = d3.scaleLinear().domain([0, lay.xMax]).range([0, c.width])
+    var xTicks = c.x.ticks(isMobile ? 6 : 10)
+    c.xAxis = d3.axisBottom(c.x).tickValues(xTicks).tickFormat(function(d){ return d })
+    util.ggAxes(c, {xTicks: xTicks, noY: true})
+    var lifeColor = d3.scaleLinear().domain([0, lay.xMax]).range([0, 1])
+
+    rows.forEach(function(row){
+      row.bins.forEach(function(bin){
+        var bx = c.x(+bin.key * lay.bw)
+        bin.forEach(function(d, i){
+          d._x = bx + (i % lay.cols + 0.5) * colW
+          d._y = row.base - Math.floor(i / lay.cols) * gap
+        })
       })
-      .on('mouseout', function(){ if (ttSel) ttSel.classed('tooltip-hidden', true) })
-  })
+      // row label + n
+      c.svg.append('text.co-row-label').text(row.label)
+        .at({x: -10, y: row.base - 1, textAnchor: 'end', fontSize: isMobile ? 11 : 12, fontWeight: 600, fill: '#444'})
+      c.svg.append('text.co-row-n').text(row.items.length)
+        .at({x: -10, y: row.base + 12, textAnchor: 'end', fontSize: 9.5, fill: '#aaa'})
 
-  // ---- x axis only (rows ARE the y; drop the spurious 0-1 y axis) ----
-  d3.drawAxis(c)
-  c.svg.select('.y').remove()
-  c.svg.selectAll('.x').classed('axis', 1)
-  c.svg.selectAll('.domain').remove()
-  c.svg.selectAll('.tick line').st({display: 'none'})
-  c.svg.selectAll('.x text').at({y: 9, fontSize: 11, fill: '#8a8a8a'})
-  c.svg.append('text').text('years lasted in the index →')
-    .at({x: 0, y: c.height + 30, fontSize: 10.5, fill: '#999'})
+      // median lifespan tick (dashed where the row holds censored lifespans: a lower bound)
+      var med = d3.median(row.items, function(d){ return d.life })
+      var censored = row.items.some(function(d){ return d.stillIn || d.og })
+      c.svg.append('line').at({x1: c.x(med), x2: c.x(med), y1: row.base + 4, y2: row.top + 14,
+        stroke: '#1d3557', strokeWidth: 1, opacity: 0.5, strokeDasharray: censored ? '2 2' : null})
+      c.svg.append('text').text('med ' + med.toFixed(0))
+        .at({x: c.x(med) + 3, y: row.top + 11, fontSize: 9, fill: '#1d3557', opacity: 0.7})
 
-  // legend: hollow = still in (censored)
-  c.svg.append('circle').at({cx: c.width - 150, cy: -14, r: dotR, fill: '#fff', stroke: '#9aa6b8', strokeWidth: 1})
-  c.svg.append('text').text('hollow = still in the index (lifespan ongoing)')
-    .at({x: c.width - 142, y: -10, fontSize: 10, fill: '#888'})
+      // dots
+      c.svg.appendMany('circle.co-dot', row.items)
+        .at({cx: function(d){ return d._x }, cy: function(d){ return d._y }, r: dotR,
+          fill: function(d){ return d.stillIn ? '#fff' : cm === 'reason' ? util.REASON_COLOR[d.reason] : util.turboCss(lifeColor(d.life)) },
+          stroke: function(d){ return d.stillIn ? '#9aa6b8' : 'none' },
+          strokeWidth: function(d){ return d.stillIn ? 1 : 0 }})
+        .on('mousemove touchstart.tip', function(d){ util.showTip(util.tipHtml(d)) })
+        .on('mouseout', util.hideTip)
+    })
+
+    c.svg.append('text').text('years lasted in the index →')
+      .at({x: 0, y: c.height + 30, fontSize: 10.5, fill: '#999'})
+  }
+  render()
 }

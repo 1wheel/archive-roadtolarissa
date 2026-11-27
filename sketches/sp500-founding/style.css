@@ -1,0 +1,112 @@
+html, body{ margin: 0; background: #fff; }
+body{
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  color: #222; -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+:root{ --navy: #1d3557; }
+
+.page{ max-width: 960px; margin: 0 auto; padding: 26px 16px 80px; }
+.page h1{ font-size: 26px; line-height: 1.2; margin: 0 0 12px; }
+.page section{ margin: 26px 0 40px; scroll-margin-top: 52px; }
+.chart-title{ font-size: 15px; font-weight: 600; color: #333; margin: 0 0 10px; line-height: 1.3; }
+.chart{ position: relative; }
+.error{ color: #c00; font-size: 13px; }
+.sources{ font-size: 12px; line-height: 1.5; color: #777; margin: 30px 0 0; max-width: 760px; }
+.sources a{ color: #555; }
+.mode-note{ font-size: 11px; color: #888; }
+
+/* controls: black, square, thin (after transformer-circuits.pub button-group) */
+.controls{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 0 0 10px; font-size: 11px; color: #666; }
+.controls .ctl{ display: inline-flex; align-items: center; gap: 7px; }
+.controls.global{
+  position: sticky; top: 0; z-index: 20; background: #fff;
+  padding: 8px 0; margin: 0; border-bottom: 1px solid #e4e4e4;
+}
+.toggle{ display: inline-flex; gap: 0; }
+.toggle button{
+  font: inherit; font-size: 11px; line-height: 1.4; color: #222;
+  background: #fff; border: 1px solid #222; border-radius: 0;
+  padding: 2px 8px; margin: 0 -1px 0 0; cursor: pointer; box-shadow: none;
+  min-height: 22px; white-space: nowrap;
+}
+.toggle button:hover{ background: #f2f2f2; }
+.toggle button.on{ background: #000; color: #fff; border-color: #000; position: relative; }
+
+/* top-N slider: thin black track, square black thumb; hollow while the S&P 500 stop is on */
+.ctl-n{ display: inline-flex; align-items: center; gap: 7px; }
+.n-label{ color: #222; font-variant-numeric: tabular-nums; min-width: 3.9em; text-align: right; }
+.ctl-n.off .n-label{ color: #aaa; }
+.n-slider{
+  -webkit-appearance: none; appearance: none; width: 150px; height: 22px; margin: 0;
+  background: transparent; cursor: pointer; touch-action: pan-y;
+}
+.n-slider:focus{ outline: none; }
+.n-slider:focus-visible{ outline: 1px dotted #222; outline-offset: 3px; }
+.n-slider::-webkit-slider-runnable-track{ height: 2px; background: #222; border: 0; }
+.n-slider::-moz-range-track{ height: 2px; background: #222; border: 0; }
+.n-slider::-webkit-slider-thumb{
+  -webkit-appearance: none; appearance: none; width: 10px; height: 18px; margin-top: -8px;
+  background: #000; border: 0; border-radius: 0; box-sizing: border-box;
+}
+.n-slider::-moz-range-thumb{ width: 10px; height: 18px; background: #000; border: 0; border-radius: 0; box-sizing: border-box; }
+.ctl-n.off .n-slider::-webkit-slider-thumb{ background: #fff; border: 1px solid #222; }
+.ctl-n.off .n-slider::-moz-range-thumb{ background: #fff; border: 1px solid #222; }
+
+/* svg */
+svg{ overflow: visible; display: block; }
+svg text{ font-size: 11px; fill: #555; font-variant-numeric: tabular-nums; }
+.axis text{ fill: #8a8a8a; font-size: 11px; }
+.domain{ display: none; }
+.bg-rect{ shape-rendering: crispEdges; }
+.hit{ cursor: crosshair; }
+.lines, .hl, .hatch, .bands, .leader, .guide{ pointer-events: none; }
+.axis-title{ font-size: 11px; fill: #888; }
+.annotation{
+  font-size: 11px; font-weight: 600; fill: #111;
+  paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round;
+}
+.end-label{
+  font-size: 11px; fill: #333; cursor: default;
+  paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round;
+}
+.end-label.muted{ fill: #999; }
+.end-label.lab-median{ fill: #111; font-weight: 600; }
+.end-label.lab-sp{ fill: var(--navy); }
+.label-head{ font-size: 10px; fill: #888; }
+.leader{ stroke: #999; stroke-width: .8px; fill: none; }
+
+/* tooltip */
+.tooltip{
+  position: absolute; z-index: 30; pointer-events: none;
+  background: #fff; border: 1px solid #222; border-radius: 0;
+  padding: 7px 9px; font-size: 12px; line-height: 1.45; color: #333; max-width: 270px;
+}
+.tooltip .tt-h{ font-weight: 600; margin-bottom: 2px; }
+.tooltip .tt-line{ color: #444; }
+.tooltip .tt-row{ display: flex; gap: 14px; justify-content: space-between; white-space: nowrap; }
+.tooltip .tt-row .k{ display: inline-block; width: 9px; height: 9px; margin-right: 5px; vertical-align: -1px; }
+.tooltip .tt-row .v{ font-variant-numeric: tabular-nums; }
+.tooltip .tt-note{ color: #888; font-size: 11px; margin-top: 3px; white-space: normal; }
+.tooltip-hidden{ opacity: 0; transition: opacity .2s; transition-delay: .1s; }
+
+@media (max-width: 600px){
+  .page{ padding-top: 18px; }
+  .page h1{ font-size: 21px; }
+  .controls{ gap: 6px 12px; }
+  .page section{ scroll-margin-top: 84px; }
+  .toggle button{ min-height: 32px; padding: 4px 9px; }
+  .controls.global{ gap: 4px 12px; padding: 4px 0; }
+  .controls.global .lbl{ min-width: 0; }
+  .controls.global .toggle button{ min-height: 32px; padding: 3px 7px; }
+  .ctl-n{ gap: 6px; }
+  .n-slider{ width: 112px; height: 32px; }
+  .n-slider::-webkit-slider-thumb{ width: 14px; height: 26px; margin-top: -12px; }
+  .n-slider::-moz-range-thumb{ width: 14px; height: 26px; }
+  svg text, .axis text, .end-label, .annotation{ font-size: 10px; }
+  .tooltip{ max-width: 240px; }
+}
+@media (max-width: 399px){
+  .controls.global .ctl-size{ gap: 5px; }
+  .n-slider{ width: 96px; }
+}

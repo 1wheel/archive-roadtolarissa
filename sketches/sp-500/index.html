@@ -6,24 +6,56 @@
 
 <div class='sp500'>
   <h1>How long companies stay in the S&amp;P 500</h1>
-  <p class='intro'>Survivorship-free, 1963&ndash;2026. Membership reconstructed from Chen, Noronha &amp; Singal (2004) for 1962&ndash;2000 and fja05680 for 1996&ndash;2026. Four views of the same per-company tenure data.</p>
+  <p class='intro'>Every company in the index from 1963 to 2026, with the day it joined and the day it left. The list is rebuilt from the index&rsquo;s addition and deletion records, so it includes the companies that were later bought, broken up or went bankrupt. Market caps and returns are thinner: before 1990, returns exist only for companies that still trade today.</p>
 
-  <section class='c-percentiles'><div class='chart'></div></section>
-  <section class='c-heatmap'><div class='chart'></div></section>
-  <section class='c-marey'><div class='chart'></div></section>
-  <section class='c-cohorts'><div class='chart'></div></section>
-  <section class='c-regl'><div class='chart'></div></section>
+  <section class='c-percentiles'><div class='chart'><p class='sp-note'>Loading&hellip;</p></div></section>
+  <section class='c-heatmap'><div class='chart'><p class='sp-note'>Loading&hellip;</p></div></section>
+  <section class='c-marey'><div class='chart'><p class='sp-note'>Loading&hellip;</p></div></section>
+  <section class='c-cohorts'><div class='chart'><p class='sp-note'>Loading&hellip;</p></div></section>
+  <section class='c-regl'><div class='chart'><p class='sp-note'>Loading&hellip;</p></div></section>
+  <section class='c-lifespan'><div class='chart'><p class='sp-note'>Loading&hellip;</p></div></section>
 
-  <p class='sources'>Data: <a href='https://doi.org/10.1111/j.1540-6261.2004.00683.x'>Chen, Noronha &amp; Singal (2004)</a>, <a href='https://github.com/fja05680/sp500'>fja05680/sp500</a>, <a href='https://pages.stern.nyu.edu/~jwurgler/data'>Wurgler &amp; Zhuravskaya (2002)</a>. Survivorship-free; tenure = years continuously in the index.</p>
+  <p class='intro'>The dashed line is the famous <a href='https://www.innosight.com/wp-content/uploads/2016/08/creative-destruction-whips-through-corporate-america_final2015.pdf'>&ldquo;shrinking corporate lifespan&rdquo;</a> statistic, recomputed from this data with the formula behind Innosight&rsquo;s longevity forecasts and <a href='https://www.apolloacademy.com/average-tenure-of-companies-in-the-sp-500-index-15-years/'>Apollo&rsquo;s &ldquo;15 years&rdquo;</a>. It divides one by the share of the index replaced each year, averaged over seven years. If turnover held steady, that number would equal the average tenure of the companies in the index, which is the solid line.</p>
+  <p class='intro'>The formula fell to 15 years after the dot-com churn of 2000, and forecasts that extended the fall promised 12 years by 2027. Turnover has since dropped to its lowest level in decades, and the same formula now gives 29 years. The average tenure of the actual members barely moved during the dot-com years and has risen by about five years since. The formula also counts every acquisition and every change to the index&rsquo;s rules as a corporate death.</p>
+
+  <section class='c-exits'><div class='chart'><p class='sp-note'>Loading&hellip;</p></div></section>
+  <section class='c-returns'><div class='chart'><p class='sp-note'>Loading&hellip;</p></div></section>
+  <section class='c-mcap'><div class='chart'><p class='sp-note'>Loading&hellip;</p></div></section>
+  <section class='c-top10'><div class='chart'><p class='sp-note'>Loading&hellip;</p></div></section>
+
+  <p class='sources'>Data: <a href='https://doi.org/10.1111/j.1540-6261.2004.00683.x'>Chen, Noronha &amp; Singal (2004)</a> addition/deletion records, July 1962&ndash;Dec 2000; <a href='https://github.com/fja05680/sp500'>fja05680/sp500</a> quarterly ticker lists, 1996&ndash;2026; <a href='https://pages.stern.nyu.edu/~jwurgler/data/sp500%20changes.xls'>Wurgler&rsquo;s additions/deletions list</a>, Sept 1976&ndash;Dec 2000 (used in Wurgler &amp; Zhuravskaya 2002). The sources give tickers and dates only; company names were joined from current listings and corrected by hand where a ticker had been reused (e.g. CCI was Citicorp before Crown Castle), then reconciled against the <a href='https://wrds-www.wharton.upenn.edu/classroom/sp500-introduction/over-time/'>CRSP S&amp;P 500 membership list</a> for 1959&ndash;2022 and S&amp;P&rsquo;s announcements for 2023&ndash;2026. Reconstructed quarters hold 499&ndash;505 members (500 companies until 2015, 500-plus-share-classes after) and match the CRSP list in every quarter except fifteen in 1963&ndash;66, which also hold two members the CRSP list lacks, Seaboard Air Line and Associated Brewing, taken from S&amp;P&rsquo;s own tables. Twenty-five companies, among them Waste Management and Fox, are drawn as one span across a merger or relisting where CRSP starts a new line. Data through Nov 21, 2026, sampled quarterly to Sept 2026; the three companies that joined after the last sample have no quarterly rows yet. Tenure = years continuously in the index; for the 489 firms already in the index in 1962 it is a lower bound counted from mid-1962.</p>
+  <p class='sources'>Exit reasons: every removal 1959&ndash;2026, classified from S&amp;P announcements, the CRSP list, filings and news. Market caps: companiesmarketcap.com, Yahoo Finance, Vanguard 500 Index Fund holdings filings, Forbes and Fortune lists and SEC filings; cap ranks before 1996 and the top-10 share through 1988 also use values rebuilt from <a href='https://www.openassetpricing.com/'>Chen &amp; Zimmermann, Open Source Asset Pricing</a> (CC-BY). Total returns: Yahoo Finance and companiesmarketcap.com, against the S&amp;P 500 total-return index (Shiller&rsquo;s dividends before 1988).</p>
+  <p class='sources'>Earlier critiques of the lifespan statistic: <a href='https://www.morganstanley.com/im/publication/insights/articles/article_birthdeathandwealthcreation.pdf'>Mauboussin &amp; Callahan</a> on index exits and merger waves, the <a href='https://www.kauffman.org/reports/what-does-fortune-500-turnover-mean/'>Kauffman Foundation</a> on big-company list turnover, <a href='https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3682745'>Bessen et&nbsp;al.</a> on the displacement of market leaders and <a href='https://www.theatlantic.com/magazine/archive/2014/10/the-disruption-myth/379348/'>Justin Fox</a> on disruption talk.</p>
 </div>
 
 <script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
-<script src='https://unpkg.com/regl@2/dist/regl.min.js'></script>
+<script src='https://unpkg.com/regl@2.1.1/dist/regl.min.js'></script>
 <script type='module'>
-  import { parquetReadObjects } from 'https://cdn.jsdelivr.net/npm/hyparquet@latest/+esm'
-  const buf = await (await fetch('https://roadtolarissa.com/data/sp500-tenure.parquet')).arrayBuffer()
-  window.parquetRows = await parquetReadObjects({ file: buf })
-  window.dispatchEvent(new Event('parquet-ready'))
+  // root-relative so the same file works on roadtolarissa.com and on a local
+  // server started at the repo root (python3 -m http.server)
+  const V = '?v=20261123'   // bump when the data changes so cached copies refresh
+  const say = msg => document.querySelector('.sp500').insertAdjacentHTML('beforeend', '<p class="intro" style="color:#c00">' + msg + '</p>')
+  try {
+    // imported inside the try, so a blocked CDN shows the message below instead of a blank page
+    const { parquetReadObjects } = await import('https://cdn.jsdelivr.net/npm/hyparquet@1.33.0/+esm')
+    const get = (url, as) => fetch(url + V).then(r => { if (!r.ok) throw new Error(url + ' ' + r.status + ' ' + r.statusText); return r[as]() })
+    // the companion files are optional: every tenure chart draws without them
+    const soft = p => p.catch(e => { console.warn('optional data not loaded:', e.message); return null })
+    // all four downloads start now; the tenure charts draw as soon as their parquet is read
+    const extra = Promise.all([
+      soft(get('/data/sp500-market.parquet', 'arrayBuffer')),
+      soft(get('/data/sp500-stints.json', 'json')),
+      soft(get('/data/sp500-aggregates.json', 'json'))])
+    const buf = await get('/data/sp500-tenure.parquet', 'arrayBuffer')
+    window.parquetRows = await parquetReadObjects({ file: buf })
+    window.dispatchEvent(new Event('parquet-ready'))
+    const [mbuf, stints, agg] = await extra
+    const mrows = mbuf && await soft(parquetReadObjects({ file: mbuf, columns: ['q', 'id', 'mcap', 'mcap_once', 'cap_rank', 'tr', 'bench'] }))
+    window.sp500Extra = { mrows, stints, agg }
+    window.dispatchEvent(new Event('extra-ready'))
+  } catch (e) {
+    say('Could not load the data: ' + e.message)
+  }
 </script>
 <script src='util.js'></script>
 <script src='draw-percentiles.js'></script>
@@ -31,4 +63,9 @@
 <script src='draw-marey.js'></script>
 <script src='draw-cohorts.js'></script>
 <script src='draw-regl.js'></script>
+<script src='draw-lifespan.js'></script>
+<script src='draw-exits.js'></script>
+<script src='draw-returns.js'></script>
+<script src='draw-mcap.js'></script>
+<script src='draw-top10.js'></script>
 <script src='init.js'></script>

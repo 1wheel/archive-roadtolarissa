@@ -1,0 +1,44 @@
+<!doctype html>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<link rel='stylesheet' href='style.css?v=20261123'>
+<title>S&amp;P 500 Founding Years</title>
+
+<div class='page'>
+  <h1>When S&amp;P 500 companies were founded</h1>
+
+  <div class='controls global'>
+    <span class='ctl'><span class='lbl'>founding year of the</span><span class='toggle t-mode'></span></span>
+    <span class='ctl ctl-size'>
+      <span class='toggle t-scope'></span>
+      <span class='ctl-n off'><span class='n-label'>top 100</span><input class='n-slider' type='range' min='0' max='1000' step='1' value='1000' aria-label='number of companies, 10 to 100'></span>
+      <span class='toggle t-sp'></span>
+    </span>
+  </div>
+
+  <section class='c-age'>
+    <h3 class='chart-title'></h3>
+    <div class='chart'></div>
+  </section>
+
+  <section class='c-vintage'>
+    <h3 class='chart-title'></h3>
+    <div class='chart'></div>
+  </section>
+
+  <section class='c-origin'>
+    <h3 class='chart-title'></h3>
+    <div class='controls'><span class='toggle t-view'></span><span class='mode-note'></span></div>
+    <div class='chart'></div>
+  </section>
+
+  <p class='sources'>Data: S&amp;P 500 membership at the end of each year from the tenure data behind the <a href='../sp-500/'>sp-500 sketch</a>, which starts in 1963. Founding years, places and origins from Wikipedia infoboxes, FundingUniverse and SEC filings, checked by hand. US market-cap ranks at each year-end, including companies outside the index (Berkshire Hathaway before 2010, SpaceX and Anthropic in 2026), from Forbes, Vanguard 500 Index Fund reports, SEC filings, Fortune, stockanalysis.com and companiesmarketcap.com. Without a year-end list, values come from spring lists moved to Dec 31 or from <a href='https://www.openassetpricing.com/'>Chen &amp; Zimmermann, Open Source Asset Pricing</a>, which carries most of 1963&ndash;65; years where fewer than 90% of the top N have a year-end value from a published list or filing are hatched. World ranks from Wikipedia&rsquo;s top 10 (1999&ndash;2002), Forbes (2003, 2005, 2011&ndash;21), the FT Global 500 (2004, 2006&ndash;10) and companiesmarketcap.com (2022&ndash;26), with spring lists counted at the year-end before.</p>
+</div>
+
+<script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
+<script src='util.js?v=20261123'></script>
+<script src='draw-stack.js?v=20261123'></script>
+<script src='draw-vintage.js?v=20261123'></script>
+<script src='draw-age.js?v=20261123'></script>
+<script src='draw-origin.js?v=20261123'></script>
+<script src='init.js?v=20261123'></script>
