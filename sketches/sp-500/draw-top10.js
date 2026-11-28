@@ -1,9 +1,9 @@
 // Concentration: the share of members' summed company market cap held by the ten
 // largest (sp500-aggregates.json top10_share; total company caps, not S&P's
-// float-adjusted weights). Year-ends before 2005, quarterly since. The band runs
-// from lo (unvalued members filled in at the median cap) to hi (valued members only),
-// so it widens where coverage is thin; the veiled years rest on caps rebuilt from
-// Chen & Zimmermann's Open Source Asset Pricing data. Dashed: the largest company.
+// float-adjusted weights; CRSP market equity from the monthly panel), every quarter
+// with >= 65% of members valued. The band runs from lo (unvalued members filled in at
+// the median cap) to hi (valued members only), so it widens where coverage is thin; any
+// years resting on caps rebuilt from Open Source Asset Pricing are veiled. Dashed: the largest company.
 window.drawTop10 = function(data){
   var sel = util.resetChart('.c-top10 .chart')
   if (!sel.node()) return

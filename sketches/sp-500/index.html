@@ -1,12 +1,12 @@
 <!doctype html>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
-<link rel='stylesheet' href='style.css'>
+<link rel='stylesheet' href='style.css?v=20261127'>
 <title>How long companies stay in the S&P 500</title>
 
 <div class='sp500'>
   <h1>How long companies stay in the S&amp;P 500</h1>
-  <p class='intro'>Every company in the index from 1963 to 2026, with the day it joined and the day it left. The list is rebuilt from the index&rsquo;s addition and deletion records, so it includes the companies that were later bought, broken up or went bankrupt. Market caps and returns are thinner: before 1990, returns exist only for companies that still trade today.</p>
+  <p class='intro'>Every company in the index from 1963 to 2026, with the day it joined and the day it left. The list is rebuilt from the index&rsquo;s addition and deletion records, so it includes the companies that were later bought, broken up or went bankrupt.</p>
 
   <section class='c-percentiles'><div class='chart'><p class='sp-note'>Loading&hellip;</p></div></section>
   <section class='c-heatmap'><div class='chart'><p class='sp-note'>Loading&hellip;</p></div></section>
@@ -24,7 +24,7 @@
   <section class='c-top10'><div class='chart'><p class='sp-note'>Loading&hellip;</p></div></section>
 
   <p class='sources'>Data: <a href='https://doi.org/10.1111/j.1540-6261.2004.00683.x'>Chen, Noronha &amp; Singal (2004)</a> addition/deletion records, July 1962&ndash;Dec 2000; <a href='https://github.com/fja05680/sp500'>fja05680/sp500</a> quarterly ticker lists, 1996&ndash;2026; <a href='https://pages.stern.nyu.edu/~jwurgler/data/sp500%20changes.xls'>Wurgler&rsquo;s additions/deletions list</a>, Sept 1976&ndash;Dec 2000 (used in Wurgler &amp; Zhuravskaya 2002). The sources give tickers and dates only; company names were joined from current listings and corrected by hand where a ticker had been reused (e.g. CCI was Citicorp before Crown Castle), then reconciled against the <a href='https://wrds-www.wharton.upenn.edu/classroom/sp500-introduction/over-time/'>CRSP S&amp;P 500 membership list</a> for 1959&ndash;2022 and S&amp;P&rsquo;s announcements for 2023&ndash;2026. Reconstructed quarters hold 499&ndash;505 members (500 companies until 2015, 500-plus-share-classes after) and match the CRSP list in every quarter except fifteen in 1963&ndash;66, which also hold two members the CRSP list lacks, Seaboard Air Line and Associated Brewing, taken from S&amp;P&rsquo;s own tables. Twenty-five companies, among them Waste Management and Fox, are drawn as one span across a merger or relisting where CRSP starts a new line. Data through Nov 21, 2026, sampled quarterly to Sept 2026; the three companies that joined after the last sample have no quarterly rows yet. Tenure = years continuously in the index; for the 489 firms already in the index in 1962 it is a lower bound counted from mid-1962.</p>
-  <p class='sources'>Exit reasons: every removal 1959&ndash;2026, classified from S&amp;P announcements, the CRSP list, filings and news. Market caps: companiesmarketcap.com, Yahoo Finance, Vanguard 500 Index Fund holdings filings, Forbes and Fortune lists and SEC filings; cap ranks before 1996 and the top-10 share through 1988 also use values rebuilt from <a href='https://www.openassetpricing.com/'>Chen &amp; Zimmermann, Open Source Asset Pricing</a> (CC-BY). Total returns: Yahoo Finance and companiesmarketcap.com, against the S&amp;P 500 total-return index (Shiller&rsquo;s dividends before 1988).</p>
+  <p class='sources'>Exit reasons: every removal 1959&ndash;2026, classified from S&amp;P announcements, the CRSP list, filings and news. Market caps and total returns: CRSP&rsquo;s monthly stock file from public copies (a Hugging Face upload and the CC0 copies of Science Data Bank and Kenneth Ahern), checked against <a href='https://www.openassetpricing.com/'>Chen &amp; Zimmermann, Open Source Asset Pricing</a> (CC BY 4.0) and Gu, Kelly &amp; Xiu&rsquo;s data; Yahoo Finance and companiesmarketcap.com for 2026 and where CRSP has no value. Returns against the S&amp;P 500 total-return index (Shiller&rsquo;s dividends before 1988).</p>
   <p class='sources'>Earlier critiques of the lifespan statistic: <a href='https://www.morganstanley.com/im/publication/insights/articles/article_birthdeathandwealthcreation.pdf'>Mauboussin &amp; Callahan</a> on index exits and merger waves, the <a href='https://www.kauffman.org/reports/what-does-fortune-500-turnover-mean/'>Kauffman Foundation</a> on big-company list turnover, <a href='https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3682745'>Bessen et&nbsp;al.</a> on the displacement of market leaders and <a href='https://www.theatlantic.com/magazine/archive/2014/10/the-disruption-myth/379348/'>Justin Fox</a> on disruption talk.</p>
 </div>
 
@@ -33,7 +33,7 @@
 <script type='module'>
   // root-relative so the same file works on roadtolarissa.com and on a local
   // server started at the repo root (python3 -m http.server)
-  const V = '?v=20261123'   // bump when the data changes so cached copies refresh
+  const V = '?v=20261127'   // bump when the data changes so cached copies refresh
   const say = msg => document.querySelector('.sp500').insertAdjacentHTML('beforeend', '<p class="intro" style="color:#c00">' + msg + '</p>')
   try {
     // imported inside the try, so a blocked CDN shows the message below instead of a blank page
@@ -57,15 +57,15 @@
     say('Could not load the data: ' + e.message)
   }
 </script>
-<script src='util.js'></script>
-<script src='draw-percentiles.js'></script>
-<script src='draw-heatmap.js'></script>
-<script src='draw-marey.js'></script>
-<script src='draw-cohorts.js'></script>
-<script src='draw-regl.js'></script>
-<script src='draw-lifespan.js'></script>
-<script src='draw-exits.js'></script>
-<script src='draw-returns.js'></script>
-<script src='draw-mcap.js'></script>
-<script src='draw-top10.js'></script>
-<script src='init.js'></script>
+<script src='util.js?v=20261127'></script>
+<script src='draw-percentiles.js?v=20261127'></script>
+<script src='draw-heatmap.js?v=20261127'></script>
+<script src='draw-marey.js?v=20261127'></script>
+<script src='draw-cohorts.js?v=20261127'></script>
+<script src='draw-regl.js?v=20261127'></script>
+<script src='draw-lifespan.js?v=20261127'></script>
+<script src='draw-exits.js?v=20261127'></script>
+<script src='draw-returns.js?v=20261127'></script>
+<script src='draw-mcap.js?v=20261127'></script>
+<script src='draw-top10.js?v=20261127'></script>
+<script src='init.js?v=20261127'></script>

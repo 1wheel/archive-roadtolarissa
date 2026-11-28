@@ -3,12 +3,11 @@
 //   1. pre12: the 12 months before a company joined, by join date
 //   2. post12: the 12 months after it left, by exit date (only firms that kept trading)
 // Both on a log scale of 1 + excess return, (1 + stock) / (1 + index), with a
-// running median. Before 1990 only firms still listed today have prices, so those
-// years are veiled ("survivors only").
+// running median. Returns are CRSP's monthly file (monthly panel); years before 1990
+// are veiled ("survivors only") only if most early leavers lack a series.
 //   3. tr.excess_ann: the annualised excess return over the whole stint, one dot per
 // stint, in rows by how it ended. Sample: series covering >= 3 years and >= 80% of
-// the tenure (findings.py's tenure sample). Hollow: price only (defunct firms on
-// companiesmarketcap, no dividends, so biased low).
+// the tenure (findings.py's tenure sample). Hollow: price only (no dividends), if any.
 window.drawReturns = function(data){
   var sel = util.resetChart('.c-returns .chart')
   if (!sel.node()) return
@@ -19,6 +18,10 @@ window.drawReturns = function(data){
 
   var isMobile = util.isMobile(sel), totalWidth = util.chartWidth(sel)
   var NAVY = '#1d3557', SURV = 1990
+  // the share of the companies that left before 1990 with a return series: veil those years only when it is thin
+  var early = data.spans.filter(function(s){ return !s.stillIn && s.exit < SURV })
+  var earlyTr = early.filter(function(s){ return s.facts && s.facts.tr }).length
+  var survOnly = early.length && earlyTr / early.length < 0.5
   function pct(v){ var r = Math.round(100 * v); return (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r) + '%' }
   function vsLine(label, o){
     return '<div class="tt-row">' + label + ' <b>' + pct(o.excess) + '</b> vs the S&amp;P 500</div>'
@@ -71,10 +74,12 @@ window.drawReturns = function(data){
     if (lastM) c.svg.append('text').text('median').at({x: c.x(lastM.t) - 4, y: c.y(lastM.v) - 7, textAnchor: 'end', fontSize: 10.5,
       fontWeight: 600, fill: NAVY, stroke: '#EAECED', strokeWidth: 2.6}).st({paintOrder: 'stroke'})
 
-    // before 1990 the only prices are for firms still listed today
-    var vx = c.x(SURV)
-    c.svg.append('rect').at({width: vx, height: c.height, fill: '#fff', opacity: 0.55}).st({pointerEvents: 'none'})
-    c.svg.append('text').text('survivors only').at({x: 6, y: 13, fontSize: 10, fill: '#777'})
+    // where the only prices before 1990 are for firms still listed today
+    if (survOnly){
+      var vx = c.x(SURV)
+      c.svg.append('rect').at({width: vx, height: c.height, fill: '#fff', opacity: 0.55}).st({pointerEvents: 'none'})
+      c.svg.append('text').text('survivors only').at({x: 6, y: 13, fontSize: 10, fill: '#777'})
+    }
 
     var hiDot = c.svg.append('circle').at({r: r + 2, fill: 'none', stroke: '#111', strokeWidth: 1.5}).st({display: 'none', pointerEvents: 'none'})
     util.hover(c.svg.append('rect').at({width: c.width, height: c.height, fill: 'transparent'}), function(){
@@ -170,8 +175,7 @@ window.drawReturns = function(data){
   c.svg.append('text').text('yearly return minus the S&P 500’s, while in the index →').at({x: 0, y: c.height + 30, fontSize: 10.5, fill: '#999'})
 
   var nPrice = items.filter(function(d){ return d.tr.basis === 'price' }).length
-  var early = data.spans.filter(function(s){ return !s.stillIn && s.exit < SURV })
-  var earlyTr = early.filter(function(s){ return s.facts && s.facts.tr }).length
-  sel.append('div.sp-credit').text('Of the ' + early.length + ' companies that left before ' + SURV + ', ' + earlyTr
-    + ' have a return series, so these returns lean on survivors. Hollow dots (' + nPrice + ') are price only, without dividends. Values past the axis sit on its edge.')
+  sel.append('div.sp-credit').text((survOnly ? 'Of the ' + early.length + ' companies that left before ' + SURV + ', ' + earlyTr
+    + ' have a return series, so these returns lean on survivors. ' : '')
+    + (nPrice ? 'Hollow dots (' + nPrice + ') are price only, without dividends. ' : '') + 'Values past the axis sit on its edge.')
 }

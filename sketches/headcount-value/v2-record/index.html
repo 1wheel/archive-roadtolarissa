@@ -11,7 +11,7 @@
 ;(function(){
   var pre = {}, f = window.fetch
   if (!f) return
-  ;['../data/curated.json', '../data/bulk.json', '../data/cpi.json', 'v2data.json?v=20261123'].forEach(function(u){
+  ;['../data/curated.json?v=20261127', '../data/bulk.json?v=20261127', '../data/cpi.json?v=20261127', 'v2data.json?v=20261127'].forEach(function(u){
     var k = new URL(u, location.href).href
     pre[k] = f(k)
   })
@@ -54,11 +54,11 @@
   <div class='na-list'></div>
 
   <p class='notes'>Ranked: fiscal years with at least the chosen number of staff. Not ranked: private rounds and run rates, hedge funds’ fund gains, commodity traders’ gross sales, REITs whose hotel and senior-housing staff work for operators, and one-off years. An estimate (~) or a headcount floor (≤) can rank but can’t set the record. Before 1993: Fortune 500 industrials in the S&amp;P 500. Dollars are 2025 dollars.</p>
-  <p class='sources'>Sources: S&amp;P 500 members from Fortune 500 lists, SEC filings, Forbes, companiesmarketcap.com, stockanalysis.com, Wikidata and 10-K text; 150 hand-researched companies from their filings and reports (<a href='../data/curated.json'>curated.json</a>, <a href='../data/bulk.json'>bulk.json</a>); CPI-U from FRED.</p>
+  <p class='sources'>Sources: S&amp;P 500 members from Fortune 500 lists, SEC filings, Forbes, companiesmarketcap.com, stockanalysis.com, CRSP and Compustat as their licensees posted them, Open Source Asset Pricing (CC BY 4.0), the New York Times, Wikidata and 10-K text; 150 hand-researched companies from their filings and reports (<a href='../data/curated.json'>curated.json</a>, <a href='../data/bulk.json'>bulk.json</a>); CPI-U from FRED.</p>
   <div class='live' aria-live='polite'></div>
 </div>
 
 <script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
-<script src='../shared/load.js?v=20261123'></script>
-<script src='draw.js?v=20261123'></script>
-<script src='init.js?v=20261123'></script>
+<script src='../shared/load.js?v=20261127'></script>
+<script src='draw.js?v=20261127'></script>
+<script src='init.js?v=20261127'></script>

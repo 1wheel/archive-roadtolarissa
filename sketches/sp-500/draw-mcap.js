@@ -1,8 +1,8 @@
 // Market cap of every member while it was in the index: one canvas line per stint
 // (row.m.mcap from sp500-market.parquet: company market cap in USD, all share
 // classes; the second share class of a company, mcap_once === false, is skipped).
-// Log scale, $100M to $10T. Points more than 1.01 years apart are not joined:
-// before the mid-1990s most values are year-end only, and some years have none.
+// Log scale, $100M to $10T. Points more than 1.01 years apart are not joined
+// (quarterly CRSP market equity from the monthly panel; gaps are rare).
 // The strip above the plot shades each year by the share of member companies that
 // have a value. Hover: the line nearest the cursor (within 6px), drawn in the svg,
 // with the cap at that point and its peak. Colour: one colour or exit reason.

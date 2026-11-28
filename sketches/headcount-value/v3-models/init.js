@@ -3,7 +3,7 @@
 // opens at 100+ staff, the rule every ranking in the sketch uses; 'any' adds the tiny staffs
 var state = {metric: 'rev', view: 'all', year: 2025, staff: 100, ranked: {}, expanded: {}, find: null, group: null, playing: false}
 
-Promise.all([hv.load(), fetch('extra.json?v=20261123').then(function(r){ return r.json() })]).then(function(res){
+Promise.all([hv.load(), fetch('extra.json?v=20261127').then(function(r){ return r.json() })]).then(function(res){
   var db = res[0], extra = res[1]
   var model = window.model = makeModel(db, extra)
   var layout = window.layout = makeLayout(model)

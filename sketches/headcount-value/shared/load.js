@@ -39,7 +39,8 @@
     wikidata: 'Wikidata', stockanalysis: 'stockanalysis.com', edgar10k: '10-K text',
     // data/company-history's values (folded into bulk.csv by fold_into_headcount.py)
     ch_filings: 'annual reports and 10-Ks', ch_fortune: 'Fortune 500', ch_forbes: 'Forbes',
-    ch_trade: 'trade press and regulators', ch_market: 'stock price x shares'
+    ch_trade: 'trade press and regulators', ch_market: 'stock price x shares', ch_crsp: 'CRSP (public copies)',
+    ch_compustat: 'Compustat (public copies)', ch_osap: 'Open Source Asset Pricing (estimate)', ch_nyt: 'New York Times'
   }
   // copied from data/merge.py (GROSS, LB_CONFIRMED, LB_EXCLUDE); keep in sync if merge.py changes
   var GROSS = {
@@ -221,7 +222,7 @@
     })
     function srcName(code) {
       if (!code || code == '-') return null
-      var s = sources[parseInt(code, 16)]
+      var s = sources[parseInt(code, 36)]
       return SOURCE_NAMES[s] || s
     }
     // hand-compiled headcounts per group, to confirm machine-read ones

@@ -19,7 +19,7 @@
   }
   var SOURCE_TAIL = ' Names along the top: the year’s fewest, leaving out REITs, royalty and holding companies, funds' +
     '<span class=s-gross>, and traders whose revenue is gross sales</span>. ~ estimate. 2025 dollars (CPI-U). ' +
-    'Sources: Fortune 500, SEC filings, companiesmarketcap.com, stockanalysis.com, company reports.'
+    'Sources: Fortune 500, SEC filings, companiesmarketcap.com, stockanalysis.com, CRSP and Compustat as their licensees posted them, Open Source Asset Pricing (CC BY 4.0), the New York Times, company reports.'
 
   var state = {metric: 'prof', year: 2025, picks: []}
   var model, blocks, chart, yearbar, srcData = null, playTimer = null
@@ -31,7 +31,7 @@
 
   readHash()
 
-  V5Model.load('v5.json?v=20261123').then(function(m){
+  V5Model.load('v5.json?v=20261127').then(function(m){
     model = m
     state.picks = state.picks.filter(function(p){ return m.byId[p.id] && (p.year || CAST.indexOf(p.id) < 0) })
     chart = new History(document.querySelector('.hist'), {
@@ -62,7 +62,7 @@
     build(false)
     window.__v5 = {state: state, model: m, chart: chart, blocks: blocks, setYear: setYear, build: build, choose: choose}
     setTimeout(function(){
-      fetch('v5-src.json?v=20261123').then(function(r){ return r.json() }).then(function(d){ srcData = d }).catch(function(){})
+      fetch('v5-src.json?v=20261127').then(function(r){ return r.json() }).then(function(d){ srcData = d }).catch(function(){})
     }, 400)
   })
 
