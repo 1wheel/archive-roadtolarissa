@@ -1,0 +1,17 @@
+html, body{ margin: 0; background: #fff; }
+body{
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  color: #2a2a2a; -webkit-font-smoothing: antialiased;
+}
+.trees{ max-width: 760px; margin: 0 auto; padding: 28px 16px 60px; }
+.trees h1{ font-size: 26px; margin: 0 0 14px; }
+.trees .controls{ margin: 0 0 6px; }
+.trees .controls button{
+  font: inherit; font-size: 12px; color: #000; background: #fff; cursor: pointer;
+  border: 1px solid #000; border-radius: 0; padding: 3px 9px;
+}
+.trees .controls button.on{ background: #000; color: #fff; }
+.trees .note{ font-size: 12px; line-height: 1.45; color: #777; margin: 10px 0 0; display: none; }
+.trees.shifted .note{ display: block; }
+.trees canvas{ display: block; }
+.trees .sources{ font-size: 11px; line-height: 1.5; color: #999; margin: 20px 0 0; }
