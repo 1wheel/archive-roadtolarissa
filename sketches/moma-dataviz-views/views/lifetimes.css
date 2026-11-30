@@ -1,0 +1,15 @@
+.lifetimes{max-width: 1000px;}
+.lifetimes-panel{margin-bottom: 14px;}
+.lifetimes-chart svg{overflow: visible; display: block;}
+.lifetimes-chart text{font-size: 11px; fill: #333;}
+.lifetimes-chart .lifetimes-tick{fill: #666;}
+.lifetimes-chart .lifetimes-axis{fill: #666; font-size: 11px;}
+.lifetimes-chart .lifetimes-label{font-size: 12px;}
+.lifetimes-chart .lifetimes-title{font-weight: 600; fill: inherit;}
+.lifetimes-chart .lifetimes-maker{fill: #888;}
+.lifetimes-chart .lifetimes-count{fill: #666; font-size: 10px;}
+.lifetimes-dot{cursor: default;}
+.tooltip .lifetimes-tip-sub{color: #666; font-size: 12px;}
+.tooltip .lifetimes-tip-show{font-size: 12px; padding-left: 8px; border-left: 2px solid #ccc; margin-top: 2px;}
+.tooltip .lifetimes-tip-show.a{border-left-color: #1d3557; color: #1d3557;}
+@media (max-width: 600px){ .lifetimes-chart text{font-size: 10px;} .lifetimes-chart .lifetimes-label{font-size: 10px;} }

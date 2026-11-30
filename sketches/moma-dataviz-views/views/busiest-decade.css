@@ -1,0 +1,17 @@
+.busiest{max-width: 1000px;}
+.busiest-svg{overflow: visible; display: block;}
+.busiest-svg text{font-size: 12px; fill: #333;}
+.busiest-svg .busiest-tick{font-size: 11px; fill: #666;}
+.busiest-svg .busiest-axis{font-size: 11px; fill: #666;}
+.busiest-svg .busiest-k{font-size: 12px; fill: #444; font-weight: 600;}
+.busiest-svg .busiest-pct{font-size: 11px; fill: #444; font-variant-numeric: tabular-nums;}
+.busiest-svg .busiest-pct.inside{fill: #fff;}
+.busiest-svg .busiest-name{font-size: 13px; font-weight: 700; cursor: default;}
+.busiest-svg .busiest-name.dv{fill: #1d3557;}
+.busiest-svg .busiest-name.anchor{fill: #6f6f6f; font-weight: 600;}
+.busiest-halo{stroke: #EAECED; stroke-width: 3px; paint-order: stroke;}
+.tooltip .busiest-tip-sub{color: #666; font-size: 12px;}
+.tooltip .busiest-tip-show{font-size: 12px; padding-left: 8px; border-left: 2px solid #ccc; margin-top: 2px;}
+.tooltip .busiest-tip-show span{color: #888;}
+.tooltip .busiest-tip-show.dv{border-left-color: #1d3557; color: #1d3557;}
+@media (max-width: 600px){ .busiest-svg .busiest-name{font-size: 12px;} .busiest-svg text{font-size: 11px;} }

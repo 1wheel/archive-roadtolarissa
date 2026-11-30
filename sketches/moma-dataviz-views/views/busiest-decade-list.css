@@ -1,0 +1,14 @@
+.bdl{max-width: 1000px;}
+.bdl-chart svg{overflow: visible; display: block;}
+.bdl-chart text{font-size: 11px; fill: #333;}
+.bdl-chart .bdl-tick{font-size: 11px; fill: #666;}
+.bdl-chart .bdl-group{font-size: 10px; fill: #888; font-weight: 600;}
+.bdl-chart .bdl-title{font-weight: 600;}
+.bdl-chart .bdl-maker{fill: #888;}
+.bdl-hit{fill: rgba(0,0,0,0);}
+.bdl-row.active .bdl-hit{fill: rgba(29,53,87,.07);}
+.bdl-row.active .bdl-title{text-decoration: underline;}
+.tooltip .bdl-tip-sub{color: #666; font-size: 12px;}
+.tooltip .bdl-tip-show{font-size: 11px; padding-left: 8px; border-left: 2px solid #ddd; color: #888; margin-top: 1px;}
+.tooltip .bdl-tip-show.w{border-left-color: #1d3557; color: #222;}
+@media (max-width: 600px){ .bdl-chart text{font-size: 10px;} }

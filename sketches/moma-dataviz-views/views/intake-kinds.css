@@ -1,0 +1,16 @@
+.intake-kinds{max-width: 1000px;}
+.ik-wrap{display: flex; justify-content: space-between; flex-wrap: wrap;}
+.ik-left, .ik-right{min-width: 0;}
+.ik-wrap svg{overflow: visible; display: block;}
+.ik-sub{font-size: 13px; font-weight: 600; color: #333; margin-bottom: 4px;}
+.ik-key{font-size: 11px; font-weight: 600; display: flex; flex-wrap: wrap; gap: 1px 10px; margin-bottom: 4px;}
+.ik-key i, .ik-key b{display: inline-block; width: 9px; height: 9px; margin-right: 3px; vertical-align: -1px;}
+.ik-key b{border-radius: 50%;}
+.intake-kinds text{font-size: 11px; fill: #333;}
+.intake-kinds .ik-tick{fill: #666;}
+.intake-kinds .ik-total{font-size: 10px; fill: #555; stroke: #fff; stroke-width: 3px; paint-order: stroke;}
+.intake-kinds .ik-panel{font-size: 11px; font-weight: 600; fill: #555;}
+.ik-seg:hover{opacity: .8;}
+.ik-foot{font-size: 10px; color: #888; margin-top: 6px;}
+.tooltip .ik-tip-sub{color: #666; font-size: 12px;}
+@media (max-width: 700px){ .ik-right{margin-top: 22px;} }

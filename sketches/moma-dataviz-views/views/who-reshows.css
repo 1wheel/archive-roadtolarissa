@@ -1,0 +1,16 @@
+.who-reshows{max-width: 800px;}
+.wr-key{font-size: 12px; color: #333; display: flex; flex-wrap: wrap; gap: 2px 14px; margin-bottom: 6px;}
+.wr-key i{display: inline-block; width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px;}
+.wr-chart svg{overflow: visible; display: block;}
+.wr-chart text{font-size: 11px; fill: #333;}
+.wr-chart .wr-tick{font-size: 11px; fill: #666;}
+.wr-chart .wr-name{font-size: 13px; font-weight: 700;}
+.wr-chart .wr-sub{font-size: 11px; font-weight: 400; fill: #777;}
+.wr-chart .wr-all{font-weight: 700;}
+.wr-chart .wr-pct{font-size: 10px; pointer-events: none;}
+.wr-chart .wr-n{fill: #777; font-size: 10px;}
+.wr-seg{cursor: default;}
+.wr-seg:hover rect{stroke: #000; stroke-width: 1px;}
+.tooltip .wr-tip-sub{color: #666; font-size: 12px; margin-bottom: 2px;}
+.tooltip .wr-tip-ex{font-size: 12px; padding-left: 8px; border-left: 3px solid #ccc; margin-top: 2px;}
+@media (max-width: 600px){ .wr-chart text{font-size: 10px;} .wr-chart .wr-name{font-size: 12px;} .wr-key{font-size: 11px;} }
