@@ -53,6 +53,7 @@ fetch('data/shows.json').then(function(r){ return r.json() }).then(function(data
 
   table('.t-shows', ['Dates', 'Show', 'Curators', 'Works', 'Work list', 'Notes'], shows.map(function(s, si){
     var kind = !s.n ? 'no online work list'
+      : s.list == 'checklist' ? 'press checklist'
       : s.reconstructed ? 'inferred from artist list'
       : !s.complete ? 'partial' : 'checklist or full listing'
     return [
