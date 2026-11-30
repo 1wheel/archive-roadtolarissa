@@ -41,3 +41,15 @@ body{
 .recon td.num, .recon th:nth-child(n+3){ text-align: right; font-variant-numeric: tabular-nums; }
 .recon svg{ display: block; }
 @media (max-width: 600px){ .recon{ font-size: 11px; } .recon th:nth-child(6), .recon td:nth-child(6){ display: none; } }
+
+.bg-maps{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0 4px; }
+.bg-map{ min-width: 0; }
+.bg-map .mt{ font-size: 12px; font-weight: 600; margin: 0 0 4px; }
+.bg-map .cbox{ position: relative; }
+.bg-map canvas.hi{ position: absolute; left: 0; top: 0; }
+.bg-maps.loading canvas{ opacity: .3; }
+.bg-key{ font-size: 11px; color: #555; margin: 0 0 6px; }
+.bg-key i{ display: inline-block; width: 12px; height: 10px; vertical-align: -1px; }
+.tooltip{ position: absolute; z-index: 10; pointer-events: none; background: #fff; border: 1px solid #000; font-size: 11px; line-height: 1.4; padding: 4px 7px; max-width: 260px; }
+.tooltip-hidden{ display: none; }
+@media (max-width: 600px){ .bg-maps{ grid-template-columns: 1fr; max-width: 420px; } }

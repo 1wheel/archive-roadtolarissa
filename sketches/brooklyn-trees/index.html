@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
-<link rel='stylesheet' href='style.css?v=7'>
+<link rel='stylesheet' href='style.css?v=8'>
 <title>Brooklyn Street Trees</title>
 
 <div class='trees'>
@@ -34,7 +34,10 @@
   <div class='controls bg-controls' data-k='area'><button class='on' data-v='nyc'>NYC</button><button data-v='bk'>Brooklyn</button></div>
   <div class='controls bg-controls' data-k='by'><button class='on' data-v='income'>Income</button><button data-v='white'>White share</button></div>
   <div class='controls bg-controls' data-k='w'><button class='on' data-v='units'>Equal number of units</button><button data-v='pop'>Equal population</button></div>
+  <div class='bg-maps'><div class='bg-map'><div class='mt'>Street trees</div></div><div class='bg-map'><div class='mt bymt'></div></div><div class='bg-map'><div class='mt'>Both</div></div></div>
+  <div class='bg-key'></div>
   <div class='bg-grid'></div>
+  <div class='bg-tip tooltip tooltip-hidden'></div>
   <div class='bg-stats'></div>
   <p class='cap'>On tracts and block groups, the highest-income tenth has about twice the trees per unit and per resident of the lowest-income tenth (2.0 and 2.0 for tracts, 2.0 and 2.2 for block groups); lower-income tracts have more residents per km of street. Per km² of land outside parks and per km of street the gap is 1.1–1.2× for tracts and 1.2× for block groups, close to the zip result. Log income and white share together explain 7% of the variation in trees per km of street between tracts and 6% between block groups. Most of that comes from white share, about 1 tree per km per 10 points; income adds 0.9 ± 0.5 per doubling for tracts and 2.2 ± 0.3 for block groups. Borough fixed effects raise R² to 9% and leave both coefficients about where they were.</p>
   <p class='cap'>Half of the highest-income tenth of tracts and block groups is in Manhattan (88% of the top tenth of zips). Within Brooklyn the gaps are larger: 1.7× per km² and 1.5× per km of street for tracts, 1.5× and 1.35× for block groups, and most of it is in the top tenth (above $110,000 for tracts); trees per km of street are near flat across the lower nine tenths. Within the Bronx, trees per km of street fall slightly with income (Spearman −0.16 for tracts, −0.09 for block groups); Staten Island has the strongest positive relation (0.40, 0.30). Block group incomes have wide ACS margins, but they rank-correlate 0.86 with their tract's income, and the block group bars and correlations are within a few points of the tract ones.</p>
@@ -43,5 +46,6 @@
 
 <script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
 <script src='init.js?v=2'></script>
-<script src='draw-income.js?v=3'></script>
-<script src='draw-income-bg.js?v=1'></script>
+<script src='draw-income.js?v=4'></script>
+<script src='https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js'></script>
+<script src='draw-income-bg.js?v=3'></script>

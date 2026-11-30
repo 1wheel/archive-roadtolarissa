@@ -24,7 +24,7 @@ function barPanel(sel, title, vals, fmt, color, xLabels){
   c.svg.selectAll('.tick line').remove()
   c.svg.selectAll('.y .tick').append('path').at({d: 'M 0 0 H ' + c.width, stroke: '#fff'})
   c.svg.selectAll('.y text').at({x: -4})
-  c.svg.appendMany('rect', vals).at({x: (v, i) => c.x(i), width: c.x.bandwidth(), y: c.y, height: v => c.height - c.y(v), fill: color})
+  c.svg.appendMany('rect.bar', vals).at({x: (v, i) => c.x(i), width: c.x.bandwidth(), y: c.y, height: v => c.height - c.y(v), fill: color})
   c.svg.appendMany('text.val', vals).at({x: (v, i) => c.x(i) + c.x.bandwidth()/2, y: v => c.y(v) - 3, textAnchor: 'middle'})
     .text(fmt)
   c.svg.append('text.xl').at({y: c.height + 15}).text(xLabels[0])
