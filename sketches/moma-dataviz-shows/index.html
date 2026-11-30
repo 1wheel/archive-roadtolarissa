@@ -1,0 +1,40 @@
+<!doctype html>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<link rel='stylesheet' href='style.css'>
+<title>MoMA Data Visualization Shows</title>
+
+<div class='page'>
+  <h1>MoMA's data visualization shows</h1>
+
+  <div class='controls'>
+    <button class='btn tog-inferred on'>include inferred work lists</button>
+    <span class='key'><svg width='10' height='10'><circle cx='5' cy='5' r='3.5' fill='#1d3557'/></svg> listed in the show's checklist or sources
+      <svg width='10' height='10'><circle cx='5' cy='5' r='3' fill='#fff' stroke='#1d3557'/></svg> inferred from the show's artist list</span>
+  </div>
+  <div class='grid'></div>
+
+  <h2>Works in the most shows</h2>
+  <div class='scroll'><table class='t-works'></table></div>
+
+  <h2>Artists in the most shows</h2>
+  <p class='sub'>From work lists plus the artist lists on moma.org for shows with no work list.</p>
+  <div class='scroll'><table class='t-artists'></table></div>
+
+  <h2>Shows sharing the most works</h2>
+  <div class='scroll'><table class='t-overlap'></table></div>
+
+  <h2>All shows</h2>
+  <div class='scroll'><table class='t-shows'></table></div>
+
+  <h2>Shows checked and left out</h2>
+  <p class='sub'>Real MoMA shows that came up in the search but have no charts, maps or information design.</p>
+  <div class='scroll'><table class='t-dropped'></table></div>
+
+  <p class='sources'>Data: <a href='data/shows.json'>shows.json</a>, built from moma.org exhibition pages, master checklist and press release PDFs, Wayback captures and MoMA's open <a href='https://github.com/MuseumofModernArt/collection'>collection data</a>. Images load from moma.org.</p>
+</div>
+<div class='tooltip tooltip-hidden'></div>
+
+<script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
+<script src='draw-grid.js'></script>
+<script src='init.js'></script>
