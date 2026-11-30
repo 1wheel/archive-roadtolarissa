@@ -1,6 +1,6 @@
-// busiest-decade-list: every collection work with 4+ themed MoMA exhibitions inside one 10-year window (86),
-// plus the data vis / video game / interface works that peak at 3. One row per work, newest busiest decade
-// first: dots = show years, shaded band = its busiest 10 years, number = shows in it. Digital rows navy.
+// busiest-decade-list: every collection work in the top ~0.5% by themed MoMA exhibitions inside one 10/15/20-year
+// window (toggle; 4+, 5+, 5+ shows), plus the data vis / video game / interface works one below that. One row per work,
+// newest busiest window first: dots = show years, shaded band = its busiest window, number = shows in it. Digital rows navy.
 // Data: data/busiest-decade-list.json, built by data/build_busiest-decade-list.py.
 window.views = window.views || {}
 window.views['busiest-decade-list'] = function(sel){
@@ -9,22 +9,32 @@ window.views['busiest-decade-list'] = function(sel){
   var tiny = {"Les Demoiselles d'Avignon": 'Demoiselles', 'Split Flap Board Flight Information Display System': 'Split-flap board'}
 
   var root = sel.append('div').attr('class', 'bdl')
-  root.append('h3').text('Most shows in any 10 years')
+  var L = 15
+  var h3 = root.append('h3')
+  var toggle = root.append('div.bdl-toggle')
   var legend = root.append('div').attr('class', 'bdl-legend')
   legend.append('span').html('<i style="background:' + NAVY + '"></i>data vis / digital design')
   legend.append('span').html('<i style="background:' + GRAY + '"></i>everything else')
-  legend.append('span').text('themed exhibitions only · newest busiest decade first')
+  var legendNote = legend.append('span')
   var chart = root.append('div').attr('class', 'bdl-chart')
   var tooltip = d3.select('body').selectAppend('div.tooltip.tooltip-hidden')
   var shows = []
 
   fetch('data/busiest-decade-list.json').then(r => r.json()).then(data => {
     shows = data.shows
-    var works = data.works
-    works.forEach(d => d.ys = d.s.map(i => shows[i].y))
+    var works
+    data.works.forEach(d => d.ys = d.s.map(i => shows[i].y))
+    toggle.appendMany('button', [10, 15, 20]).text(d => d + ' years')
+      .on('click', d => { L = d; lastWidth = 0; render() })
 
-    var lastWidth = 0
+    var lastWidth = 0, k
     function render(){
+      var win = data.windows[L]; k = win.k
+      h3.text('Most shows in any ' + L + ' years')
+      toggle.selectAll('button').classed('on', d => d == L)
+      legendNote.text(k + '+ shows in ' + L + ' years: ' + win.n + ' works, top ' + d3.format('.1%')(win.share) + ' · themed exhibitions only · newest busiest window first')
+      works = data.works.filter(d => (d.w = d.win[L][0], d.w0 = d.win[L][1], d.w >= k || (d.w == k - 1 && d.kind)))
+        .sort((a, b) => (a.w < k) - (b.w < k) || b.w0 - a.w0 || b.w - a.w || b.s.length - a.s.length)
       var width = Math.min(1000, chart.node().getBoundingClientRect().width || 1000)
       if (width == lastWidth) return
       lastWidth = width
@@ -34,10 +44,10 @@ window.views['busiest-decade-list'] = function(sel){
 
       var y = 0, groups = []
       works.forEach((d, i) => {
-        var g = d.w >= 4 ? 'top' : 'dv3'
+        var g = d.w >= k ? 'top' : 'dv3'
         if (!i || works[i - 1].gkey != g){
           y += GAP
-          groups.push({y: y - 6, text: g == 'top' ? '4 or more shows' : (mobile ? '3 shows: digital' : '3 shows: data vis, games, interface')})
+          groups.push({y: y - 6, text: g == 'top' ? k + ' or more shows' : (k - 1) + (mobile ? ' shows: digital' : ' shows: data vis, games, interface')})
         }
         d.gkey = g
         d.y = y + ROW/2
@@ -67,7 +77,7 @@ window.views['busiest-decade-list'] = function(sel){
 
       row.append('rect').at({x: -labelW, y: -ROW/2, width: labelW + c.width, height: ROW, class: 'bdl-hit'})
       row.append('rect').at({
-        x: d => x(d.w0), width: x(1939) - x(1929), y: -ROW/2 + 1.5, height: ROW - 3,
+        x: d => x(d.w0), width: d => Math.min(x(d.w0 + L), c.width) - x(d.w0), y: -ROW/2 + 1.5, height: ROW - 3,
         fill: color, opacity: d => d.kind ? .2 : .16
       })
       var R = mobile ? 2 : 2.6
@@ -79,7 +89,7 @@ window.views['busiest-decade-list'] = function(sel){
         .at({
           cx: e => x(e.yr + .5), cy: e => e.dy, r: R,
           fill: e => color(e.d),
-          opacity: e => e.yr >= e.d.w0 && e.yr < e.d.w0 + 10 ? 1 : .45
+          opacity: e => e.yr >= e.d.w0 && e.yr < e.d.w0 + L ? 1 : .45
         })
 
       row.append('text.bdl-w').at({x: -6, dy: '.33em', textAnchor: 'end'}).text(d => d.w)
@@ -110,9 +120,9 @@ window.views['busiest-decade-list'] = function(sel){
     d3.select(this).classed('active', true)
     var html = '<b>' + d.title + '</b>'
       + '<div class="bdl-tip-sub">' + d.artist.slice(0, 120) + (d.made ? ', ' + d.made : '') + ' · ' + d.dept + '</div>'
-      + '<div class="bdl-tip-sub">' + d.w + ' shows in ' + d.w0 + '–' + (d.w0 + 9) + ', ' + d.s.length + ' in all</div>'
+      + '<div class="bdl-tip-sub">' + d.w + ' shows in ' + d.w0 + '–' + (d.w0 + L - 1) + ', ' + d.s.length + ' in all</div>'
       + d.s.map(i => {
-        var s = shows[i], inW = s.y >= d.w0 && s.y < d.w0 + 10
+        var s = shows[i], inW = s.y >= d.w0 && s.y < d.w0 + L
         return '<div class="bdl-tip-show' + (inW ? ' w' : '') + '">' + s.y + ' ' + s.t + '</div>'
       }).join('')
     tooltip.html(html).classed('tooltip-hidden', false)
