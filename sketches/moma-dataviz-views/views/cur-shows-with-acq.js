@@ -140,7 +140,7 @@ window.views['cur-shows-with-acq'] = function(sel){
       + '<div class="csa-tip-sub">' + (d.dept || '') + ' · ' + d.listed + ' listed shows of ' + d.shows + ', ' + d.years.join('–') + '</div>'
       + '<div>' + d.withf + ' of ' + d.listed + ' debuted at least one own acquisition (' + pct(d.share) + ')</div>'
       + '<div>median show: ' + pct(d.med) + ' own acquisitions; all shows pooled ' + pct(d.pooled) + '</div>'
-      + '<div class="csa-tip-sub">' + d.acq + ' works “acquired”; of the ' + d.reshown + ' shown again, '
+      + '<div class="csa-tip-sub">' + d.acq + ' works “acquired”; of the ' + d.reshown + ' shown again in a themed show with curators listed, '
       + (d.reshown ? pct(d.other/d.reshown) : '–') + ' went into a show without them</div>')
       .classed('tooltip-hidden', false)
     moveTip()

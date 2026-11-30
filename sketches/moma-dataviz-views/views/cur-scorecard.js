@@ -118,7 +118,7 @@ window.views['cur-scorecard'] = function(sel){
       + pct(d.pool) + ' of their department’s listed works in those years were in their shows</div>'
       + '<div>' + d.ownrepN + ' of ' + (d.shows - 1) + ' later shows repeat a work from their earlier shows</div>'
       + '<div>' + d.intake + ' intake works; ' + d.acqshowsN + ' of ' + d.shows + ' shows include one (' + d.backN + ' only via earlier intake)</div>'
-      + '<div>' + d.oth10 + ' of ' + d.old + ' intake works debuting 10+ yrs ago were in someone else’s show within 10 yrs (' + d.othall + ' of ' + d.intake + ' ever)</div>'
+      + '<div>' + d.oth10 + ' of ' + d.old + ' intake works debuting by 2014 were in a show by other listed curators within 10 yrs (' + d.othall + ' of ' + d.intake + ' ever)</div>'
     tooltip.html(html).classed('tooltip-hidden', false)
     moveTip()
   }
