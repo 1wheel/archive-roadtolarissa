@@ -1,0 +1,31 @@
+.cur-scat{max-width: 900px;}
+.cur-scat-controls{margin: 0 0 8px; font-size: 11px;}
+.cur-scat-row{display: flex; flex-wrap: wrap; align-items: center; margin-bottom: 4px;}
+.cur-scat-lab{width: 14px; font-weight: 700; color: #555;}
+.cur-scat-row button{
+  font: inherit; font-size: 11px; line-height: 1.4; color: #222;
+  background: #fff; border: 1px solid #222; border-radius: 0;
+  padding: 2px 7px; margin: 0 -1px -1px 0; cursor: pointer; box-shadow: none;
+  min-height: 22px; white-space: nowrap;
+}
+.cur-scat-row button:hover{background: #f2f2f2;}
+.cur-scat-row button.on{background: #000; color: #fff; border-color: #000; position: relative;}
+.cur-scat-key{font-size: 12px; font-weight: 600; display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 6px 0 2px;}
+.cur-scat-chart svg{overflow: visible; display: block;}
+.cur-scat-chart text{font-size: 11px; fill: #333;}
+.cur-scat-chart .cur-scat-tick{fill: #666;}
+.cur-scat-chart .cur-scat-axis{fill: #444; font-size: 11px;}
+.cur-scat-chart .cur-scat-diag{fill: #555; font-size: 10px; font-style: italic;}
+.cur-scat-chart .cur-scat-label{fill: #333; stroke: #EAECED; stroke-width: 3px; paint-order: stroke; cursor: default;}
+.cur-scat-chart .cur-scat-label.a{fill: #1d3557; font-weight: 700; font-size: 12px;}
+.cur-scat-dot.active{stroke: #000; stroke-width: 2;}
+.cur-scat-note{font-size: 11px; color: #666; margin-top: 6px;}
+.tooltip .cur-scat-tip-sub{color: #666; font-size: 12px;}
+.tooltip .cur-scat-tip{border-collapse: collapse; font-size: 12px; margin: 3px 0;}
+.tooltip .cur-scat-tip td{padding: 0 8px 0 0;}
+.tooltip .cur-scat-tip td:last-child{text-align: right; font-variant-numeric: tabular-nums;}
+@media (max-width: 600px){
+  .cur-scat-chart text{font-size: 10px;}
+  .cur-scat-chart .cur-scat-label.a{font-size: 11px;}
+  .cur-scat-row button{min-height: 30px; padding: 3px 7px;}
+}
