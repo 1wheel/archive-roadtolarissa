@@ -132,7 +132,7 @@ window.views['style-isotype'] = function(sel, data){
     var W = chart.node().clientWidth || 960
     var narrow = W < 620
     var S = narrow ? 12 : 14, P = S + 3
-    var labelW = narrow ? 0 : 225, numW = 44
+    var labelW = narrow ? 0 : 242, numW = 44
     var perLine = Math.max(8, Math.floor((W - labelW - numW) / P))
 
     var y = 0

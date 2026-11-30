@@ -108,7 +108,7 @@ window.views['style-historyflow'] = function(sel, data){
       .st({width: '100%', height: 'auto'})
 
     var barW = 22
-    var x = d3.scaleLinear().domain([0, n - 1]).range([n == 2 ? 50 : 10, c.width - (n == 2 ? 50 : 10) - barW])
+    var x = d3.scaleLinear().domain([0, n - 1]).range([n == 2 ? 50 : 30, c.width - (n == 2 ? 50 : 30) - barW])
     var y = d3.scaleLinear().domain([0, maxWords]).range([0, c.height])
 
     c.svg.append('rect.hf-panel-bg').at({x: -8, y: -8, width: c.width + 16, height: c.height + 8})

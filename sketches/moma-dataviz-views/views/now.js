@@ -110,7 +110,7 @@ window.views['now'] = function(sel, data){
     row.append('rect.bar').at({width: d => x(d.share), height: y.bandwidth(), fill: d => d.s.id == FD ? NAVY : GRAY})
     row.append('text.pct').at({x: d => x(d.share) + 4, y: y.bandwidth() / 2, dy: '.33em'})
       .text(d => d3.format('.0%')(d.share) + (d.s.list_complete ? '' : ' partial'))
-    var maxChars = narrow ? 20 : 44
+    var maxChars = narrow ? 17 : 44
     row.append('text.show-label').at({x: -8, y: y.bandwidth() / 2, dy: '.33em', textAnchor: 'end'})
       .text(d => {
         var t = d.s.title.length > maxChars ? d.s.title.slice(0, maxChars - 1).trim() + '…' : d.s.title

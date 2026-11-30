@@ -123,7 +123,8 @@ window.views['curators'] = function(sel, data){
       .at({x: -8, y: function(d){ return d.h/2 }, dy: '.33em', textAnchor: 'end'})
       .text(function(d){
         var name = d.name
-        if (mobile && !d.pool) name = name.replace(/^(\S)\S* /, '$1. ')
+        if (mobile && !d.pool) name = name[0] + '. ' + name.split(' ').pop()
+        if (mobile && d.pool) name = name.replace('curators with ', '').replace(' listed', '')
         return name
       })
     rowG.append('text.row-n')
@@ -189,6 +190,8 @@ window.views['curators'] = function(sel, data){
       aG.append('text').at({x: c.x(firstS.y + .5) - 7, y: ant.h - rowPad - r, dy: '.33em', textAnchor: 'end'})
         .text(mobile ? firstS.y : shortTitle(firstS.title) + ' ' + firstS.y)
       var topY = d3.min(ant.marks, function(d){ return ant.h - rowPad - r - d.i*step })
+      var lastM = ant.marks[ant.marks.length - 1]
+      aG.append('path').at({d: 'M' + c.x(lastS.y + .5) + ',' + (topY - r - 1) + 'V' + (ant.h - rowPad - r - lastM.i*step - r - 1), stroke: '#1d3557'})
       aG.append('text').at({x: c.x(lastS.y + .5) + r, y: topY - r - 3, textAnchor: 'end'})
         .text(mobile ? lastS.y : shortTitle(lastS.title) + ' ' + lastS.y)
     }

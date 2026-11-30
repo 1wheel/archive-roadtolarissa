@@ -123,7 +123,7 @@ window.views['style-minard'] = function(sel, data){
       .text(d => short(d.show.title))
       .classed('em', d => d.show.id == EM || d.show.id == FD)
       .at({transform: d => {
-        var v = Math.max(x(d.date) + 3, lastX + 13); lastX = v
+        var v = Math.max(x(d.date) + 3, lastX + (small ? 13 : 18)); lastX = v
         return 'translate(' + v + ',' + (bandBottom + 10) + ') rotate(56)'
       }})
 
