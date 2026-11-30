@@ -15,6 +15,7 @@
 .cur-scat-chart text{font-size: 11px; fill: #333;}
 .cur-scat-chart .cur-scat-tick{fill: #666;}
 .cur-scat-chart .cur-scat-axis{fill: #444; font-size: 11px;}
+.cur-scat-chart .cur-scat-quad{fill: #8a8f94; font-size: 10px; font-style: italic;}
 .cur-scat-chart .cur-scat-diag{fill: #555; font-size: 10px; font-style: italic;}
 .cur-scat-chart .cur-scat-label{fill: #333; stroke: #EAECED; stroke-width: 3px; paint-order: stroke; cursor: default;}
 .cur-scat-chart .cur-scat-label.a{fill: #1d3557; font-weight: 700; font-size: 12px;}

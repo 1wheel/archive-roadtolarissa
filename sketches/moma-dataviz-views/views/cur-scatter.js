@@ -1,8 +1,9 @@
-// cur-scatter: one dot per curator (5+ themed shows with work lists), size = shows, color = department.
-// Default: x = share of their department's listed works that sat in their shows (pool), y = share of their
-// re-shows whose previous showing was their own (self). If re-shows were drawn at random from the
-// department, self ≈ pool, so the dashed y = x line is the no-favoritism baseline. Buttons pick other axes.
-// Data: data/cur-scorecard.json (data/build_cur-scorecard.py) + ownShare from data/cur-shows-with-repeats.json.
+// cur-scatter: one dot per curator, color = department.
+// Default: x = share of the works that debuted in their themed shows (through 2014) that they show again within
+// 10 years (own), y = of those debuts re-shown by anyone in 10 years, the share re-shown only in their own shows
+// (onlyme). Size = debuts. Data: data/cur-scatter.json (data/build_cur-scatter.py).
+// Other buttons: pool vs self (dashed y = x = no-favoritism baseline) etc. from data/cur-scorecard.json
+// (data/build_cur-scorecard.py) + ownShare from data/cur-shows-with-repeats.json; size = shows for those.
 window.views = window.views || {}
 window.views['cur-scatter'] = function(sel){
   var NAVY = '#1d3557', A = 'Paola Antonelli'
@@ -21,6 +22,8 @@ window.views['cur-scatter'] = function(sel){
 
   var pctF = v => Math.round(v*100) + '%'
   var metrics = [
+    {key: 'own', btn: 'shows their own stuff', label: 'works debuted in their shows that they show again within 10 years', short: 'own debuts they re-show in 10 yrs', share: true, deb: true},
+    {key: 'onlyme', btn: 'no one else shows it', label: 'of those re-shown by anyone in 10 years, re-shown only in their own shows', short: 'of re-shown debuts, only in own shows', share: true, deb: true},
     {key: 'pool', btn: 'dept share', label: 'share of their department’s listed works that were in their shows', short: 'share of dept’s works in their shows', share: true},
     {key: 'self', btn: 'from own shows', label: 're-shows whose previous showing was their own show', short: 're-shows last shown in own show', share: true},
     {key: 'rerun', btn: 're-show share', label: 'works in their shows that were re-shows', short: 'works that were re-shows', share: true},
@@ -36,7 +39,7 @@ window.views['cur-scatter'] = function(sel){
   var byKey = {}
   metrics.forEach(m => byKey[m.key] = m)
 
-  var state = {x: 'pool', y: 'self', variant: 'all'}
+  var state = {x: 'own', y: 'onlyme', variant: 'all'}
 
   var root = sel.append('div.cur-scat')
   root.append('h3').text('Curators, one dot each')
@@ -62,12 +65,17 @@ window.views['cur-scatter'] = function(sel){
   keyDiv.appendMany('span', depts).st({color: d => d[1]}).text(d => d[2])
   keyDiv.append('span').st({color: NAVY, fontWeight: 700}).text('● Antonelli')
 
-  var data, reps = {}
+  var data, reps = {}, deb
   Promise.all([
     fetch('data/cur-scorecard.json').then(r => r.json()),
     fetch('data/cur-shows-with-repeats.json').then(r => r.json()),
-  ]).then(([sc, rp]) => {
+    fetch('data/cur-scatter.json').then(r => r.json()),
+  ]).then(([sc, rp, cs]) => {
     data = sc
+    deb = cs
+    var have = {}
+    sc.rows.forEach(d => have[d.name] = true)
+    d3.entries(cs).forEach(e => { if (!have[e.key]) sc.rows.push({name: e.key, dept: e.value.dept, all: {}, lead: {}}) })
     rp.forEach(d => reps[d.name + '|' + (d.lead ? 'lead' : 'all')] = d)
     render()
     d3.select(window).on('resize.cur-scat', render)
@@ -85,11 +93,15 @@ window.views['cur-scatter'] = function(sel){
 
     var mobile = width < 600
     var mx = byKey[state.x], my = byKey[state.y]
-    var rows = data.rows.filter(d => d[state.variant]).map(d => {
+    var rows = data.rows.filter(d => d[state.variant] || (deb[d.name] && deb[d.name][state.variant])).map(d => {
       var o = Object.assign({name: d.name, dept: d.dept, rawDept: d.dept}, d[state.variant])
       var rp = reps[d.name + '|' + state.variant]
       o.ownShare = rp ? rp.ownShare : null
-      o.spy = o.shows/(o.y1 - o.y0 + 1)
+      o.spy = o.shows ? o.shows/(o.y1 - o.y0 + 1) : null
+      var c = deb[d.name] && deb[d.name][state.variant]
+      o.deb = c && c.n_debuts >= 20 && c.n_reshown >= 8 ? c : null
+      o.own = o.deb ? o.deb.own : null
+      o.onlyme = o.deb ? o.deb.onlyme : null
       return o
     })
     var pts = rows.filter(d => d[state.x] != null && d[state.y] != null)
@@ -106,8 +118,9 @@ window.views['cur-scatter'] = function(sel){
       return d3.scaleLinear().domain([0, max]).range(range).nice()
     }
     var x = scale(mx, [0, c.width]), y = scale(my, [c.height, 0])
-    var r = d3.scaleSqrt().domain([0, d3.max(rows, d => d.shows)]).range([0, mobile ? 11 : 16])
-    var R = d => Math.max(2.5, r(d.shows))
+    var bydeb = mx.deb || my.deb, sz = d => bydeb ? d.deb.n_debuts : d.shows
+    var r = d3.scaleSqrt().domain([0, d3.max(pts, sz)]).range([0, mobile ? 11 : 16])
+    var R = d => Math.max(2.5, r(sz(d)))
 
     c.svg.append('rect').at({width: c.width, height: c.height, fill: '#EAECED'})
     var xt = x.ticks(mobile ? 4 : 6), yt = y.ticks(mobile ? 4 : 6)
@@ -135,7 +148,20 @@ window.views['cur-scatter'] = function(sel){
       }
     }
 
-    pts.sort((a, b) => (a.name == A) - (b.name == A) || b.shows - a.shows)
+    if (state.x == 'own' && state.y == 'onlyme'){
+      var ql = [
+        [c.width - 6, 14, 'end', 're-shows own work, nobody else does'],
+        [c.width - 6, c.height - 8, 'end', mobile ? 're-shows own work, others do too' : 're-shows own work, others pick it up too'],
+      ]
+      ql.forEach(q => {
+        var t = c.svg.append('text.cur-scat-quad').at({x: q[0], y: q[1], textAnchor: q[2]}).text(q[3])
+        var w = t.node().getComputedTextLength()
+        var x0 = q[2] == 'end' ? q[0] - w : q[0]
+        boxes.push({x0: x0 - 1, x1: x0 + w + 1, y0: q[1] - 10, y1: q[1] + 3})
+      })
+    }
+
+    pts.sort((a, b) => (a.name == A) - (b.name == A) || sz(b) - sz(a))
     c.svg.appendMany('circle.cur-scat-dot', pts)
       .at({cx: d => x(d[state.x]), cy: d => y(d[state.y]), r: R,
         fill: color, fillOpacity: d => d.name == A ? .95 : .6,
@@ -190,17 +216,21 @@ window.views['cur-scatter'] = function(sel){
 
     // size key, top left inside the panel
     if (!mobile){
-      var sk = c.svg.append('g.cur-scat-size').translate([10, 22])
-      sk.append('text.cur-scat-tick').at({x: 0, y: 0}).text('shows')
-      var kx = 38
-      ;[10, 30, 60].forEach(v => {
+      var sk = c.svg.append('g.cur-scat-size').translate([10, bydeb ? 26 : 22])
+      sk.append('text.cur-scat-tick').at({x: 0, y: 0}).text(bydeb ? 'debuts' : 'shows')
+      var kx = bydeb ? 44 : 38
+      ;(bydeb ? [100, 1000] : [10, 30, 60]).forEach(v => {
         sk.append('circle').at({cx: kx + r(v), cy: -4, r: r(v), fill: 'none', stroke: '#888'})
         sk.append('text.cur-scat-tick').at({x: kx + 2*r(v) + 2, y: 0}).text(v)
         kx += 2*r(v) + 20
       })
     }
 
-    note.text((diag ? 'Dashed line: re-shows drawn from your own shows exactly as often as your shows hold the department’s works. ' : '')
+    note.text(bydeb
+      ? pts.length + ' curators with 20+ collection works debuting in their themed shows through 2014 and 8+ of them re-shown within 10 years'
+        + (state.variant == 'lead' ? ' (debuts counted only where they were first-listed curator)' : ' (co-curated shows count for every listed curator)')
+        + '. Re-shows in themed shows with no listed curator are left out. Size = debuts.'
+      : (diag ? 'Dashed line: re-shows drawn from your own shows exactly as often as your shows hold the department’s works. ' : '')
       + pts.length + ' curators with 5+ themed shows with work lists' + (state.variant == 'lead' ? ', credited only as first-listed curator' : '') + '. Size = shows.')
   }
 
@@ -214,9 +244,11 @@ window.views['cur-scatter'] = function(sel){
     d3.select(this).classed('active', true)
     var line = m => '<tr><td>' + m.short + '</td><td>' + (d[m.key] == null ? '–' : m.fmt(d[m.key])) + '</td></tr>'
     tooltip.html('<b>' + d.name + '</b>'
-      + '<div class="cur-scat-tip-sub">' + (d.rawDept || 'no department') + ' · ' + d.y0 + '–' + d.y1 + ' · ' + d.shows + ' themed shows with lists</div>'
+      + '<div class="cur-scat-tip-sub">' + (d.rawDept || 'no department') + (d.shows ? ' · ' + d.y0 + '–' + d.y1 + ' · ' + d.shows + ' themed shows with lists' : '') + '</div>'
+      + (d.deb ? '<div class="cur-scat-tip-sub">' + d.deb.n_debuts + ' debuts through 2014; ' + d.deb.n_own + ' re-shown by them in 10 yrs. Of ' + d.deb.n_reshown
+        + ' re-shown by anyone: ' + d.deb.n_onlyme + ' only by them, ' + (d.deb.n_reshown - d.deb.n_onlyme) + ' (' + pctF(d.deb.others) + ') picked up by another curator</div>' : '')
       + '<table class="cur-scat-tip">' + metrics.map(line).join('') + '</table>'
-      + '<div class="cur-scat-tip-sub">' + d.same + ' of ' + d.known + ' re-shows from own shows</div>')
+      + (d.known ? '<div class="cur-scat-tip-sub">' + d.same + ' of ' + d.known + ' re-shows from own shows</div>' : ''))
       .classed('tooltip-hidden', false)
     moveTip()
   }
