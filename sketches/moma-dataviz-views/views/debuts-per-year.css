@@ -1,0 +1,29 @@
+.dpy{max-width: 1000px;}
+.dpy svg{overflow: visible; display: block;}
+.dpy text{font-size: 11px; fill: #333;}
+.dpy .dpy-tick{fill: #666;}
+.dpy .dpy-axis{fill: #555; font-size: 11px;}
+.dpy .dpy-key{fill: #444;}
+.dpy .dpy-label.a, .dpy .dpy-val.a{fill: #1d3557; font-weight: 700;}
+.dpy .dpy-years{fill: #999; font-size: 10px;}
+.dpy .dpy-val{fill: #666; font-size: 10px;}
+.dpy .dpy-hit{fill: rgba(0,0,0,0);}
+.dpy .dpy-row.active .dpy-hit{fill: rgba(29,53,87,.07);}
+.dpy .dpy-row.active .dpy-label{text-decoration: underline;}
+.dpy .dpy-dot.active{stroke-width: 2;}
+.dpy .dpy-note{font-size: 11px; fill: #444; stroke: #EAECED; stroke-width: 3px; paint-order: stroke;}
+.dpy .dpy-note.a{fill: #1d3557; font-weight: 700;}
+.dpy-sub{font-size: 15px; font-weight: 600; margin: 36px 0 8px;}
+.dpy-toggle{margin: 0 0 8px; display: flex; flex-wrap: wrap;}
+.dpy-toggle button{
+  font: inherit; font-size: 11px; line-height: 1.4; color: #222;
+  background: #fff; border: 1px solid #222; border-radius: 0;
+  padding: 2px 8px; margin: 0 -1px 0 0; cursor: pointer; box-shadow: none;
+  min-height: 22px; white-space: nowrap;
+}
+.dpy-toggle button:hover{background: #f2f2f2;}
+.dpy-toggle button.on{background: #000; color: #fff; border-color: #000; position: relative;}
+@media (max-width: 600px){
+  .dpy text{font-size: 10px;}
+  .dpy-toggle button{min-height: 32px; padding: 4px 9px;}
+}
