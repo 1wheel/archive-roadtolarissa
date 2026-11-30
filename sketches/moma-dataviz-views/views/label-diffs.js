@@ -7,6 +7,8 @@ window.views['label-diffs'] = function(sel, data){
   var byWork = {}
   data.labels.forEach(d => (byWork[d.object_id] = byWork[d.object_id] || []).push(d))
 
+  var small = {a:1, an:1, the:1, of:1, in:1, on:1, at:1, to:1, for:1, by:1, and:1, or:1, as:1, is:1, it:1, its:1, with:1, from:1, that:1, this:1, '':1}
+
   var works = Object.keys(byWork)
     .filter(id => byWork[id].length > 1)
     .map(id => {
@@ -71,9 +73,10 @@ window.views['label-diffs'] = function(sel, data){
   }
 
   function tok(s){ return s.trim().split(/\s+/) }
-  function norm(s){ return s.toLowerCase().replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[^\w'’-]/g, '') }
+  function norm(s){ return s.toLowerCase().replace(/[’‘]/g, "'").replace(/[^\w'-]/g, '') }
 
-  // word LCS; returns tokens of b with deletions from a interleaved
+
+  // word LCS, then semantic cleanup so edits read as whole phrases: deleted phrase, then inserted phrase
   function diff(aStr, bStr){
     var a = tok(aStr), b = tok(bStr)
     var an = a.map(norm), bn = b.map(norm)
@@ -81,15 +84,74 @@ window.views['label-diffs'] = function(sel, data){
     var L = d3.range(n + 1).map(() => new Uint16Array(m + 1))
     for (var i = n - 1; i >= 0; i--) for (var j = m - 1; j >= 0; j--)
       L[i][j] = an[i] == bn[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1])
-    var out = []
-    i = 0; j = 0
-    while (i < n && j < m){
-      if (an[i] == bn[j]){ out.push({t: b[j], type: 'same'}); i++; j++ }
-      else if (L[i + 1][j] >= L[i][j + 1]) out.push({t: a[i++], type: 'del'})
-      else out.push({t: b[j++], type: 'add'})
+
+    // runs: {same: [[aTok, bTok], ...]} or {del: [aTok...], add: [bTok...]}
+    var runs = []
+    function last(){ return runs[runs.length - 1] }
+    function push(type, t){
+      if (type == 'same'){
+        if (!last() || !last().same) runs.push({same: []})
+        last().same.push(t)
+      } else {
+        if (!last() || last().same) runs.push({del: [], add: []})
+        last()[type].push(t)
+      }
     }
-    while (i < n) out.push({t: a[i++], type: 'del'})
-    while (j < m) out.push({t: b[j++], type: 'add'})
+    i = 0; j = 0
+    while (i < n || j < m){
+      if (i < n && j < m && an[i] == bn[j]){ push('same', [a[i], b[j]]); i++; j++ }
+      else if (j == m || (i < n && L[i + 1][j] >= L[i][j + 1])) push('del', a[i++])
+      else push('add', b[j++])
+    }
+
+    var changed = true
+    for (var guard = 0; changed && guard < 500; guard++){
+      changed = false
+      // drop short equalities sandwiched between edits
+      for (var k = 1; k < runs.length - 1; k++){
+        var r = runs[k], p = runs[k - 1], q = runs[k + 1]
+        if (!r.same) continue
+        var len = r.same.length
+        var allSmall = r.same.every(t => small[norm(t[1])])
+        var pSize = Math.max(p.del.length, p.add.length), qSize = Math.max(q.del.length, q.add.length)
+        if ((allSmall && len <= 2) || (len <= 3 && len <= pSize && len <= qSize)){
+          runs.splice(k - 1, 3, {del: p.del.concat(r.same.map(t => t[0]), q.del), add: p.add.concat(r.same.map(t => t[1]), q.add)})
+          changed = true
+          break
+        }
+      }
+      // pull shared leading/trailing words out of each edit into the neighbouring equality
+      for (k = 0; k < runs.length; k++){
+        r = runs[k]
+        if (r.same) continue
+        var pre = 0, suf = 0
+        while (pre < r.del.length && pre < r.add.length && norm(r.del[pre]) == norm(r.add[pre])) pre++
+        while (suf < r.del.length - pre && suf < r.add.length - pre && norm(r.del[r.del.length - 1 - suf]) == norm(r.add[r.add.length - 1 - suf])) suf++
+        if (!pre && !suf) continue
+        var head = d3.range(pre).map(x => [r.del[x], r.add[x]])
+        var tail = d3.range(suf).map(x => [r.del[r.del.length - suf + x], r.add[r.add.length - suf + x]])
+        r.del = r.del.slice(pre, r.del.length - suf)
+        r.add = r.add.slice(pre, r.add.length - suf)
+        var rep = []
+        if (head.length) rep.push({same: head})
+        if (r.del.length || r.add.length) rep.push(r)
+        if (tail.length) rep.push({same: tail})
+        runs.splice(k, 1, ...rep)
+        // merge adjacent equalities
+        for (var x = runs.length - 1; x > 0; x--) if (runs[x].same && runs[x - 1].same){ runs[x - 1].same = runs[x - 1].same.concat(runs[x].same); runs.splice(x, 1) }
+        changed = true
+        break
+      }
+    }
+
+    var out = []
+    runs.forEach(r => {
+      if (r.same) r.same.forEach(t => out.push({t: t[1], type: 'same'}))
+      else {
+        r.del.forEach(t => out.push({t, type: 'del'}))
+        r.add.forEach(t => out.push({t, type: 'add'}))
+      }
+    })
     return out
   }
 }
