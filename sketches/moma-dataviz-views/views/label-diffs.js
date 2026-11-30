@@ -30,27 +30,18 @@ window.views['label-diffs'] = function(sel, data){
   var root = sel.append('div.label-diffs')
   root.append('h3').text('Label drift')
 
-  var buttons = root.append('div.ld-buttons').appendMany('div.ld-button', works)
-    .text(d => d.title)
-    .on('click', render)
-
-  var head = root.append('div.ld-work')
-  var cols = root.append('div.ld-cols')
-
   var tooltip = d3.select('body').selectAppend('div.tooltip.ld-tt.tooltip-hidden')
 
-  render(works[0])
+  root.appendMany('div.ld-item', works).each(function(work){ render(d3.select(this), work) })
 
-  function render(work){
-    buttons.classed('active', d => d == work)
-
-    head.html('')
+  function render(item, work){
+    var head = item.append('div.ld-work')
     head.append('a.ld-title')
       .at({href: work.w.url || 'https://www.moma.org/collection/works/' + work.id, target: '_blank'})
       .text(work.title)
     head.append('span.ld-meta').text(' ' + [work.artist, work.w.year_made].filter(d => d).join(', '))
 
-    cols.html('').st({gridTemplateColumns: 'repeat(' + work.labels.length + ', minmax(0, 1fr))'})
+    var cols = item.append('div.ld-cols').st({gridTemplateColumns: 'repeat(' + work.labels.length + ', minmax(0, 1fr))'})
 
     var col = cols.appendMany('div.ld-col', work.labels)
 

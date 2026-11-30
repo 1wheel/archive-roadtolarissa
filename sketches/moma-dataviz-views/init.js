@@ -1,5 +1,5 @@
-var crisp = ['canon-age', 'reruns', 'acquisitions', 'who-gets-credit', 'label-diffs', 'curators', 'show-overlap', 'elsewhere', 'now', 'makers', 'mediums']
-var homage = ['style-isotype', 'style-dubois', 'style-lombardi', 'style-historyflow', 'style-windmap', 'style-stripes', 'style-dear-data', 'style-feltron', 'style-minard', 'style-fry']
+var crisp = ['canon-age', 'reruns', 'acquisitions', 'who-gets-credit', 'label-diffs', 'style-historyflow', 'style-fry', 'curators', 'show-overlap', 'elsewhere', 'now', 'makers', 'mediums']
+var homage = ['style-isotype', 'style-dubois', 'style-lombardi', 'style-windmap', 'style-stripes', 'style-dear-data', 'style-feltron', 'style-minard']
 
 window.views = window.views || {}
 
