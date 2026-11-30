@@ -242,7 +242,7 @@ window.views['style-bayer'] = function(sel, data){
     var bars = plate.append('svg.by-bars').at({width: W, height: (wide ? 34 : 48) + perCol * rowH}).append('g').translate([0, 8])
     var bh = bars.append('text.by-head').at({x: 0, y: 10})
     bh.append('tspan').text('share of makers by region · one figure = 2%')
-    bh.append('tspan').at(wide ? {} : {x: 0, dy: 14}).text(' · average distance from moma')
+    bh.append('tspan').at(wide ? {} : {x: 0, dy: 14}).text((wide ? ' · ' : '') + 'average distance from moma')
     var row = bars.appendMany('g.by-row', regs).translate((d, i) => [Math.floor(i / perCol) * (colW + bgap), (wide ? 34 : 48) + (i % perCol) * rowH])
     row.append('text.by-rname').at({x: 0, y: 0}).text(d => d.name)
     row.append('text.by-rmi').at({x: colW - 4, y: 0, 'text-anchor': 'end'}).text(d => d.mi ? '~' + fmt(Math.round(d.mi / 100) * 100) + ' mi' : '')

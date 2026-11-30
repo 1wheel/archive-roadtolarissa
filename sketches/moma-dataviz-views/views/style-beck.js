@@ -221,7 +221,7 @@ window.views['style-beck'] = function(sel, data){
       banks.forEach(b => { vmin = Math.min(vmin, b.box.v0); vmax = Math.max(vmax, b.box.v1) })
       var ext = vmax - vmin
       c += ext / g * P.compact
-      if (P.maxExt && ext > P.maxExt) c += (ext - P.maxExt) * 30
+      if (P.maxExt && ext > P.maxExt) c += (ext - P.maxExt) * 200
       return c
     }
 
@@ -244,7 +244,7 @@ window.views['style-beck'] = function(sel, data){
       if (!z.order || z.order.length != lines.length || z.order.some(k => lk[k] == null)) return null
       stations.forEach(s => {
         st.r[s.id] = s.north ? Math.min(-s.minR, z.r[s.id]) : Math.max(s.minR, z.r[s.id])
-        st.side[s.id] = z.side[s.id] || 0; st.al[s.id] = z.al[s.id] || 0
+        st.side[s.id] = P.horiz ? z.side[s.id] || 0 : s.north ? 0 : 1; st.al[s.id] = z.al[s.id] || 0
       })
       edgeKeys.forEach(k => st.mode[k] = z.mode[k])
       st.order = z.order.map(k => lk[k])
@@ -276,7 +276,7 @@ window.views['style-beck'] = function(sel, data){
         } else if (m < .9){
           var z2 = stations[Math.floor(rand() * stations.length)], oa = st.al[z2.id]
           st.al[z2.id] = (oa + 1 + Math.floor(rand() * 2)) % 3; undo = () => st.al[z2.id] = oa
-        } else {
+        } else if (P.horiz) {
           var z = stations[Math.floor(rand() * stations.length)]
           st.side[z.id] = 1 - st.side[z.id]; undo = () => st.side[z.id] = 1 - st.side[z.id]
         }
@@ -299,7 +299,7 @@ window.views['style-beck'] = function(sel, data){
   var legend = sel.append('div.bk-legend')
 
   function draw(){
-    var W = sel.node().clientWidth || 900
+    var W = chart.node().clientWidth || 900
     var horiz = W >= 680
     var P = horiz
       ? {horiz: 1, g: 11, lw: 5, ringR: 4.6, riverH: 9, fdHalf: 9, pad: 14, tick: 5, fs: 10.5, rmax: 26, compact: .35, iters: 2500}

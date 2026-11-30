@@ -98,11 +98,31 @@ window.views['style-stripes'] = function(sel, data){
     var lw = Math.min(bandW, 420)
     var capBelow = narrow
     var legendH = capBelow ? 72 : 56
-    var H = rows.length * rowH + legendH
+    // headline: Hawkins' classic single strip, one stripe per show in time order, coloured by its median age
+    var topH = narrow ? 34 : 46, topHead = narrow ? 16 : 0, top0 = topHead + topH + 30
+    var H = top0 + rows.length * rowH + legendH
 
     chartSel.html('')
     var svg = chartSel.append('svg').at({width: W, height: H})
-    var rowG = svg.appendMany('g.row', rows).translate((d, i) => [0, i * rowH])
+    var topG = svg.append('g.top')
+    if (narrow) topG.append('text.lab.title').at({x: 0, y: 11}).text('Median age, show by show')
+    else {
+      topG.append('text.lab.title').at({x: 0, y: topH / 2 - 2}).text('Median age')
+      topG.append('text.lab.cur').at({x: 0, y: topH / 2 + 11}).text('each core show, in order')
+    }
+    var sw = bandW / rows.length
+    var topS = topG.appendMany('rect.stripe.tops', rows)
+      .at({x: (r, i) => labelW + i * sw, width: sw + .6, y: topHead, height: topH, fill: r => color(r.med)})
+    var everyOther = sw < 34
+    topG.appendMany('text.lt', rows.filter((r, i) => !everyOther || i % 2 == 0 || i == rows.length - 1))
+      .at({x: r => labelW + (rows.indexOf(r) + .5) * sw, y: topHead + topH + 13, textAnchor: 'middle'})
+      .text(r => r.s.year)
+    if (everyOther) topG.selectAll('text.lt').filter((r, i, a) => i == a.length - 2 && rows.indexOf(r) == rows.length - 2).remove()
+    topS.on('mouseover', r => { highlight(r.items, false); showTT(r) })
+      .on('mousemove', moveTT)
+      .on('mouseout', () => { highlight(null); tt.classed('tooltip-hidden', true) })
+
+    var rowG = svg.appendMany('g.row', rows).translate((d, i) => [0, top0 + i * rowH])
 
     rowG.each(function(r){
       var g = d3.select(this)
@@ -126,9 +146,20 @@ window.views['style-stripes'] = function(sel, data){
         if (r.nEm) g.append('text.lab.em').at({x: W, y: bandH / 2 + 11, textAnchor: 'end'}).text(r.nEm + ' from 2008')
       }
     })
+    function showTT(r){
+      var n = (r.s.work_ids || []).length
+      tt.classed('tooltip-hidden', false).html(
+        '<div class="tt-h">' + esc(r.s.title) + ', ' + r.s.year + '</div>' +
+        (r.cur ? '<div class="tt-line">' + esc((r.s.curators || []).join(', ')) + '</div>' : '') +
+        '<div class="tt-big"><span class="sw" style="background:' + color(r.med) + '"></span>median ' + Math.round(r.med) + ' yrs old · ' +
+        r.items.length + ' dated works' + (r.s.id != FD && n > r.items.length ? ' of ' + n : '') + '</div>' +
+        (r.nEm ? '<div class="tt-note">' + r.nEm + ' also in Design and the Elastic Mind, 2008</div>' : ''))
+      moveTT()
+    }
     rowG.selectAll('text.lab')
-      .on('mouseover', r => highlight(r.items, false))
-      .on('mouseout', () => highlight(null))
+      .on('mouseover', r => { highlight(r.items, false); showTT(r) })
+      .on('mousemove', moveTT)
+      .on('mouseout', () => { highlight(null); tt.classed('tooltip-hidden', true) })
 
     // freeze stripe positions
     rows.forEach(r => {
@@ -169,7 +200,7 @@ window.views['style-stripes'] = function(sel, data){
     }
 
     // legend: the colour scale itself as a strip, with age ticks
-    var L = svg.append('g').translate([labelW, rows.length * rowH + 4])
+    var L = svg.append('g').translate([labelW, top0 + rows.length * rowH + 4])
     var top = SAT2 + 10, la = d3.scaleSqrt().domain([0, top]).range([0, lw]), steps = d3.range(0, top)
     L.appendMany('rect.lsw', steps).at({x: d => la(d), width: d => la(d + 1) - la(d) + .5, y: 0, height: 10, fill: color})
     var ticks = [0, C, 15, 30, SAT, SAT2].filter((d, i, a) => a.indexOf(d) == i).sort(d3.ascending)

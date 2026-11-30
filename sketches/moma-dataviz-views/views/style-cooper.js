@@ -119,7 +119,7 @@ window.views['style-cooper'] = function(sel, data){
   // ---- cameras
   var mode = 'over', t = Y0 + 2, flying = false, yawOff = 0, focusShow = null
   var maxZ = zOfYear(Y1 + 1)
-  function camFly(t){ return {x: 0, y: 20, z: zOfYear(t), yaw: .3, pitch: .2, dist: 240, zoom: 1, fogA: 390, fogS: 420, nf: 0, ox: 0, oy: 0} }
+  function camFly(t){ return {x: 0, y: 20, z: zOfYear(t), yaw: .3, pitch: .2, dist: W < 600 ? 165 : 240, zoom: 1, fogA: 390, fogS: 420, nf: 0, ox: 0, oy: 0} }
   // scale and shift the overview so the towers, ground and year rules fill the canvas
   function fit(c){
     var keep = cam, ky = yawOff
@@ -146,7 +146,7 @@ window.views['style-cooper'] = function(sel, data){
   }
   function camFocus(s){
     var r = Math.max(6, Math.min(s._nReused || s._rows.length, 22))
-    return {x: s._x + TW + (W < 600 ? 8 : 12), y: rowY(r / 2), z: s._z, yaw: .38, pitch: .05, dist: W < 600 ? 34 : 48, zoom: 1, fogA: 300, fogS: 500, nf: W < 600 ? 29 : 41, ox: 0, oy: 0}
+    return {x: s._x + TW + (W < 600 ? 8 : 12), y: rowY(r / 2), z: s._z, yaw: .38, pitch: .05, dist: W < 600 ? 28 : 48, zoom: 1, fogA: 300, fogS: 500, nf: W < 600 ? 23 : 41, ox: 0, oy: 0}
   }
   var cam, anim = null
   cam = camOver()
@@ -288,17 +288,19 @@ window.views['style-cooper'] = function(sel, data){
     var laneH = Math.max(W < 600 ? 7 : 5.5, Math.min(W < 600 ? 26 : 34, 40 * depth(0, 0, laneZ) / f))
     // each lane name fits its lane: full name if it can, else the short one, never wider than the lane
     LANES.forEach((name, i) => {
-      var fitH = n => LANE * .94 * 10 / tw(n)
+      var fitH = n => LANE * 1.85 * 10 / tw(n) // neighbours sit on staggered rows, so a name may span two lanes
       if (fitH(name) < laneH) name = LANES_SHORT[i]
-      items.push({txt: name, x: Lx + (i + .5) * LANE, y: 0, z: laneZ, ex: VX, ey: VZ, h: Math.min(laneH, fitH(name)), align: 'middle', color: i == 2 ? C.red : C.dim, pri: 1, min: 3})
+      items.push({txt: name, x: Lx + (i + .5) * LANE, y: 0, z: laneZ - (i % 2) * Math.min(laneH, 20) * 1.2, ex: VX, ey: VZ, h: Math.min(laneH, fitH(name)), align: 'middle', color: i == 2 ? C.red : C.dim, pri: i == 2 ? .2 : 1, min: 3})
     })
     var signH = W < 600 ? 26 : 14
     shows.forEach(s => {
       var col = s._pa ? C.red : C.show, other = fs && s != fs
       // the focused show's name moves under its own column of work titles, where the close camera can see it
-      items.push({txt: s._name, x: s == fs ? s._x + TW + 1.2 : s._x, y: s == fs ? 1.2 : .5, z: s._z, ex: VX, ey: VY, h: s == fs ? 1.7 : 3.4, color: col, pri: s == fs ? .5 : s.id == '5926' || s._cooper ? 1.8 : s.fit == 'core' ? 1.9 : 2, min: 4.4, show: s, kind: 'title', a: .92 * lit(s)})
+      items.push({txt: s._name, x: s == fs ? s._x + TW + 1.2 : s._x, y: s == fs ? 1.2 : .5, z: s._z, ex: VX, ey: VY, h: s == fs ? (W < 600 ? 1.1 : 1.7) : 3.4, color: col, pri: s == fs ? .5 : s.id == '5926' || s._cooper ? 1.8 : s.fit == 'core' ? 1.9 : 2, min: 4.4, show: s, kind: 'title', a: .92 * lit(s)})
       // far away the name rises to the top of the tower at sign size (level of detail swap with the base title)
-      if (s._sign && mode != 'focus') items.push({txt: s._name, x: s._x, y: rowY(s._rows.length) + 2.5, z: s._z, ex: VX, ey: VY, h: signH, color: col, pri: 1.5, min: 5.5, max: 4.4 * signH / 3.4, show: s, kind: 'sign'})
+      // signs right of centre hang leftward from the tower so they stay on the canvas
+      var signEnd = s._sign && mode != 'focus' && proj(s._x, 0, s._z)[0] > W * .55
+      if (s._sign && mode != 'focus') items.push({txt: s._name, x: signEnd ? s._x + TW : s._x, align: signEnd ? 'end' : null, y: rowY(s._rows.length) + 2.5, z: s._z, ex: VX, ey: VY, h: signH, color: col, pri: 1.5, min: 5.5, max: 4.4 * signH / 3.4, show: s, kind: 'sign'})
       var cu = curs(s).slice(0, 3).join(', ')
       if (cu && !other) items.push({txt: cu, x: s._x, y: 0, z: s._z - 1.2, ex: VX, ey: VZ, h: 1.6, color: s._pa ? C.red : C.dim, pri: 3, min: 5.5, show: s, kind: 'cur', a: .75})
       var nShow = other ? 0 : s._rows.length
@@ -306,7 +308,8 @@ window.views['style-cooper'] = function(sel, data){
         var w = works[s._rows[i]]
         var lab = short(w.title) || ''
         if (!lab) continue
-        if (lab.length > 46) lab = lab.slice(0, 44) + '…'
+        var maxL = W < 600 ? 30 : 46
+        if (lab.length > maxL) lab = lab.slice(0, maxL - 2) + '…'
         var yy = w.year_made ? '  ' + w.year_made : ''
         items.push({txt: lab + yy, x: s._x + TW + 1.2, y: rowY(i) - SLOT * .3, z: s._z, ex: VX, ey: VY, h: .72, color: reused[s._rows[i]] ? C.yellow : C.blue, pri: 4, min: 6, show: s, work: s._rows[i], kind: 'work'})
       }

@@ -89,7 +89,7 @@ window.views['style-feltron'] = function(sel, data){
     var fromEM = reshow.filter(r => r.from.id == EM).length
     var cover = [
       {k: 'Shows', v: ant.length},
-      {k: 'Days one was open', v: fmt(days)},
+      {k: 'Days a show was open', v: fmt(days)},
       {k: 'Works listed', v: fmt(allWorks.length)},
       {k: 'Makers', v: fmt(makers.length)},
       {k: 'Re-showings', v: fmt(reshow.length)},
@@ -138,7 +138,7 @@ window.views['style-feltron'] = function(sel, data){
         })
       })
     }
-    cal.append('div.flt-key').html('<i class="cacc"></i>Elastic Mind, Full Disclosure <i class="ccore"></i>core data-vis show <i class="cbord"></i>borderline <i class="cest"></i>end date unknown')
+    cal.append('div.flt-key').html('<span><i class="cacc"></i>Elastic Mind, Full Disclosure</span> <span><i class="ccore"></i>core data-vis show</span> <span><i class="cbord"></i>borderline</span> <span><i class="cest"></i>end date unknown</span>')
 
     // ---- decade spreads
     var eras = ERAS.map(e => {
@@ -147,7 +147,7 @@ window.views['style-feltron'] = function(sel, data){
       var mk = d3.set([].concat.apply([], ws.map(id => W[id].artists || []))).values()
       var isNew = id => eraOf(debut[id].s.year) == e
       var ret = ws.filter(id => !isNew(id))
-      var made = ws.map(id => W[id].year_made).filter(Boolean)
+      var ages = [].concat.apply([], shows.map(o => o.works.filter(id => W[id].year_made).map(id => o.s.year - W[id].year_made)))
       var rc = {}
       mk.forEach(k => rc[role(k)] = (rc[role(k)] || 0) + 1)
       var cnt = {}
@@ -156,20 +156,21 @@ window.views['style-feltron'] = function(sel, data){
         .sort((a, b) => timesShown(b).length - timesShown(a).length || cnt[b] - cnt[a] || (W[a].year_made || 9999) - (W[b].year_made || 9999))
         .slice(0, 4)
       return {e: e, shows: shows, ws: ws, mk: mk, newN: ws.length - ret.length, retEM: ret.filter(id => debut[id].id == EM).length, retO: ret.filter(id => debut[id].id != EM).length,
-        med: d3.median(made), rc: rc, top: top, cnt: cnt}
+        age: ages.length ? Math.round(d3.median(ages)) : null, rc: rc, top: top, cnt: cnt}
     })
     var sp = sel.append('div.flt-spreads')
     var spread = sp.appendMany('div.flt-spread', eras)
     var sh = spread.append('div.flt-era')
     sh.append('span.flt-era-n').text(d => d.e.k)
     sh.append('span.flt-era-y').text(d => d.e.y0 + '–' + d.e.y1)
-    var mx = {shows: d3.max(eras, d => d.shows.length), ws: d3.max(eras, d => d.ws.length), mk: d3.max(eras, d => d.mk.length)}
+    var mx = {shows: d3.max(eras, d => d.shows.length), ws: d3.max(eras, d => d.ws.length), mk: d3.max(eras, d => d.mk.length), age: d3.max(eras, d => d.age) || 1}
     var stats = spread.append('div.flt-grid').appendMany('div.flt-cellstat', d => [
       {k: 'Shows', v: d.shows.length, f: d.shows.length / mx.shows},
       {k: 'Works', v: d.ws.length, f: d.ws.length / mx.ws},
       {k: 'Makers', v: d.mk.length, f: d.mk.length / mx.mk},
-      {k: 'Median year made', v: d.med ? Math.round(d.med) : '—'}
+      {k: 'Median age of a work when shown', v: d.age != null ? d.age + ' yrs' : '—', f: d.age != null ? d.age / mx.age : null, acc: 1}
     ])
+    stats.classed('acc', d => d.acc)
     stats.append('div.flt-v2').text(d => d.v)
     stats.append('div.flt-k').text(d => d.k)
     stats.filter(d => d.f != null).append('div.flt-mini').append('i').st({width: d => Math.max(2, 100 * d.f) + '%'})
@@ -213,13 +214,13 @@ window.views['style-feltron'] = function(sel, data){
     var smax = d3.max(bySrc, d => d.n) || 1
     var srow = src.append('div.flt-src').appendMany('div.flt-src-r', bySrc).classed('acc', d => d.o.id == EM)
     srow.append('span.flt-src-y').text(d => d.o.s.year)
-    srow.append('span.flt-src-t').text(d => short(d.o.s.title, narrow ? 20 : 40))
+    srow.append('span.flt-src-t').text(d => short(d.o.s.title, narrow ? 44 : 40))
     var sbar = srow.append('span.flt-src-b')
     sbar.appendMany('i', d => d.e.map((n, i) => ({n: n, i: i, d: d})).filter(p => p.n))
       .at({class: p => 'e' + p.i}).st({width: p => (100 * p.n / smax) + '%'})
     srow.append('span.flt-src-n').text(d => d.n)
     hover(srow, d => '<b>' + esc(d.o.s.title) + '</b>, ' + d.o.s.year + '<br>' + d.works + ' of its works came back ' + d.n + ' times' + ERAS.map((e, i) => d.e[i] ? '<br><span class="m">' + e.k + '</span> ' + d.e[i] : '').join(''))
-    src.append('div.flt-key').html('re-shown in <i class="e0"></i>2000s <i class="e1"></i>2010s <i class="e2"></i>2020s')
+    src.append('div.flt-key').html('re-shown in <span><i class="e0"></i>2000s</span> <span><i class="e1"></i>2010s</span> <span><i class="e2"></i>2020s</span>')
 
     // ---- Full Disclosure: the works shown before
     var fdo = showById[FD]
@@ -266,7 +267,7 @@ window.views['style-feltron'] = function(sel, data){
           class: p => (isAcc(p.s.id) ? 'dacc' : p.ant ? 'dink' : 'dopen')})
       })
       hover(row, d => '<b>' + esc(d.w.title) + '</b><br>' + esc(d.w.artist_display) + (d.w.year_made ? ', ' + d.w.year_made : '') + (d.w.year_acquired ? '<br><span class="m">acquired ' + d.w.year_acquired + '</span>' : '') + d.prev.concat([fdo]).map(s => '<br><span class="m">' + s.year + '</span> ' + esc(s.title) + (antById[s.id] ? '' : ' <span class="m">(another curator)</span>')).join(''))
-      fds.append('div.flt-key').html('<i class="dacc r"></i>Elastic Mind, Full Disclosure <i class="dink r"></i>Antonelli show <i class="dopen r"></i>another curator')
+      fds.append('div.flt-key').html('<span><i class="dacc r"></i>Elastic Mind, Full Disclosure</span> <span><i class="dink r"></i>Antonelli show</span> <span><i class="dopen r"></i>another curator</span>')
     }
   }
 

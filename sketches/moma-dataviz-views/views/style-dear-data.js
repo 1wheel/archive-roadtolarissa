@@ -289,6 +289,7 @@ window.views['style-dear-data'] = function(sel, data){
   var M = R * 1.18 + PET + 6
   var baseBoxes = G.map(g => ({x0: g.x - M, x1: g.x + M, y0: g.y - M, y1: g.y + M}))
   baseBoxes.push({x0: 0, x1: W, y0: axisY - 4, y1: axisY + 24})
+  baseBoxes.push({x0: x(fdT) - 3, x1: x(fdT) + 3, y0: pad + 12, y1: axisY})
   function textW(t, cls){
     var n = gLab.append('text').attr('class', 'dd-hand ' + (cls || '')).text(t), w = n.node().getComputedTextLength()
     n.remove(); return w || t.length * 7
@@ -312,9 +313,16 @@ window.views['style-dear-data'] = function(sel, data){
       var gs = e.values, lx = d3.mean(gs, g => g.x1)
       var days = d3.nest().key(g => isDay(g.acqDate) ? g.acqDate.slice(0, 10) : '').entries(gs)
       var t1 = gs.length + ' works acquired', t2 = days.length == 1 && days[0].key ? day(days[0].key) : 'in ' + e.key
-      var w = Math.max(textW(t1), textW(t2, 'dd-bold')), top = d3.min(gs, g => g.y) - R - PET - 8
+      var cnt = {}, nPrior = gs.filter(g => g.prior.length).length
+      gs.forEach(g => g.prior.forEach(id => cnt[id] = (cnt[id] || 0) + 1))
+      var topId = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0]
+      var t3 = !nPrior ? ['none in a MoMA show before']
+        : cnt[topId] == gs.length ? ['all ' + gs.length + ' were in', short(showById[topId].title, 30)]
+        : [nPrior + ' of ' + gs.length + ' shown before']
+      var w = d3.max([textW(t1), textW(t2, 'dd-bold')].concat(t3.map(t => textW(t, 'dd-small'))))
+      var bh = 44 + t3.length * 16, top = d3.min(gs, g => g.y) - R - PET - 8
       var cx = Math.max(pad + w / 2 + 4, Math.min(W - pad - w / 2 - 4, lx))
-      var b = {x0: cx - w / 2 - 3, x1: cx + w / 2 + 3, y0: top - 44, y1: top}
+      var b = {x0: cx - w / 2 - 3, x1: cx + w / 2 + 3, y0: top - bh, y1: top}
       for (var k = 0; k < 60 && hits(b); k++){
         // try sideways first, then up
         var dx = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 10, b2 = {x0: b.x0 + dx, x1: b.x1 + dx, y0: b.y0, y1: b.y1}
@@ -326,8 +334,23 @@ window.views['style-dear-data'] = function(sel, data){
       var lg = gLab.append('g.dd-haul').datum(e)
       lg.append('path').at({d: rough([[mx, b.y1 + 1], [lx, axisY - 8]], false, 'hl' + e.key, .6, 8),
         stroke: INK, strokeWidth: .8, fill: 'none', strokeOpacity: .55, strokeDasharray: '1 3'})
-      lg.append('text.dd-hand.dd-halo').at({x: mx, y: b.y1 - 25, textAnchor: 'middle'}).text(t1)
-      lg.append('text.dd-hand.dd-halo.dd-bold').at({x: mx, y: b.y1 - 5, textAnchor: 'middle'}).text(t2)
+      var ty = b.y0 + 15
+      lg.append('text.dd-hand.dd-halo').at({x: mx, y: ty, textAnchor: 'middle'}).text(t1)
+      lg.append('text.dd-hand.dd-halo.dd-bold').at({x: mx, y: ty += 20, textAnchor: 'middle'}).text(t2)
+      t3.forEach(t => lg.append('text.dd-hand.dd-halo.dd-small').at({x: mx, y: ty += 16, textAnchor: 'middle', fill: '#6b6875'}).text(t))
+    })
+    // the Dear Data postcards themselves are one of the flowers
+    G.filter(g => /^dear data$/i.test(g.title || '')).forEach(g => {
+      var t = g.title, w = textW(t, 'dd-small'), o = M + 3
+      var spots = [[g.x + o, g.y + 5, 'start'], [g.x - o, g.y + 5, 'end'], [g.x, g.y - o - 2, 'middle'], [g.x, g.y + o + 12, 'middle']]
+      spots.some(p => {
+        var x0 = p[2] == 'start' ? p[0] : p[2] == 'end' ? p[0] - w : p[0] - w / 2
+        var bb = {x0: x0 - 2, x1: x0 + w + 2, y0: p[1] - 13, y1: p[1] + 3}
+        if (hits(bb) || bb.x0 < pad || bb.x1 > W - pad) return false
+        boxes.push(bb)
+        gLab.append('text.dd-hand.dd-small.dd-halo.dd-bold').at({x: p[0], y: p[1], textAnchor: p[2], fill: roleColor[g.role]}).text(t)
+        return true
+      })
     })
     // show columns: short names in rows below the beads, leader from each column
     var labRowY = d3.max(cols, c => c.bottom) || beadTop
@@ -335,13 +358,24 @@ window.views['style-dear-data'] = function(sel, data){
     var cand = cols.slice().sort((a, b) => b.gs.length - a.gs.length || (a.s.start < b.s.start ? -1 : 1))
     cols.forEach(c => c.lab = null)
     cand.forEach(c => {
-      var t = short(c.s.title, narrow ? 18 : 28), w = textW(t, 'dd-small')
+      var n = narrow ? 17 : 28, t = short(c.s.title, n * 2), ts = [t]
+      if (t.length > n){
+        var sp = t.split(' '), best = null
+        for (var q = 1; q < sp.length; q++){
+          var a = sp.slice(0, q).join(' '), z = sp.slice(q).join(' '), m = Math.max(a.length, z.length)
+          if (!best || m < best[0]) best = [m, a, z]
+        }
+        if (best) ts = [best[1], best[2]]
+      }
+      var w = d3.max(ts, s => textW(s, 'dd-small')), nl = ts.length
       var lx0 = Math.max(pad + 4, Math.min(W - pad - 4 - w, c.x - w / 2))
-      for (var r = 0; r < maxRows; r++){
-        rows[r] = rows[r] || []
-        var free = rows[r].every(o => lx0 > o[1] + 8 || lx0 + w < o[0] - 8)
-        var clear = d3.range(r).every(q => rows[q].every(o => c.x < o[0] - 3 || c.x > o[1] + 3))
-        if (free && clear){ rows[r].push([lx0, lx0 + w]); c.lab = {t, x: lx0, r}; break }
+      for (var r = 0; r + nl <= maxRows; r++){
+        var free = d3.range(r, r + nl).every(q => (rows[q] || []).every(o => lx0 > o[1] + 8 || lx0 + w < o[0] - 8))
+        var clear = d3.range(r).every(q => (rows[q] || []).every(o => c.x < o[0] - 3 || c.x > o[1] + 3))
+        if (free && clear){
+          d3.range(r, r + nl).forEach(q => (rows[q] = rows[q] || []).push([lx0, lx0 + w]))
+          c.lab = {ts, w, x: lx0, r}; break
+        }
       }
     })
     cols.filter(c => c.lab).forEach(c => {
@@ -349,10 +383,10 @@ window.views['style-dear-data'] = function(sel, data){
       var lg = gLab.append('g.dd-show').datum(c)
       lg.append('path').at({d: rough([[c.x, c.bottom + 3], [c.x, ly - 12]], false, 'sl' + c.id, .4, 5),
         stroke: INK, strokeWidth: .7, strokeOpacity: .45, fill: 'none'})
-      lg.append('text.dd-hand.dd-small').at({x: c.lab.x, y: ly}).text(c.lab.t)
-      lg.append('rect').at({x: c.lab.x - 2, y: ly - 13, width: textW(c.lab.t, 'dd-small') + 4, height: 17, fill: 'transparent'})
+      c.lab.ts.forEach((t, q) => lg.append('text.dd-hand.dd-small').at({x: c.lab.x, y: ly + q * LH}).text(t))
+      lg.append('rect').at({x: c.lab.x - 2, y: ly - 13, width: c.lab.w + 4, height: 17 + (c.lab.ts.length - 1) * LH, fill: 'transparent'})
     })
-    var nRows = d3.max(cols.filter(c => c.lab), c => c.lab.r + 1) || 0
+    var nRows = d3.max(cols.filter(c => c.lab), c => c.lab.r + c.lab.ts.length) || 0
     var H = labRowY + 20 + Math.max(0, nRows - 1) * LH + pad
     fsvg.at({height: H}); cardRect.at({height: H - 2})
     hookHover()

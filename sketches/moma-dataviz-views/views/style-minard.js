@@ -84,9 +84,9 @@ window.views['style-minard'] = function(sel, data){
 
     // P(date, o): the point on the route at date, o px off the baseline (the black edge)
     if (!vert){
-      k = Math.min(0.5, Math.max(0.3, W / 2000))
-      base = 44 + cohort.length * k
-      T = d3.scaleTime().domain([new Date(2007, 10, 1), tEnd]).range([12, W - 196])
+      k = Math.min(0.62, Math.max(0.35, W / 1600))
+      base = 30 + cohort.length * k
+      T = d3.scaleTime().domain([new Date(2007, 10, 1), tEnd]).range([58, W - 190])
       P = (t, o) => [T(t), base - o]
     } else {
       k = Math.min(0.24, (W - 140) / 2 / cohort.length)
@@ -117,25 +117,26 @@ window.views['style-minard'] = function(sel, data){
     var ageMax = Math.max(25, Math.ceil((d3.max(ageStops, d => d.age) || 0) / 5) * 5)
 
     if (!vert){
+      // like Minard's towns, names (with the count still marching) sit above the route; the first
+      // stop is written on top of its column, the rest stack in rows with thin leaders down to the band
+      tl.append('tspan.n').text(t => ' ' + t.d.S)
+      tl.each(function(t){ t.w = this.getComputedTextLength() })
+      var restTop = base - d3.max(stops.slice(1), d => d.S) * k
       var rowEnd = []
-      towns.forEach(t => {
+      towns.forEach((t, i) => {
         t.x = T(t.d.date)
+        if (!i){ t.y = base - t.d.S * k - 7; return }
         var r = 0
         while (rowEnd[r] != null && rowEnd[r] + 8 > t.x) r++
         rowEnd[r] = t.x + t.w
         t.r = r
-        t.y = base + 17 + r * 14
+        t.y = restTop - 9 - r * 14
       })
       tl.at({x: t => t.x, y: t => t.y})
-      labels.insert('g', 'text').appendMany('line', towns.filter(t => t.r))
-        .at({x1: t => t.x, x2: t => t.x, y1: base + 3, y2: t => t.y - 10})
+      labels.insert('g', 'text').appendMany('line', towns.slice(1))
+        .at({x1: t => t.x, x2: t => t.x, y1: t => base - t.d.S * k, y2: t => t.y + 3})
 
-      var cts = stops.filter((d, i) => i == 0 || d.S != stops[i - 1].S)
-      var lastX = -99
-      counts.appendMany('text', cts).text(d => d.S)
-        .at({x: d => { var v = Math.max(T(d.date) + 1, lastX + 22); lastX = v; return v }, y: d => base - d.S * k - 5})
-
-      ageTop = d3.max(towns, t => t.y) + 40
+      ageTop = base + 34
       var ageH = 130
       A = d3.scaleLinear().domain([0, ageMax]).range([ageTop, ageTop + ageH])
       AP = (t, a) => [T(t), A(a)]
@@ -145,7 +146,8 @@ window.views['style-minard'] = function(sel, data){
       var prev = -99
       towns.forEach(t => { t.y = Math.max(t.y0, prev + 13); prev = t.y })
       tl.at({x: t => t.x, y: t => t.y})
-      tl.append('tspan.n').text(t => '  ' + t.d.S)
+      tl.filter((t, i) => i).append('tspan.n').text(t => '  ' + t.d.S)
+      counts.append('text').text(emStop.S).at({x: base + emStop.S * k, y: T(emStop.date) - 4, textAnchor: 'end'})
       labels.insert('g', 'text').appendMany('line', towns.filter(t => t.y - t.y0 > 2))
         .at({x1: t => t.x - 6, x2: t => t.x - 2, y1: t => t.y0 - 4, y2: t => t.y - 4})
       ageTop = base - 10
@@ -170,10 +172,10 @@ window.views['style-minard'] = function(sel, data){
       : {x1: T.range()[0], x2: T.range()[1], y1: A, y2: A})
     tg.appendMany('text.ytick', aTicks).text(d => d ? d + (vert ? '' : ' yrs') : '0').at(vert
       ? {x: A, y: T.range()[0] - 10, textAnchor: 'middle'}
-      : {x: T.range()[1] + 8, y: d => A(d) + 3.5})
+      : {x: T.range()[0] - 8, y: d => A(d) + 3.5, textAnchor: 'end'})
     tg.append('text.ytitle').text(vert ? 'median age, yrs' : 'median age of the 2008 objects on view').at(vert
       ? {x: A(0), y: T.range()[0] - 24, textAnchor: 'end'}
-      : {x: T.range()[1] + 8, y: ageTop - 12})
+      : {x: T.range()[0] - 8 - 30, y: ageTop - 12})
 
     rules.appendMany('line', ageStops).at(vert
       ? {x1: d => A(d.age), x2: base, y1: d => T(d.date), y2: d => T(d.date)}
@@ -181,16 +183,39 @@ window.views['style-minard'] = function(sel, data){
     tg.append('path').at({d: d3.line()(ageStops.map(d => AP(d.date, d.age)))})
     var pts = tg.appendMany('g.pt', ageStops).translate(d => AP(d.date, d.age))
     pts.append('circle').at({r: 2.2})
-    var prevEnd = -99
+    // Minard writes each reading beside its point ("−26° le 7 X.bre"). Try spots around the point and
+    // keep the first that clears the line, the rules and the labels already placed.
+    var segs = []
+    ageStops.forEach((d, i) => {
+      if (i) segs.push([AP(ageStops[i - 1].date, ageStops[i - 1].age), AP(d.date, d.age)])
+      segs.push(vert ? [[A(d.age), T(d.date)], [base, T(d.date)]] : [[T(d.date), base], [T(d.date), A(d.age)]])
+    })
+    var boxes = []
+    tg.selectAll('text.ytick').each(function(){ var b = this.getBBox(); boxes.push([b.x, b.y, b.x + b.width, b.y + b.height]) })
+    function clear(b){
+      if (boxes.some(o => b[0] < o[2] && o[0] < b[2] && b[1] < o[3] && o[1] < b[3])) return false
+      return !segs.some(sg => {
+        var n = Math.ceil(Math.hypot(sg[1][0] - sg[0][0], sg[1][1] - sg[0][1]) / 2)
+        for (var j = 0; j <= n; j++){
+          var x = sg[0][0] + (sg[1][0] - sg[0][0]) * j / n, y = sg[0][1] + (sg[1][1] - sg[0][1]) * j / n
+          if (x > b[0] && x < b[2] && y > b[1] && y < b[3]) return true
+        }
+      })
+    }
+    var spots = vert
+      ? [[-6, 3.5, 'end'], [6, 3.5, 'start'], [-6, -6, 'end'], [-6, 13, 'end']]
+      : [[-5, 14, 'end'], [5, -6, 'start'], [-5, -6, 'end'], [5, 14, 'start'], [0, 15, 'middle'], [0, -7, 'middle']]
     pts.append('text').each(function(d){
-      var s = d3.select(this), v = String(Math.round(d.age * 10) / 10)
-      if (vert){ s.text(v).at({x: -5, y: 3.5, textAnchor: 'end'}); return }
-      s.append('tspan.v').text(v + ' yrs')
-      s.append('tspan.dt').text(' ' + fmtShort(d.date))
-      s.at({x: 4, y: 14})
-      var x0 = T(d.date) + 4
-      if (x0 < prevEnd + 6){ s.select('.dt').remove(); s.at({x: -4, y: -5, textAnchor: 'end'}) }
-      else prevEnd = x0 + this.getComputedTextLength()
+      var s = d3.select(this), v = String(Math.round(d.age * 10) / 10), p = AP(d.date, d.age), fit
+      ;(vert ? [0] : [1, 0]).some(withDate => spots.some(sp => {
+        s.text(null)
+        if (vert) s.text(v)
+        else { s.append('tspan.v').text(v + ' yrs'); if (withDate) s.append('tspan.dt').text(' ' + fmtShort(d.date)) }
+        s.at({x: sp[0], y: sp[1], textAnchor: sp[2]})
+        var b = this.getBBox(), bb = [p[0] + b.x - 1, p[1] + b.y, p[0] + b.x + b.width + 1, p[1] + b.y + b.height]
+        if (clear(bb)){ fit = bb; return true }
+      }))
+      if (fit) boxes.push(fit)
     })
 
     // years
@@ -205,9 +230,9 @@ window.views['style-minard'] = function(sel, data){
     // the survivors, named at the end of the march
     if (nFD){
       var names = svg.append('g.names')
-      var nm = fdWorks.map(id => ({id: id, text: workShort(works[id].title)})).sort((a, b) => d3.ascending(a.text, b.text))
+      var nm = fdWorks.map(id => ({id: id, text: workShort(works[id].title)})).sort((a, b) => d3.ascending(a.text.toLowerCase(), b.text.toLowerCase()))
       var nx, ny
-      if (!vert){ nx = T(tEnd) + 10; ny = base - 2 - (nm.length - 1) * 13 }
+      if (!vert){ nx = T(tEnd) + 12; ny = base + 30 }
       else { nx = base; ny = H + 22 }
       names.append('text.hd').text(nFD + ' reach Full Disclosure').at({x: nx, y: ny - 17})
       var rows = names.appendMany('text.nm', nm).text(d => d.text).at({x: nx, y: (d, i) => ny + i * 13})

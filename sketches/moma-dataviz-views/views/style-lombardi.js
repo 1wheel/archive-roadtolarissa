@@ -145,14 +145,32 @@ window.views['style-lombardi'] = function(sel, data){
     var fanX = Math.max(fdNode.x + 60, xR + 40), fanStep = 15
     // the fan rises from the hub so the time line below stays clear for show names
     var fanY0 = Math.max(20, Y0 - 14 - (fan.length - 1)*fanStep)
+    // names in one column, year of first MoMA showing in a second, and a brace on the
+    // works that came out of Elastic Mind
     fan.forEach(function(c, i){
       var t = String(c.w.title || '').replace(/\s*\(.*?\)\s*/g, ' ').replace(/ from the .*/i, '').replace(/:.*$/, '').trim()
       if (t.length > 26) t = t.slice(0, 25).trim() + '…'
       c.fanLabel = t
-      c.fanSince = 'shown ' + yy(c.stops[0].t)
+      c.fanSince = yy(c.stops[0].t)
+      c.fromEM = c.stops[0].id == EM
       c.fx = fanX; c.fy = fanY0 + i*fanStep
-      boxes.push({x0: c.fx - 2, x1: c.fx + tw(t + '  ' + c.fanSince, 11) + 2, y0: c.fy - 10, y1: c.fy + 3})
     })
+    var fanNameW = d3.max(fan, function(c){ return tw(c.fanLabel, 11) }) || 0
+    var fanYearX = fanX + fanNameW + 10 + tw('’08', 11)
+    fan.forEach(function(c){
+      boxes.push({x0: c.fx - 2, x1: fanYearX + 2, y0: c.fy - 10, y1: c.fy + 3})
+    })
+    var fanHead = fan.length ? {x: fanYearX, y: fan[0].fy - 17, txt: 'first shown'} : null
+    if (fanHead) boxes.push({x0: fanHead.x - tw(fanHead.txt, 10) - 2, x1: fanHead.x + 2, y0: fanHead.y - 10, y1: fanHead.y + 3})
+    var emFan = fan.filter(function(c){ return c.fromEM })
+    var brace = null
+    if (emFan.length > 1){
+      brace = {x: fanYearX + 6, y0: emFan[0].fy - 9, y1: emFan[emFan.length - 1].fy + 2,
+        txt: emFan.length + ' of ' + fan.length + ' from Elastic Mind'}
+      brace.tw = tw(brace.txt, 10)
+      if (brace.tw > brace.y1 - brace.y0 + 10 || brace.x + 16 > W - 4) brace = null
+      else boxes.push({x0: brace.x - 1, x1: brace.x + 16, y0: brace.y0, y1: brace.y1})
+    }
 
     // show labels: rows under then over the line, a leader tick when lifted off the first row
     nodes.forEach(function(d){
@@ -188,11 +206,17 @@ window.views['style-lombardi'] = function(sel, data){
 
     // red: the 2008 accession of the Elastic Mind works that kept travelling
     var emAcq = chains.filter(function(c){ return c.em && c.acq == 2008 })
-    var acqLabel = emAcq.length + ' Elastic Mind works accessioned 2008'
-    var acqW = tw(acqLabel, 11), acq = null
-    ;[[60, 74], [60, 92], [90, 74], [30, 92], [90, 110]].some(function(o){
+    var emAcqAll = d3.values(works).filter(function(w){
+      return (w.shows || []).map(String).indexOf(EM) >= 0 && +w.year_acquired == 2008 })
+    var acqLabel = emAcqAll.length + ' Elastic Mind works accessioned 2008'
+    var acqLabel2 = emAcq.length + ' shown again'
+    var acqW = Math.max(tw(acqLabel, 11), tw(acqLabel2, 11)), acq = null
+    var acqC = []
+    for (var dy = 60; dy <= 200; dy += 15) for (var dx = -160; dx <= 160; dx += 20) acqC.push([dx, dy])
+    acqC.sort(function(a, b){ return (a[0]*a[0] + a[1]*a[1]*.5) - (b[0]*b[0] + b[1]*b[1]*.5) })
+    acqC.some(function(o){
       var a = {x: emNode.x + o[0], y: Y0 + o[1], r: 5}
-      var b = {x0: a.x - 7, x1: a.x + a.r + 5 + acqW + 3, y0: a.y - 9, y1: a.y + 7}
+      var b = {x0: a.x - 7, x1: a.x + a.r + 5 + acqW + 3, y0: a.y - 9, y1: a.y + 20}
       if (hit(b)) return false
       boxes.push(b); acq = a; return true
     })
@@ -291,7 +315,9 @@ window.views['style-lombardi'] = function(sel, data){
 
     if (acq){
       svg.append('circle.acqnode').at({cx: acq.x, cy: acq.y, r: acq.r})
-      svg.append('text.acqlbl').at({x: acq.x + acq.r + 5, y: acq.y + 4}).text(acqLabel)
+      var acqT = svg.append('text.acqlbl').at({x: acq.x + acq.r + 5, y: acq.y + 4})
+      acqT.append('tspan').text(acqLabel)
+      acqT.append('tspan.sub').at({x: acq.x + acq.r + 5, dy: 14}).text(acqLabel2)
     }
 
     var ppl = d3.values(people).filter(function(p){ return p.x != null })
@@ -315,7 +341,16 @@ window.views['style-lombardi'] = function(sel, data){
     var flSel = lbl.appendMany('text.flbl', fan)
       .at({x: function(c){ return c.fx }, y: function(c){ return c.fy }})
     flSel.append('tspan').text(function(c){ return c.fanLabel })
-    flSel.append('tspan.since').text(function(c){ return '  ' + c.fanSince })
+    flSel.append('tspan.since').at({x: fanYearX, textAnchor: 'end'}).text(function(c){ return c.fanSince })
+    if (fanHead) lbl.append('text.fanhead').at({x: fanHead.x, y: fanHead.y, textAnchor: 'end'}).text(fanHead.txt)
+    if (brace){
+      var bx = brace.x, bm = (brace.y0 + brace.y1)/2
+      pencil.append('path.brace').at({d: 'M' + bx + ',' + brace.y0 + 'Q' + (bx + 4) + ',' + brace.y0 + ' ' + (bx + 4) + ',' + (brace.y0 + 6) +
+        'L' + (bx + 4) + ',' + (bm - 4) + 'Q' + (bx + 4) + ',' + bm + ' ' + (bx + 7) + ',' + bm +
+        'Q' + (bx + 4) + ',' + bm + ' ' + (bx + 4) + ',' + (bm + 4) + 'L' + (bx + 4) + ',' + (brace.y1 - 6) +
+        'Q' + (bx + 4) + ',' + brace.y1 + ' ' + bx + ',' + brace.y1})
+      lbl.append('text.bracelbl').at({transform: 'translate(' + (bx + 15) + ',' + bm + ') rotate(90)', textAnchor: 'middle'}).text(brace.txt)
+    }
     lbl.appendMany('text.count', counts).at({x: function(c){ return c.x }, y: function(c){ return c.y }, textAnchor: 'middle'})
       .text(function(c){ return c.txt })
 
@@ -325,7 +360,7 @@ window.views['style-lombardi'] = function(sel, data){
     var leftFree = !hit({x0: 18, x1: 18 + tW, y0: H - 54, y1: H - 10})
     var tg = svg.append('g.title').translate([leftFree ? 18 : W - 18, H - 38])
     tg.append('text').text(t1)
-    tg.append('text').at({y: 20}).text(t2)
+    tg.append('text').at({y: 22}).text(t2)
     if (!leftFree) tg.selectAll('text').at({textAnchor: 'end'})
 
     // ---- hover
@@ -385,6 +420,12 @@ window.views['style-lombardi'] = function(sel, data){
     slSel.on('mouseover', showFocus).on('mousemove', move).on('mouseout', unfocus)
     peSel.on('mouseover', personFocus).on('mousemove', move).on('mouseout', unfocus)
     plSel.on('mouseover', personFocus).on('mousemove', move).on('mouseout', unfocus)
+    svg.selectAll('.acqnode, .acqlbl').on('mouseover', function(){
+      focus({hop: function(h){ return emAcq.indexOf(h.chain) >= 0 }, plink: no, chain: function(c){ return emAcq.indexOf(c) >= 0 }})
+      tt.classed('tooltip-hidden', false).html('<div class="tt-h">Accessioned 2008</div>' +
+        '<div class="tt-line">' + emAcqAll.length + ' Elastic Mind works</div>' +
+        '<div class="tt-line">' + emAcq.length + ' shown again</div>')
+    }).on('mousemove', move).on('mouseout', unfocus)
     alSel.on('mouseover', function(){ personFocus(ant) }).on('mousemove', move).on('mouseout', unfocus)
   }
 

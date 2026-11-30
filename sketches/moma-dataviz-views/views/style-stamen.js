@@ -186,8 +186,8 @@ window.views['style-stamen'] = function(sel, data){
   function update(animate){
     var E = eras[state.era], dur = animate ? 650 : 0
     var list = E.list.map(c => Object.assign({}, c, {p: proj([c.lon, c.lat]), r: Math.max(2.2 * Math.sqrt(k), rScale(c.n))}))
-    // the unrecorded makers pool in the South Pacific corner, same scale as the countries
-    var pr = Math.max(4, rScale(E.unk)), pu = [pr + 14 * k + 4, H - pr - 10 * k - 4]
+    // the unrecorded makers pool in the South Pacific corner (southern Indian Ocean on phones), same scale as the countries
+    var pr = Math.max(4, rScale(E.unk)), pi = proj([76, -38]), pu = W < 560 ? [pi[0], Math.min(pi[1], H - pr - 4)] : [pr + 14 * k + 4, H - pr - 10 * k - 4]
     var blots = list.concat([{name: '__unk', reg: 'unk', p: pu, r: pr, n: E.unk}])
     var byName = {}; list.forEach(c => byName[c.name] = c)
 
@@ -221,7 +221,8 @@ window.views['style-stamen'] = function(sel, data){
       })
 
     gLabels.html('')
-    setTimeout(() => placeLabels(blots, E), dur)
+    var tok = update.tok = (update.tok || 0) + 1
+    setTimeout(() => { if (tok == update.tok) placeLabels(blots, E) }, dur)
     drawBar(E, dur)
   }
 
@@ -271,6 +272,8 @@ window.views['style-stamen'] = function(sel, data){
         cands.push([right ? ex : ex - w, ey - h / 2, right ? 'start' : 'end', 1, ex, ey])
       }))
       c = cands.find(c => !hits(box(c[0], c[1], w, h), d.name))
+      // last resort for the unrecorded pool: written across its own blot
+      if (d.reg == 'unk') cands.push([x - w / 2, y - h / 2, 'middle', 0]), c = c || cands.slice(-1).find(c => !hits(box(c[0], c[1], w, h), d.name))
       if (!c) return
       placed.push(box(c[0], c[1], w, h, d.name))
       var tx = c[2] == 'start' ? c[0] : c[2] == 'end' ? c[0] + w : c[0] + w / 2

@@ -30,6 +30,10 @@
 .v-lombardi .lbl .slbl.hub{ font-size: 14px; }
 .v-lombardi .lbl .antlbl{ font-size: 15px; }
 .v-lombardi .lbl .flbl .since{ fill: #8a8478; }
+.v-lombardi .lbl .fanhead, .v-lombardi .lbl .bracelbl{ font-size: 10px; fill: #8a8478; }
+.v-lombardi .brace{ stroke: #2b2a28; stroke-width: .7; opacity: .7; }
+.v-lombardi .acqlbl .sub{ fill: #c4655e; }
+.v-lombardi .acqnode, .v-lombardi .acqlbl{ cursor: default; }
 .v-lombardi .lbl .count{ fill: #6b665c; }
 .v-lombardi .acqlbl{ font-size: 11px; fill: #b3261e; }
 .v-lombardi .title text{ font-size: 15px; fill: #3a3833; }

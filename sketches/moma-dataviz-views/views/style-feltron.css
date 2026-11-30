@@ -42,8 +42,8 @@
 .flt .flt-cal-t .acc-t{ fill: var(--acc); font-weight: 700; }
 
 .flt-key{ margin-top: 8px; font-size: 9px; font-weight: 500; color: var(--mid); letter-spacing: .4px; text-transform: uppercase; }
-.flt-key i{ display: inline-block; width: 8px; height: 8px; margin: 0 4px 0 10px; vertical-align: -1px; }
-.flt-key i:first-child{ margin-left: 0; }
+.flt-key span{ display: inline-block; white-space: nowrap; margin-right: 12px; }
+.flt-key i{ display: inline-block; width: 8px; height: 8px; margin: 0 4px 0 0; vertical-align: -1px; }
 .flt-key i.cacc, .flt-key i.dacc{ background: var(--acc); } .flt-key i.ccore, .flt-key i.dink{ background: var(--ink); }
 .flt-key i.cbord{ background: var(--mid); } .flt-key i.cest{ background: var(--mid); opacity: .45; }
 .flt-key i.dopen{ border: 1.5px solid var(--ink); }
@@ -63,6 +63,8 @@
 .flt-v2{ font-family: 'Oswald', sans-serif; font-weight: 300; font-size: 28px; line-height: 1; font-variant-numeric: tabular-nums; }
 .flt-mini{ height: 3px; background: var(--light); margin-top: 5px; }
 .flt-mini i{ display: block; height: 3px; background: var(--ink); }
+.flt-cellstat.acc .flt-v2, .flt-cellstat.acc .flt-k{ color: var(--acc); }
+.flt-cellstat.acc .flt-mini i{ background: var(--acc); }
 .flt-bar{ margin-top: 12px; }
 .flt-bar > .flt-k{ margin-bottom: 5px; }
 .flt-stack{ display: flex; height: 14px; gap: 1px; }
@@ -122,5 +124,6 @@
   .flt-spreads{ grid-template-columns: 1fr; }
   .flt-spread{ padding: 12px 0 14px; }
   .flt-spread + .flt-spread{ border-left: 0; border-top: 1px solid var(--ink); }
-  .flt-src-r{ grid-template-columns: 30px minmax(0, 120px) 1fr 28px; gap: 6px; }
+  .flt-src-r{ grid-template-columns: 30px 1fr 28px; grid-template-areas: 'y t n' '. b n'; gap: 2px 6px; padding: 4px 0; }
+  .flt-src-y{ grid-area: y; } .flt-src-t{ grid-area: t; } .flt-src-b{ grid-area: b; } .flt-src-n{ grid-area: n; }
 }

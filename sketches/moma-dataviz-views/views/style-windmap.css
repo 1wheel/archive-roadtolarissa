@@ -20,8 +20,9 @@
 .wm-view .mask rect{ fill: #fff; }
 .wm-view .borders line{ stroke: rgba(255,255,255,.13); stroke-width: 1px; shape-rendering: crispEdges; }
 .wm-view .axis text{ font: 10px Verdana, Geneva, sans-serif; fill: rgb(148,148,148); }
-.wm-view .lanes text{ font: 9px Verdana, Geneva, sans-serif; letter-spacing: .6px; fill: rgba(255,255,255,.42); pointer-events: none; }
-.wm-view .lanes text.out{ fill: rgb(148,148,148); }
+.wm-view .lanes text{ font: 9px Verdana, Geneva, sans-serif; letter-spacing: .6px; fill: rgba(255,255,255,.6); paint-order: stroke; stroke: rgb(40,40,40); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+.wm-view .lanes text.out{ stroke: none; }
+.wm-view .lanes text.out{ fill: rgb(148,148,148); stroke: none; }
 .wm-view .dots circle{ fill: rgba(255,255,255,.28); stroke: rgba(255,255,255,.7); stroke-width: .6px; }
 .wm-view .dots circle.key{ fill: rgba(255,255,255,.6); stroke: #fff; }
 .wm-view .labels text{ font: 10px Verdana, Geneva, sans-serif; fill: rgba(255,255,255,.88); paint-order: stroke; stroke: rgba(40,40,40,.75); stroke-width: 2.5px; stroke-linejoin: round; pointer-events: none; }

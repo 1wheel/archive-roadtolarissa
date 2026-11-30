@@ -35,7 +35,7 @@ window.views['style-fry'] = function(sel, data){
   function init(raw){
     var kindOrder = {'wall text': 0, 'label': 1, 'handout': 2, 'moma.org gallery label': 3}
     blocks = (raw || []).filter(function(d){ return d && d.text && d.show }).map(function(d, i){
-      return {d: d, show: d.show, work: d.work, kind: d.kind || 'label', text: d.text.replace(/\/f_/g, 'f'), i: i}
+      return {d: d, show: d.show, work: d.work, kind: d.kind || 'label', text: undouble(d.text.replace(/\/f_/g, 'f')), i: i}
     })
     // base.json labels fill in editions the press texts miss, unless already there
     var have = {}
@@ -112,6 +112,23 @@ window.views['style-fry'] = function(sel, data){
     })
   }
 
+  // two-column PDF extraction repeats each line fragment ("as a In recent decades… as a");
+  // drop any run of 4+ words that repeats a run from the previous 40 words
+  function undouble(text){
+    var t = text.split(/\s+/).filter(function(d){ return d }), k = t.map(norm), out = [], ok = []
+    for (var i = 0; i < t.length;){
+      var best = 0
+      for (var j = Math.max(0, ok.length - 40); j < ok.length; j++){
+        var m = 0
+        while (i + m < t.length && j + m < ok.length && k[i + m] && ok[j + m] == k[i + m]) m++
+        if (m > best) best = m
+      }
+      if (best >= 4){ i += best; continue }
+      out.push(t[i]); ok.push(k[i]); i++
+    }
+    return out.join(' ')
+  }
+
   function grams(text){
     var k = text.split(/\s+/).map(norm).filter(function(d){ return d }), out = []
     for (var i = 0; i + N <= k.length; i++) out.push(k.slice(i, i + N).join(' '))
@@ -178,17 +195,24 @@ window.views['style-fry'] = function(sel, data){
       })
       if (line.length) rows.push({type: 'line', h: lh, words: line})
     })
-    var total = d3.sum(rows, function(r){ return r.h }), target = total / ncol
-    var col = 0, y = 0, maxY = 0
-    rows.forEach(function(r){
-      if (col < ncol - 1 && (y > target && r.type != 'line' || y > target + 30)){
-        col++; y = 0
-        if (r.type == 'gap'){ r.skip = true; return }
+    function pack(cap, commit){
+      var col = 0, y = 0, maxY = 0
+      for (var i = 0; i < rows.length; i++){
+        var r = rows[i], need = r.type == 'head' ? r.h + lh * 2 : r.h
+        if (y && y + need > cap){
+          col++; y = 0
+          if (col >= ncol) return Infinity
+        }
+        if (commit){ r.skip = !y && r.type == 'gap'; r.x = col * (colW + gap); r.y = y }
+        if (!y && r.type == 'gap') continue
+        y += r.h; maxY = Math.max(maxY, y)
       }
-      r.skip = false
-      r.x = col * (colW + gap); r.y = y
-      y += r.h; maxY = Math.max(maxY, y)
-    })
+      return maxY
+    }
+    var lo = d3.sum(rows, function(r){ return r.h }) / ncol, hi = lo * 2 + 50
+    while (pack(hi) == Infinity) hi *= 1.5
+    for (var it = 0; it < 30; it++){ var mid = (lo + hi) / 2; if (pack(mid) == Infinity) lo = mid; else hi = mid }
+    var maxY = pack(hi, true)
     var H = Math.ceil(maxY) + 4
     layout = {W: W, H: H, lh: lh, colW: colW}
 
@@ -252,11 +276,11 @@ window.views['style-fry'] = function(sel, data){
     return {a: a, z: z}
   }
   function esc(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;') }
-  function snippet(ws, a, z, cls, color){
-    var lo = Math.max(0, a - 14), hi = Math.min(ws.length, z + 15)
+  function snippet(ws, a, z, mark, color){
+    var lo = Math.max(0, a - 10), hi = Math.min(ws.length, z + 11)
     return (lo ? '… ' : '') + ws.slice(lo, hi).map(function(d, k){
       var j = lo + k, t = esc(d.t)
-      return j >= a && j <= z ? '<b style="color:' + color + '">' + t + '</b>' : t
+      return (mark ? mark[j] : j >= a && j <= z) ? '<b style="color:' + color + '">' + t + '</b>' : t
     }).join(' ') + (hi < ws.length ? ' …' : '')
   }
   function who(b){
@@ -267,7 +291,9 @@ window.views['style-fry'] = function(sel, data){
   function hover(){
     var w = wordAt()
     if (!w){ unhover(); return }
-    var r = runOf(w), b = w.b, L = layout
+    var r = runOf(w), b = w.b, L = layout, wi = b.words.indexOf(w)
+    var cap = w.o == b.ed ? 10 : 30
+    r.a = Math.max(r.a, wi - cap); r.z = Math.min(r.z, wi + cap)
     var ctx = over.node().getContext('2d'), dpr = window.devicePixelRatio || 1
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.clearRect(0, 0, L.W, L.H)
@@ -279,15 +305,19 @@ window.views['style-fry'] = function(sel, data){
 
     var html = '<div class="tt-h">' + esc(b.ed.title) + ' <span class="tt-y">' + b.ed.year + '</span></div>'
     html += '<div class="tt-sub">' + esc(who(b).slice(0, 110)) + '</div>'
-    html += '<div class="tt-text">' + snippet(b.words, r.a, r.z, '', w.o.color) + '</div>'
+    html += '<div class="tt-text">' + snippet(b.words, r.a, r.z, null, w.o.color) + '</div>'
     var src = null
     for (var j = r.a; j <= r.z && !src; j++) src = b.words[j].src
     if (w.o != b.ed){
       html += '<div class="tt-from" style="border-color:' + w.o.color + '"><span style="color:' + w.o.color + '">first written for ' + esc(w.o.title) + ' ' + w.o.year + '</span>'
       if (src){
-        var sb = src.b, si = sb.words.indexOf(sb.kw[src.i]), n = Math.max(1, r.z - r.a)
+        // highlight the source words whose 5-word phrases this run shares
+        var sb = src.b, G = {}, mark = {}, ms = []
+        b.gk.forEach(function(key, i){ var w0 = b.words.indexOf(b.kw[i]), w1 = b.words.indexOf(b.kw[i + N - 1]); if (w1 >= r.a && w0 <= r.z) G[key] = 1 })
+        sb.gk.forEach(function(key, i){ if (G[key]) for (var j = i; j < i + N; j++){ var wi = sb.words.indexOf(sb.kw[j]); mark[wi] = 1; ms.push(wi) } })
+        var si = ms.length ? d3.min(ms) : sb.words.indexOf(sb.kw[src.i]), sz = ms.length ? Math.min(d3.max(ms), si + 40) : si
         html += '<div class="tt-sub">' + esc(who(sb).slice(0, 110)) + '</div>'
-        html += '<div class="tt-text">' + snippet(sb.words, si, Math.min(sb.words.length - 1, si + n), '', w.o.color) + '</div>'
+        html += '<div class="tt-text">' + snippet(sb.words, si, sz, ms.length ? mark : null, w.o.color) + '</div>'
       }
       html += '</div>'
     }
@@ -296,7 +326,9 @@ window.views['style-fry'] = function(sel, data){
     var px = ev.touches ? ev.touches[0].pageX : ev.pageX, py = ev.touches ? ev.touches[0].pageY : ev.pageY
     var tw = tt.node().offsetWidth, vw = window.innerWidth + window.scrollX
     var left = px + 14 + tw > vw - 8 ? Math.max(8, px - tw - 14) : px + 14
-    tt.st({left: left + 'px', top: (py + 14) + 'px'})
+    var th = tt.node().offsetHeight, vb = window.innerHeight + window.scrollY
+    var top = py + 14 + th > vb - 8 ? Math.max(window.scrollY + 8, py - th - 14) : py + 14
+    tt.st({left: left + 'px', top: top + 'px'})
     hovered = w
     var url = b.w && b.w.url || (b.work && /^\d+$/.test(b.work) ? 'https://www.moma.org/collection/works/' + b.work : b.s.url)
     hovered.url = url

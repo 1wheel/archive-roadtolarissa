@@ -160,7 +160,7 @@ window.views['style-windmap'] = function(sel, data){
     var links = cors.filter(c => laneOf(c.a) == laneOf(c.b)).map(c => ({source: c.a.id, target: c.b.id, n: c.n}))
     var sim = d3.forceSimulation(nodes)
       .force('link', d3.forceLink(links).id(d => d.id).strength(d => 0.03 + Math.min(0.2, d.n / 60)))
-      .force('y', d3.forceY(d => (d.b.y0 + d.b.y1) / 2).strength(0.05))
+      .force('y', d3.forceY(d => d.b.y0 + (0.22 + 0.62 * hash(d.id + 'y')) * (d.b.y1 - d.b.y0)).strength(0.04))   // spread stations over the band
       .force('collide', d3.forceCollide(d => d.r + 8).iterations(3))
       .stop()
     for (var i = 0; i < 320; i++){
@@ -325,16 +325,17 @@ window.views['style-windmap'] = function(sel, data){
     ms.font = '10px Verdana, Geneva, sans-serif'
     nodes.forEach(n => taken.push({x: n.x - n.r - 1, y: n.y - n.r - 1, w: 2 * n.r + 2, h: 2 * n.r + 2, dot: 1}))
     var isKey = n => n.id == EM || n.id == FD
-    var order = nodes.slice().sort((a, b) => isKey(b) - isKey(a) || vol[b.id] - vol[a.id])
+    var must = n => isKey(n) || n.id == '1036'   // Action!: the far end of the strongest gust
+    var order = nodes.slice().sort((a, b) => isKey(b) - isKey(a) || must(b) - must(a) || vol[b.id] - vol[a.id])
     var labs = []
     order.forEach(n => {
-      if (vol[n.id] < 3 && !isKey(n)) return
+      if (vol[n.id] < 3 && !must(n)) return
       var t = short(n.s), w = ms.measureText(t).width * (isKey(n) ? 1.1 : 1)
       var cand = [[n.x - w / 2, n.y + n.r + 2], [n.x - w / 2, n.y - n.r - 13], [n.x + n.r + 3, n.y - 6], [n.x - n.r - 3 - w, n.y - 6],
         [n.x - w + n.r, n.y + n.r + 2], [n.x - w + n.r, n.y - n.r - 13], [n.x - n.r, n.y + n.r + 2], [n.x - n.r, n.y - n.r - 13], [n.x - w, n.y + n.r + 2], [n.x - w, n.y - n.r - 13]]
       // the two key shows get a second pass that may cover a small dot, never another label
-      for (var i = 0; i < cand.length * (isKey(n) ? 2 : 1); i++){
-        var c = cand[i % cand.length], r = {x: c[0] - 1, y: c[1], w: w + 2, h: 11}
+      for (var i = 0; i < cand.length * (must(n) ? 2 : 1); i++){
+        var c = cand[i % cand.length], r = {x: c[0] - 3, y: c[1], w: w + 6, h: 11}
         if (r.x < n.b.x0 + 2 || r.x + r.w > n.b.x1 - 2 || r.y < n.b.y0 + 1 || r.y + r.h > n.b.y1 - 1) continue
         if (!free(r, i >= cand.length)) continue
         taken.push(r); labs.push({n: n, t: t, x: c[0], y: c[1] + 9})

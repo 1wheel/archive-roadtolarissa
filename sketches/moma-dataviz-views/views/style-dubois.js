@@ -1,126 +1,174 @@
-// style-dubois: homage to W.E.B. Du Bois's 1900 data portraits. Works in MoMA data-vis shows,
-// counted by decade made (or acquired), drawn as a multi-start spiral of outlined bars on parchment.
+// style-dubois: after W.E.B. Du Bois's 1900 "Income and Expenditure of 150 Negro Families" plate.
+// One 100% bar per core data-vis show: how many of its works MoMA already owned (and had shown before),
+// acquired at or after the show, or only borrowed. Loans-era surveys (Elastic Mind, Talk to Me) give way to collection shows.
 window.views = window.views || {}
 window.views['style-dubois'] = function(sel, data){
-  var works = data.works
-  var state = {set: 'core', field: 'made'}
-  var SETS = [
-    {key: 'core', label: 'Core shows', f: s => s.fit == 'core'},
-    {key: 'dv', label: 'All data-vis shows', f: s => s.is_dataviz},
-    {key: 'fd', label: 'Full Disclosure', f: s => s.id == '5926'},
-  ]
-  var FIELDS = [{key: 'made', label: 'Year made'}, {key: 'acq', label: 'Year acquired'}]
-  var COLORS = ['#dc143c', '#e8b32b', '#2f7d4a', '#141414', '#d2b48c', '#4682b4', '#654321', '#f4b6c2']
-  var DECADES = [1890].concat(d3.range(1900, 2030, 10)) // 1890 = "before 1900"
-  var N = DECADES.length
-
+  var works = data.works || {}
+  var shows = data.shows || []
   var showById = {}
-  data.shows.forEach(s => showById[s.id] = s)
+  shows.forEach(s => showById[s.id] = s)
+  function start(s){ return String(s.start || s.year || '') }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]) }
-  function decLabel(d){ return d == 1890 ? 'BEFORE 1900' : d + 's' }
+  function fit(el, maxW){
+    var full = el.textContent, n = full.length
+    while (el.getComputedTextLength() > maxW && n > 4) el.textContent = short(full, --n)
+  }
+  function name(s){ return String(s.title || '').split(/:\s/)[0].toUpperCase() }
+  function shrink(el, maxW){
+    var fs = parseFloat(el.style.fontSize) || 12
+    while (el.getBBox().width > maxW && fs > 8) el.style.fontSize = (fs -= .5) + 'px'
+  }
+  function short(s, n){ s = String(s || ''); return s.length > n ? s.slice(0, n - 1).replace(/[\s:,.–-]+$/, '') + '…' : s }
+
+  var CATS = [
+    {key: 'rerun', label: ['OWNED AND', 'SHOWN BEFORE'], color: '#141414', ink: '#e8d9c5'},
+    {key: 'owned', label: ['OWNED,', 'FIRST SHOWING'], color: '#c8102e', ink: '#f3e6d4'},
+    {key: 'acq', label: ['ACQUIRED AT OR', 'AFTER THE SHOW'], color: '#e6b422', ink: '#141414'},
+    {key: 'loan', label: ['BORROWED,', 'NEVER ACQUIRED'], color: '#e9aeb0', ink: '#141414'},
+  ]
+
+  var rows = shows.filter(s => s.fit == 'core' && (s.work_ids || []).length).map(s => {
+    var st = start(s)
+    var items = s.work_ids.filter(id => works[id]).map(id => {
+      var w = works[id]
+      var da = w.date_acquired ? String(w.date_acquired) : (w.year_acquired ? String(w.year_acquired) : '')
+      var prev = (w.shows || []).map(x => showById[x]).filter(p => p && p.id != s.id && start(p) < st)
+      var cat = !da ? 'loan' : da.slice(0, 10) < st.slice(0, 10) ? (prev.length ? 'rerun' : 'owned') : 'acq'
+      return {id: id, w: w, cat: cat, acq: da.slice(0, 4), prev: prev[0]}
+    })
+    var n = items.length, x0 = 0
+    var segs = CATS.map(c => {
+      var its = items.filter(d => d.cat == c.key)
+      var seg = {cat: c, items: its, n: its.length, total: n, x0: x0 / (n || 1), x1: (x0 + its.length) / (n || 1), show: s}
+      x0 += its.length
+      return seg
+    })
+    return {show: s, n: n, segs: segs, partial: !s.list_complete}
+  }).filter(r => r.n)
 
   sel.html('').classed('dubois-view', true)
-  sel.append('h3').text('Works in MoMA data-vis shows, by decade.')
-  var controls = sel.append('div.controls')
-  function toggle(key, opts){
-    var g = controls.append('div.toggle')
-    var b = g.appendMany('button', opts).text(d => d.label)
-      .on('click', d => { state[key] = d.key; render() })
-    return () => b.classed('on', d => d.key == state[key])
-  }
-  var syncSet = toggle('set', SETS), syncField = toggle('field', FIELDS)
-
   var poster = sel.append('div.poster')
-  var W = 580, H = 740, cx = 222, cy = 368, R = 330, band = 16, rMin = 26
-  var svg = poster.append('svg').attr('viewBox', [0, 0, W, H].join(' '))
-  svg.append('rect').at({width: W, height: H, class: 'paper'})
-  var g = svg.append('g').translate([cx, cy])
-  var undatedText = svg.append('text.undated').at({x: W / 2, y: H - 14, textAnchor: 'middle'})
 
   var tt = d3.select('body').selectAll('.dubois-tt').data([0])
   tt = tt.enter().append('div').attr('class', 'tooltip dubois-tt tooltip-hidden').merge(tt)
 
-  // track i: r(t) = R - i*band - t/(2π)·N·band, t clockwise from 12 o'clock; tracks interleave, never cross
-  function rAt(i, t){ return R - i * band - t / (2 * Math.PI) * N * band }
-  function pt(i, t){ var r = rAt(i, t); return [r * Math.sin(t), -r * Math.cos(t)] }
-  function walk(i, len){
-    var pts = [pt(i, 0)], t = 0, acc = 0, dt = 0.01
-    while (acc < len){
-      var r = rAt(i, t)
-      if (r < rMin) return null
-      var ds = Math.sqrt(r * r + Math.pow(N * band / (2 * Math.PI), 2)) * dt
-      if (acc + ds > len){ dt *= (len - acc) / ds; ds = len - acc }
-      t += dt; acc += ds
-      pts.push(pt(i, t))
-    }
-    return pts
-  }
-
+  var lastW = 0
   function render(){
-    syncSet(); syncField()
-    var set = SETS.find(d => d.key == state.set)
-    var shows = data.shows.filter(set.f)
-    var showIds = {}
-    shows.forEach(s => showIds[s.id] = 1)
-    var ids = {}
-    shows.forEach(s => s.work_ids.forEach(id => ids[id] = 1))
-    var list = Object.keys(ids).map(id => {
-      var w = works[id]
-      var y = state.field == 'made' ? w.year_made : w.year_acquired
-      y = y ? +y : null
-      return {id: id, w: w, y: y, nIn: (w.shows || []).filter(s => showIds[s]).length}
-    })
-    var undated = list.filter(d => !d.y).length
-    var bars = DECADES.map((dec, j) => {
-      var items = list.filter(d => d.y && (j == 0 ? d.y < 1900 : Math.floor(d.y / 10) * 10 == dec))
-      // newest decade on the outer track
-      return {dec: dec, i: N - 1 - j, items: items, n: items.length, color: COLORS[j % COLORS.length]}
-    })
+    var W = Math.round(Math.min(880, Math.max(320, poster.node().getBoundingClientRect().width || 640)))
+    if (W == lastW) return
+    lastW = W
+    poster.html('')
+    var wide = W >= 640
+    var pad = wide ? 28 : 12
+    var tableW = wide ? 300 : 0
+    var bx = pad + tableW, bw = W - pad - bx
+    var rowH = wide ? 38 : 50, barH = wide ? 26 : 24
+    var titleH = wide ? 92 : 100, legendH = wide ? 92 : 82
+    var headH = wide ? 26 : 8
+    var top = titleH + legendH + headH
+    var H = top + rows.length * rowH + (wide ? 64 : 76)
+    var pct = d3.format('.0%')
 
-    // largest px-per-work that keeps every bar off the centre
-    var lo = 0, hi = 200
-    d3.range(30).forEach(() => {
-      var k = (lo + hi) / 2
-      if (bars.every(b => walk(b.i, b.n * k))) lo = k; else hi = k
-    })
-    var k = lo
-    var line = d3.line()
+    var svg = poster.append('svg').at({width: W, height: H, viewBox: [0, 0, W, H].join(' ')})
+    svg.append('rect').at({width: W, height: H, class: 'paper'})
 
-    var sel = g.selectAll('g.bar').data(bars, d => d.dec)
-    var enter = sel.enter().append('g.bar')
-    enter.append('path.outline')
-    enter.append('path.fill')
-    enter.append('text.dec').at({x: -64, textAnchor: 'end', dy: '.35em'})
-    enter.append('text.n').at({x: -10, textAnchor: 'end', dy: '.35em'})
-    var all = enter.merge(sel)
-    all.each(function(b){
-      var pts = walk(b.i, Math.max(b.n * k, 0)) || [pt(b.i, 0)]
-      var d = b.n ? line(pts) : null
-      var s = d3.select(this)
-      s.select('.outline').attr('d', d).st({strokeWidth: band - 2})
-      s.select('.fill').attr('d', d).st({stroke: b.color, strokeWidth: band - 3.6})
-      s.selectAll('text').attr('y', -rAt(b.i, 0))
-      s.select('.dec').text(decLabel(b.dec))
-      s.select('.n').text(b.n ? d3.format(',')(b.n) : '—')
-    })
-    all.classed('empty', b => !b.n)
-      .on('mouseover', b => {
-        if (!b.n) return
-        var top = b.items.slice().sort((a, c) => c.nIn - a.nIn || d3.ascending(a.y, c.y)).slice(0, 6)
-        tt.html('<div class="tt-dec">' + decLabel(b.dec) + '</div>'
-          + '<div class="tt-num">' + d3.format(',')(b.n) + ' works</div>'
-          + top.map(d => '<div class="tt-w"><b>' + d.y + '</b> ' + esc(d.w.title)
-            + ' <span>' + esc(d.w.artist_display || '') + (d.nIn > 1 ? ' · ' + d.nIn + ' shows' : '') + '</span></div>').join(''))
-          .classed('tooltip-hidden', false)
+    var title = wide
+      ? ['WORKS OWNED AND BORROWED IN THE', 'DATA-VISUALIZATION EXHIBITIONS OF MOMA, 1943–2026.']
+      : ['WORKS OWNED AND BORROWED', 'IN THE DATA-VISUALIZATION', 'EXHIBITIONS OF MOMA, 1943–2026.']
+    svg.appendMany('text.title', title).text(d => d)
+      .at({x: W / 2, y: (d, i) => (wide ? 40 : 30) + i * (wide ? 26 : 21), textAnchor: 'middle'})
+      .st({fontSize: wide ? 19 : 15})
+      .each(function(){ shrink(this, W - 2 * pad) })
+    var tfs = d3.min(svg.selectAll('.title').nodes(), n => parseFloat(n.style.fontSize))
+    svg.selectAll('.title').st({fontSize: tfs})
+
+    // legend: Du Bois's row of large discs, each named beneath
+    var lg = svg.append('g').translate([0, titleH])
+    var lw = (wide ? bw : W - 2 * pad) / CATS.length, lx0 = wide ? bx : pad
+    var li = lg.appendMany('g.leg', CATS).translate((d, i) => [lx0 + lw * (i + .5), 18])
+    li.append('circle').at({r: wide ? 16 : 13, fill: d => d.color, stroke: '#141414', strokeWidth: 1})
+    li.appendMany('text.leg-label', d => d.label).text(d => d)
+      .at({y: (d, i) => (wide ? 34 : 30) + i * 12, textAnchor: 'middle'})
+      .st({fontSize: wide ? 10 : 8, letterSpacing: wide ? 1 : .2})
+
+    if (wide){
+      var hy = top - 10
+      svg.append('text.head').text('YEAR').at({x: pad, y: hy})
+      svg.append('text.head').text('EXHIBITION').at({x: pad + 44, y: hy})
+      svg.append('text.head').text('WORKS').at({x: bx - 12, y: hy, textAnchor: 'end'})
+      svg.append('path.rule').at({d: 'M' + pad + ',' + (hy + 6) + 'H' + (bx - 6)})
+      svg.append('text.head').text('PER CENT').at({x: bx + bw / 2, y: hy, textAnchor: 'middle'})
+    }
+
+    var row = svg.appendMany('g.row', rows).translate((d, i) => [0, top + i * rowH])
+    var by = wide ? (rowH - barH) / 2 : rowH - barH - 4
+
+    if (wide){
+      row.append('text.year').text(d => d.show.year).at({x: pad, y: rowH / 2, dy: '.35em'})
+      row.append('text.name').text(d => name(d.show)).at({x: pad + 44, y: rowH / 2, dy: '.35em'})
+        .each(function(){ fit(this, bx - 12 - 30 - pad - 44 - 8) })
+      row.append('text.n').text(d => d.n + (d.partial ? '*' : '')).at({x: bx - 12, y: rowH / 2, dy: '.35em', textAnchor: 'end'})
+      row.append('path.rule').at({d: 'M' + pad + ',' + rowH + 'H' + (bx - 6)})
+    } else {
+      var nm = row.append('text.name').at({x: pad, y: by - 6})
+      nm.append('tspan.yr').text(d => d.show.year + '  ')
+      nm.append('tspan.tl').text(d => name(d.show))
+      nm.append('tspan.nn').text(d => '  ' + d.n + (d.partial ? '*' : ''))
+      nm.each(function(){
+        var t = d3.select(this).select('.tl'), full = t.text(), n = full.length
+        while (this.getBoundingClientRect().width * W / svg.node().getBoundingClientRect().width > W - 2 * pad - 4 && n > 4) t.text(short(full, --n))
       })
-      .on('mousemove', () => {
-        var e = d3.event, x = e.pageX + 14
-        if (x + 310 > window.scrollX + window.innerWidth) x = e.pageX - 324
-        tt.st({left: x, top: e.pageY + 12})
-      })
-      .on('mouseout', () => tt.classed('tooltip-hidden', true))
+    }
 
-    undatedText.text((undated ? d3.format(',')(undated) + ' WORKS WITH NO YEAR ' + (state.field == 'made' ? 'MADE' : 'ACQUIRED') + ' · ' : '') + shows.length + (shows.length == 1 ? ' SHOW' : ' SHOWS'))
+    var seg = row.appendMany('g.seg', d => d.segs.filter(s => s.n))
+      .translate(d => [bx + d.x0 * bw, by])
+    seg.append('rect').at({width: d => Math.max(0, (d.x1 - d.x0) * bw), height: barH,
+      fill: d => d.cat.color, stroke: '#141414', strokeWidth: .8})
+    seg.filter(d => (d.x1 - d.x0) * bw >= 22).append('text.pct')
+      .text(d => pct(d.x1 - d.x0))
+      .at({x: d => (d.x1 - d.x0) * bw / 2, y: barH / 2, dy: '.35em', textAnchor: 'middle'}).st({fill: d => d.cat.ink, fontSize: d => (d.x1 - d.x0) * bw < 32 ? 9.5 : 11})
+
+    seg.on('mouseover', function(d){
+      d3.select(this).select('rect').st({strokeWidth: 2})
+      var list = d.items.slice().sort((a, b) => d3.ascending(a.acq || '9', b.acq || '9')).slice(0, 7)
+      tt.html('<div class="tt-dec">' + esc(d.show.title) + ', ' + d.show.year + '</div>'
+        + '<div class="tt-num">' + d.n + ' of ' + d.total + ' works · ' + d.cat.label.join(' ').toLowerCase() + '</div>'
+        + list.map(x => '<div class="tt-w">' + esc(short(x.w.title, 60)) + ' <span>' + esc(short(String(x.w.artist_display || '').split(' (')[0], 40))
+          + (x.acq ? ' · acq. ' + x.acq : '') + (x.prev ? ' · in ' + esc(short(x.prev.title, 28)) + ' ' + x.prev.year : '') + '</span></div>').join('')
+        + (d.n > list.length ? '<div class="tt-more">+' + (d.n - list.length) + ' more</div>' : ''))
+        .classed('tooltip-hidden', false)
+    })
+    .on('mousemove', () => {
+      var e = d3.event, x = e.pageX + 14
+      if (x + 310 > window.scrollX + window.innerWidth) x = Math.max(4, e.pageX - 324)
+      tt.st({left: x, top: e.pageY + 14})
+    })
+    .on('mouseout', function(){
+      d3.select(this).select('rect').st({strokeWidth: .8})
+      tt.classed('tooltip-hidden', true)
+    })
+
+    var fy = top + rows.length * rowH + 30
+    svg.append('text.foot').text(wide ? '* PARTIAL WORK LIST, MOSTLY FROM INSTALLATION PHOTOS OF COLLECTION WORKS' : '* PARTIAL LIST, MOSTLY FROM INSTALLATION PHOTOS')
+      .at({x: W / 2, y: fy, textAnchor: 'middle'}).st({fontSize: wide ? 10.5 : 9})
+    var credit = svg.append('text.credit').at({x: W / 2, y: fy + 20, textAnchor: 'middle'})
+    credit.append('tspan').text('after W.E.B. Du Bois, ')
+    var plate = 'Income and Expenditure of 150 Negro Families in Atlanta, Ga., U.S.A.'
+    if (wide){
+      credit.append('tspan').st({fontStyle: 'italic'}).text(plate)
+      credit.append('tspan').text(', 1900')
+    } else {
+      credit.append('tspan').text('1900')
+      svg.append('text.credit').at({x: W / 2, y: fy + 34, textAnchor: 'middle'}).st({fontStyle: 'italic', fontSize: 9.5}).text(plate)
+        .each(function(){ shrink(this, W - 2 * pad) })
+    }
   }
+
   render()
+  if (document.fonts){
+    document.fonts.ready.then(() => { lastW = 0; render() })
+    document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', () => { lastW = 0; render() })
+  }
+  var timer
+  window.addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(render, 150) })
 }

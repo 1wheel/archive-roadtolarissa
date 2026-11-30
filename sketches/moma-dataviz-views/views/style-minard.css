@@ -21,7 +21,7 @@
 .mn-view .temp .pt text{ font-size: 10px; fill: #333; font-variant-numeric: tabular-nums; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
 .mn-view .temp .pt .dt{ fill: #888; font-style: italic; }
 .mn-view .ytick, .mn-view .xaxis text{ font-size: 10px; fill: #8a8a8a; font-variant-numeric: tabular-nums; }
-.mn-view .ytitle{ font-size: 10px; font-style: italic; fill: #666; }
+.mn-view .ytitle{ font-size: 10px; font-style: italic; fill: #666; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
 .mn-view .names .hd{ font-size: 11px; font-weight: 700; fill: #000; }
 .mn-view .names .nm{ font-size: 10.5px; fill: #333; cursor: default; }
 .mn-view .names .nm.on{ fill: #000; text-decoration: underline; }

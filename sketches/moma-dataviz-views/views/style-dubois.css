@@ -1,25 +1,22 @@
 @import url('https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap');
 
-.dubois-view{ max-width: 640px; margin: 0 auto; font-family: 'Public Sans', -apple-system, 'Helvetica Neue', Arial, sans-serif; color: #141414; }
-.dubois-view h3{ font-size: 22px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; text-align: center; margin: 0 0 10px; }
-.dubois-view .controls{ display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin: 0 0 10px; }
-.dubois-view .toggle{ display: inline-flex; }
-.dubois-view .toggle button{
-  font: inherit; font-size: 11px; line-height: 1.4; color: #141414; background: #fff;
-  border: 1px solid #141414; border-radius: 0; padding: 2px 8px; margin: 0 -1px 0 0;
-  cursor: pointer; box-shadow: none; min-height: 22px; white-space: nowrap;
-}
-.dubois-view .toggle button.on{ background: #141414; color: #fff; }
-.dubois-view svg{ display: block; width: 100%; height: auto; }
+.dubois-view{ max-width: 880px; margin: 0 auto; font-family: 'Public Sans', -apple-system, 'Helvetica Neue', Arial, sans-serif; color: #141414; }
+.dubois-view .poster{ width: 100%; }
+.dubois-view svg{ display: block; max-width: 100%; height: auto; margin: 0 auto; }
 .dubois-view .paper{ fill: #e8d9c5; }
-.dubois-view .outline, .dubois-view .fill{ fill: none; stroke-linecap: butt; stroke-linejoin: round; }
-.dubois-view .outline{ stroke: #141414; }
-.dubois-view text{ font-family: 'Public Sans', sans-serif; font-size: 13px; fill: #141414; letter-spacing: .6px; }
-.dubois-view .dec{ font-weight: 600; }
-.dubois-view .n{ font-variant-numeric: tabular-nums; }
-.dubois-view .bar{ cursor: default; }
-.dubois-view .bar.empty text{ fill: #8a7a66; }
-.dubois-view .undated{ font-size: 12px; fill: #5a4a38; letter-spacing: 1.2px; }
+.dubois-view text{ font-family: 'Public Sans', sans-serif; font-size: 12px; fill: #141414; letter-spacing: .5px; }
+.dubois-view .title{ font-weight: 800; letter-spacing: 1.6px; }
+.dubois-view .leg-label{ font-weight: 600; letter-spacing: 1px; }
+.dubois-view .head{ font-size: 10px; font-weight: 800; letter-spacing: 1.4px; }
+.dubois-view .rule{ stroke: #141414; stroke-width: .6; fill: none; }
+.dubois-view .year, .dubois-view .n, .dubois-view .yr, .dubois-view .nn{ font-variant-numeric: tabular-nums; }
+.dubois-view .yr{ font-weight: 800; }
+.dubois-view .nn{ fill: #5a4a38; }
+.dubois-view .name{ font-size: 11px; letter-spacing: .8px; }
+.dubois-view .pct{ font-size: 11px; font-weight: 600; pointer-events: none; font-variant-numeric: tabular-nums; }
+.dubois-view .seg{ cursor: default; }
+.dubois-view .foot{ fill: #5a4a38; letter-spacing: 1.1px; }
+.dubois-view .credit{ font-size: 11px; fill: #5a4a38; letter-spacing: .3px; }
 
 .dubois-tt{
   position: absolute; z-index: 10; pointer-events: none; background: #fff;
@@ -31,3 +28,4 @@
 .dubois-tt .tt-num{ color: #666; margin-bottom: 4px; }
 .dubois-tt .tt-w{ border-top: 1px solid #eee; padding: 2px 0; }
 .dubois-tt .tt-w span{ color: #777; }
+.dubois-tt .tt-more{ color: #999; padding-top: 2px; }

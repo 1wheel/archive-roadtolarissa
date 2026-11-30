@@ -27,6 +27,7 @@ venv/
 /sketches/**/.gitignore
 /sketches/**/*.py
 /sketches/**/*.pyc
+/sketches/**/build_*.cjs
 /sketches/**/*.sh
 /sketches/**/*.swift
 /sketches/**/*.log
