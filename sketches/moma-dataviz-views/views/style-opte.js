@@ -124,7 +124,7 @@ window.views['style-opte'] = function(sel, data){
   function size(){
     W = Math.min(1000, sel.node().getBoundingClientRect().width || 1000)
     H = W < 600 ? Math.round(W * 1.18) : Math.round(Math.min(820, W * .8))
-    dpr = window.devicePixelRatio || 1
+    dpr = Math.min(window.devicePixelRatio || 1, innerWidth < 640 ? 1.5 : 2)
     canvas.attr('width', W * dpr).attr('height', H * dpr).st({width: W, height: H})
     chart.st({height: H})
     ctx = canvas.node().getContext('2d')

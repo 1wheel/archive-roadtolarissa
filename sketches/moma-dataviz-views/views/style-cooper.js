@@ -108,7 +108,7 @@ window.views['style-cooper'] = function(sel, data){
   function size(){
     W = Math.max(300, Math.min(1000, wrap.node().clientWidth || 1000))
     H = W < 600 ? 470 : 580
-    dpr = window.devicePixelRatio || 1
+    dpr = Math.min(window.devicePixelRatio || 1, innerWidth < 640 ? 1.5 : 2)
     focal = Math.min(W, H) * 1.2
     canvas.width = W * dpr; canvas.height = H * dpr
     canvas.style.width = W + 'px'; canvas.style.height = H + 'px'

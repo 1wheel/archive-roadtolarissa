@@ -93,7 +93,7 @@ window.views['style-windmap'] = function(sel, data){
   var svg = chart.append('svg')
   var callout = chart.append('div.wm-callout').st({display: 'none'})
 
-  var W, H, M, x, ctx, dpr = window.devicePixelRatio || 1, bands, laneByKey, nodes, nodeById, G = 3, gw, gh, FX, FY, top, ref, avg, windy, quad, parts
+  var W, H, M, x, ctx, dpr = Math.min(window.devicePixelRatio || 1, innerWidth < 640 ? 1.5 : 2), bands, laneByKey, nodes, nodeById, G = 3, gw, gh, FX, FY, top, ref, avg, windy, quad, parts
 
   var BG = 'rgb(40,40,40)', WASH = 'rgba(40,40,40,.02)', v = [0, 0]
   var GRAYS = d3.range(256).map(i => 'rgb(' + i + ',' + i + ',' + i + ')')
@@ -225,7 +225,7 @@ window.views['style-windmap'] = function(sel, data){
     avg = sum / Math.max(1, landCells)
     speedBox.html('top speed: <b>' + f1(top) + ' works</b><br>average: <b>' + f1(avg) + ' works</b>')
 
-    dpr = window.devicePixelRatio || 1
+    dpr = Math.min(window.devicePixelRatio || 1, innerWidth < 640 ? 1.5 : 2)
     canvas.at({width: W * dpr, height: H * dpr}).st({width: W + 'px', height: H + 'px'})
     ctx = canvas.node().getContext('2d')
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -389,7 +389,7 @@ window.views['style-windmap'] = function(sel, data){
     if (reduce || timer || !visible) return
     timer = setTimeout(function go(){
       timer = null
-      if (!visible || !sel.node().isConnected) return
+      if (!visible || document.hidden || !sel.node().isConnected) return
       step(); legends.forEach(l => l.step())
       timer = setTimeout(go, 40)
     }, 40)
@@ -397,6 +397,7 @@ window.views['style-windmap'] = function(sel, data){
   if (window.IntersectionObserver){
     new IntersectionObserver(es => { visible = es[0].isIntersecting; kick() }).observe(sel.node())
   }
+  document.addEventListener('visibilitychange', kick)
 
   build()
   var lastW = sel.node().getBoundingClientRect().width

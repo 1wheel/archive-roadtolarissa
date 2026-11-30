@@ -216,7 +216,7 @@ window.views['style-fry'] = function(sel, data){
     var H = Math.ceil(maxY) + 4
     layout = {W: W, H: H, lh: lh, colW: colW}
 
-    var dpr = window.devicePixelRatio || 1
+    var dpr = Math.min(window.devicePixelRatio || 1, innerWidth < 640 ? 1.5 : 2)
     ;[canvas, over].forEach(function(c){
       c.at({width: W * dpr, height: H * dpr}).st({width: W + 'px', height: H + 'px'})
     })
@@ -294,7 +294,7 @@ window.views['style-fry'] = function(sel, data){
     var r = runOf(w), b = w.b, L = layout, wi = b.words.indexOf(w)
     var cap = w.o == b.ed ? 10 : 30
     r.a = Math.max(r.a, wi - cap); r.z = Math.min(r.z, wi + cap)
-    var ctx = over.node().getContext('2d'), dpr = window.devicePixelRatio || 1
+    var ctx = over.node().getContext('2d'), dpr = Math.min(window.devicePixelRatio || 1, innerWidth < 640 ? 1.5 : 2)
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.clearRect(0, 0, L.W, L.H)
     ctx.fillStyle = w.o.color; ctx.globalAlpha = .3

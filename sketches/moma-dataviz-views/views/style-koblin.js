@@ -106,7 +106,7 @@ window.views['style-koblin'] = function(sel, data){
     })
     hubList.forEach(h => h.x = x(h.t))
 
-    dpr = window.devicePixelRatio || 1
+    dpr = Math.min(window.devicePixelRatio || 1, innerWidth < 640 ? 1.5 : 2)
     canvas.at({width: Math.round(W * dpr), height: Math.round(H * dpr)}).st({width: W, height: H})
     ctx = canvas.node().getContext('2d')
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)

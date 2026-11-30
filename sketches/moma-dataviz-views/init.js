@@ -3,21 +3,35 @@ var homage = ['style-isotype', 'style-dubois', 'style-lombardi', 'style-windmap'
 
 window.views = window.views || {}
 
+// each view renders only once its section comes within a screen of the viewport;
+// rendering all 37 at load ran phones out of memory
 fetch('data/base.json').then(r => r.json()).then(data => {
-  draw(d3.select('.views.crisp'), crisp, data)
-  draw(d3.select('.views.homage'), homage, data)
+  var io = window.IntersectionObserver && new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return
+    io.unobserve(e.target)
+    e.target.__render()
+  }), {rootMargin: '100% 0px'})
+  draw(d3.select('.views.crisp'), crisp, data, io)
+  draw(d3.select('.views.homage'), homage, data, io)
+  if (location.hash) setTimeout(() => { var el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView() })
 })
 
-function draw(parent, slugs, data){
+function draw(parent, slugs, data, io){
   slugs.forEach(slug => {
     var fn = window.views[slug]
     if (!fn) return console.warn('skipping view, module missing:', slug)
-    var sec = parent.append('section').attr('class', 'view view-' + slug).attr('id', slug)
-    try {
-      fn(sec, data)
-    } catch (e){
-      console.warn('skipping view, it threw:', slug, e)
-      sec.remove()
+    var sec = parent.append('section').attr('class', 'view view-' + slug).attr('id', slug).st({minHeight: '900px'})
+    sec.node().__render = () => {
+      try {
+        fn(sec, data)
+        // keep the placeholder height while views that fetch their own data load, so the next sections don't all render too
+        setTimeout(() => sec.st({minHeight: null}), 2500)
+      } catch (e){
+        console.warn('skipping view, it threw:', slug, e)
+        sec.remove()
+      }
     }
+    if (io) io.observe(sec.node())
+    else sec.node().__render()
   })
 }

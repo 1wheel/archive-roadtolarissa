@@ -268,8 +268,8 @@ window.views['style-wefeelfine'] = function(sel, data){
     }
 
     // stage height comes from the work pack; piles then scale their beads to fill it
-    MODES.forEach(function(m){ layout(m.k) })
-    var dpr = window.devicePixelRatio || 1
+    layout('madness')  // sets H from the work pack; the other modes lay out on first use, so load isn't one 1s task
+    var dpr = Math.min(window.devicePixelRatio || 1, innerWidth < 640 ? 1.5 : 2)
     canvas.at({width: W * dpr, height: H * dpr}).st({width: W + 'px', height: H + 'px'})
     svg.at({width: W, height: H})
     stage.st({height: H + 'px'})
