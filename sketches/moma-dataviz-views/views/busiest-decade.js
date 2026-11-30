@@ -1,5 +1,5 @@
 // busiest-decade: for every MoMA collection work, the most MoMA shows it was in within any 10 years
-// (collection-gallery rehangs excluded). Bars = share of works with at least that many (log scale);
+// (themed exhibitions only: collection rehangs, garden installs, acquisition roundups excluded). Bars = share of works with at least that many (log scale);
 // named works sit on the row of their own max: data vis/digital in navy, famous anchors in gray.
 // Data: data/busiest-decade.json from data/build_busiest-decade.py.
 window.views = window.views || {}
@@ -7,6 +7,7 @@ window.views['busiest-decade'] = function(sel){
   var NAVY = '#1d3557', GRAY = '#6f6f6f'
   var root = sel.append('div').attr('class', 'busiest')
   root.append('h3').text('Most MoMA shows in any 10 years')
+  root.append('div').attr('class', 'busiest-note').text('themed exhibitions only — collection rehangs, garden installations and acquisition roundups excluded')
   var chart = root.append('div').attr('class', 'busiest-chart')
   var tooltip = d3.select('body').selectAppend('div.tooltip.tooltip-hidden')
   var fmt = d3.format(',')
@@ -67,7 +68,7 @@ window.views['busiest-decade'] = function(sel){
       var row = c.svg.appendMany('g', rows).translate(d => [0, d.y + 3])
       row.append('text.busiest-k').at({x: -8, y: BAR/2, dy: '.33em', textAnchor: 'end'})
         .text(d => d.k + (d.k == rows.length ? '' : '+'))
-      row.append('rect').at({width: d => d.x1, height: BAR, fill: d => d.k >= 5 ? '#4a5a70' : '#9aa3ad'})
+      row.append('rect').at({width: d => d.x1, height: BAR, fill: d => d.k >= 4 ? '#4a5a70' : '#9aa3ad'})
         .on('mouseover', showRow).on('mousemove', moveTip).on('mouseout', hideTip)
       row.append('text').at({
         x: d => d.inside ? d.x1 - 6 : d.x1 + 6, y: BAR/2, dy: '.33em',
@@ -87,7 +88,7 @@ window.views['busiest-decade'] = function(sel){
     function showRow(d){
       var top = data.top.filter(e => e[0] >= d.k)
       var html = '<b>' + fmt(d.atLeast) + ' works</b> (' + pct(d.share) + ') were in ' + d.k + (d.k == rows.length ? '' : ' or more') + ' shows within some 10 years'
-      if (d.k >= 5) html += top.slice(0, 14).map(e => '<div class="busiest-tip-show">' + e[0] + ' · ' + e[1] + (e[2] ? ' <span>' + e[2] + '</span>' : '') + '</div>').join('')
+      if (d.k >= 4) html += top.slice(0, 14).map(e => '<div class="busiest-tip-show">' + e[0] + ' · ' + e[1] + (e[2] ? ' <span>' + e[2] + '</span>' : '') + '</div>').join('')
         + (top.length > 14 ? '<div class="busiest-tip-sub">+ ' + (top.length - 14) + ' more</div>' : '')
       tooltip.html(html).classed('tooltip-hidden', false); moveTip()
     }

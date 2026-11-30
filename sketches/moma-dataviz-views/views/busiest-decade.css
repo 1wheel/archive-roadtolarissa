@@ -15,3 +15,4 @@
 .tooltip .busiest-tip-show span{color: #888;}
 .tooltip .busiest-tip-show.dv{border-left-color: #1d3557; color: #1d3557;}
 @media (max-width: 600px){ .busiest-svg .busiest-name{font-size: 12px;} .busiest-svg text{font-size: 11px;} }
+.busiest-note{font-size: 12px; color: #666; margin: -6px 0 10px;}
