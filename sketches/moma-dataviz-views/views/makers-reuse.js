@@ -11,7 +11,7 @@ window.views['makers-reuse'] = function(sel){
     'Neri Oxman': 'Oxman', 'Dieter Rams': 'Rams', 'Eero Saarinen': 'Saarinen'}
   var state = {era: 'all'}
   var root = sel.append('div.mr')
-  root.append('h3').text('Repeat makers: data vis comes back with the same one work')
+  root.append('h3').text('Repeat makers: digital design comes back with the same one work, usually the only one MoMA owns')
   var controls = root.append('div.mr-controls')
   var ctl = controls.append('div.mr-ctl')
   ctl.append('span').text('Shows')
@@ -146,7 +146,8 @@ window.views['makers-reuse'] = function(sel){
     var s = data.stats[state.era]
     var pc = d3.format('.0%')
     note.text('In 3+ shows: ' + pc(s.digital.rep_single_work) + ' of digital makers had a single work shown, vs ' + pc(s.furniture.rep_single_work)
-      + ' of furniture designers. Antonelli curated ' + pc(s.digital.pa_share) + ' of the digital makers\u2019 shows (' + pc(s.furniture.pa_share) + ' furniture).')
+      + ' of furniture designers. But ' + pc(s.digital.rep_held1) + ' of those digital makers have only one work at MoMA; where MoMA holds 2+, it is '
+      + pc(s.digital.rep_single_work_held2) + ' (n=' + s.digital.rep_held2 + ') vs ' + pc(s.furniture.rep_single_work_held2) + ' (n=' + s.furniture.rep_held2 + '). Antonelli curated ' + pc(s.digital.pa_share) + ' of the digital makers\u2019 shows (' + pc(s.furniture.pa_share) + ' furniture).')
   }
 
   function showTip(d){
