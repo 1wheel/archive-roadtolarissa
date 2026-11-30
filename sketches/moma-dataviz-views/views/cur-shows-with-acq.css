@@ -1,0 +1,31 @@
+.csa{max-width: 900px;}
+.csa-toggle{margin: 0 0 8px; display: flex; flex-wrap: wrap;}
+.csa-toggle button{
+  font: inherit; font-size: 11px; line-height: 1.4; color: #222;
+  background: #fff; border: 1px solid #222; border-radius: 0;
+  padding: 2px 8px; margin: 0 -1px -1px 0; cursor: pointer; box-shadow: none;
+  min-height: 22px; white-space: nowrap;
+}
+.csa-toggle button:hover{background: #f2f2f2;}
+.csa-toggle button.on{background: #000; color: #fff; border-color: #000;}
+.csa svg{overflow: visible; display: block;}
+.csa text{font-size: 11px; fill: #333;}
+.csa .csa-tick{fill: #666;}
+.csa .csa-panel{font-size: 12px; font-weight: 600;}
+.csa .csa-axis{font-size: 11px; fill: #555;}
+.csa .csa-med{font-size: 10px; fill: #555;}
+.csa .csa-label{fill: #888;}
+.csa .csa-label.anchor{fill: #333;}
+.csa .csa-label.a{fill: #1d3557; font-weight: 700;}
+.csa .csa-x{font-size: 12px; fill: #1d3557; cursor: default;}
+.csa .csa-show{font-size: 10px; fill: #1d3557; stroke: #EAECED; stroke-width: 3px; paint-order: stroke; pointer-events: none;}
+.csa-hit{fill: rgba(0,0,0,0);}
+.csa-hit:hover{fill: rgba(29,53,87,.07);}
+.csa-sub{font-size: 13px; font-weight: 600; margin: 24px 0 4px;}
+.csa-note{font-size: 11px; color: #777; margin-top: 18px; max-width: 640px;}
+.tooltip .csa-tip-sub{color: #666; font-size: 12px;}
+@media (max-width: 600px){
+  .csa text{font-size: 10px;}
+  .csa .csa-panel{font-size: 11px;}
+  .csa-toggle button{min-height: 32px; padding: 4px 9px;}
+}

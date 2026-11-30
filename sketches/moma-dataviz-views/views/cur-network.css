@@ -1,0 +1,24 @@
+.cn{max-width: 1000px;}
+.cn-svg{overflow: visible; display: block;}
+.cn-svg text{font-size: 11px; fill: #444;}
+.cn-svg .cn-row{font-size: 11px; fill: #555;}
+.cn-svg .cn-row.a{fill: #1d3557; font-weight: 700;}
+.cn-svg .cn-dept{font-size: 11px; font-weight: 600; fill: #333;}
+.cn-svg .cn-tick{font-size: 11px; fill: #666; font-variant-numeric: tabular-nums;}
+.cn-svg .cn-axis{font-size: 11px; fill: #666;}
+.cn-svg .cn-name{font-size: 11px; fill: #555;}
+.cn-svg .cn-name.a{font-weight: 700; fill: #222;}
+.cn-svg .cn-name.ant{fill: #1d3557;}
+.cn-strip{margin-top: 34px;}
+.cn-toggle{margin: 0 0 12px; font-size: 12px; color: #555; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;}
+.cn-toggle button{
+  font: inherit; font-size: 11px; line-height: 1.4; color: #222; background: #fff;
+  border: 1px solid #222; border-radius: 0; padding: 2px 8px; margin: 0 -1px 0 0;
+  cursor: pointer; box-shadow: none; min-height: 22px; white-space: nowrap;
+}
+.cn-toggle button.on{background: #222; color: #fff;}
+.cn-btns{display: inline-flex; flex-wrap: wrap;}
+.cn-note{font-size: 11px; color: #777; margin-top: 4px; max-width: 760px;}
+.tooltip .cn-sub{color: #666; font-size: 12px;}
+.tooltip .cn-big{margin: 4px 0; font-weight: 600;}
+@media (max-width: 600px){ .cn-svg text, .cn-svg .cn-name, .cn-svg .cn-row{font-size: 10px;} }

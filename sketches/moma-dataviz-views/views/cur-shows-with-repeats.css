@@ -1,0 +1,22 @@
+.csr{max-width: 900px;}
+.csr-toggle{display: inline-flex; margin: 0 0 8px;}
+.csr-toggle button{
+  font: inherit; font-size: 11px; line-height: 1.4; color: #222; background: #fff;
+  border: 1px solid #222; border-radius: 0; padding: 2px 8px; margin: 0 -1px 0 0;
+  cursor: pointer; box-shadow: none; min-height: 22px; white-space: nowrap;
+}
+.csr-toggle button.on{background: #222; color: #fff;}
+.csr-chart svg{overflow: visible; display: block;}
+.csr-chart text{font-size: 11px; fill: #888;}
+.csr-chart .csr-tick{font-size: 11px; fill: #666;}
+.csr-chart .csr-panel{font-size: 12px; font-weight: 600; fill: #333;}
+.csr-chart .csr-med{font-size: 10px; fill: #555;}
+.csr-chart .csr-val{font-size: 11px; font-weight: 700; fill: #1d3557;}
+.csr-chart .csr-label.anchor{fill: #222; font-weight: 600;}
+.csr-chart .csr-label.a{fill: #1d3557; font-weight: 700;}
+.csr-hit{fill: rgba(0,0,0,0);}
+.csr-hit:hover{fill: rgba(29,53,87,.07);}
+.csr-note{font-size: 11px; color: #777; margin-top: 4px; max-width: 640px; line-height: 1.4;}
+.tooltip .csr-tip-sub{color: #666; font-size: 12px;}
+.tooltip .csr-tip-ex{font-size: 12px; padding-left: 8px; border-left: 3px solid #ccc; margin-top: 2px;}
+@media (max-width: 600px){ .csr-chart text{font-size: 10px;} .csr-chart .csr-panel{font-size: 10.5px;} }
