@@ -17,3 +17,15 @@ body{
 .trees .sources{ font-size: 11px; line-height: 1.5; color: #999; margin: 20px 0 0; }
 .trees .intro{ font-size: 14px; line-height: 1.5; color: #333; max-width: 640px; margin: 0 0 14px; }
 .trees a{ color: inherit; }
+
+.trees.income{ padding-top: 0; }
+.trees h2{ font-size: 20px; margin: 10px 0 10px; }
+.trees .cap{ font-size: 13px; line-height: 1.5; color: #333; max-width: 640px; margin: 0 0 14px; }
+.inc-top, .inc-grid{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 18px; margin: 0 0 16px; }
+.inc-grid{ grid-template-columns: repeat(3, 1fr); }
+.panel{ min-width: 0; padding-bottom: 26px; }
+.panel .ptitle{ font-size: 12px; font-weight: 600; margin: 0 0 4px; min-height: 30px; }
+.panel svg{ overflow: visible; }
+.panel text{ font-size: 10px; fill: #555; }
+.panel text.val{ font-size: 8.5px; fill: #333; stroke: #fff; stroke-width: 2px; paint-order: stroke; }
+@media (max-width: 600px){ .inc-top, .inc-grid{ grid-template-columns: repeat(2, 1fr); } .panel text.val{ display: none; } }

@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
-<link rel='stylesheet' href='style.css?v=2'>
+<link rel='stylesheet' href='style.css?v=4'>
 <title>Brooklyn Street Trees</title>
 
 <div class='trees'>
@@ -13,5 +13,17 @@
   <p class='sources'>Trees: 2015 NYC Street Tree Census, NYC Parks via NYC Open Data (uvpi-gqnh), <span class='n'></span> living street trees in Brooklyn, one dot each. Parks: NYC Parks properties (enfh-gkve). Land: NYC borough boundaries (gthc-hcne).</p>
 </div>
 
+<div class='trees income'>
+  <h2>Trees by neighborhood income</h2>
+  <p class='cap'>Her bar chart at the museum ranks all NYC zip codes by median household income (ACS 2019), splits them into ten groups and averages street trees per zip: 270 in the lowest-income group, 740 in the highest. With the same two sources, NYC's 180 zip codes with an income value average about 3,700 trees each (666,134 living and dead trees). Her ten bars average 427, which would be 77,000 trees across those zips. Equal-count deciles of zips give 2,744 trees per zip in the lowest-income group and 1,333 in the highest, and no grouping, status filter or population weighting we tried came within 3,000 trees per bar of hers (RMSE). Grouping census tracts instead of zips comes closest (RMSE 160): it rises from 204 to a peak of 521 in the ninth group and drops to 387 in the tenth, the same shape as her bars at about two thirds of the height.</p>
+  <div class='inc-top'></div>
+  <p class='cap'>The 2015 census counts only street trees, so trees inside parks are left out of her numbers and of these. Trees per km² below divide by land area minus NYC Parks property; park acres are shown separately. Per-km², per-km and per-resident bars are pooled within each group (total trees over total area, street length or population).</p>
+  <div class='controls by'><button class='on' data-by='income'>Income</button><button data-by='white'>White share</button></div>
+  <div class='inc-grid'></div>
+  <p class='cap'>Across zips, income and the non-Hispanic white share of residents go together (Spearman 0.69, Pearson 0.65). Trees per zip fall slightly with income (Spearman −0.18), because the richest zips are small Manhattan ones. Once zip size is accounted for, the gap mostly disappears: the highest-income group has 1.2 times the trees per km² of the lowest (Spearman 0.02 across zips), 1.3 times the trees per km of street (0.10) and 1.1 times the trees per resident (0.10). Park acres per resident don't rise with income either (−0.08). By white share the correlations are 0.01 per km², 0.18 per km of street and −0.02 per resident. Regressing trees per km² on log income and white share together explains 0.3% of the variation between zips (log income 56 ± 90, white share −20 ± 161 trees per km² per 100 points); for trees per km of street it explains 4% (log income 1.4 ± 2.8, white share 8.0 ± 4.9).</p>
+  <p class='sources'>Trees: <a href='https://data.cityofnewyork.us/Environment/2015-Street-Tree-Census-Tree-Data/uvpi-gqnh'>2015 Street Tree Census</a> (uvpi-gqnh), counts by the census's zipcode field; street length from the <a href='https://data.cityofnewyork.us/Environment/2015-Street-Tree-Census-Blockface-Data/ju3b-rwpy'>2015 blockface data</a> (ju3b-rwpy). Income: ACS 2019 5-year <a href='https://data.census.gov/table/ACSDT5Y2019.B19013'>B19013</a> median household income by ZCTA and tract; population <a href='https://data.census.gov/table/ACSDT5Y2019.B01003'>B01003</a>; race <a href='https://data.census.gov/table/ACSDT5Y2019.B03002'>B03002</a> (non-Hispanic white alone over total). Land area: 2019 Census ZCTA gazetteer; parks: NYC Parks properties (enfh-gkve) clipped to 2010 ZCTAs. 180 zips with an income value; her bars read off <a href='https://crooked-antechinus.files.svdcdn.com/production/images/DIG_E_2022_MONA_CHALABI_PANEL_05_PS20-Large-JPEG.jpg'>the museum's panel photo</a>, about ±15 each.</p>
+</div>
+
 <script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
 <script src='init.js?v=2'></script>
+<script src='draw-income.js?v=1'></script>
