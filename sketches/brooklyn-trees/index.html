@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
-<link rel='stylesheet' href='style.css?v=6'>
+<link rel='stylesheet' href='style.css?v=7'>
 <title>Brooklyn Street Trees</title>
 
 <div class='trees'>
@@ -17,6 +17,9 @@
   <h2>Trees by neighborhood income</h2>
   <p class='cap'>Her bar chart at the museum ranks all NYC zip codes by median household income (ACS 2019), splits them into ten groups and averages street trees per zip: 270 in the lowest-income group, 740 in the highest. With the same two sources, NYC's 180 zip codes with an income value average about 3,700 trees each (666,134 living and dead trees). Her ten bars average 427, which would be 77,000 trees across those zips. Equal-count deciles of zips give 2,744 trees per zip in the lowest-income group and 1,333 in the highest, and no grouping, status filter or population weighting we tried came within 3,000 trees per bar of hers (RMSE). Grouping census tracts instead of zips comes closest (RMSE 160): it rises from 204 to a peak of 521 in the ninth group and drops to 387 in the tenth, the same shape as her bars at about two thirds of the height.</p>
   <div class='inc-top'></div>
+  <h3>Reconstruction</h3>
+  <p class='cap'>Her Instagram captions for the <a href='https://www.instagram.com/p/CdOVTOEuD0z/'>map</a> (May 2022) and the <a href='https://www.instagram.com/p/CeV9q4lOi2m/'>bar chart</a> (June 2022) give the sources, the 2015 NYC Parks Tree Census and Census Bureau median household income by zip code for 2019, and say she counted the street trees in each zip code. The museum's exhibition page has no method note. We scored over 7,000 candidate recipes against her bars: zips, census tracts, zip × tract pieces and all NY State ZCTAs; the 2005 and 2015 tree censuses with and without dead trees and stumps; ACS 5-year incomes from 2015 to 2020; all NYC, outside Manhattan and Brooklyn alone; equal-count, equal-width, population-weighted and $10,000 or $20,000 income groups; and the average, median, trees per resident and trees per km². None comes within her ±15 reading error. Tract groups outside Manhattan come closest in level (RMSE about 130, bars about 1.3 times too short). Trees per 1,000 residents in zips outside Manhattan come closest in shape (Pearson 0.99) at 1/4.5 of her height. Averaging over all NY State ZCTAs with zero trees outside the city gives about her overall mean (413 against 427) but not her shape. In the bars below, her values are the grey outlines.</p>
+  <table class='recon'><thead><tr><th>Recipe</th><th>Bars</th><th>RMSE</th><th>r</th><th>Best ×</th><th>RMSE after ×</th></tr></thead><tbody></tbody></table>
   <p class='cap'>The 2015 census counts only street trees, so trees inside parks are left out of her numbers and of these. Trees per km² below divide by land area minus NYC Parks property; park acres are shown separately. Per-km², per-km and per-resident bars are pooled within each group (total trees over total area, street length or population).</p>
   <div class='controls by'><button class='on' data-by='income'>Income</button><button data-by='white'>White share</button></div>
   <div class='inc-grid'></div>
@@ -40,5 +43,5 @@
 
 <script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
 <script src='init.js?v=2'></script>
-<script src='draw-income.js?v=2'></script>
+<script src='draw-income.js?v=3'></script>
 <script src='draw-income-bg.js?v=1'></script>

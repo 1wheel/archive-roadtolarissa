@@ -52,3 +52,20 @@ function drawIncome(){
     ['park_acres_1k', 'Park acres per 1,000 residents', f1, '#6b8f3a']
   ].forEach(m => barPanel(grid, m[1], rows.map(r => r[m[0]]), m[2], m[3], labels))
 }
+
+fetch('recon.json?v=1').then(r => r.json()).then(d => {
+  var her = window.inc ? window.inc.chalabi : [270, 277, 222, 317, 262, 423, 391, 545, 831, 733]
+  var tr = d3.select('.recon tbody').html('').appendMany('tr', d.rows)
+  tr.append('td').text(r => r.label + ' (' + d3.format(',')(r.n) + ' units)')
+  tr.append('td').each(function(r){
+    var w = 110, h = 34, x = d3.scaleBand().domain(d3.range(10)).range([0, w]).padding(.15)
+    var y = d3.scaleLinear().domain([0, Math.max(d3.max(her), d3.max(r.bars))]).range([h, 0])
+    var svg = d3.select(this).append('svg').at({width: w, height: h})
+    svg.appendMany('rect', r.bars).at({x: (v, i) => x(i), width: x.bandwidth(), y: v => y(v), height: v => h - y(v), fill: '#1d3557'})
+    svg.appendMany('rect', her).at({x: (v, i) => x(i), width: x.bandwidth(), y: v => y(v), height: v => h - y(v), fill: 'none', stroke: '#888', strokeWidth: .8})
+  })
+  tr.append('td.num').text(r => d3.format(',')(r.rmse))
+  tr.append('td.num').text(r => d3.format('.2f')(r.r).replace('-', '−'))
+  tr.append('td.num').text(r => r.k + '×')
+  tr.append('td.num').text(r => r.rmse_scaled)
+})
