@@ -15,3 +15,5 @@ body{
 .trees.shifted .note{ display: block; }
 .trees canvas{ display: block; }
 .trees .sources{ font-size: 11px; line-height: 1.5; color: #999; margin: 20px 0 0; }
+.trees .intro{ font-size: 14px; line-height: 1.5; color: #333; max-width: 640px; margin: 0 0 14px; }
+.trees a{ color: inherit; }

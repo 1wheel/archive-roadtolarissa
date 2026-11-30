@@ -1,16 +1,17 @@
 <!doctype html>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
-<link rel='stylesheet' href='style.css?v=1'>
+<link rel='stylesheet' href='style.css?v=2'>
 <title>Brooklyn Street Trees</title>
 
 <div class='trees'>
   <h1>Brooklyn street trees</h1>
-  <div class='controls'><button class='shift'>Misaligned (approximation)</button></div>
+  <p class='intro'>Mona Chalabi's <a href='https://www.instagram.com/p/CdOVTOEuD0z/'>map of trees in Brooklyn</a> (Instagram, May 6, 2022) was made for <a href='https://www.brooklynmuseum.org/exhibitions/mona_chalabi'>The Gray-Green Divide</a>, a 2022 installation on the Brooklyn Museum plaza (<a href='https://web.archive.org/web/2023/https://www.brooklynmuseum.org/exhibitions/mona_chalabi'>archived page</a>, <a href='https://hyperallergic.com/754571/who-gets-to-enjoy-green-spaces-in-nyc/'>Hyperallergic review</a>). In her version the tree layer is drawn at 74% of the borough's size, so Greenpoint, Williamsburg, Bushwick and East New York look bare. The wall panel at the museum (<a href='https://hyperallergic-newspack.s3.amazonaws.com/uploads/2022/08/IMG_2720-copy.jpg'>photo</a>) left the street trees off. This is the same census, aligned. The census only counts trees along streets, so parks (light green) have no dots.</p>
+  <div class='controls'><button class='shift'>Misaligned</button></div>
   <div class='map'></div>
-  <p class='note'>The toggle redraws the trees moved about 1.4 km south and 0.4 km west and shrunk to 92% about the borough's centre, roughly matching the offset in the 2022 Instagram version of the map. It is an approximation, not a reproduction.</p>
+  <p class='note'>The misaligned view is the fitted reconstruction of her map. The trees are drawn at 74% scale about a point in Bensonhurst, so they are displaced by up to about 3.9 km (median 1.9 km), and Greenpoint's trees land about 3.3 km south. Prospect Park and Dyker Beach Park move with the trees, as they do in her map.</p>
   <p class='sources'>Trees: 2015 NYC Street Tree Census, NYC Parks via NYC Open Data (uvpi-gqnh), <span class='n'></span> living street trees in Brooklyn, one dot each. Parks: NYC Parks properties (enfh-gkve). Land: NYC borough boundaries (gthc-hcne).</p>
 </div>
 
 <script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
-<script src='init.js?v=1'></script>
+<script src='init.js?v=2'></script>
