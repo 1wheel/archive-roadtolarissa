@@ -1,0 +1,9 @@
+.onec{max-width: 1000px;}
+.onec-chart svg{overflow: visible; display: block;}
+.onec-chart text{font-size: 11px; fill: #333;}
+.onec-chart .onec-head{font-size: 10px; fill: #888; font-weight: 600;}
+.onec-chart .onec-init{font-size: 9px; font-weight: 600; pointer-events: none;}
+.onec-chart .onec-share{font-weight: 700; font-size: 10px; font-variant-numeric: tabular-nums;}
+.onec-chart .bdl-title{font-weight: 600;}
+.onec-chart .bdl-maker{fill: #888;}
+@media (max-width: 600px){ .onec-chart text{font-size: 10px;} }

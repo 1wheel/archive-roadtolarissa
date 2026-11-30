@@ -1,0 +1,11 @@
+.packs{max-width: 1000px;}
+.packs-chart{margin-bottom: 18px;}
+.packs-chart svg{overflow: visible; display: block;}
+.packs-chart text{font-size: 11px; fill: #333;}
+.packs-chart .packs-colhead{font-size: 10px; fill: #666;}
+.packs-chart .packs-head{font-size: 10px; fill: #888; font-weight: 600;}
+.packs-chart .packs-rest{font-size: 10px; fill: #888; font-variant-numeric: tabular-nums;}
+.packs-chart .bdl-title{font-weight: 600;}
+.packs-chart .bdl-maker{fill: #888;}
+.packs-col.active .bdl-hit{fill: rgba(29,53,87,.07);}
+@media (max-width: 600px){ .packs-chart text{font-size: 10px;} }
