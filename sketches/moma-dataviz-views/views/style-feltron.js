@@ -1,323 +1,280 @@
-// style-feltron: Nicholas Felton annual-report homage. One dense page of big numbers,
-// tiny bar strips and ranked lists over MoMA's data-vis shows, two inks.
+// style-feltron: after Nicholas Felton's 2010 Annual Report, the biography of his late father
+// rebuilt decade by decade from calendars and slides. Here: Paola Antonelli's data-vis shows,
+// 2001-2026, rebuilt from MoMA's records — a week calendar, three decade spreads, and the thread
+// of works Design and the Elastic Mind (2008) brought in that keep coming back, into Full Disclosure.
 window.views = window.views || {}
 window.views['style-feltron'] = function(sel, data){
-  var S = data.shows, W = data.works, A = data.artists
-  var FD = '5926', Y0 = 1929, Y1 = 2026
+  var S = data.shows || [], W = data.works || {}, A = data.artists || {}
+  var EM = '58', FD = '5926', Y0 = 2001, Y1 = 2026
   var showById = {}
   S.forEach(s => showById[s.id] = s)
-  var fdShow = showById[FD]
-  var state = {scope: 'dv'}
-  var SCOPES = [
-    {key: 'dv', label: 'Data-vis shows', f: s => s.is_dataviz},
-    {key: 'core', label: 'Core only', f: s => s.fit == 'core'},
-    {key: 'all', label: 'All 161', f: s => true}
-  ]
-  var ROLES = [
-    {key: 'designer', label: 'Designer', op: 1},
-    {key: 'artist', label: 'Artist', op: .35},
-    {key: 'studio', label: 'Studio', op: .7},
-    {key: 'lab', label: 'Lab', op: .2},
-    {key: 'company', label: 'Company', op: .55},
-    {key: 'newsroom', label: 'Newsroom', op: 1},
-    {key: 'unknown', label: '?', op: .08}
-  ]
 
-  function roleOfArtist(k){
+  function parseD(t){
+    var m = String(t || '').match(/^(\d{4})(?:-(\d\d))?(?:-(\d\d))?/)
+    if (!m) return null
+    return {d: new Date(Date.UTC(+m[1], m[2] ? m[2] - 1 : 6, m[3] ? +m[3] : 1)), full: !!m[3]}
+  }
+  var DAY = 864e5
+  var ant = S.filter(s => (s.curators || []).some(c => /Antonelli/.test(c)) && s.fit != 'out' && s.year >= Y0 && s.year <= Y1)
+    .map(s => {
+      var a = parseD(s.start) || parseD(String(s.year)), b = parseD(s.end), est = false
+      var t0 = a.d.getTime(), t1
+      if (b && b.full && b.d.getTime() >= t0) t1 = b.d.getTime()
+      else { t1 = t0 + 180 * DAY; est = true }
+      return {s: s, id: s.id, t0: t0, t1: t1, est: est, works: (s.work_ids || []).filter(id => W[id])}
+    })
+    .sort((a, b) => a.t0 - b.t0)
+  if (!ant.length) return
+  var antById = {}
+  ant.forEach(o => antById[o.id] = o)
+
+  var ERAS = [{k: '2000s', y0: 2001, y1: 2009}, {k: '2010s', y0: 2010, y1: 2019}, {k: '2020s', y0: 2020, y1: 2026}]
+  function eraOf(y){ return ERAS.filter(e => y >= e.y0 && y <= e.y1)[0] }
+
+  // debut: first Antonelli show listing the work; every later listing is a re-showing
+  var debut = {}, reshow = []
+  ant.forEach(o => o.works.forEach(id => {
+    if (!debut[id]) debut[id] = o
+    else reshow.push({id: id, from: debut[id], to: o})
+  }))
+
+  function role(k){
     var r = A[k] && A[k].role_guess
-    if (!r) return 'unknown'
-    if (r == 'journalist-newsroom') return 'newsroom'
-    if (r == 'academic-lab' || r == 'scientist') return 'lab'
-    return r
+    return r == 'journalist-newsroom' ? 'newsroom' : r == 'academic-lab' || r == 'scientist' ? 'lab' : r || 'unknown'
   }
-  function roleOf(w){
-    var rs = (w.artists || []).map(roleOfArtist)
-    if (rs.indexOf('newsroom') > -1) return 'newsroom'
-    return rs[0] || 'unknown'
-  }
+  var ROLES = [['designer', 'Designers'], ['studio', 'Studios'], ['lab', 'Labs'], ['company', 'Companies'], ['newsroom', 'Newsrooms'], ['artist', 'Artists']]
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]) }
-  function short(t, n){ t = String(t || '').split(/: | \(/)[0]; return t.length > n ? t.slice(0, n - 1) + '…' : t }
-  function fmt(n){ return d3.format(',')(n) }
-  function pct(n){ return n < 0.01 && n > 0 ? d3.format('.1%')(n) : d3.format('.0%')(n) }
-  function makerName(w){
+  function short(t, n){ t = String(t || '').split(/: | \(/)[0]; return t.length > n ? t.slice(0, Math.max(1, n - 1)) + '…' : t }
+  function maker(w){
     var a = (w.artists || []).map(k => A[k] && A[k].name).filter(Boolean)
-    var s = a[0] || w.artist_display || ''
-    return a.length > 1 ? s + ' +' + (a.length - 1) : s
+    return a.length ? a[0] + (a.length > 1 ? ' +' + (a.length - 1) : '') : (w.artist_display || '')
   }
+  var fmt = d3.format(',')
+  function isAcc(id){ return id == EM || id == FD }
+  function timesShown(id){ return ant.filter(o => o.works.indexOf(id) > -1) }
 
   // tooltip
-  var tt = d3.select('body').selectAll('.fel-tt').data([0])
-  tt = tt.enter().append('div').attr('class', 'tooltip fel-tt tooltip-hidden').merge(tt)
+  var tt = d3.select('body').selectAll('.flt-tt').data([0])
+  tt = tt.enter().append('div').attr('class', 'tooltip flt-tt tooltip-hidden').merge(tt)
   function showTT(html){
     tt.html(html).classed('tooltip-hidden', false)
     var e = d3.event, w = tt.node().offsetWidth
     var x = e.pageX + 14
     if (x + w > window.scrollX + window.innerWidth - 8) x = e.pageX - w - 14
-    tt.st({left: Math.max(4, x), top: e.pageY + 14})
+    tt.st({left: Math.max(4, x), top: e.pageY + 16})
   }
   function hideTT(){ tt.classed('tooltip-hidden', true) }
-  function hover(s, f){ s.on('mousemove', function(d, i){ showTT(f(d, i)) }).on('mouseleave', hideTT) }
+  function hover(s, f){ s.on('mousemove', function(d){ showTT(f(d)) }).on('mouseleave', hideTT) }
+  function showLine(o){ return '<br><span class="m">' + o.s.year + '</span> ' + esc(o.s.title) }
 
-  sel.html('').classed('fel', true)
-  var head = sel.append('div.fel-head')
-  head.append('h3').html('MoMA Data Vis <span>Annual Report</span> <b>1929–2026</b>')
-  var controls = head.append('div.fel-ctl')
-  controls.appendMany('button', SCOPES).text(d => d.label)
-    .on('click', d => { state.scope = d.key; render() })
-  var body = sel.append('div.fel-body')
-
+  sel.html('').classed('flt', true)
   var lastW = 0
   function render(){
-    controls.selectAll('button').classed('on', d => d.key == state.scope)
-    body.html('')
-    lastW = sel.node().offsetWidth
-    var scope = SCOPES.filter(d => d.key == state.scope)[0]
-    var shows = S.filter(scope.f)
-    var ids = {}
-    shows.forEach(s => ids[s.id] = true)
+    sel.html('')
+    var W0 = lastW = sel.node().offsetWidth
+    var narrow = W0 < 620
 
-    // works and pairs inside scope
-    var works = [], pairs = []
-    Object.keys(W).forEach(k => {
-      var w = W[k], sh = (w.shows || []).filter(id => ids[id])
-      if (!sh.length) return
-      works.push({id: k, w: w, shows: sh})
-      sh.forEach(id => pairs.push({w: w, s: showById[id]}))
-    })
-    var artistShows = {}
-    works.forEach(o => (o.w.artists || []).forEach(a => {
-      artistShows[a] = artistShows[a] || {}
-      o.shows.forEach(id => artistShows[a][id] = true)
+    // ---- cover
+    var head = sel.append('div.flt-head')
+    head.append('div.flt-name').text('Paola Antonelli')
+    var hr = head.append('div.flt-hr')
+    hr.append('span').text('Data-vis shows at MoMA')
+    hr.append('b').text(Y0 + '–' + Y1)
+    head.append('div.flt-credit').text('after Nicholas Felton, The 2010 Feltron Annual Report, 2011')
+
+    var allWorks = d3.set([].concat.apply([], ant.map(o => o.works))).values()
+    var makers = d3.set([].concat.apply([], allWorks.map(id => W[id].artists || []))).values()
+    var days = 0
+    for (var t = Date.UTC(Y0, 0, 1); t < Date.UTC(Y1 + 1, 0, 1); t += DAY) if (ant.some(o => t >= o.t0 && t <= o.t1)) days++
+    var fromEM = reshow.filter(r => r.from.id == EM).length
+    var cover = [
+      {k: 'Shows', v: ant.length},
+      {k: 'Days one was open', v: fmt(days)},
+      {k: 'Works listed', v: fmt(allWorks.length)},
+      {k: 'Makers', v: fmt(makers.length)},
+      {k: 'Re-showings', v: fmt(reshow.length)},
+      {k: 'of them from Elastic Mind', v: fmt(fromEM), acc: 1}
+    ]
+    var cv = sel.append('div.flt-cover').appendMany('div.flt-stat', cover).classed('acc', d => d.acc)
+    cv.append('div.flt-v').text(d => d.v)
+    cv.append('div.flt-k').text(d => d.k)
+
+    // ---- calendar: one cell per week, one row per year
+    var cal = section(sel, 'Calendar', 'each week a show was open')
+    var cw0 = cal.node().offsetWidth
+    var labX = 30, cw = Math.max(5, Math.min(12, Math.floor((cw0 - labX - (narrow ? 0 : 300)) / 53)))
+    var gridW = 53 * cw, txtX = labX + gridW + 10, txtW = cw0 - txtX
+    var years = d3.range(Y0, Y1 + 1)
+    var csvg = cal.append('svg').at({width: cw0, height: 14 + years.length * cw})
+    csvg.appendMany('text.flt-tick', 'JFMAMJJASOND'.split('')).at({x: (d, i) => labX + (i * 52 / 12 + .5) * cw, y: 9}).text(d => d)
+    var yr = csvg.appendMany('g', years).translate((d, i) => [0, 14 + i * cw])
+    yr.append('text.flt-tick').at({x: labX - 6, y: cw - 1, textAnchor: 'end'}).text(d => d % 5 == 0 || d == Y0 || cw >= 10 ? d : '')
+    var cells = []
+    years.forEach((y, yi) => d3.range(53).forEach(k => {
+      var t = Date.UTC(y, 0, 1) + (7 * k + 3) * DAY
+      if (new Date(t).getUTCFullYear() != y) return
+      var open = ant.filter(o => t >= o.t0 && t <= o.t1)
+      cells.push({y: y, yi: yi, k: k, t: t, open: open})
     }))
-    var curators = {}
-    shows.forEach(s => (s.curators || []).forEach(c => (curators[c] = curators[c] || []).push(s)))
-    var years = shows.map(s => s.year).filter(Boolean)
-
-    // ---- big numbers
-    var nums = [
-      {k: 'Shows', v: fmt(shows.length), sub: d3.sum(shows, s => s.list_complete ? 1 : 0) + ' with a full work list'},
-      {k: 'Works', v: fmt(works.length), sub: fmt(d3.sum(works, o => o.shows.length > 1 ? 1 : 0)) + ' in 2+ shows'},
-      {k: 'Makers', v: fmt(Object.keys(artistShows).length), sub: fmt(Object.keys(artistShows).filter(a => Object.keys(artistShows[a]).length > 1).length) + ' in 2+ shows'},
-      {k: 'Curators', v: fmt(Object.keys(curators).length), sub: d3.sum(shows, s => s.curators && s.curators.length ? 0 : 1) + ' shows uncredited'},
-      {k: 'First show', v: d3.min(years), sub: 'last ' + d3.max(years)}
-    ]
-    var big = body.append('div.fel-big')
-    var cell = big.appendMany('div.fel-num', nums)
-    cell.append('div.fel-k').text(d => d.k)
-    cell.append('div.fel-v').text(d => d.v)
-    cell.append('div.fel-sub').text(d => d.sub)
-
-    // ---- shows per year strip
-    var sec = section(body, 'Shows per year', 'full')
-    var yrs = d3.range(Y0, Y1 + 1).map(y => ({y: y, shows: shows.filter(s => s.year == y)}))
-    var w0 = sec.node().offsetWidth, h0 = 64
-    var x = d3.scaleBand().domain(yrs.map(d => d.y)).range([0, w0]).paddingInner(.25)
-    var yMax = d3.max(yrs, d => d.shows.length) || 1
-    var svg = sec.append('svg').at({width: w0, height: h0 + 18})
-    var g = svg.appendMany('g.fel-yr', yrs).translate(d => [x(d.y), 0])
-    g.append('rect').at({width: x.bandwidth(), y: 0, height: h0, fill: 'transparent'})
-    g.appendMany('rect', d => d.shows.slice().sort((a, b) => (b.id == FD) - (a.id == FD) || (b.fit == 'core') - (a.fit == 'core')))
-      .at({
-        width: x.bandwidth(), height: Math.max(1, h0 / yMax - 1),
-        y: (d, i) => h0 - (i + 1) * (h0 / yMax),
-        class: d => d.id == FD ? 'acc' : d.fit == 'core' ? 'ink' : 'ink2'
+    var cell = csvg.appendMany('rect.flt-cell', cells).at({
+      x: d => labX + d.k * cw, y: d => 14 + d.yi * cw, width: cw - 1, height: cw - 1,
+      class: d => 'flt-cell ' + (!d.open.length ? 'c0' : d.open.some(o => isAcc(o.id)) ? 'cacc' : d.open.some(o => o.s.fit == 'core') ? 'ccore' : 'cbord'),
+      fillOpacity: d => d.open.length && d.open.every(o => o.est) ? .45 : 1
+    })
+    hover(cell.filter(d => d.open.length), d => '<b>' + d3.utcFormat('%b %-d, %Y')(new Date(d.t)) + '</b>' + d.open.map(o => showLine(o) + (o.est ? ' <span class="m">(end date unknown)</span>' : '')).join(''))
+    if (txtW > 90){
+      var per = Math.floor(txtW / 5.9)
+      yr.each(function(y){
+        var opened = ant.filter(o => new Date(o.t0).getUTCFullYear() == y)
+        if (!opened.length) return
+        var tx = d3.select(this).append('text.flt-cal-t').at({x: txtX, y: cw - 1.5})
+        var used = 0
+        opened.forEach((o, i) => {
+          var room = per - used - (i ? 3 : 0)
+          if (room < 6) return
+          var s = short(o.s.title, Math.min(room, 34))
+          tx.append('tspan').text((i ? ' / ' : '') + s).classed('acc-t', isAcc(o.id)).classed('core-t', o.s.fit == 'core')
+          used += s.length + (i ? 3 : 0)
+        })
       })
-    svg.append('path').at({d: 'M0 ' + (h0 + .5) + 'H' + w0, class: 'fel-rule'})
-    svg.appendMany('text.fel-tick', d3.range(1930, 2030, w0 < 500 ? 20 : 10)).at({x: d => x(d) + x.bandwidth() / 2, y: h0 + 13, textAnchor: 'middle'}).text(d => d)
-    hover(g, d => '<b>' + d.y + '</b>' + (d.shows.length ? d.shows.map(s => '<br>' + esc(s.title) + ' <span class="m">' + s.fit + ', ' + s.n_works + ' works</span>').join('') : '<br><span class="m">no shows</span>'))
-    var key = sec.append('div.fel-key')
-    key.html('<i class="ink"></i>core <i class="ink2"></i>borderline <i class="acc"></i>Full Disclosure')
+    }
+    cal.append('div.flt-key').html('<i class="cacc"></i>Elastic Mind, Full Disclosure <i class="ccore"></i>core data-vis show <i class="cbord"></i>borderline <i class="cest"></i>end date unknown')
 
-    // ---- three ranked lists
-    var row = body.append('div.fel-row3')
-    var colW = Math.max(260, Math.floor((Math.min(lastW, 1000) - 40) / 3))
-
-    // most-shown works
-    var topW = works.slice().sort((a, b) => b.shows.length - a.shows.length || (a.w.year_made || 9999) - (b.w.year_made || 9999)).slice(0, 10)
-    var c1 = section(row, 'Most-shown works')
-    rankList(c1, topW, {
-      n: d => d.shows.length,
-      label: d => short(d.w.title, 30),
-      sub: d => short(makerName(d.w), 32) + (d.w.year_made ? ', ' + d.w.year_made : ''),
-      href: d => d.w.url,
-      years: d => d.shows.map(id => showById[id]),
-      tip: d => '<b>' + esc(d.w.title) + '</b><br>' + esc(d.w.artist_display) + (d.w.year_made ? ', ' + d.w.year_made : '') + d.shows.map(id => '<br><span class="m">' + showById[id].year + '</span> ' + esc(showById[id].title)).join('')
+    // ---- decade spreads
+    var eras = ERAS.map(e => {
+      var shows = ant.filter(o => o.s.year >= e.y0 && o.s.year <= e.y1)
+      var ws = d3.set([].concat.apply([], shows.map(o => o.works))).values()
+      var mk = d3.set([].concat.apply([], ws.map(id => W[id].artists || []))).values()
+      var isNew = id => eraOf(debut[id].s.year) == e
+      var ret = ws.filter(id => !isNew(id))
+      var made = ws.map(id => W[id].year_made).filter(Boolean)
+      var rc = {}
+      mk.forEach(k => rc[role(k)] = (rc[role(k)] || 0) + 1)
+      var cnt = {}
+      shows.forEach(o => o.works.forEach(id => cnt[id] = (cnt[id] || 0) + 1))
+      var top = ws.filter(id => cnt[id] > 1 || !isNew(id))
+        .sort((a, b) => timesShown(b).length - timesShown(a).length || cnt[b] - cnt[a] || (W[a].year_made || 9999) - (W[b].year_made || 9999))
+        .slice(0, 4)
+      return {e: e, shows: shows, ws: ws, mk: mk, newN: ws.length - ret.length, retEM: ret.filter(id => debut[id].id == EM).length, retO: ret.filter(id => debut[id].id != EM).length,
+        med: d3.median(made), rc: rc, top: top, cnt: cnt}
     })
+    var sp = sel.append('div.flt-spreads')
+    var spread = sp.appendMany('div.flt-spread', eras)
+    var sh = spread.append('div.flt-era')
+    sh.append('span.flt-era-n').text(d => d.e.k)
+    sh.append('span.flt-era-y').text(d => d.e.y0 + '–' + d.e.y1)
+    var mx = {shows: d3.max(eras, d => d.shows.length), ws: d3.max(eras, d => d.ws.length), mk: d3.max(eras, d => d.mk.length)}
+    var stats = spread.append('div.flt-grid').appendMany('div.flt-cellstat', d => [
+      {k: 'Shows', v: d.shows.length, f: d.shows.length / mx.shows},
+      {k: 'Works', v: d.ws.length, f: d.ws.length / mx.ws},
+      {k: 'Makers', v: d.mk.length, f: d.mk.length / mx.mk},
+      {k: 'Median year made', v: d.med ? Math.round(d.med) : '—'}
+    ])
+    stats.append('div.flt-v2').text(d => d.v)
+    stats.append('div.flt-k').text(d => d.k)
+    stats.filter(d => d.f != null).append('div.flt-mini').append('i').st({width: d => Math.max(2, 100 * d.f) + '%'})
 
-    // most-shown makers
-    var topA = Object.keys(artistShows).map(a => ({a: a, shows: Object.keys(artistShows[a]).map(id => showById[id]).sort((p, q) => p.year - q.year)}))
-      .sort((p, q) => q.shows.length - p.shows.length || d3.min(p.shows, s => s.year) - d3.min(q.shows, s => s.year)).slice(0, 10)
-    var c2 = section(row, 'Most-shown makers')
-    rankList(c2, topA, {
-      n: d => d.shows.length,
-      label: d => short(A[d.a] ? A[d.a].name : d.a, 30),
-      sub: d => (ROLES.filter(r => r.key == roleOfArtist(d.a))[0] || {}).label,
-      years: d => d.shows,
-      tip: d => '<b>' + esc(A[d.a] ? A[d.a].name : d.a) + '</b> <span class="m">' + esc(A[d.a] ? A[d.a].role_guess : '') + '</span>' + d.shows.map(s => '<br><span class="m">' + s.year + '</span> ' + esc(s.title)).join('')
-    })
+    // new vs returning
+    var nb = spread.append('div.flt-bar')
+    nb.append('div.flt-k').text('Works, by where they first appeared')
+    var nrow = nb.append('div.flt-stack')
+    nrow.appendMany('i', d => [
+      {c: 'ink', n: d.newN, l: 'new this decade', d: d},
+      {c: 'acc', n: d.retEM, l: 'back from Elastic Mind', d: d},
+      {c: 'mid', n: d.retO, l: 'back from another earlier show', d: d}
+    ].filter(p => p.n))
+      .at({class: p => p.c}).st({flexGrow: p => p.n})
+      .call(hover, p => '<b>' + p.d.e.k + '</b><br>' + p.n + ' of ' + p.d.ws.length + ' works ' + p.l)
+    nb.append('div.flt-stack-l').html(d => '<span>' + d.newN + ' new</span>' + (d.retEM ? '<span class="acc-t">' + d.retEM + ' Elastic Mind</span>' : '') + (d.retO ? '<span class="mid-t">' + d.retO + ' earlier</span>' : ''))
 
-    // busiest curators
-    var topC = Object.keys(curators).map(c => ({c: c, shows: curators[c].slice().sort((p, q) => (p.year || 0) - (q.year || 0))}))
-      .sort((p, q) => q.shows.length - p.shows.length || (p.shows[0].year || 0) - (q.shows[0].year || 0)).slice(0, 10)
-    var c3 = section(row, 'Busiest curators')
-    rankList(c3, topC, {
-      n: d => d.shows.length,
-      label: d => short(d.c, 30),
-      sub: d => d3.min(d.shows, s => s.year) + '–' + d3.max(d.shows, s => s.year),
-      years: d => d.shows,
-      tip: d => '<b>' + esc(d.c) + '</b>' + d.shows.map(s => '<br><span class="m">' + s.year + '</span> ' + esc(s.title)).join('')
-    })
+    // makers by role
+    var rb = spread.append('div.flt-bar')
+    rb.append('div.flt-k').text('Makers, by kind')
+    rb.append('div.flt-roles').appendMany('div.flt-role', d => ROLES.map(r => ({r: r, n: d.rc[r[0]] || 0, tot: d.mk.length})))
+      .call(hover, p => '<b>' + p.r[1] + '</b><br>' + p.n + ' of ' + p.tot + ' makers')
+      .html(p => '<span>' + p.r[1] + '</span><i style="width:' + (p.tot ? Math.max(p.n ? 1 : 0, 100 * p.n / p.tot) : 0) + '%"></i><b class="' + (p.r[0] == 'newsroom' && p.n ? 'acc-t' : '') + '">' + p.n + '</b>')
+      .classed('nr', p => p.r[0] == 'newsroom')
 
-    // ---- works by year made + age at show
-    var row2 = body.append('div.fel-row2')
-    var sm = section(row2, 'Works by year made')
-    var made = d3.nest().key(d => d.y).rollup(v => ({n: v.length, fd: d3.sum(v, d => d.fd)}))
-      .entries(works.filter(o => o.w.year_made).map(o => ({y: Math.floor(o.w.year_made / 5) * 5, fd: o.shows.indexOf(FD) > -1 ? 1 : 0})))
-      .map(d => ({y: +d.key, n: d.value.n, fd: d.value.fd}))
-    var mMin = Math.min(1900, d3.min(made, d => d.y) || 1900)
-    var bins = d3.range(mMin, 2030, 5).map(y => made.filter(d => d.y == y)[0] || {y: y, n: 0, fd: 0})
-    var oldCount = d3.sum(made.filter(d => d.y < mMin), d => d.n)
-    var sw = sm.node().offsetWidth, sh = 70
-    var xb = d3.scaleBand().domain(bins.map(d => d.y)).range([0, sw]).paddingInner(.2)
-    var yb = d3.scaleSqrt().domain([0, d3.max(bins, d => d.n) || 1]).range([0, sh])
-    var svg2 = sm.append('svg').at({width: sw, height: sh + 18})
-    var bg = svg2.appendMany('g.fel-yr', bins).translate(d => [xb(d.y), 0])
-    bg.append('rect').at({width: xb.bandwidth(), height: sh, fill: 'transparent'})
-    bg.append('rect.ink').at({width: xb.bandwidth(), y: d => sh - yb(d.n), height: d => yb(d.n)})
-    bg.append('rect.acc').at({width: xb.bandwidth(), y: d => sh - yb(d.n), height: d => d.n ? yb(d.n) * d.fd / d.n : 0})
-    svg2.append('path').at({d: 'M0 ' + (sh + .5) + 'H' + sw, class: 'fel-rule'})
-    svg2.appendMany('text.fel-tick', bins.filter(d => d.y % (sw < 500 ? 100 : 50) == 0)).at({x: d => xb(d.y), y: sh + 13}).text(d => d.y)
-    hover(bg, d => '<b>' + d.y + '–' + (d.y + 4) + '</b><br>' + fmt(d.n) + ' works' + (d.fd ? '<br>' + d.fd + ' in Full Disclosure' : ''))
-    sm.append('div.fel-key').html('<i class="ink"></i>works, sqrt scale <i class="acc"></i>in Full Disclosure' + (oldCount ? ' · ' + fmt(oldCount) + ' made before ' + mMin : ''))
+    // returning works
+    var tb = spread.append('div.flt-bar')
+    tb.append('div.flt-k').text('Most-shown works')
+    var li = tb.append('ol.flt-list').appendMany('li', d => d.top.map(id => ({id: id, w: W[id], n: timesShown(id), c: d.cnt[id]})))
+    li.append('span.flt-li-n').text(p => p.n.length).classed('acc-t', p => debut[p.id].id == EM)
+    var lt = li.append('span.flt-li-t')
+    lt.append('b').text(p => short(p.w.title, 30))
+    lt.append('span').text(p => short(maker(p.w), 26) + (p.w.year_made ? ', ' + p.w.year_made : ''))
+    hover(li, p => '<b>' + esc(p.w.title) + '</b><br>' + esc(p.w.artist_display) + p.n.map(showLine).join(''))
 
-    var sa = section(row2, 'Median age of work at show, years')
-    var dec = d3.nest().key(d => Math.floor(d.s.year / 10) * 10)
-      .entries(pairs.filter(p => p.w.year_made && p.s.year && p.s.year >= p.w.year_made - 1))
-      .map(d => ({dec: +d.key, n: d.values.length, med: d3.median(d.values, p => p.s.year - p.w.year_made), new5: d3.mean(d.values, p => p.s.year - p.w.year_made <= 5 ? 1 : 0)}))
-      .sort((a, b) => a.dec - b.dec)
-    var fdPairs = pairs.filter(p => p.s.id == FD && p.w.year_made)
-    if (fdPairs.length) dec.push({dec: 'FD', n: fdPairs.length, med: d3.median(fdPairs, p => p.s.year - p.w.year_made), new5: d3.mean(fdPairs, p => p.s.year - p.w.year_made <= 5 ? 1 : 0)})
-    var aw = sa.node().offsetWidth, ah = 70
-    var xa = d3.scaleBand().domain(dec.map(d => d.dec)).range([0, aw]).paddingInner(.3)
-    var ya = d3.scaleLinear().domain([0, d3.max(dec, d => d.med) || 1]).range([0, ah - 14])
-    var svg3 = sa.append('svg').at({width: aw, height: ah + 18})
-    var ag = svg3.appendMany('g.fel-yr', dec).translate(d => [xa(d.dec), 0])
-    ag.append('rect').at({width: xa.bandwidth(), height: ah, fill: 'transparent'})
-    ag.append('rect').at({width: xa.bandwidth(), y: d => ah - ya(d.med), height: d => Math.max(1, ya(d.med)), class: d => d.dec == 'FD' ? 'acc' : 'ink'})
-    ag.append('text.fel-val').at({x: xa.bandwidth() / 2, y: d => ah - ya(d.med) - 3, textAnchor: 'middle'}).text(d => Math.round(d.med))
-    svg3.append('path').at({d: 'M0 ' + (ah + .5) + 'H' + aw, class: 'fel-rule'})
-    svg3.appendMany('text.fel-tick', dec).at({x: d => xa(d.dec) + xa.bandwidth() / 2, y: ah + 13, textAnchor: 'middle', class: d => 'fel-tick' + (d.dec == 'FD' ? ' acc-t' : '')})
-      .text(d => d.dec == 'FD' ? 'FD' : "'" + String(d.dec).slice(2))
-    hover(ag, d => '<b>' + (d.dec == 'FD' ? 'Full Disclosure, 2026' : d.dec + 's shows') + '</b><br>median age ' + Math.round(d.med) + ' yrs<br>' + pct(d.new5) + ' made ≤5 yrs before<br><span class="m">' + fmt(d.n) + ' work-show pairs</span>')
+    // ---- where re-showings come from
+    var src = section(sel, 'Re-showings', 'by the Antonelli show that first listed the work')
+    var bySrc = d3.nest().key(r => r.from.id).entries(reshow)
+      .map(g => ({o: antById[g.key], n: g.values.length, e: ERAS.map(e => g.values.filter(r => eraOf(r.to.s.year) == e).length), works: d3.set(g.values.map(r => r.id)).size()}))
+      .sort((a, b) => b.n - a.n).slice(0, 8)
+    var smax = d3.max(bySrc, d => d.n) || 1
+    var srow = src.append('div.flt-src').appendMany('div.flt-src-r', bySrc).classed('acc', d => d.o.id == EM)
+    srow.append('span.flt-src-y').text(d => d.o.s.year)
+    srow.append('span.flt-src-t').text(d => short(d.o.s.title, narrow ? 20 : 40))
+    var sbar = srow.append('span.flt-src-b')
+    sbar.appendMany('i', d => d.e.map((n, i) => ({n: n, i: i, d: d})).filter(p => p.n))
+      .at({class: p => 'e' + p.i}).st({width: p => (100 * p.n / smax) + '%'})
+    srow.append('span.flt-src-n').text(d => d.n)
+    hover(srow, d => '<b>' + esc(d.o.s.title) + '</b>, ' + d.o.s.year + '<br>' + d.works + ' of its works came back ' + d.n + ' times' + ERAS.map((e, i) => d.e[i] ? '<br><span class="m">' + e.k + '</span> ' + d.e[i] : '').join(''))
+    src.append('div.flt-key').html('re-shown in <i class="e0"></i>2000s <i class="e1"></i>2010s <i class="e2"></i>2020s')
 
-    // ---- maker roles, share of works per decade of show
-    var sr = section(body, 'Who made the work, share of works by decade of show', 'full')
-    var rdec = d3.nest().key(d => Math.floor(d.s.year / 10) * 10).entries(pairs.filter(p => p.s.year))
-      .map(d => ({dec: +d.key, n: d.values.length, c: d3.nest().key(p => roleOf(p.w)).rollup(v => v.length).object(d.values)}))
-      .sort((a, b) => a.dec - b.dec)
-    var fdP = pairs.filter(p => p.s.id == FD)
-    if (fdP.length) rdec.unshift({dec: 'FD', n: fdP.length, c: d3.nest().key(p => roleOf(p.w)).rollup(v => v.length).object(fdP)})
-    var rw = sr.node().offsetWidth, labW = 46, rh = 12, rgap = 5
-    var xr = d3.scaleLinear().domain([0, 1]).range([0, rw - labW - 52])
-    var svg4 = sr.append('svg').at({width: rw, height: 18 + rdec.length * (rh + rgap)})
-    var rg = svg4.appendMany('g', rdec).translate((d, i) => [0, 18 + i * (rh + rgap)])
-    rg.append('text.fel-tick').at({x: labW - 8, y: rh - 2, textAnchor: 'end', class: d => 'fel-tick' + (d.dec == 'FD' ? ' acc-t' : '')}).text(d => d.dec == 'FD' ? 'Full Disc.' : d.dec + 's')
-    rg.append('text.fel-tick').at({x: rw, y: rh - 2, textAnchor: 'end'}).text(d => fmt(d.n))
-    rg.each(function(d){
-      var x0 = 0, gg = d3.select(this)
-      ROLES.forEach((r, ri) => {
-        var v = (d.c[r.key] || 0) / d.n
-        if (!v) return
-        gg.append('rect').datum({d: d, r: r, v: v})
-          .at({x: labW + xr(x0), width: Math.max(.5, xr(v) - 1), height: rh,
-            class: 'seg ' + (r.key == 'newsroom' ? 'acc' : 'ink'), fillOpacity: r.op})
-        x0 += v
+    // ---- Full Disclosure: the works shown before
+    var fdo = showById[FD]
+    var fdW = ((fdo && fdo.work_ids) || []).filter(id => W[id])
+    var back = fdW.map(id => ({id: id, w: W[id], prev: (W[id].shows || []).filter(s => s != FD && showById[s] && showById[s].year <= Y1).map(s => showById[s])}))
+      .filter(d => d.prev.length)
+      .map(d => { d.prev.sort((a, b) => (a.start || a.year + '') < (b.start || b.year + '') ? -1 : 1); d.first = d.prev[0]; return d })
+      .sort((a, b) => (b.first.id == EM) - (a.first.id == EM) || a.first.year - b.first.year || b.prev.length - a.prev.length)
+    if (back.length){
+      var emBack = back.filter(d => d.first.id == EM)
+      var acqY = d3.set(emBack.map(d => d.w.year_acquired).filter(Boolean)).values()
+      var fds = section(sel, 'Full Disclosure, 2026', 'its works shown at MoMA before')
+      var fcs = fds.append('div.flt-cover.small').appendMany('div.flt-stat', [
+        {k: 'Works matched', v: fdW.length},
+        {k: 'Shown before', v: back.length},
+        {k: 'First shown in Elastic Mind', v: emBack.length, acc: 1},
+        {k: acqY.length == 1 ? 'Year all of those were acquired' : 'Years those were acquired', v: acqY.join(', ') || '—', acc: 1}
+      ]).classed('acc', d => d.acc)
+      fcs.append('div.flt-v').text(d => d.v)
+      fcs.append('div.flt-k').text(d => d.k)
+
+      var fw = fds.node().offsetWidth
+      var tW = narrow ? 0 : Math.min(300, Math.round(fw * .34)), rh = narrow ? 34 : 22
+      var x = d3.scaleLinear().domain([Y0 - .5, Y1 + .5]).range([tW + 6, fw - 10])
+      var fsvg = fds.append('svg').at({width: fw, height: 18 + back.length * rh + 6})
+      var ticks = narrow ? [2001, 2008, 2015, 2020, 2026] : [2001, 2005, 2008, 2010, 2015, 2020, 2026]
+      fsvg.appendMany('text', ticks)
+        .at({x: d => x(d), y: 10, textAnchor: 'middle', class: d => 'flt-tick' + (d == 2008 || d == 2026 ? ' acc-t' : '')}).text(d => narrow && d != 2008 && d != 2026 ? "'" + String(d).slice(2) : d)
+      ;[2008, 2026].forEach(y => fsvg.append('path.flt-guide').at({d: 'M' + x(y) + ' 14V' + (18 + back.length * rh)}))
+      var row = fsvg.appendMany('g.flt-fd-r', back).translate((d, i) => [0, 18 + i * rh])
+      row.append('rect').at({x: 0, width: fw, height: rh, fill: 'transparent'})
+      row.append('path.flt-rowrule').at({d: 'M0 ' + (rh - .5) + 'H' + fw})
+      var cy = narrow ? rh - 10 : rh / 2
+      row.append('text').at({x: 0, y: narrow ? 12 : rh / 2 + 4, class: d => 'flt-fd-t' + (d.first.id == EM ? ' acc-t' : '')})
+        .text(d => short(d.w.title, narrow ? 46 : Math.floor(tW / 6.4)))
+      row.each(function(d){
+        var g = d3.select(this)
+        var pts = d.prev.concat([fdo]).map(s => ({s: s, x: x(s.year), ant: !!antById[s.id]}))
+        // same-year shows sit side by side
+        var seen = {}
+        pts.forEach(p => { var k = p.s.year; seen[k] = (seen[k] || 0) + 1; p.x += 8 * (seen[k] - 1) })
+        g.append('path').at({d: 'M' + d3.min(pts, p => p.x) + ' ' + cy + 'H' + d3.max(pts, p => p.x), class: 'flt-thread' + (d.first.id == EM ? ' acc-s' : '')})
+        g.appendMany('circle', pts).at({cx: p => p.x, cy: cy, r: p => isAcc(p.s.id) ? 4.5 : 3.2,
+          class: p => (isAcc(p.s.id) ? 'dacc' : p.ant ? 'dink' : 'dopen')})
       })
-    })
-    hover(rg.selectAll('rect.seg'), e => '<b>' + (e.d.dec == 'FD' ? 'Full Disclosure' : e.d.dec + 's shows') + '</b><br>' + e.r.label + ': ' + pct(e.v) + ' <span class="m">(' + (e.d.c[e.r.key] || 0) + ' of ' + e.d.n + ')</span>')
-    // direct labels on the top row
-    var first = rdec[0], fx = 0
-    ROLES.forEach(r => {
-      var v = (first.c[r.key] || 0) / first.n
-      if (v > .06 || r.key == 'newsroom' && v) svg4.append('text.fel-tick').at({x: labW + xr(fx), y: 10, class: 'fel-tick' + (r.key == 'newsroom' ? ' acc-t' : '')}).text(r.label)
-      fx += v
-    })
-
-    // ---- Full Disclosure panel
-    var fdSec = section(body, 'Full Disclosure, 2026', 'full fd')
-    var fdW = (fdShow.work_ids || []).map(id => ({id: id, w: W[id]}))
-    var ch = data.full_disclosure_checklist || []
-    var names = []
-    ch.forEach(r => (r.artists || []).forEach(n => names.push(n)))
-    var nrNames = {}
-    Object.keys(A).forEach(k => { if (A[k].role_guess == 'journalist-newsroom') nrNames[A[k].name.toUpperCase()] = 1 })
-    var nNames = d3.set(names.map(n => n.toUpperCase())).values()
-    var nNr = nNames.filter(n => nrNames[n] || /NEW YORK TIMES/.test(n)).length
-    var prev = fdW.filter(o => (o.w.shows || []).some(id => id != FD))
-    var owned = ch.filter(r => /Museum of Modern Art/.test(r.lender || '')).length
-    var nrWorks = fdW.filter(o => roleOf(o.w) == 'newsroom')
-    var fdNums = [
-      {k: 'Works', v: ch.length || fdW.length, sub: owned + ' from the collection'},
-      {k: 'Shown before', v: prev.length, sub: 'in an earlier MoMA show'},
-      {k: 'Median year made', v: d3.median(fdW, o => o.w.year_made), sub: 'oldest ' + d3.min(fdW, o => o.w.year_made)},
-      {k: 'By newsrooms', v: nrWorks.length, sub: pct(nrWorks.length / fdW.length) + ' of works', acc: 1},
-      {k: 'Newsroom names', v: nNr, sub: 'of ' + nNames.length + ' credited', acc: 1}
-    ]
-    var fb = fdSec.append('div.fel-big.small')
-    var fc = fb.appendMany('div.fel-num', fdNums).classed('acc', d => d.acc)
-    fc.append('div.fel-k').text(d => d.k)
-    fc.append('div.fel-v').text(d => d.v)
-    fc.append('div.fel-sub').text(d => d.sub)
-
-    var row3 = fdSec.append('div.fel-row3')
-    var oldest = fdW.filter(o => o.w.year_made).sort((a, b) => a.w.year_made - b.w.year_made).slice(0, 8)
-    var o1 = section(row3, 'Oldest works')
-    rankList(o1, oldest, {
-      n: d => d.w.year_made, noBar: 1,
-      label: d => short(d.w.title, 30),
-      sub: d => short(makerName(d.w), 34),
-      href: d => d.w.url,
-      tip: d => '<b>' + esc(d.w.title) + '</b><br>' + esc(d.w.artist_display) + ', ' + esc(d.w.date)
-    })
-    var o2 = section(row3, 'Shown before')
-    rankList(o2, prev.map(o => ({w: o.w, shows: o.w.shows.filter(id => id != FD).map(id => showById[id])})).sort((a, b) => b.shows.length - a.shows.length || a.w.year_made - b.w.year_made).slice(0, 8), {
-      n: d => d.shows.length,
-      label: d => short(d.w.title, 30),
-      sub: d => short(makerName(d.w), 34),
-      href: d => d.w.url,
-      years: d => d.shows.concat([fdShow]),
-      tip: d => '<b>' + esc(d.w.title) + '</b>' + d.shows.map(s => '<br><span class="m">' + s.year + '</span> ' + esc(s.title)).join('')
-    })
-    var lenders = d3.nest().key(r => r.lender || '?').rollup(v => v.length).entries(ch).sort((a, b) => b.value - a.value)
-      .map(d => ({k: d.key.replace('The Museum of Modern Art, New York', 'MoMA collection'), n: d.value}))
-    var o3 = section(row3, 'Lent by')
-    rankList(o3, lenders, {n: d => d.n, label: d => short(d.k, 30), sub: d => '', tip: d => '<b>' + esc(d.k) + '</b><br>' + d.n + ' checklist rows'})
-
-    function rankList(sel, rows, o){
-      var mx = d3.max(rows, o.n) || 1
-      var li = sel.append('ol.fel-list').appendMany('li', rows)
-      li.append('span.fel-rank').text((d, i) => i + 1)
-      var t = li.append('span.fel-t')
-      var a = t.append(d => document.createElement(o.href && o.href(d) ? 'a' : 'span')).attr('class', 'fel-name').text(o.label)
-      a.filter(function(){ return this.tagName == 'A' }).at({href: o.href, target: '_blank', rel: 'noopener'})
-      t.append('span.fel-by').text(o.sub)
-      if (o.years){
-        var sw = 84
-        var s = li.append('svg.fel-strip').at({width: sw, height: 12})
-        var xs = d3.scaleLinear().domain([Y0, Y1]).range([1, sw - 1])
-        s.append('path').at({d: 'M0 11.5H' + sw, class: 'fel-rule'})
-        s.appendMany('rect', d => o.years(d).filter(Boolean)).at({x: d => xs(d.year || Y1) - 1, y: 1, width: 2, height: 10, class: d => d.id == FD ? 'acc' : 'ink'})
-      }
-      var n = li.append('span.fel-n')
-      if (!o.noBar) n.append('i').st({width: d => Math.max(2, 34 * o.n(d) / mx) + 'px'})
-      n.append('b').text(o.n)
-      hover(li, o.tip)
+      hover(row, d => '<b>' + esc(d.w.title) + '</b><br>' + esc(d.w.artist_display) + (d.w.year_made ? ', ' + d.w.year_made : '') + (d.w.year_acquired ? '<br><span class="m">acquired ' + d.w.year_acquired + '</span>' : '') + d.prev.concat([fdo]).map(s => '<br><span class="m">' + s.year + '</span> ' + esc(s.title) + (antById[s.id] ? '' : ' <span class="m">(another curator)</span>')).join(''))
+      fds.append('div.flt-key').html('<i class="dacc r"></i>Elastic Mind, Full Disclosure <i class="dink r"></i>Antonelli show <i class="dopen r"></i>another curator')
     }
   }
 
-  function section(parent, title, cls){
-    var s = parent.append('div.fel-sec' + (cls ? '.' + cls.split(' ').join('.') : ''))
-    s.append('div.fel-st').text(title)
+  function section(parent, title, sub){
+    var s = parent.append('div.flt-sec')
+    var h = s.append('div.flt-st')
+    h.append('b').text(title)
+    if (sub) h.append('span').text(sub)
     return s
   }
 

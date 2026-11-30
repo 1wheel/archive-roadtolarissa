@@ -1,0 +1,26 @@
+.kb-view{ max-width: 1000px; margin: 0 auto; font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #222; }
+.kb-view h3{ font-size: 20px; font-weight: 700; margin: 0 0 4px; letter-spacing: -.1px; }
+.kb-view .kb-head{ display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 0 0 10px; font-size: 11px; color: #666; }
+.kb-view .kb-credit{ font-style: italic; }
+.kb-view .kb-legend{ display: flex; flex-wrap: wrap; gap: 2px 10px; }
+.kb-view .kb-legend i{ display: inline-block; width: 12px; height: 2px; margin: 0 4px 3px 0; vertical-align: middle; }
+.kb-view .kb-btn{ margin-left: auto; }
+.kb-view .kb-btn button{ font: inherit; font-size: 11px; line-height: 1.4; color: #fff; background: #222; border: 1px solid #222; border-radius: 0; padding: 2px 8px; cursor: pointer; min-height: 22px; }
+.kb-view .kb-chart{ position: relative; width: 100%; background: #000; }
+.kb-view canvas, .kb-view svg{ position: absolute; left: 0; top: 0; display: block; }
+.kb-view .kb-hit{ fill: transparent; }
+.kb-view .kb-runway{ stroke: #2a2a2a; stroke-width: 1px; shape-rendering: crispEdges; }
+.kb-view .kb-axis line{ stroke: #555; shape-rendering: crispEdges; }
+.kb-view .kb-axis text{ font-size: 9px; fill: #777; font-variant-numeric: tabular-nums; }
+.kb-view .kb-side{ font-size: 10px; fill: #888; letter-spacing: .3px; }
+.kb-view .kb-labels line{ stroke: #666; stroke-width: 1px; shape-rendering: crispEdges; }
+.kb-view .kb-lab{ font-size: 10px; fill: #bbb; }
+.kb-view .kb-labels g.on text{ fill: #fff; font-weight: 700; }
+.kb-view .kb-labels g.on line{ stroke: #fff; }
+.kb-view .kb-self{ font-size: 10px; fill: #fff; font-style: italic; paint-order: stroke; stroke: #000; stroke-width: 3px; stroke-linejoin: round; }
+.kb-tt{ position: absolute; z-index: 1000; max-width: 290px; background: #000; color: #ddd; border: 1px solid #555; padding: 6px 8px; font: 12px/1.4 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif; pointer-events: none; }
+.kb-tt.tooltip-hidden{ display: none; }
+.kb-tt b{ color: #fff; }
+.kb-tt .kb-n{ margin-top: 3px; color: #aaa; }
+.kb-tt .kb-n span, .kb-tt .kb-w span{ color: #fff; font-variant-numeric: tabular-nums; }
+.kb-tt .kb-w{ margin-top: 4px; border-top: 1px solid #333; padding-top: 3px; color: #bbb; }

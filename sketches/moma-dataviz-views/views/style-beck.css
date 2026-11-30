@@ -1,0 +1,28 @@
+.bk-view{ max-width: 1040px; margin: 0 auto; color: #10257a; font-family: 'Gill Sans', 'Gill Sans MT', 'Johnston', Calibri, 'Trebuchet MS', sans-serif; }
+.bk-view h3{ font-family: inherit; font-size: 21px; font-weight: 600; letter-spacing: .2px; color: #10257a; margin: 0 0 2px; }
+.bk-view .bk-credit{ font-size: 12px; color: #6a7396; margin: 0 0 14px; letter-spacing: .2px; }
+.bk-view .bk-chart{ width: 100%; }
+.bk-view svg{ display: block; overflow: visible; }
+.bk-view text{ font-family: inherit; }
+.bk-view .bank{ font-size: 10px; font-style: italic; fill: #4f8fbb; letter-spacing: .3px; }
+.bk-view .bk-line path{ fill: none; stroke-linejoin: round; stroke-linecap: butt; }
+.bk-view .bk-line .case{ stroke: #fff; }
+.bk-view .bk-line .hit{ stroke: transparent; pointer-events: stroke; cursor: default; }
+.bk-view .bk-line, .bk-view .stn{ transition: opacity .15s; }
+.bk-view .dim{ opacity: .14; }
+.bk-view .conn{ stroke: #111; stroke-linecap: round; }
+.bk-view .ring{ fill: #fff; stroke: #111; stroke-width: 1.6px; }
+.bk-view .term{ fill: #fff; stroke: #111; stroke-width: 2.6px; }
+.bk-view .lab{ fill: #10257a; letter-spacing: .35px; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+.bk-view .lab.fd{ font-weight: 600; }
+.bk-view .lab .yr{ fill: #6a7396; letter-spacing: .2px; }
+.bk-view .hitbox{ fill: transparent; }
+.bk-view .term-labels text{ font-size: 10.5px; letter-spacing: .2px; cursor: default; }
+.bk-view .bk-legend{ display: flex; flex-wrap: wrap; gap: 3px 14px; font-size: 11px; margin: 10px 0 0; }
+.bk-view .bk-legend:empty{ display: none; }
+.bk-view .bk-key{ display: inline-flex; align-items: center; gap: 6px; }
+.bk-view .bk-key .sw{ display: inline-block; width: 18px; height: 4px; }
+.bk-tt{ position: absolute; z-index: 1000; max-width: 300px; background: #fff; border: 1.5px solid #10257a; border-radius: 0; padding: 6px 8px; font: 12px/1.35 'Gill Sans', 'Gill Sans MT', Calibri, sans-serif; color: #10257a; pointer-events: none; }
+.bk-tt.tooltip-hidden{ display: none; }
+.bk-tt .bk-sub{ color: #6a7396; margin: 2px 0 4px; font-size: 11px; }
+.bk-tt .bk-w{ font-size: 11px; color: #333; }

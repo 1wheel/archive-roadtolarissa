@@ -1,0 +1,55 @@
+.v-wff{ max-width: 1000px; font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.v-wff h3{ font-size: 18px; font-weight: 700; margin: 0 0 4px; letter-spacing: -.01em; color: #222; }
+.v-wff h3 i{ font-style: normal; border-bottom: 3px solid #2f9bff; }
+.v-wff h3 i + i, .v-wff h3 i:last-child{ border-color: #ff4646; }
+.v-wff .wff-credit{ font-size: 11px; color: #888; margin: 0 0 10px; }
+
+.v-wff .wff-panel{ background: #0a0a0a; color: #bbb; position: relative; }
+.v-wff .wff-nav{ position: absolute; z-index: 3; left: 8px; top: 8px; display: flex; flex-wrap: wrap; gap: 0; }
+.v-wff .wff-nav button{
+  font: inherit; font-size: 11px; line-height: 1.4; letter-spacing: .02em; color: #8a8a8a;
+  background: #0a0a0a; border: 1px solid #444; border-radius: 0; box-shadow: none;
+  padding: 2px 8px; margin: 0 -1px 0 0; cursor: pointer; min-height: 22px; white-space: nowrap;
+}
+.v-wff .wff-nav button:hover{ color: #fff; }
+.v-wff .wff-nav button.on{ background: #fff; color: #000; border-color: #fff; position: relative; }
+
+.v-wff .wff-stage{ position: relative; width: 100%; overflow: hidden; }
+.v-wff canvas, .v-wff svg{ position: absolute; left: 0; top: 0; display: block; }
+.v-wff svg{ pointer-events: none; overflow: visible; }
+.v-wff svg text{ font-size: 11px; paint-order: stroke; stroke: #0a0a0a; stroke-width: 3px; stroke-linejoin: round; }
+.v-wff svg .wff-lab{ fill: #e6e6e6; font-weight: 600; }
+.v-wff svg .wff-n{ fill: #8a8a8a; font-size: 10px; }
+.v-wff svg .wff-note{ fill: #777; font-size: 10px; }
+.v-wff svg .wff-ring{ fill: none; stroke: #555; stroke-width: 1; stroke-dasharray: 2 3; }
+
+.v-wff .wff-key{ display: flex; flex-wrap: wrap; gap: 3px 14px; padding: 8px 10px 10px; font-size: 11px; color: #999; border-top: 1px solid #1c1c1c; }
+.v-wff .wff-k{ display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.v-wff .wff-k i{ display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+
+.v-wff .wff-hidden{ display: none; }
+.v-wff .wff-tip{
+  position: absolute; z-index: 4; pointer-events: none; max-width: 290px;
+  background: rgba(10,10,10,.92); border: 1px solid #333; padding: 7px 9px; color: #eee;
+  font-size: 12px; line-height: 1.45;
+}
+.v-wff .wff-meta{ margin-top: 6px; font-size: 10.5px; color: #888; line-height: 1.4; }
+.v-wff .wff-meta a{ color: #bbb; }
+.v-wff .wff-dot{ display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; vertical-align: 0; }
+
+.v-wff .wff-card{
+  position: absolute; z-index: 5; inset: 0; background: rgba(10,10,10,.94); overflow-y: auto;
+  display: flex; justify-content: center; cursor: default;
+}
+.v-wff .wff-card.wff-hidden{ display: none; }
+.v-wff .wff-card-in{ max-width: 560px; margin: auto; padding: 48px 20px 32px; }
+.v-wff .wff-card p{ font-size: 14px; line-height: 1.5; color: #5e5e5e; margin: 0 0 8px; }
+.v-wff .wff-card p.wff-me{ font-size: 21px; line-height: 1.35; color: #fff; font-weight: 300; margin: 14px 0 16px; letter-spacing: -.005em; }
+.v-wff .wff-card .wff-meta{ font-size: 11.5px; margin-top: 18px; }
+.v-wff .wff-x{ position: absolute; right: 12px; top: 6px; font-size: 22px; color: #888; cursor: pointer; }
+@media (max-width: 640px){
+  .v-wff .wff-card p.wff-me{ font-size: 18px; }
+  .v-wff .wff-card-in{ padding: 40px 14px 24px; }
+}
+.v-wff svg .wff-link{ fill: none; stroke: #666; stroke-width: 1; }
+.v-wff svg .wff-num{ fill: #fff; font-weight: 700; font-size: 10px; }

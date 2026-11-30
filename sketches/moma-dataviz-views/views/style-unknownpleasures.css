@@ -1,0 +1,39 @@
+.style-unknownpleasures{ max-width: 1000px; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #222; }
+.style-unknownpleasures .up-head h3{ font-size: 19px; font-weight: 700; margin: 0 0 2px; }
+.style-unknownpleasures .up-credit{ font-size: 11px; color: #777; margin: 0 0 10px; }
+.style-unknownpleasures .up-controls{ margin: 0 0 10px; }
+.style-unknownpleasures .up-toggle{ display: inline-flex; }
+.style-unknownpleasures .up-toggle button{
+  font: inherit; font-size: 11px; line-height: 1.4; color: #222; background: #fff;
+  border: 1px solid #000; border-radius: 0; padding: 2px 8px; margin: 0 -1px 0 0;
+  cursor: pointer; box-shadow: none; min-height: 22px; white-space: nowrap;
+}
+.style-unknownpleasures .up-toggle button.on{ background: #000; color: #fff; }
+.style-unknownpleasures .up-chart{ width: 100%; }
+.style-unknownpleasures svg{ display: block; cursor: pointer; }
+.style-unknownpleasures .up-fill{ fill: #000; stroke: none; }
+.style-unknownpleasures .up-line{ fill: none; stroke: #9c9c9c; stroke-width: 1px; stroke-linejoin: round; transition: stroke .15s; }
+.style-unknownpleasures .core .up-line{ stroke: #fff; stroke-width: 1.5px; }
+.style-unknownpleasures .dim .up-line{ stroke: #5a5a5a; }
+.style-unknownpleasures .dim .up-row.on .up-line{ stroke: #fff; stroke-width: 1.8px; }
+.style-unknownpleasures .up-rug line{ stroke: #fff; stroke-width: 1px; opacity: .9; }
+.style-unknownpleasures text{ font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; fill: #8a8a8a; font-size: 10px; }
+.style-unknownpleasures text.up-year{ fill: #777; font-variant-numeric: tabular-nums; }
+.style-unknownpleasures text.up-title{ fill: #6a6a6a; }
+.style-unknownpleasures text.up-title.core{ fill: #e8e8e8; }
+.style-unknownpleasures text.up-title.on{ fill: #fff; font-weight: 700; }
+.style-unknownpleasures .up-axis line{ stroke: #777; }
+.style-unknownpleasures .up-axis text{ fill: #999; font-size: 10px; }
+.style-unknownpleasures .up-axis .up-axis-label{ fill: #ccc; letter-spacing: .12em; text-transform: uppercase; font-size: 9.5px; }
+@media (max-width: 640px){
+  .style-unknownpleasures text{ font-size: 8.5px; }
+}
+.tooltip.up-tt{
+  position: absolute; z-index: 1000; pointer-events: none; background: #000; color: #eee;
+  border: 1px solid #fff; border-radius: 0; box-shadow: none; padding: 6px 8px; max-width: 280px;
+  font: 12px/1.4 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+.tooltip.up-tt .tt-h{ font-weight: 700; color: #fff; }
+.tooltip.up-tt .tt-sub{ color: #999; font-size: 11px; margin-bottom: 2px; }
+.style-unknownpleasures .up-rug line.seen{ stroke: #888; }
+.tooltip.up-tt .tt-seen{ color: #aaa; }

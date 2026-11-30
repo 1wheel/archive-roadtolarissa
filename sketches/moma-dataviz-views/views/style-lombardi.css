@@ -1,64 +1,52 @@
 @import url('https://fonts.googleapis.com/css2?family=Architects+Daughter&display=swap');
 
-.v-lombardi{ max-width: 1000px; font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif; color: #222; }
-.v-lombardi h3{ font-size: 18px; font-weight: 700; margin: 0 0 8px; letter-spacing: -.01em; }
-
-.v-lombardi .controls{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 0 0 8px; font-size: 11px; color: #666; }
-.v-lombardi .ctl{ display: inline-flex; align-items: center; gap: 7px; }
-.v-lombardi .toggle{ display: inline-flex; }
-.v-lombardi .toggle button{
-  font: inherit; font-size: 11px; line-height: 1.4; color: #222;
-  background: #fff; border: 1px solid #222; border-radius: 0;
-  padding: 2px 8px; margin: 0 -1px 0 0; cursor: pointer; box-shadow: none;
-  min-height: 22px; white-space: nowrap;
-}
-.v-lombardi .toggle button:hover{ background: #f2f2f2; }
-.v-lombardi .toggle button.on{ background: #000; color: #fff; border-color: #000; position: relative; }
-
+.v-lombardi{ max-width: 1180px; color: #2b2a28; }
+.v-lombardi .lb-credit{ font-size: 12px; color: #6b665c; margin: 0 0 10px; letter-spacing: .2px; }
 .v-lombardi .scroll{ overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .v-lombardi svg{ display: block; }
-.v-lombardi .paper{ fill: #f3ecda; }
-.v-lombardi .grain{ opacity: .35; pointer-events: none; }
+.v-lombardi .paper{ fill: #f6f3ec; }
+.v-lombardi .grain{ opacity: .4; pointer-events: none; }
 
-.v-lombardi .arc{ fill: none; stroke: #3b3833; stroke-width: .6; opacity: .5; stroke-linecap: round; }
-.v-lombardi .arc.fd{ stroke: #a3302a; opacity: .7; }
-.v-lombardi.hovering .arc{ opacity: .1; }
-.v-lombardi.hovering .arc.hl{ opacity: 1; stroke-width: 1.1; stroke: #111; }
-.v-lombardi.hovering .arc.fd.hl{ stroke: #a3302a; }
+.v-lombardi path{ fill: none; stroke-linecap: round; }
+.v-lombardi .hop{ stroke: #2b2a28; stroke-width: .7; opacity: .62; cursor: pointer; }
+.v-lombardi .hop.cand{ stroke-dasharray: 3 3; opacity: .45; }
+.v-lombardi .plink{ stroke: #2b2a28; stroke-width: .6; opacity: .42; }
+.v-lombardi .plink.ant{ stroke-width: .75; opacity: .55; }
+.v-lombardi .spoke{ stroke: #2b2a28; stroke-width: .55; opacity: .55; }
+.v-lombardi .acq{ stroke: #b3261e; stroke-width: 1.1; }
+.v-lombardi .lead{ stroke: #2b2a28; stroke-width: .6; opacity: .75; stroke-dasharray: 1 2; }
 
-.v-lombardi .node circle{ fill: #f3ecda; stroke: #2e2b27; stroke-width: .9; cursor: pointer; }
-.v-lombardi .node.curator circle{ fill: #2e2b27; }
-.v-lombardi .node .dot{ fill: #2e2b27; stroke: none; }
-.v-lombardi .node.fd circle{ stroke: #a3302a; stroke-width: 1.3; }
-.v-lombardi .node.fd .dot{ fill: #a3302a; }
-.v-lombardi .node.fdw circle{ stroke: #a3302a; }
-.v-lombardi.hovering .node{ opacity: .3; }
-.v-lombardi.hovering .node.hl{ opacity: 1; }
+.v-lombardi .show circle{ fill: #f6f3ec; stroke: #2b2a28; stroke-width: .9; cursor: pointer; }
+.v-lombardi .show:not(.ant) circle{ stroke-dasharray: 1.6 1.6; stroke-width: .8; }
+.v-lombardi .show.hub circle{ stroke-width: 1.3; }
+.v-lombardi .show.hub circle.inner{ stroke-width: .7; }
+.v-lombardi .person circle{ fill: #2b2a28; stroke: none; cursor: pointer; }
+.v-lombardi .person.ant circle{ fill: #f6f3ec; stroke: #2b2a28; stroke-width: 1.4; }
+.v-lombardi .acqnode{ fill: #f6f3ec; stroke: #b3261e; stroke-width: 1.3; }
 
-.v-lombardi .lbl text, .v-lombardi .band, .v-lombardi .axis text{
-  font-family: "Architects Daughter", "Bradley Hand", "Segoe Print", cursive;
-  fill: #2e2b27;
-}
-.v-lombardi .lbl text{ font-size: 11px; pointer-events: none; }
-.v-lombardi .lbl text.show{ font-size: 12px; }
-.v-lombardi .lbl text.fd{ fill: #a3302a; }
+.v-lombardi text{ font-family: "Architects Daughter", "Bradley Hand", "Segoe Print", cursive; fill: #2b2a28; }
+.v-lombardi .lbl text{ font-size: 11px; paint-order: stroke; stroke: #f6f3ec; stroke-width: 3px; stroke-linejoin: round; }
+.v-lombardi .lbl .slbl.other{ fill: #6b665c; }
+.v-lombardi .lbl .slbl.hub{ font-size: 14px; }
+.v-lombardi .lbl .antlbl{ font-size: 15px; }
+.v-lombardi .lbl .flbl .since{ fill: #8a8478; }
+.v-lombardi .lbl .count{ fill: #6b665c; }
+.v-lombardi .acqlbl{ font-size: 11px; fill: #b3261e; }
+.v-lombardi .title text{ font-size: 15px; fill: #3a3833; }
+
+.v-lombardi.hovering .hop, .v-lombardi.hovering .plink, .v-lombardi.hovering .spoke{ opacity: .08; }
+.v-lombardi.hovering .hop.hl, .v-lombardi.hovering .plink.hl, .v-lombardi.hovering .spoke.hl{ opacity: 1; stroke-width: 1.2; }
+.v-lombardi.hovering .show, .v-lombardi.hovering .person{ opacity: .3; }
+.v-lombardi.hovering .show.hl, .v-lombardi.hovering .person.hl{ opacity: 1; }
 .v-lombardi.hovering .lbl text{ opacity: .25; }
 .v-lombardi.hovering .lbl text.hl{ opacity: 1; }
-.v-lombardi .band{ font-size: 12px; fill: #7a7266; letter-spacing: .06em; text-transform: uppercase; }
-.v-lombardi .axis line{ stroke: #3b3833; stroke-width: .6; opacity: .6; }
-.v-lombardi .axis text{ font-size: 11px; fill: #5d574e; }
 
 .tooltip.lombardi-tt{
   position: absolute; z-index: 30; pointer-events: none;
   background: #fff; border: 1px solid #222; border-radius: 0;
   padding: 7px 9px; font-size: 12px; line-height: 1.45; color: #333; max-width: 300px;
-  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 .tooltip.lombardi-tt .tt-h{ font-weight: 600; margin-bottom: 2px; }
 .tooltip.lombardi-tt .tt-line{ color: #444; }
-.tooltip.lombardi-tt .tt-note{ color: #888; font-size: 11px; margin-top: 3px; }
+.tooltip.lombardi-tt .tt-note{ color: #888; font-size: 11px; margin-top: 2px; }
 .tooltip.lombardi-tt.tooltip-hidden{ opacity: 0; transition: opacity .2s; transition-delay: .1s; }
-
-@media (max-width: 600px){
-  .v-lombardi .toggle button{ min-height: 32px; padding: 4px 9px; }
-}

@@ -1,0 +1,37 @@
+.style-thinkingmachine{max-width: 1000px; font-family: Helvetica, Arial, sans-serif; color: #1a1a1a;}
+.style-thinkingmachine h3{font-size: 20px; font-weight: 700; margin: 0 0 2px;}
+.style-thinkingmachine .tm-credit{font-size: 12px; color: #777; font-style: italic; margin-bottom: 12px;}
+.style-thinkingmachine .tm-score{display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; font-size: 12px; color: #555; margin-bottom: 10px;}
+.style-thinkingmachine .tm-s i{display: inline-block; width: 14px; height: 2px; vertical-align: middle; margin-right: 6px;}
+.style-thinkingmachine .tm-s b{color: #111; font-variant-numeric: tabular-nums; display: inline-block; min-width: 2.2em;}
+.style-thinkingmachine .tm-btn{font: inherit; font-size: 11px; color: #fff; background: #111; border: 1px solid #111; border-radius: 0; padding: 2px 9px; cursor: pointer; min-height: 22px; margin-left: auto;}
+.style-thinkingmachine .tm-btn:hover{background: #444;}
+.style-thinkingmachine .tm-board{position: relative;}
+.style-thinkingmachine svg{display: block; overflow: hidden; background: #050505; outline: 1px solid #000;}
+.style-thinkingmachine .tm-sq{fill: #101010; stroke: #000; stroke-width: .5px;}
+.style-thinkingmachine .tm-sq.tm-dark{fill: #1c1c1c;}
+.style-thinkingmachine .tm-field{mix-blend-mode: screen; pointer-events: none;}
+.style-thinkingmachine .tm-show{cursor: default;}
+.style-thinkingmachine .tm-show text{pointer-events: none; transition: opacity .15s;}
+.style-thinkingmachine .tm-show.tm-lo text{opacity: .25;}
+.style-thinkingmachine .tm-piece{text-anchor: middle; fill: #8a8a8a; opacity: .55; font-family: 'Segoe UI Symbol', 'Apple Symbols', 'DejaVu Sans', serif;}
+.style-thinkingmachine .tm-piece.tm-white{fill: #f4f4f4; stroke: none; opacity: .9;}
+.style-thinkingmachine .tm-year{font-size: 10px; fill: #8c8c8c; font-variant-numeric: tabular-nums;}
+.style-thinkingmachine .tm-name, .style-thinkingmachine .tm-code{font-size: 10px; font-weight: 700; fill: #e6e6e6; paint-order: stroke; stroke: rgba(8,8,8,.85); stroke-width: 3px; stroke-linejoin: round;}
+.style-thinkingmachine .tm-code{font-size: 8px; letter-spacing: .2px;}
+.style-thinkingmachine .tm-lines{mix-blend-mode: screen; pointer-events: none;}
+.style-thinkingmachine .tm-line{fill: none; stroke-width: 1px; opacity: 0; stroke-linecap: round;}
+.style-thinkingmachine .tm-line.tm-on{opacity: .3; transition: opacity .15s;}
+.style-thinkingmachine .tm-line.tm-on.tm-hi{opacity: .85; stroke-width: 1.4px;}
+.style-thinkingmachine .tm-line.tm-on.tm-lo{opacity: .04;}
+.style-thinkingmachine .tm-chosen{pointer-events: none; transition: opacity .15s;}
+.style-thinkingmachine .tm-chosen-line{fill: none; stroke: #fff; stroke-width: 2px;}
+.style-thinkingmachine .tm-chosen-dot{fill: #fff;}
+.style-thinkingmachine .tm-chosen-label{font-size: 11px; font-weight: 700; fill: #fff;}
+@media (max-width: 600px){ .style-thinkingmachine .tm-year{font-size: 8px;} .style-thinkingmachine .tm-chosen-label{font-size: 8px;} }
+.tm-tt{position: absolute; z-index: 1000; max-width: 280px; background: #fff; border: 1px solid #111; padding: 6px 8px; font: 12px/1.4 Helvetica, Arial, sans-serif; color: #111; pointer-events: none;}
+.tm-tt.tooltip-hidden{display: none;}
+.tm-tt .tm-tt-cur{color: #666; font-size: 11px;}
+.tm-tt .tm-tt-rows{margin-top: 4px; border-top: 1px solid #eee; padding-top: 3px;}
+.tm-tt .tm-tt-rows span{font-weight: 700; font-variant-numeric: tabular-nums; display: inline-block; min-width: 1.6em;}
+.style-thinkingmachine .tm-hit{fill: transparent;}

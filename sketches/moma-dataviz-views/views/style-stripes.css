@@ -1,24 +1,31 @@
 .style-stripes{ max-width: 1000px; margin: 0 auto; font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #222; }
-.style-stripes h3{ font-size: 20px; font-weight: 700; margin: 0 0 8px; letter-spacing: -.1px; }
-.style-stripes .controls{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 0 0 10px; font-size: 11px; color: #666; }
-.style-stripes .ctl{ display: inline-flex; align-items: center; gap: 7px; }
-.style-stripes .toggle{ display: inline-flex; }
-.style-stripes .toggle button{
-  font: inherit; font-size: 11px; line-height: 1.4; color: #222; background: #fff;
-  border: 1px solid #222; border-radius: 0; padding: 2px 8px; margin: 0 -1px 0 0;
-  cursor: pointer; box-shadow: none; min-height: 22px; white-space: nowrap;
-}
-.style-stripes .toggle button.on{ background: #222; color: #fff; }
+.style-stripes h3{ font-size: 20px; font-weight: 700; margin: 0 0 2px; letter-spacing: -.1px; }
+.style-stripes .credit{ font-size: 12px; color: #777; font-style: italic; margin: 0 0 14px; }
 .style-stripes .chart{ width: 100%; }
-.style-stripes svg{ display: block; }
-.style-stripes .stripe{ shape-rendering: crispEdges; cursor: pointer; }
-.style-stripes .stripe.hover{ stroke: #111; stroke-width: 1.5px; shape-rendering: auto; }
+.style-stripes svg{ display: block; overflow: visible; }
+.style-stripes .stripe{ shape-rendering: crispEdges; }
+.style-stripes .hl{ pointer-events: none; }
+.style-stripes .veil{ fill: #fff; opacity: .86; }
+.style-stripes .lit{ shape-rendering: crispEdges; }
+.style-stripes .lit.on{ stroke: #111; stroke-width: 1px; shape-rendering: auto; }
+.style-stripes .emtick{ fill: #111; shape-rendering: crispEdges; }
+.style-stripes text{ font-size: 12px; fill: #222; }
+.style-stripes .lab{ cursor: default; }
+.style-stripes .lab.title{ font-weight: 600; }
+.style-stripes .lab .yr{ font-weight: 400; fill: #888; font-variant-numeric: tabular-nums; }
+.style-stripes .lab.cur{ font-size: 11px; fill: #999; }
+.style-stripes .lab.cur.pa{ fill: #555; }
+.style-stripes .lab.num{ font-variant-numeric: tabular-nums; font-weight: 600; }
+.style-stripes .lab.em{ font-size: 11px; fill: #777; }
+.style-stripes .lt{ font-size: 11px; fill: #777; font-variant-numeric: tabular-nums; }
+.style-stripes .lsw{ shape-rendering: crispEdges; }
 .tooltip.style-stripes-tt{
   position: absolute; pointer-events: none; z-index: 1000; background: #fff; border: 1px solid #222;
   padding: 6px 8px; font: 12px/1.35 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  color: #222; max-width: 260px;
+  color: #222; max-width: 280px;
 }
 .tooltip.style-stripes-tt.tooltip-hidden{ display: none; }
 .tooltip.style-stripes-tt .tt-h{ font-weight: 600; margin-bottom: 2px; }
 .tooltip.style-stripes-tt .tt-line, .tooltip.style-stripes-tt .tt-note{ color: #777; font-size: 11px; }
 .tooltip.style-stripes-tt .tt-big{ margin-top: 3px; }
+.tooltip.style-stripes-tt .sw{ display: inline-block; width: 9px; height: 9px; margin-right: 5px; vertical-align: -1px; }

@@ -1,0 +1,23 @@
+.opte-view{ max-width: 1000px; margin: 0 auto; font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #222; }
+.opte-view h3{ font-size: 20px; font-weight: 700; margin: 0 0 2px; letter-spacing: -.1px; }
+.opte-view .credit{ font-size: 12px; color: #777; font-style: italic; margin: 0 0 8px; }
+.opte-view .controls{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0 0 8px; }
+.opte-view .toggle{ display: inline-flex; }
+.opte-view .toggle button{
+  font: inherit; font-size: 11px; line-height: 1.4; color: #222; background: #fff;
+  border: 1px solid #222; border-radius: 0; padding: 2px 8px; margin: 0 -1px 0 0;
+  cursor: pointer; box-shadow: none; min-height: 22px; min-width: 24px; white-space: nowrap;
+}
+.opte-view .toggle button.on{ background: #222; color: #fff; }
+.opte-view .chart{ position: relative; width: 100%; background: #000; overflow: hidden; }
+.opte-view canvas{ display: block; cursor: grab; }
+.opte-view canvas:active{ cursor: grabbing; }
+.opte-view .legend{ position: absolute; left: 10px; bottom: 8px; display: flex; flex-wrap: wrap; gap: 0 10px; max-width: calc(100% - 20px); font-size: 10px; font-weight: 600; letter-spacing: .3px; font-variant-numeric: tabular-nums; pointer-events: none; }
+.opte-view .counts{ margin-top: 6px; }
+.opte-view .counts{ font-size: 11px; color: #888; font-variant-numeric: tabular-nums; }
+.opte-tt{ position: absolute; z-index: 1000; max-width: 280px; background: #000; border: 1px solid #555; padding: 6px 8px; font: 12px/1.4 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #eee; pointer-events: none; }
+.opte-tt.tooltip-hidden{ display: none; }
+.opte-tt .sub{ color: #aaa; }
+.opte-tt .shows{ margin-top: 4px; border-top: 1px solid #333; padding-top: 3px; color: #ccc; }
+.opte-tt .shows span{ color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; }
+.opte-tt .sw{ display: inline-block; width: 8px; height: 8px; margin-right: 5px; vertical-align: 0; }

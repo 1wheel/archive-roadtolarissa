@@ -1,164 +1,196 @@
 window.views = window.views || {}
 
+// after Ben Fry, The Preservation of Favoured Traces (2009): each exhibition's texts are an
+// "edition"; every word is colored by the earliest edition in which its phrase was written.
 window.views['style-fry'] = function(sel, data){
   var root = sel.append('div.v-fry')
-  root.append('h3').text('Every label, set small')
+  root.append('h3').text('Favoured traces')
+  root.append('div.fry-credit').text('after Ben Fry, The Preservation of Favoured Traces, 2009')
 
   var showById = {}
-  data.shows.forEach(function(d){ showById[d.id] = d })
+  ;(data.shows || []).forEach(function(d){ showById[d.id] = d })
+  var works = data.works || {}
 
-  var state = {n: 6}
-  var controls = root.append('div.fry-controls')
-  var ctl = controls.append('div.fry-ctl')
-  ctl.append('span').text('Repeated phrase')
-  var buttons = ctl.append('div.fry-toggle').appendMany('button', [4, 6, 10, 16])
-    .text(function(d){ return d + ' words' })
-    .on('click', function(d){ state.n = d; mark(); draw() })
-  var key = controls.append('div.fry-key')
-
+  var strip = root.append('div.fry-strip')
   var wrap = root.append('div.fry-wrap')
   var canvas = wrap.append('canvas.fry-text')
   var over = wrap.append('canvas.fry-over')
   var tt = d3.select('body').selectAppend('div.tooltip.fry-tt.tooltip-hidden')
 
-  var CROSS = '#1d3557', SAME = '#8b939c', ONCE = '#cdd2d7'
+  var N = 5   // a phrase is 5 words in a row
+  var PAL = ['#6b4c9a', '#2c6fbb', '#1b9e77', '#a6961c', '#d95f02', '#c2477e', '#8c6d31', '#5aa0c8', '#333']
+  var SANS = '-apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif'
 
   fetch('data/style-fry.json').catch(function(){ return null })
     .then(function(r){ return r && r.ok ? r : fetch('../data/style-fry.json') })
     .then(function(r){ return r.json() })
     .then(init)
 
-  var blocks, words, rows, layout
+  var eds, edById, blocks, state = {ed: null}, layout, rows
 
   function norm(w){ return w.toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9'°%]+/g, '').replace(/^'+|'+$/g, '') }
+  function startOf(s){ return s.start || (s.year ? s.year + '-06' : '9999') }
+  function short(t){ return (t || '').split(':')[0] }
 
   function init(raw){
     var kindOrder = {'wall text': 0, 'label': 1, 'handout': 2, 'moma.org gallery label': 3}
-    blocks = raw.map(function(d, i){
-      var s = showById[d.show] || {}
-      var w = d.work && data.works[d.work]
-      return {i: i, d: d, show: d.show, showTitle: (s.title || d.show_title || '').split(':')[0],
-        year: s.year || d.year || '', start: s.start || String(s.year || d.year || ''),
-        url: (w && w.url) || (d.work ? 'https://www.moma.org/collection/works/' + d.work : s.url),
-        work: w, kind: d.kind}
+    blocks = (raw || []).filter(function(d){ return d && d.text && d.show }).map(function(d, i){
+      return {d: d, show: d.show, work: d.work, kind: d.kind || 'label', text: d.text.replace(/\/f_/g, 'f'), i: i}
+    })
+    // base.json labels fill in editions the press texts miss, unless already there
+    var have = {}
+    blocks.forEach(function(b){ grams(b.text).forEach(function(g){ have[b.show + '|' + g] = 1 }) })
+    ;(data.labels || []).forEach(function(l, i){
+      if (!l || !l.text || !l.show_id) return
+      var gs = grams(l.text)
+      var hit = gs.filter(function(g){ return have[l.show_id + '|' + g] }).length
+      if (gs.length && hit / gs.length > .5) return
+      gs.forEach(function(g){ have[l.show_id + '|' + g] = 1 })
+      blocks.push({d: l, show: l.show_id, work: l.object_id, kind: 'moma.org gallery label', text: l.text.replace(/\/f_/g, 'f'), i: 1000 + i})
+    })
+    blocks.forEach(function(b){
+      var s = showById[b.show] || {}
+      b.s = s; b.start = startOf(s)
+      b.w = b.work && works[b.work]
     })
     blocks.sort(function(a, b){
       return d3.ascending(a.start, b.start) || d3.ascending(a.show, b.show)
-        || kindOrder[a.kind] - kindOrder[b.kind] || a.i - b.i
+        || (kindOrder[a.kind] || 0) - (kindOrder[b.kind] || 0) || a.i - b.i
     })
-    words = []
-    blocks.forEach(function(b, bi){
-      b.bi = bi
-      b.words = b.d.text.split(/\s+/).filter(function(t){ return t }).map(function(t){
-        var w = {t: t, k: norm(t), b: b, wi: 0}
-        words.push(w)
-        return w
+
+    eds = d3.nestBy(blocks, function(b){ return b.show }).map(function(g){
+      var s = g[0].s
+      return {id: g.key, blocks: g, start: g[0].start, year: s.year || (g[0].d.year) || '', title: short(s.title || g.key), s: s}
+    }).sort(function(a, b){ return d3.ascending(a.start, b.start) })
+    edById = {}
+    eds.forEach(function(e, i){ e.i = i; e.color = i == eds.length - 1 ? PAL[PAL.length - 1] : PAL[i % (PAL.length - 1)]; edById[e.id] = e })
+
+    // first appearance of every 5-word phrase
+    var first = {}
+    blocks.forEach(function(b){
+      b.words = b.text.split(/\s+/).filter(function(t){ return t }).map(function(t){ return {t: t, k: norm(t), b: b} })
+      b.kw = b.words.filter(function(w){ return w.k })
+      b.kw.forEach(function(w, i){ w.ki = i })
+      b.ed = edById[b.show]
+      b.gk = []
+      for (var i = 0; i + N <= b.kw.length; i++){
+        var key = b.kw.slice(i, i + N).map(function(w){ return w.k }).join(' ')
+        b.gk.push(key)
+        var f = first[key]
+        if (!f || b.ed.i < f.b.ed.i) first[key] = {b: b, i: i}
+      }
+    })
+    blocks.forEach(function(b){
+      b.words.forEach(function(w){ w.o = b.ed; w.src = null })
+      b.gk.forEach(function(key, i){
+        var f = first[key]
+        if (f.b.ed.i >= b.ed.i) return
+        for (var j = i; j < i + N; j++){
+          var w = b.kw[j]
+          if (w.o.i > f.b.ed.i){ w.o = f.b.ed; w.src = {b: f.b, i: f.i + (j - i)} }
+        }
       })
-      b.keyWords = b.words.filter(function(w){ return w.k })
-      b.keyWords.forEach(function(w, i){ w.ki = i })
+      b.words.forEach(function(w, i){ if (!w.k){ var p = b.words[i - 1]; if (p){ w.o = p.o; w.src = null } } })
     })
-    mark()
+
+    // shares per edition, by origin
+    eds.forEach(function(e){
+      var c = {}, n = 0
+      e.blocks.forEach(function(b){ b.kw.forEach(function(w){ c[w.o.id] = (c[w.o.id] || 0) + 1; n++ }) })
+      e.n = n
+      e.segs = eds.filter(function(o){ return c[o.id] }).map(function(o){ return {o: o, v: c[o.id]} })
+      e.inherited = n ? (n - (c[e.id] || 0)) / n : 0
+    })
+    state.ed = eds[eds.length - 1]
+
+    drawStrip()
     draw()
     var lastW = 0
     d3.select(window).on('resize.fry', function(){
       var w = wrap.node().clientWidth
-      if (w != lastW){ lastW = w; draw() }
+      if (w != lastW){ lastW = w; drawStrip(); draw() }
     })
   }
 
-  // tag each word: 2 = inside a phrase that also appears in another show, 1 = only elsewhere in the same show
-  function mark(){
-    buttons.classed('on', function(d){ return d == state.n })
-    var n = state.n
-    var grams = {}
-    blocks.forEach(function(b){
-      b.grams = []
-      for (var i = 0; i + n <= b.keyWords.length; i++){
-        var key = b.keyWords.slice(i, i + n).map(function(w){ return w.k }).join(' ')
-        b.grams.push(key)
-        ;(grams[key] = grams[key] || []).push({b: b, i: i})
-      }
-    })
-    words.forEach(function(w){ w.c = 0; w.occ = null })
-    blocks.forEach(function(b){
-      b.grams.forEach(function(key, i){
-        var occ = grams[key]
-        if (occ.length < 2) return
-        var others = occ.filter(function(o){ return o.b != b })
-        if (!others.length) return
-        var c = others.some(function(o){ return o.b.show != b.show }) ? 2 : 1
-        for (var j = i; j < i + n; j++){
-          var w = b.keyWords[j]
-          if (c >= w.c){ w.c = c; if (!w.occ || c > w.occOf) { w.occ = others; w.occOf = c; w.occAt = j - i } }
-        }
+  function grams(text){
+    var k = text.split(/\s+/).map(norm).filter(function(d){ return d }), out = []
+    for (var i = 0; i + N <= k.length; i++) out.push(k.slice(i, i + N).join(' '))
+    return out
+  }
+
+  // the editions in parallel, like Fry's first sketch: bar length = words, colored by origin
+  function drawStrip(){
+    strip.html('')
+    var W = Math.min(1000, strip.node().clientWidth || 1000)
+    var narrow = W < 600
+    var labW = narrow ? 128 : 220, pctW = 34
+    var maxN = d3.max(eds, function(e){ return e.n })
+    var x = d3.scaleLinear().domain([0, maxN]).range([0, W - labW - pctW - 8])
+    var rowH = narrow ? 17 : 15
+    var svg = strip.append('svg').at({width: W, height: eds.length * rowH + 4})
+    var row = svg.appendMany('g.fry-row', eds).translate(function(d, i){ return [0, i * rowH + 2] })
+      .classed('on', function(d){ return d == state.ed })
+      .on('click', function(d){ state.ed = d; svg.selectAll('.fry-row').classed('on', function(e){ return e == d }); draw(true) })
+    row.append('rect.fry-hit').at({width: W, height: rowH, y: -1})
+    row.append('text.fry-yr').at({x: 0, y: rowH - 5}).text(function(d){ return d.year })
+    row.append('text.fry-ed').at({x: narrow ? 30 : 34, y: rowH - 5}).text(function(d){
+      var t = d.title, max = narrow ? 15 : 30
+      return t.length > max ? t.slice(0, max - 1).replace(/\s+$/, '') + '…' : t
+    }).st({fill: function(d){ return d.color }})
+    row.each(function(e){
+      var acc = 0
+      d3.select(this).appendMany('rect.fry-seg', e.segs).at({
+        x: function(s){ var v = labW + x(acc); acc += s.v; return v },
+        y: 2, height: rowH - 6,
+        width: function(s){ return Math.max(.6, x(s.v)) },
+        fill: function(s){ return s.o.color },
       })
+      d3.select(this).append('text.fry-pct').at({x: labW + x(e.n) + 5, y: rowH - 5})
+        .text(e.inherited >= .005 ? d3.format('.0%')(e.inherited) + ' older' : '')
     })
-    var nk = 0, n2 = 0, n1 = 0
-    words.forEach(function(w){ if (!w.k) return; nk++; if (w.c == 2) n2++; if (w.c == 1) n1++ })
-    // punctuation-only tokens take their neighbour's tone
-    blocks.forEach(function(b){ b.words.forEach(function(w, i){ if (!w.k) w.c = (b.words[i - 1] || {}).c || 0 }) })
-
-    var fmt = d3.format('.0%')
-    key.html('')
-    var items = [
-      {c: CROSS, t: 'also in another show’s text', v: n2 / nk},
-      {c: SAME, t: 'repeated within one show', v: n1 / nk},
-      {c: ONCE, t: 'once', v: (nk - n1 - n2) / nk},
-    ]
-    var it = key.appendMany('span.fry-item', items)
-    it.append('i').st({background: function(d){ return d.c }})
-    it.append('span').text(function(d){ return d.t + ' ' + fmt(d.v) })
-    key.append('span.fry-count').text(d3.format(',')(nk) + ' words, ' + blocks.length + ' texts')
   }
 
-  function draw(){
-    if (!blocks) return
+  function draw(fade){
+    if (!eds) return
     var W = Math.min(1000, wrap.node().clientWidth || 1000)
     var narrow = W < 600
-    var fs = narrow ? 3.2 : 4.2, lh = fs * 1.3
-    var ncol = narrow ? 3 : 6, gap = narrow ? 10 : 14
+    var fs = narrow ? 4.2 : 5.2, lh = fs * 1.32
+    var ncol = narrow ? 2 : 5, gap = narrow ? 10 : 16
     var colW = (W - gap * (ncol - 1)) / ncol
     var ctx = canvas.node().getContext('2d')
-    var font = fs + 'px Menlo, Consolas, "Courier New", monospace'
+    var font = fs + 'px ' + SANS, sp
     ctx.font = font
-    var cw = ctx.measureText('MMMMMMMMMM').width / 10
-    var cpl = Math.max(10, Math.floor(colW / cw))
-    var headH = 16, blockGap = lh * 1.2
+    sp = ctx.measureText(' ').width
+    var e = state.ed
+    var headH = 9
 
-    // rows of words, plus a header row at each new show
     rows = []
-    var prevShow
-    blocks.forEach(function(b){
-      if (b.show != prevShow){
-        if (prevShow) rows.push({type: 'gap', h: lh * 3})
-        rows.push({type: 'head', h: headH, b: b})
-        prevShow = b.show
-      } else rows.push({type: 'gap', h: blockGap})
-      var line = [], len = 0
+    e.blocks.forEach(function(b, bi){
+      if (bi) rows.push({type: 'gap', h: lh * 1.1})
+      var head = b.w ? short(b.w.title) : ''
+      if (head) rows.push({type: 'head', h: headH, t: head, b: b})
+      var line = [], x = 0
       b.words.forEach(function(w){
-        var l = w.t.length
-        if (len && len + 1 + l > cpl){ rows.push({type: 'line', h: lh, words: line}); line = []; len = 0 }
-        w.ci = len ? len + 1 : 0
-        len = w.ci + l
+        var tw = w.tw = ctx.measureText(w.t).width
+        if (x && x + tw > colW){ rows.push({type: 'line', h: lh, words: line}); line = []; x = 0 }
+        w.lx = x; x += tw + sp
         line.push(w)
       })
       if (line.length) rows.push({type: 'line', h: lh, words: line})
     })
-
-    var total = d3.sum(rows, function(r){ return r.h })
-    var target = total / ncol
+    var total = d3.sum(rows, function(r){ return r.h }), target = total / ncol
     var col = 0, y = 0, maxY = 0
     rows.forEach(function(r){
-      if (y > target && col < ncol - 1 && r.type != 'line' || y > target + 40 && col < ncol - 1){
+      if (col < ncol - 1 && (y > target && r.type != 'line' || y > target + 30)){
         col++; y = 0
-        if (r.type == 'gap') { r.skip = true; return }
+        if (r.type == 'gap'){ r.skip = true; return }
       }
-      r.col = col; r.x = col * (colW + gap); r.y = y
-      y += r.h
-      maxY = Math.max(maxY, y)
+      r.skip = false
+      r.x = col * (colW + gap); r.y = y
+      y += r.h; maxY = Math.max(maxY, y)
     })
     var H = Math.ceil(maxY) + 4
-    layout = {W: W, H: H, cw: cw, lh: lh, fs: fs, colW: colW, gap: gap}
+    layout = {W: W, H: H, lh: lh, colW: colW}
 
     var dpr = window.devicePixelRatio || 1
     ;[canvas, over].forEach(function(c){
@@ -167,154 +199,116 @@ window.views['style-fry'] = function(sel, data){
     wrap.st({height: H + 'px'})
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.clearRect(0, 0, W, H)
-    ctx.textBaseline = 'alphabetic'
 
     rows.forEach(function(r){
       if (r.skip) return
       if (r.type == 'head'){
-        ctx.font = '600 10px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif'
-        ctx.fillStyle = '#111'
-        var t = r.b.showTitle, yr = ' ' + r.b.year
-        while (t.length > 4 && ctx.measureText(t + '…' + yr).width > colW) t = t.slice(0, -1)
-        if (t != r.b.showTitle) t = t.replace(/\s+$/, '') + '…'
-        ctx.fillText(t, r.x, r.y + 10)
-        var tw = ctx.measureText(t).width
-        ctx.font = '400 10px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif'
-        ctx.fillStyle = '#888'
-        ctx.fillText(yr, r.x + tw, r.y + 10)
-        ctx.fillStyle = '#111'
-        ctx.fillRect(r.x, r.y + headH - 3, colW, 0.5)
+        ctx.font = '600 ' + (narrow ? 6 : 6.5) + 'px ' + SANS
+        ctx.fillStyle = '#999'
+        var t = r.t
+        while (t.length > 3 && ctx.measureText(t).width > colW) t = t.slice(0, -2) + '…'
+        ctx.fillText(t.toUpperCase(), r.x, r.y + 6.5)
         return
       }
       if (r.type != 'line') return
       ctx.font = font
       r.words.forEach(function(w){
-        w.x = r.x + w.ci * cw; w.y = r.y; w.row = r
-        ctx.fillStyle = w.c == 2 ? CROSS : w.c == 1 ? SAME : ONCE
+        w.x = r.x + w.lx; w.y = r.y; w.row = r
+        var own = w.o == e
+        ctx.fillStyle = w.o.color
+        ctx.globalAlpha = own ? .55 : 1
+        if (!own){
+          ctx.globalAlpha = .16
+          ctx.fillRect(w.x - sp / 2, w.y, w.tw + sp, lh)
+          ctx.globalAlpha = 1
+        }
         ctx.fillText(w.t, w.x, r.y + fs)
       })
+      ctx.globalAlpha = 1
     })
+    if (fade) wrap.st({opacity: .2}).transition().duration(350).st({opacity: 1})
 
     over.on('mousemove', hover).on('mouseleave', unhover).on('click', click)
     over.on('touchstart', hover)
   }
 
   function wordAt(){
-    var m = d3.mouse(over.node())
-    var L = layout, best
-    for (var i = 0; i < rows.length; i++){
-      var r = rows[i]
-      if (r.type != 'line' || r.skip) continue
-      if (m[0] < r.x - 2 || m[0] > r.x + L.colW + 2 || m[1] < r.y - 0.5 || m[1] > r.y + r.h + 0.5) continue
+    var m = d3.mouse(over.node()), best
+    rows.forEach(function(r){
+      if (r.type != 'line' || r.skip) return
+      if (m[0] < r.x - 2 || m[0] > r.x + layout.colW + 2 || m[1] < r.y || m[1] > r.y + r.h) return
       r.words.forEach(function(w){
-        var dx = m[0] < w.x ? w.x - m[0] : Math.max(0, m[0] - (w.x + w.t.length * L.cw))
+        var dx = m[0] < w.x ? w.x - m[0] : Math.max(0, m[0] - (w.x + w.tw))
         if (!best || dx < best.dx) best = {w: w, dx: dx}
       })
-    }
+    })
     return best && best.dx < 8 ? best.w : null
   }
 
   function runOf(w){
     var ws = w.b.words, i = ws.indexOf(w), a = i, z = i
-    if (!w.c) return [w]
-    while (a > 0 && ws[a - 1].c == w.c) a--
-    while (z < ws.length - 1 && ws[z + 1].c == w.c) z++
-    return ws.slice(a, z + 1)
+    while (a > 0 && ws[a - 1].o == w.o) a--
+    while (z < ws.length - 1 && ws[z + 1].o == w.o) z++
+    return {a: a, z: z}
   }
-
-  function esc(s){ return s.replace(/&/g, '&amp;').replace(/</g, '&lt;') }
+  function esc(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;') }
+  function snippet(ws, a, z, cls, color){
+    var lo = Math.max(0, a - 14), hi = Math.min(ws.length, z + 15)
+    return (lo ? '… ' : '') + ws.slice(lo, hi).map(function(d, k){
+      var j = lo + k, t = esc(d.t)
+      return j >= a && j <= z ? '<b style="color:' + color + '">' + t + '</b>' : t
+    }).join(' ') + (hi < ws.length ? ' …' : '')
+  }
+  function who(b){
+    return b.w ? short(b.w.title) + (b.w.artist_display ? ', ' + b.w.artist_display.split(/[,(]/)[0] : '') : b.kind
+  }
 
   var hovered
   function hover(){
     var w = wordAt()
     if (!w){ unhover(); return }
-    var run = runOf(w)
-    var L = layout
-    var ctx = over.node().getContext('2d')
-    var dpr = window.devicePixelRatio || 1
+    var r = runOf(w), b = w.b, L = layout
+    var ctx = over.node().getContext('2d'), dpr = window.devicePixelRatio || 1
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.clearRect(0, 0, L.W, L.H)
-
-    // the whole text this word belongs to, boxed lightly
-    var bw = w.b.words.filter(function(d){ return d.row })
-    ctx.fillStyle = 'rgba(29,53,87,.06)'
-    bw.forEach(function(d){ ctx.fillRect(d.x - .5, d.y, d.t.length * L.cw + L.cw, L.lh) })
-
-    // the other places this phrase appears, linked by arcs like distellamap jumps
-    var targets = []
-    if (w.c && w.occ){
-      var seen = {}
-      w.occ.forEach(function(o){
-        var start = o.b.keyWords[o.i], key = o.b.bi + ':' + o.i
-        if (seen[key] || !start.row) return
-        seen[key] = 1
-        targets.push({o: o, w: start})
-      })
-    }
-    var col = w.c == 2 ? CROSS : SAME
-    var src = run[0].row ? run[0] : w
-    var sx = src.x, sy = src.y + L.lh / 2
-    targets.forEach(function(t){
-      ctx.fillStyle = col
-      for (var j = 0; j < state.n; j++){
-        var kw = t.o.b.keyWords[t.o.i + j]
-        if (kw && kw.row){
-          ctx.fillRect(kw.x - .5, kw.y, kw.t.length * L.cw + 1, L.lh)
-        }
-      }
-      var tx = t.w.x, ty = t.w.y + L.lh / 2
-      var bend = Math.min(160, Math.abs(tx - sx) * .35 + Math.abs(ty - sy) * .25 + 20)
-      ctx.beginPath()
-      ctx.moveTo(sx, sy)
-      ctx.bezierCurveTo(sx - bend, sy, tx - bend, ty, tx, ty)
-      ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 3; ctx.stroke()
-      ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.stroke()
+    ctx.fillStyle = w.o.color; ctx.globalAlpha = .3
+    b.words.slice(r.a, r.z + 1).forEach(function(d){
+      if (d.row && !d.row.skip) ctx.fillRect(d.x - 1, d.y, d.tw + 2, L.lh)
     })
-    ctx.fillStyle = col
-    run.forEach(function(d){ if (d.row) ctx.fillRect(d.x - .5, d.y, d.t.length * L.cw + 1, L.lh) })
+    ctx.globalAlpha = 1
 
-    // tooltip: who wrote it, and a readable window of the tiny text
-    var b = w.b
-    var html = '<div class="tt-h">' + esc(b.showTitle) + ' <span class="tt-y">' + b.year + '</span></div>'
-    var sub = b.kind + (b.work ? ' · ' + b.work.title + (b.work.artist_display ? ', ' + b.work.artist_display : '') : b.d.head ? ' · ' + b.d.head.split(' / ').slice(0, 2).join(', ') : '')
-    html += '<div class="tt-sub">' + esc(sub.slice(0, 120)) + '</div>'
-    var ws = b.words, i0 = ws.indexOf(run[0]), i1 = ws.indexOf(run[run.length - 1])
-    var a = Math.max(0, i0 - 18), z = Math.min(ws.length, i1 + 19)
-    var txt = (a ? '… ' : '') + ws.slice(a, z).map(function(d, k){
-      var t = esc(d.t), j = a + k
-      if (w.c && j >= i0 && j <= i1) t = '<b class="c' + w.c + '">' + t + '</b>'
-      return t
-    }).join(' ') + (z < ws.length ? ' …' : '')
-    html += '<div class="tt-text">' + txt + '</div>'
-    if (targets.length){
-      var shows = d3.nestBy(targets, function(t){ return t.o.b.show + '|' + t.o.b.kind })
-      html += '<div class="tt-also">' + shows.map(function(g){
-        var ob = g[0].o.b
-        return esc(ob.showTitle) + ' ' + ob.year + ', ' + ob.kind + (g.length > 1 ? ' ×' + g.length : '')
-      }).join('<br>') + '</div>'
+    var html = '<div class="tt-h">' + esc(b.ed.title) + ' <span class="tt-y">' + b.ed.year + '</span></div>'
+    html += '<div class="tt-sub">' + esc(who(b).slice(0, 110)) + '</div>'
+    html += '<div class="tt-text">' + snippet(b.words, r.a, r.z, '', w.o.color) + '</div>'
+    var src = null
+    for (var j = r.a; j <= r.z && !src; j++) src = b.words[j].src
+    if (w.o != b.ed){
+      html += '<div class="tt-from" style="border-color:' + w.o.color + '"><span style="color:' + w.o.color + '">first written for ' + esc(w.o.title) + ' ' + w.o.year + '</span>'
+      if (src){
+        var sb = src.b, si = sb.words.indexOf(sb.kw[src.i]), n = Math.max(1, r.z - r.a)
+        html += '<div class="tt-sub">' + esc(who(sb).slice(0, 110)) + '</div>'
+        html += '<div class="tt-text">' + snippet(sb.words, si, Math.min(sb.words.length - 1, si + n), '', w.o.color) + '</div>'
+      }
+      html += '</div>'
     }
     tt.html(html).classed('tooltip-hidden', false)
-    var e = d3.event
-    var px = (e.touches ? e.touches[0].pageX : e.pageX), py = (e.touches ? e.touches[0].pageY : e.pageY)
-    var tw = tt.node().offsetWidth
-    var left = Math.min(px + 14, window.innerWidth + window.scrollX - tw - 8)
-    if (px + 14 + tw > window.innerWidth + window.scrollX - 8) left = Math.max(8, px - tw - 14)
+    var ev = d3.event
+    var px = ev.touches ? ev.touches[0].pageX : ev.pageX, py = ev.touches ? ev.touches[0].pageY : ev.pageY
+    var tw = tt.node().offsetWidth, vw = window.innerWidth + window.scrollX
+    var left = px + 14 + tw > vw - 8 ? Math.max(8, px - tw - 14) : px + 14
     tt.st({left: left + 'px', top: (py + 14) + 'px'})
     hovered = w
-    over.st({cursor: b.url ? 'pointer' : 'default'})
+    var url = b.w && b.w.url || (b.work && /^\d+$/.test(b.work) ? 'https://www.moma.org/collection/works/' + b.work : b.s.url)
+    hovered.url = url
+    over.st({cursor: url ? 'pointer' : 'default'})
   }
 
   function unhover(){
     hovered = null
-    if (layout){
-      var ctx = over.node().getContext('2d')
-      ctx.setTransform(1, 0, 0, 1, 0, 0)
-      ctx.clearRect(0, 0, over.node().width, over.node().height)
-    }
+    var c = over.node()
+    c.getContext('2d').setTransform(1, 0, 0, 1, 0, 0)
+    c.getContext('2d').clearRect(0, 0, c.width, c.height)
     tt.classed('tooltip-hidden', true)
   }
-
-  function click(){
-    if (hovered && hovered.b.url) window.open(hovered.b.url, '_blank')
-  }
+  function click(){ if (hovered && hovered.url) window.open(hovered.url, '_blank') }
 }

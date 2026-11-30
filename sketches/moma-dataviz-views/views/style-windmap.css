@@ -1,24 +1,33 @@
-.wm-view{ max-width: 1000px; margin: 0 auto; font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #222; }
-.wm-view h3{ font-size: 20px; font-weight: 700; margin: 0 0 8px; letter-spacing: -.1px; }
-.wm-view .controls{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 0 0 10px; font-size: 11px; color: #666; }
-.wm-view .ctl{ display: inline-flex; align-items: center; gap: 7px; }
-.wm-view .toggle{ display: inline-flex; }
-.wm-view .toggle button{
-  font: inherit; font-size: 11px; line-height: 1.4; color: #222; background: #fff;
-  border: 1px solid #222; border-radius: 0; padding: 2px 8px; margin: 0 -1px 0 0;
-  cursor: pointer; box-shadow: none; min-height: 22px; white-space: nowrap;
-}
-.wm-view .toggle button.on{ background: #222; color: #fff; }
-.wm-view .chart{ position: relative; width: 100%; background: #fff; }
-.wm-view canvas, .wm-view svg{ position: absolute; left: 0; top: 0; display: block; }
-.wm-view svg{ overflow: visible; }
-.wm-view .grid line{ stroke: #f0f0f0; stroke-width: 1px; shape-rendering: crispEdges; }
-.wm-view .axis text{ font-size: 11px; fill: #8a8a8a; font-variant-numeric: tabular-nums; }
-.wm-view .nodes circle{ fill: rgba(255,255,255,.55); stroke: #9a9a9a; stroke-width: .8px; }
-.wm-view .nodes circle.on{ stroke: #1d3557; stroke-width: 1.6px; }
-.wm-view .labels text{ font-size: 11px; fill: #555; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
-.wm-view .labels text.on{ fill: #1d3557; font-weight: 700; }
-.wm-tt{ position: absolute; z-index: 1000; max-width: 280px; background: #fff; border: 1px solid #222; padding: 6px 8px; font: 12px/1.4 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #222; pointer-events: none; }
-.wm-tt.tooltip-hidden{ display: none; }
-.wm-tt .wm-shows{ margin-top: 4px; border-top: 1px solid #eee; padding-top: 3px; color: #555; }
-.wm-tt .wm-shows span{ color: #1d3557; font-weight: 700; font-variant-numeric: tabular-nums; }
+.wm-view{ max-width: 1000px; margin: 0 auto; font: 14px Verdana, Geneva, sans-serif; color: rgb(148,148,148); background: #fff; }
+.wm-view .wm-head{ border-bottom: 1px solid #ccc; padding: 0 0 8px; margin: 0 0 14px; }
+.wm-view .wm-title{ font-size: clamp(22px, 5vw, 30px); color: #555; line-height: 1.15; letter-spacing: -.3px; }
+.wm-view .wm-credit{ font-size: 11px; color: #999; margin-top: 4px; }
+.wm-view .wm-body{ display: block; }
+.wm-view .wm-body.wide{ display: flex; align-items: flex-start; gap: 10px; }
+.wm-view .wm-side{ font-size: 12px; line-height: 1.45; display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0 0 12px; }
+.wm-view .wide .wm-side{ width: 180px; flex: none; display: block; margin: 0; }
+.wm-view .wm-data b{ color: #333; font-weight: 700; }
+.wm-view .wm-day{ font-size: 18px; font-weight: 700; color: #777; }
+.wm-view .wm-explain{ font-size: 10px; color: #999; }
+.wm-view .wm-speeds, .wm-view .wm-stats{ margin-top: 12px; }
+.wm-view .wm-legend{ margin-top: 4px; }
+.wm-view .wide .wm-legend{ margin-top: 22px; }
+.wm-view .wm-leg{ white-space: nowrap; display: flex; align-items: center; gap: 8px; font-size: 11px; margin: 0 0 9px; }
+.wm-view .wm-leg canvas{ display: block; flex: none; }
+.wm-view:not(:has(.wide)) .wm-legend{ display: grid; grid-template-columns: repeat(2, auto); column-gap: 16px; }
+.wm-view .wm-chart{ position: relative; flex: none; }
+.wm-view .wm-chart canvas, .wm-view .wm-chart svg{ position: absolute; left: 0; top: 0; display: block; }
+.wm-view .mask rect{ fill: #fff; }
+.wm-view .borders line{ stroke: rgba(255,255,255,.13); stroke-width: 1px; shape-rendering: crispEdges; }
+.wm-view .axis text{ font: 10px Verdana, Geneva, sans-serif; fill: rgb(148,148,148); }
+.wm-view .lanes text{ font: 9px Verdana, Geneva, sans-serif; letter-spacing: .6px; fill: rgba(255,255,255,.42); pointer-events: none; }
+.wm-view .lanes text.out{ fill: rgb(148,148,148); }
+.wm-view .dots circle{ fill: rgba(255,255,255,.28); stroke: rgba(255,255,255,.7); stroke-width: .6px; }
+.wm-view .dots circle.key{ fill: rgba(255,255,255,.6); stroke: #fff; }
+.wm-view .labels text{ font: 10px Verdana, Geneva, sans-serif; fill: rgba(255,255,255,.88); paint-order: stroke; stroke: rgba(40,40,40,.75); stroke-width: 2.5px; stroke-linejoin: round; pointer-events: none; }
+.wm-view .labels text.key{ font-weight: 700; fill: #fff; }
+.wm-view .wm-callout{ position: absolute; z-index: 20; width: 190px; background: #fff; padding: 8px 10px; font: 11px/1.4 Verdana, Geneva, sans-serif; color: #555; border: 1px solid #bbb; border-radius: 4px; box-shadow: 3px 3px 3px rgba(0,0,0,.4); pointer-events: none; }
+.wm-view .wm-callout b{ color: #222; }
+.wm-view .wm-cs{ padding-bottom: 3px; }
+.wm-view .wm-route{ margin-top: 5px; padding-top: 4px; border-top: 1px solid #eee; }
+.wm-view .wm-route div{ color: #888; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

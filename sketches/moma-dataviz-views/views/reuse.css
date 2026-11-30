@@ -1,0 +1,18 @@
+.reuse{max-width: 1000px;}
+.reuse-kinds{font-size: 13px; font-weight: 600; display: flex; flex-wrap: wrap; gap: 2px 14px; margin-bottom: 4px;}
+.reuse-chart svg{overflow: visible; display: block;}
+.reuse-chart text{font-size: 11px; fill: #333;}
+.reuse-chart .reuse-tick{font-size: 11px; fill: #666;}
+.reuse-chart .reuse-group{font-size: 10px; fill: #888; font-weight: 600;}
+.reuse-chart .reuse-strip-label{font-size: 10px;}
+.reuse-chart .reuse-note{font-size: 9px; fill: #555;}
+.reuse-chart .reuse-title{font-weight: 600;}
+.reuse-chart .reuse-maker{fill: #888;}
+.reuse-halo{stroke: #fff; stroke-width: 3px; paint-order: stroke;}
+.reuse-hit{fill: rgba(0,0,0,0);}
+.reuse-row.active .reuse-hit{fill: rgba(29,53,87,.07);}
+.reuse-row.active .reuse-title{text-decoration: underline;}
+.tooltip .reuse-tip-sub{color: #666; font-size: 12px;}
+.tooltip .reuse-tip-show{font-size: 12px; padding-left: 8px; border-left: 2px solid #ccc; margin-top: 2px;}
+.tooltip .reuse-tip-show.a{border-left-color: #1d3557; color: #1d3557;}
+@media (max-width: 600px){ .reuse-kinds{font-size: 12px;} .reuse-chart text{font-size: 10px;} }

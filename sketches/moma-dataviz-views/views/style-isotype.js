@@ -1,77 +1,119 @@
-// style-isotype: Neurath/Arntz homage. Rows of repeated pictograms, one symbol = N works,
-// per data-vis show (or per decade of shows), split by maker role or by the work's age at the show.
+// style-isotype: after Otto & Marie Neurath and Gerd Arntz, Isotype (Gesellschaft und Wirtschaft, 1930).
+// One row per data-vis show, always 20 symbols = 100% of its works with known makers (1 symbol = 5%).
+// The symbol counts how many makers the work credits (one figure, two, three to five, a crowd of six+), coloured by kind of maker.
+// Rows are grouped: shows Paola Antonelli curated vs everyone else's; her shows split credit, the rest stay near 100% one name.
 window.views = window.views || {}
 window.views['style-isotype'] = function(sel, data){
-  var works = data.works, artists = data.artists
-  var FD = '5926', RED = '#c6362c', BLUE = '#2b5c8a', OCHRE = '#d9a428', GREEN = '#4f7d4a', BLACK = '#1a1a1a', GREY = '#a59d8c'
-  var state = {rows: 'show', sym: 'role', per: 5, set: 'core'}
+  var works = data.works || {}, artists = data.artists || {}
+  var FD = '5926', EM = '58'
+  var PAPER = '#f2ecdf', RED = '#c23b2e', BLUE = '#2c5a87', OCHRE = '#d39b22', GREEN = '#4c7a45', BLACK = '#1c1c1c'
+  var state = {set: 'core'}
 
-  // 20x20 pictograms, solid silhouettes
+  var SIZES = [
+    {key: 1, label: 'one maker'},
+    {key: 2, label: 'two'},
+    {key: 3, label: 'three to five'},
+    {key: 6, label: 'six or more'}
+  ]
+  var KINDS = [
+    {key: 'artist', label: 'Artists', color: BLACK},
+    {key: 'designer', label: 'Designers', color: BLUE},
+    {key: 'studio', label: 'Studios & companies', color: OCHRE},
+    {key: 'lab', label: 'Labs & scientists', color: GREEN},
+    {key: 'news', label: 'Newsrooms', color: RED}
+  ]
+
+  // Arntz figure: round head apart from a tapered torso, two straight legs; cell is 24 x 20
+  function person(cx, s, dy){
+    dy = dy || 0
+    function p(x, y){ return (cx + x * s).toFixed(2) + ' ' + (20 - (20 - y) * s + dy).toFixed(2) }
+    var r = 2.55 * s, hy = 20 - (20 - 2.75) * s + dy
+    return 'M' + (cx - r).toFixed(2) + ' ' + hy.toFixed(2) + 'a' + r.toFixed(2) + ' ' + r.toFixed(2) + ' 0 1 0 ' + (2 * r).toFixed(2) + ' 0a' + r.toFixed(2) + ' ' + r.toFixed(2) + ' 0 1 0 ' + (-2 * r).toFixed(2) + ' 0Z' +
+      'M' + p(-4.6, 6.0) + 'L' + p(4.6, 6.0) + 'L' + p(3.6, 12.9) + 'L' + p(-3.6, 12.9) + 'Z' +
+      'M' + p(-3.5, 13.4) + 'L' + p(-0.5, 13.4) + 'L' + p(-0.5, 20) + 'L' + p(-3.5, 20) + 'Z' +
+      'M' + p(0.5, 13.4) + 'L' + p(3.5, 13.4) + 'L' + p(3.5, 20) + 'L' + p(0.5, 20) + 'Z'
+  }
+  // back row (drawn first) and front row of figures for each team size
   var GLYPH = {
-    designer: 'M2 18V2L18 18Z M5 15H11L5 9Z',
-    artist: 'M13 2L18 7L10 15L5 10Z M4 11L9 16C7.5 19 3.5 19.5 1 19C0.5 16.5 1 12.5 4 11Z',
-    journalist: 'M1 3H19V18H1Z M3 5.5H17V8.5H3Z M3 10.5H17V12H3Z M3 13.8H12V15.3H3Z',
-    academic: 'M10 2L19.5 6.5L10 11L0.5 6.5Z M4.5 9.5L10 12.2L15.5 9.5V14.5C13 17 7 17 4.5 14.5Z M17 7.5H18.3V14H17Z',
-    company: 'M1 18V9L6 12V9L11 12V9L15 11.5V2H18.5V18Z',
-    studio: 'M2.9 4.3a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0Z M11.9 4.3a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0Z M1.5 18V10.5C1.5 8 9.5 8 9.5 10.5V18Z M10.5 18V10.5C10.5 8 18.5 8 18.5 10.5V18Z',
-    unknown: 'M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z',
-    work: 'M2 3H18V17H2Z M4.5 14.5L8.5 8L11.5 12L13.5 9.5L16 14.5Z'
+    1: {back: '', front: person(12, 1)},
+    2: {back: '', front: person(7, .9) + person(17, .9)},
+    3: {back: person(12, .8, -2.4), front: person(6.4, .82) + person(17.6, .82)},
+    6: {back: person(4.6, .66, -3.4) + person(12, .66, -3.4) + person(19.4, .66, -3.4), front: person(8, .72) + person(16, .72)}
   }
-  var ROLE = [
-    {key: 'designer', label: 'Designer', color: BLUE},
-    {key: 'artist', label: 'Artist', color: BLACK},
-    {key: 'studio', label: 'Studio', color: OCHRE},
-    {key: 'academic', label: 'Lab / academic', color: GREEN},
-    {key: 'company', label: 'Company', color: '#6b5b45'},
-    {key: 'journalist', label: 'Newsroom', color: RED},
-    {key: 'unknown', label: 'Unknown', color: GREY}
-  ]
-  var AGE = [
-    {key: 'a0', label: 'Made ≤5 yrs before', color: RED, glyph: 'work'},
-    {key: 'a1', label: '6–20 yrs', color: OCHRE, glyph: 'work'},
-    {key: 'a2', label: '21+ yrs', color: BLACK, glyph: 'work'},
-    {key: 'a3', label: 'Year unknown', color: GREY, glyph: 'work'}
-  ]
 
-  function roleOf(w){
-    var rs = (w.artists || []).map(k => artists[k] && artists[k].role_guess).filter(Boolean)
-    if (rs.indexOf('journalist-newsroom') > -1) return 'journalist'
-    var r = rs[0]
-    if (!r) return 'unknown'
-    if (r == 'academic-lab' || r == 'scientist') return 'academic'
-    return GLYPH[r] ? r : 'unknown'
-  }
-  function ageOf(w, year){
-    if (!w.year_made || !year) return 'a3'
-    var a = year - w.year_made
-    return a <= 5 ? 'a0' : a <= 20 ? 'a1' : 'a2'
+  function sizeBin(n){ return n >= 6 ? 6 : n >= 3 ? 3 : n }
+  function kindOf(w){
+    var c = {}
+    ;(w.artists || []).forEach(k => {
+      var r = artists[k] && artists[k].role_guess
+      var kk = r == 'journalist-newsroom' ? 'news' : r == 'academic-lab' || r == 'scientist' ? 'lab'
+        : r == 'studio' || r == 'company' ? 'studio' : r == 'artist' ? 'artist' : 'designer'
+      c[kk] = (c[kk] || 0) + 1
+    })
+    if (c.news) return 'news'
+    var best = 'designer', bn = -1
+    ;['lab', 'studio', 'designer', 'artist'].forEach(k => { if ((c[k] || 0) > bn){ bn = c[k] || 0; best = k } })
+    return best
   }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]) }
-  function shortTitle(t){ t = t.split(/: | \(/)[0]; return t.length > 34 ? t.slice(0, 32) + '…' : t }
+  function shortTitle(t){ t = String(t || '').split(/: | \(|—|\. /)[0]; return t.length > 32 ? t.slice(0, 30) + '…' : t }
+  function isPA(s){ return (s.curators || []).some(c => /Paola Antonelli/.test(c)) }
+  var BLOCKS = [{key: 'other', label: 'Other curators'}, {key: 'pa', label: 'Paola Antonelli'}]
 
-  var allShows = data.shows.filter(s => s.is_dataviz && s.n_works > 0 && s.year)
+  var shows = (data.shows || []).filter(s => s.is_dataviz && s.year && (s.work_ids || []).length && (s.fit == 'core' || s.fit == 'borderline'))
+
+  // one row per show: works with >=1 credited maker, binned by (team size, maker kind), 20 cells by largest remainder
+  function buildRows(){
+    var list = shows.filter(s => s.fit == 'core' || (state.set == 'all' && (s.work_ids || []).length >= 30))
+    return list.map(s => {
+      var ws = (s.work_ids || []).map(id => works[id] ? Object.assign({id: id}, works[id]) : null).filter(Boolean)
+      var credited = ws.filter(w => (w.artists || []).length)
+      var cats = []
+      SIZES.forEach(sz => KINDS.forEach(k => {
+        var its = credited.filter(w => sizeBin(w.artists.length) == sz.key && kindOf(w) == k.key)
+        if (its.length) cats.push({size: sz, kind: k, items: its, raw: its.length / credited.length * 20})
+      }))
+      cats.forEach(c => { c.n = Math.floor(c.raw) })
+      var left = 20 - d3.sum(cats, c => c.n)
+      cats.slice().sort((a, b) => (b.raw - b.n) - (a.raw - a.n)).slice(0, left).forEach(c => c.n++)
+      var solo = credited.filter(w => w.artists.length == 1).length
+      return {s: s, id: s.id, year: s.year, title: s.title, url: s.url, cats: cats, n: credited.length,
+        uncredited: ws.length - credited.length, solo: credited.length ? solo / credited.length : 0,
+        fd: s.id == FD, em: s.id == EM, complete: s.list_complete, block: isPA(s) ? 'pa' : 'other'}
+    }).filter(r => r.n >= 5)
+      .sort((a, b) => (a.block == 'pa') - (b.block == 'pa') || a.year - b.year)
+  }
 
   sel.html('').classed('iso', true)
-  sel.append('h3').text('Data-vis shows, counted in works')
+  var head = sel.append('div.iso-head')
+  head.append('h3').text('One name or a team')
+  head.append('div.iso-credit').text('after Otto & Marie Neurath and Gerd Arntz, Isotype, Gesellschaft und Wirtschaft, 1930')
+
   var controls = sel.append('div.controls')
-  function toggle(label, key, opts){
-    var ctl = controls.append('div.ctl')
-    ctl.append('span.ctl-label').text(label)
-    var g = ctl.append('div.toggle')
-    g.appendMany('button', opts).text(d => d[1])
-      .classed('on', d => state[key] == d[0])
-      .on('click', d => {
-        state[key] = d[0]
-        g.selectAll('button').classed('on', e => state[key] == e[0])
-        render()
-      })
-  }
-  toggle('Rows', 'rows', [['show', 'Shows'], ['decade', 'Decades']])
-  toggle('Shows', 'set', [['core', 'Core'], ['all', 'All data-vis']])
-  toggle('Symbol', 'sym', [['role', 'Maker'], ['age', 'Age at show']])
-  toggle('1 symbol =', 'per', [[5, '5 works'], [10, '10 works']])
+  var tog = controls.append('div.toggle')
+  tog.appendMany('button', [['core', 'Core shows'], ['all', '+ other data-vis shows, 30+ works']])
+    .text(d => d[1]).classed('on', d => d[0] == state.set)
+    .on('click', d => {
+      state.set = d[0]
+      tog.selectAll('button').classed('on', e => e[0] == state.set)
+      render()
+    })
 
   var key = sel.append('div.key')
+  var kSize = key.append('div.key-row')
+  kSize.appendMany('span', SIZES).each(function(sz){
+    var s = d3.select(this), svg = s.append('svg').at({width: 26, height: 22, viewBox: '0 0 24 20'})
+    if (GLYPH[sz.key].back) svg.append('path').at({d: GLYPH[sz.key].back, fill: BLACK})
+    svg.append('path.front').at({d: GLYPH[sz.key].front, fill: BLACK, stroke: PAPER})
+    s.append('span').text(sz.label)
+  })
+  var kKind = key.append('div.key-row')
+  kKind.appendMany('span', KINDS).each(function(k){
+    var s = d3.select(this)
+    s.append('i').st({background: k.color})
+    s.append('span').text(k.label)
+  })
+
   var chart = sel.append('div.chart')
   var foot = sel.append('div.foot')
 
@@ -82,123 +124,98 @@ window.views['style-isotype'] = function(sel, data){
     var e = d3.event, ttw = tt.node().offsetWidth
     var x = e.pageX + 14
     if (x + ttw > window.innerWidth + window.pageXOffset - 8) x = e.pageX - ttw - 14
-    tt.st({left: Math.max(4, x), top: e.pageY + 14})
+    tt.st({left: Math.max(4, x), top: e.pageY + 16})
   }
   function hideTT(){ tt.classed('tooltip-hidden', true) }
 
-  function buildRows(){
-    var shows = allShows.filter(s => state.set == 'all' || s.fit == 'core')
-    var cats = state.sym == 'role' ? ROLE : AGE
-    function tally(items){
-      var by = {}
-      items.forEach(d => {
-        var k = state.sym == 'role' ? roleOf(d.w) : ageOf(d.w, d.year)
-        ;(by[k] = by[k] || []).push(d)
-      })
-      return cats.filter(c => by[c.key]).map(c => ({cat: c, items: by[c.key]}))
-    }
-    if (state.rows == 'show'){
-      return shows.map(s => {
-        var items = s.work_ids.filter(id => works[id]).map(id => ({id: id, w: works[id], year: s.year}))
-        return {key: s.id, yr: s.year, label: shortTitle(s.title), full: s.title, url: s.url, n: items.length,
-          complete: s.list_complete, fd: s.id == FD, groups: tally(items)}
-      })
-    }
-    var byDec = d3.nestBy(shows, s => Math.floor(s.year / 10) * 10).sort((a, b) => a.key - b.key)
-    return byDec.map(g => {
-      var seen = {}, items = []
-      g.sort((a, b) => a.year - b.year).forEach(s => s.work_ids.forEach(id => {
-        if (seen[id] || !works[id]) return
-        seen[id] = 1
-        items.push({id: id, w: works[id], year: s.year})
-      }))
-      return {key: g.key, yr: g.key + 's', label: g.length + (g.length == 1 ? ' show' : ' shows'),
-        full: g.map(s => s.title).join(' · '), n: items.length,
-        complete: g.every(s => s.list_complete), fd: g.some(s => s.id == FD), groups: tally(items)}
-    })
-  }
-
   function render(){
     hideTT()
-    var cats = state.sym == 'role' ? ROLE : AGE
-    key.html('').appendMany('span', cats).each(function(c){
-      var s = d3.select(this)
-      s.append('svg').at({width: 14, height: 14, viewBox: '0 0 20 20'})
-        .append('path').at({d: GLYPH[c.glyph || c.key], fill: c.color, 'fill-rule': 'evenodd'})
-      s.append('span').text(c.label)
-    })
-
     var rows = buildRows()
     var W = chart.node().clientWidth || 960
-    var narrow = W < 620
-    var S = narrow ? 12 : 14, P = S + 3
-    var labelW = narrow ? 0 : 242, numW = 44
-    var perLine = Math.max(8, Math.floor((W - labelW - numW) / P))
+    var narrow = W < 640
+    var numW = narrow ? 40 : 64
+    var labelW = narrow ? 0 : 250
+    var CW = Math.max(14, Math.min(34, Math.floor((W - labelW - numW - 8) / 20)))
+    var CH = Math.round(CW * 20 / 24)
+    var labH = narrow ? 17 : 0
+    var rowH = labH + CH + (narrow ? 12 : 9)
+    var top = 22, blockH = 30
 
-    var y = 0
+    // freeze positions: block headers, cells, then labels
+    var y = top, prevYear = null, prevBlock = null, breaks = [], heads = []
     rows.forEach(r => {
-      var sym = [], col = 0
-      r.groups.forEach(g => {
-        var full = Math.floor(g.items.length / state.per), rem = g.items.length / state.per - full
-        for (var i = 0; i < full + (rem > 0.001 ? 1 : 0); i++){
-          sym.push({g: g, frac: i < full ? 1 : rem, i: col++})
-        }
-      })
-      r.sym = sym
-      r.lines = Math.max(1, Math.ceil(sym.length / perLine))
-      r.top = y + (narrow ? 15 : 0)
-      sym.forEach(d => { d.x = labelW + (d.i % perLine) * P; d.y = Math.floor(d.i / perLine) * P })
-      r.symEnd = sym.length ? labelW + (r.lines > 1 ? perLine : sym.length) * P : labelW
-      y = r.top + r.lines * P + 5
+      if (r.block != prevBlock){
+        var b = BLOCKS.find(b => b.key == r.block), br = rows.filter(e => e.block == r.block)
+        heads.push({label: b.label, y: y + (heads.length ? 8 : 0), n: br.length, med: d3.median(br, e => e.solo)})
+        y += blockH + (heads.length > 1 ? 8 : 0); prevBlock = r.block; prevYear = null
+      }
+      if (prevYear != null && prevYear < 2008 && r.year >= 2008){ breaks.push(y + 2); y += 8 }
+      prevYear = r.year
+      r.y = y
+      var col = 0
+      r.cells = []
+      r.cats.forEach(c => { for (var j = 0; j < c.n; j++) r.cells.push({c: c, r: r, x: labelW + (col++) * CW}) })
+      y += rowH
     })
+    var H = y + 4
 
     chart.html('')
-    var svg = chart.append('svg').at({width: W, height: y})
-    var defs = svg.append('defs')
-    var clipId = 'iso-clip-'
-    // fractional symbols are cut from the right, as in Isotype
-    var fracs = {}
-    rows.forEach(r => r.sym.forEach(d => { if (d.frac < 1) fracs[Math.round(d.frac * 20)] = 1 }))
-    Object.keys(fracs).forEach(f => defs.append('clipPath').at({id: clipId + f})
-      .append('rect').at({x: 0, y: 0, width: Math.max(1, +f), height: 20}))
+    var svg = chart.append('svg').at({width: W, height: H})
 
-    var row = svg.appendMany('g.row', rows).translate(d => [0, d.top]).classed('fd', d => d.fd)
-    row.filter((d, i) => i).append('line.rule').at({x1: 0, x2: W, y1: narrow ? -19 : -3, y2: narrow ? -19 : -3})
+    var hd = svg.append('g.hd')
+    hd.append('text').at({x: labelW, y: 12}).text('0')
+    hd.append('text').at({x: labelW + 10 * CW, y: 12, 'text-anchor': 'middle'}).text('50%')
+    hd.append('text').at({x: labelW + 20 * CW, y: 12, 'text-anchor': 'end'}).text('100%')
+    hd.append('text').at({x: W, y: 12, 'text-anchor': 'end'}).text(narrow ? 'solo' : 'one name')
 
-    var lbl = row.each(function(d){
-        var p = d3.select(this)
-        if (d.url) p = p.append('a').at({href: d.url, target: '_blank', rel: 'noopener'})
-        p.append('text.lbl')
-      }).selectAll('text.lbl')
-      .at({x: 0, y: narrow ? -4 : S - 2})
-      .on('mousemove', d => showTT('<b>' + esc(d.full) + '</b>'))
-      .on('mouseout', hideTT)
-    lbl.append('tspan.yr').text(d => d.yr + '  ')
-    lbl.append('tspan').text(d => d.label)
+    breaks.forEach(by => {
+      svg.append('line.break').at({x1: 0, x2: W, y1: by, y2: by})
+      svg.append('text.brk').at({x: labelW - 6, y: by + 3.5, 'text-anchor': 'end'}).text(narrow ? '' : '2008')
+    })
+    var bh = svg.appendMany('g.bhead', heads).translate(d => [0, d.y])
+    bh.append('line').at({x1: 0, x2: W, y1: 0, y2: 0})
+    bh.append('text.bl').at({x: 0, y: 20}).text(d => d.label)
+    bh.append('text.bm').at({x: W, y: 20, 'text-anchor': 'end'}).text(d => (narrow ? 'med. ' : 'median ') + Math.round(d.med * 100) + '%')
 
-    row.append('text.num').classed('partial', d => !d.complete)
-      .at({x: d => d.symEnd + 4, y: d => (d.lines - 1) * P + S - 2})
-      .text(d => (d.complete ? '' : '≥') + d.n)
+    var row = svg.appendMany('g.row', rows).translate(d => [0, d.y])
+      .classed('fd', d => d.fd).classed('em', d => d.em)
 
-    row.appendMany('g.sym', d => d.sym)
-      .translate(d => [d.x, d.y])
-      .each(function(d){
-        var g = d3.select(this).append('g').at({transform: 'scale(' + S / 20 + ')'})
-        if (d.frac < 1) g.at({'clip-path': 'url(#' + clipId + Math.round(d.frac * 20) + ')'})
-        g.append('rect').at({width: 20, height: 20, fill: 'transparent'})
-        g.append('path').at({d: GLYPH[d.g.cat.glyph || d.g.cat.key], fill: d.g.cat.color, 'fill-rule': 'evenodd'})
-      })
-      .on('mousemove', function(d){
-        var r = d3.select(this.parentNode).datum()
-        var its = d.g.items.slice().sort((a, b) => (b.w.year_made || 0) - (a.w.year_made || 0))
-        var list = its.slice(0, 6).map(e => esc(e.w.title.length > 60 ? e.w.title.slice(0, 58) + '…' : e.w.title) + ' <span class="m">' +
-          esc((e.w.artist_display || '').split(',').slice(0, 2).join(',')) + (e.w.year_made ? ', ' + e.w.year_made : '') + '</span>').join('<br>')
-        showTT('<b>' + esc(r.yr + ' ' + r.label) + '</b><br>' + esc(d.g.cat.label) + ': ' + its.length +
-          ' of ' + (r.complete ? '' : '≥') + r.n + ' works<br>' + list + (its.length > 6 ? '<br><span class="m">+' + (its.length - 6) + ' more</span>' : ''))
-      })
+    row.each(function(d){
+      var p = d3.select(this)
+      if (d.url) p = p.append('a').at({href: d.url, target: '_blank', rel: 'noopener'})
+      var t = p.append('text.lbl').at({x: 0, y: narrow ? 11 : CH / 2 + 4})
+      t.append('tspan.yr').text(d.year + '  ')
+      t.append('tspan').text(shortTitle(d.title))
+    })
+    row.selectAll('text.lbl')
+      .on('mousemove', d => showTT('<b>' + esc(d.title) + '</b><br>' + d.n + (d.complete ? '' : '+') + ' works with makers on record' +
+        (d.uncredited ? '<br><span class="m">' + d.uncredited + ' more with no maker recorded, left out</span>' : '')))
       .on('mouseout', hideTT)
 
-    foot.text('Each symbol = ' + state.per + ' works · ≥ = known works, list incomplete')
+    row.append('line.mid').at({x1: labelW + 10 * CW, x2: labelW + 10 * CW, y1: labH - 2, y2: labH + CH + 2})
+
+    var cell = row.appendMany('g.cell', d => d.cells)
+      .translate(d => [d.x, labH])
+    cell.append('rect').at({width: CW, height: CH, fill: 'transparent'})
+    var g = cell.append('g').at({transform: 'scale(' + (CW / 24).toFixed(4) + ',' + (CH / 20).toFixed(4) + ')'})
+    g.filter(d => GLYPH[d.c.size.key].back).append('path').at({d: d => GLYPH[d.c.size.key].back, fill: d => d.c.kind.color})
+    g.append('path.front').at({d: d => GLYPH[d.c.size.key].front, fill: d => d.c.kind.color, stroke: PAPER})
+
+    cell.on('mousemove', function(d){
+        var c = d.c, r = d.r
+        row.selectAll('g.cell').classed('dim', e => e.r == r && e.c != c)
+        var its = c.items.slice().sort((a, b) => b.artists.length - a.artists.length)
+        var list = its.slice(0, 7).map(w => esc(w.title.length > 54 ? w.title.slice(0, 52) + '…' : w.title) +
+          ' <span class="m">' + w.artists.length + (w.artists.length == 1 ? ' maker' : ' makers') + (w.year_made ? ', ' + w.year_made : '') + '</span>').join('<br>')
+        showTT('<b>' + esc(r.year + ' ' + shortTitle(r.title)) + '</b><br>' + esc(c.kind.label) + ', ' + esc(c.size.label) +
+          ': ' + c.items.length + ' of ' + r.n + ' works<br>' + list + (its.length > 7 ? '<br><span class="m">+' + (its.length - 7) + ' more</span>' : ''))
+      })
+      .on('mouseout', () => { row.selectAll('g.cell').classed('dim', false); hideTT() })
+
+    row.append('text.solo').classed('sm', narrow).at({x: W, y: labH + CH / 2 + (narrow ? 5 : 6), 'text-anchor': 'end'})
+      .text(d => Math.round(d.solo * 100) + '%')
+
+    foot.text('1 symbol = 5% of a show’s works with makers on record · makers = names in MoMA’s credit line')
   }
 
   render()

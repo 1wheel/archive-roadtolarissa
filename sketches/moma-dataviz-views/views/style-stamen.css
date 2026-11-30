@@ -1,0 +1,43 @@
+.v-stamen{ max-width: 1000px; color: #2b2a26; }
+.v-stamen h3{ margin-bottom: 2px; }
+.v-stamen .st-credit{ font-size: 12px; color: #8a8377; font-style: italic; margin: 0 0 10px; }
+.v-stamen .st-controls{ margin: 0 0 8px; }
+.v-stamen .st-toggle{ display: inline-flex; flex-wrap: wrap; }
+.v-stamen .st-toggle button{
+  font: inherit; font-size: 11px; line-height: 1.4; color: #222;
+  background: #fff; border: 1px solid #222; border-radius: 0;
+  padding: 2px 8px; margin: 0 -1px 0 0; cursor: pointer; box-shadow: none; min-height: 22px; white-space: nowrap;
+}
+.v-stamen .st-toggle button:hover{ background: #f2f2f2; }
+.v-stamen .st-toggle button.on{ background: #000; color: #fff; border-color: #000; position: relative; }
+.v-stamen .st-wrap{ width: 100%; }
+.v-stamen svg{ display: block; overflow: hidden; }
+.v-stamen .st-blots, .v-stamen .st-glaze{ mix-blend-mode: multiply; }
+.v-stamen .st-labels{ pointer-events: none; }
+.v-stamen .st-l text{
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-weight: 700; letter-spacing: .06em;
+  fill: #2b2a26; stroke: #f6efdc; stroke-width: 3px; stroke-linejoin: round; paint-order: stroke;
+}
+.v-stamen .st-l text.n{ font-weight: 400; letter-spacing: .02em; }
+.v-stamen .st-l.inside text{ fill: #fff; stroke: none; }
+.v-stamen .st-l{ transition: opacity .15s; }
+.v-stamen .st-l.dim{ opacity: .25 !important; }
+.v-stamen .st-bar{ margin-top: 6px; }
+.v-stamen .st-bar text{ font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-weight: 700; letter-spacing: .06em; }
+.v-stamen .st-bar text .pct{ font-weight: 400; }
+.tooltip.st-tt{
+  position: absolute; z-index: 30; pointer-events: none; background: #fbf7ec; border: 1px solid #2b2a26; border-radius: 0;
+  padding: 7px 9px; font-size: 12px; line-height: 1.45; color: #333; max-width: 300px;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+.tooltip.st-tt .tt-h{ font-weight: 700; }
+.tooltip.st-tt .tt-sub{ color: #888; font-size: 11px; margin-bottom: 3px; }
+.tooltip.st-tt .tt-text{ color: #555; font-size: 11.5px; }
+.tooltip.st-tt.tooltip-hidden{ opacity: 0; }
+.v-stamen .st-l path.lead{ fill: none; stroke-width: .8px; opacity: .8; }
+.v-stamen .st-bar .row{ cursor: pointer; }
+.v-stamen .st-bar text.era{ fill: #8a8377; font-weight: 400; letter-spacing: .02em; }
+.v-stamen .st-bar .row.on text.era{ fill: #2b2a26; font-weight: 700; }
+.v-stamen .st-bar text.pct{ font-weight: 700; letter-spacing: .02em; }
+.v-stamen .st-bar .row:not(.on) text.pct.in{ fill: #6b665c; }
+.v-stamen .st-bar .row:not(.on) text.pct{ opacity: .75; }

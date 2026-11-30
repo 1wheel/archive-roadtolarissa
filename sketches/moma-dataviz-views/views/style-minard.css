@@ -1,30 +1,33 @@
-.mn-view{ max-width: 1000px; margin: 0 auto; font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #222; }
-.mn-view h3{ font-family: Georgia, 'Times New Roman', serif; font-size: 20px; font-weight: 400; font-style: italic; margin: 0 0 8px; }
-.mn-view .controls{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 0 0 6px; font-size: 11px; color: #666; }
-.mn-view .ctl{ display: inline-flex; align-items: center; gap: 7px; }
-.mn-view .toggle{ display: inline-flex; }
-.mn-view .toggle button{
-  font: inherit; font-size: 11px; line-height: 1.4; color: #222; background: #fff;
-  border: 1px solid #222; border-radius: 0; padding: 2px 8px; margin: 0 -1px 0 0;
-  cursor: pointer; box-shadow: none; min-height: 22px; white-space: nowrap;
-}
-.mn-view .toggle button.on{ background: #222; color: #fff; }
+.mn-view{ max-width: 1000px; margin: 0 auto; font-family: Georgia, 'Times New Roman', serif; color: #1a1a1a; }
+.mn-view h3{ font-family: Georgia, 'Times New Roman', serif; font-size: 19px; font-weight: 400; font-style: italic; margin: 0 0 3px; letter-spacing: .01em; }
+.mn-view .mn-credit{ font-size: 11px; color: #777; margin: 0 0 10px; font-style: italic; }
 .mn-view .chart{ width: 100%; background: #fff; }
 .mn-view svg{ display: block; overflow: visible; }
 .mn-view text{ font-family: Georgia, 'Times New Roman', serif; }
-.mn-view .rules line{ stroke: #b9b9b9; stroke-width: .6px; stroke-dasharray: 1 2; }
-.mn-view .rules line.on{ stroke: #1a1a1a; stroke-dasharray: none; }
-.mn-view .counts text{ font-size: 10px; fill: #555; font-variant-numeric: tabular-nums; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
-.mn-view .towns text{ font-size: 10.5px; font-style: italic; fill: #444; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
-.mn-view .towns text.em{ fill: #111; font-weight: 700; }
-.mn-view .temp path{ fill: none; stroke: #1a1a1a; stroke-width: 1px; }
-.mn-view .temp .grid{ stroke: #e6e6e6; stroke-width: .6px; shape-rendering: crispEdges; }
-.mn-view .temp circle{ fill: #1a1a1a; }
-.mn-view .temp .pt text{ font-size: 10px; fill: #444; font-variant-numeric: tabular-nums; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.mn-view .band .tan{ fill: #e3c9a0; stroke: #8c6b3f; stroke-width: .6px; stroke-linejoin: round; }
+.mn-view .band .ink{ fill: #141414; }
+.mn-view .wticks circle{ fill: #e3c9a0; stroke: #141414; stroke-width: 1px; pointer-events: none; }
+.mn-view .rules line{ stroke: #9a9a9a; stroke-width: .5px; }
+.mn-view .towns text{ font-size: 10.5px; font-style: italic; fill: #333; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+.mn-view .towns text .n{ font-style: normal; font-size: 9.5px; fill: #8c6b3f; font-variant-numeric: tabular-nums; }
+.mn-view .towns text.em{ fill: #000; font-weight: 700; }
+.mn-view .towns text.hit{ fill: #000; text-decoration: underline; }
+.mn-view .towns line{ stroke: #bbb; stroke-width: .5px; }
+.mn-view .counts text{ font-size: 10px; fill: #6d532f; font-variant-numeric: tabular-nums; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.mn-view .loss text{ font-size: 10px; font-style: italic; fill: #8c6b3f; }
+.mn-view .temp path{ fill: none; stroke: #141414; stroke-width: 1px; }
+.mn-view .temp .grid{ stroke: #e8e8e8; stroke-width: .6px; shape-rendering: crispEdges; }
+.mn-view .temp circle{ fill: #141414; }
+.mn-view .temp .pt text{ font-size: 10px; fill: #333; font-variant-numeric: tabular-nums; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.mn-view .temp .pt .dt{ fill: #888; font-style: italic; }
 .mn-view .ytick, .mn-view .xaxis text{ font-size: 10px; fill: #8a8a8a; font-variant-numeric: tabular-nums; }
 .mn-view .ytitle{ font-size: 10px; font-style: italic; fill: #666; }
-.mn-tt{ position: absolute; z-index: 1000; max-width: 300px; background: #fff; border: 1px solid #222; padding: 6px 8px; font: 12px/1.35 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #222; pointer-events: none; }
+.mn-view .names .hd{ font-size: 11px; font-weight: 700; fill: #000; }
+.mn-view .names .nm{ font-size: 10.5px; fill: #333; cursor: default; }
+.mn-view .names .nm.on{ fill: #000; text-decoration: underline; }
+.mn-tt{ position: absolute; z-index: 1000; max-width: 300px; background: #fff; border: 1px solid #222; padding: 6px 8px; font: 12px/1.35 Georgia, 'Times New Roman', serif; color: #222; pointer-events: none; }
 .mn-tt.tooltip-hidden{ display: none; }
 .mn-tt .mn-sub{ color: #666; margin: 1px 0 4px; font-variant-numeric: tabular-nums; }
 .mn-tt .mn-w{ font-size: 11px; color: #555; }
-.mn-tt .mn-w.fd, .mn-tt .mn-w.em{ color: #111; font-weight: 700; }
+.mn-tt .mn-w.fd{ color: #111; font-weight: 700; }
+.mn-tt .mn-last{ margin-top: 4px; }

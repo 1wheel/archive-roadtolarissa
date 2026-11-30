@@ -1,0 +1,33 @@
+.grid-view h4{ font-size: 15px; margin: 36px 0 6px; }
+.grid-view .grid-sub{ font-size: 12px; color: #777; margin: 0 0 8px; }
+.grid-view .grid-sources{ font-size: 11px; color: #999; margin-top: 30px; line-height: 1.5; }
+.grid-view .grid-sources a{ color: #888; }
+
+.grid-controls{ display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 8px; font-size: 12px; color: #555; }
+.grid-btn{ font: inherit; font-size: 12px; background: #fff; color: #000; border: 1px solid #000; border-radius: 0; padding: 3px 8px; cursor: pointer; }
+.grid-btn.on{ background: #000; color: #fff; }
+.grid-key svg{ vertical-align: -2px; margin-left: 6px; }
+
+.grid-chart{ overflow-x: auto; position: relative; }
+.grid-chart svg{ display: block; }
+.grid-chart text{ font-size: 10.5px; fill: #444; }
+.grid-chart .show-label, .grid-chart .row-label{ cursor: pointer; }
+.grid-chart .show-label:hover, .grid-chart .row-label:hover{ fill: #1d3557; text-decoration: underline; }
+.grid-chart .section{ font-size: 12px; font-weight: 600; fill: #222; }
+.grid-chart .dot, .grid-chart .cell{ cursor: pointer; }
+
+.grid-scroll{ overflow-x: auto; }
+.grid-view table{ border-collapse: collapse; font-size: 12px; width: 100%; }
+.grid-view th{ text-align: left; font-weight: 600; border-bottom: 1px solid #000; padding: 4px 8px 4px 0; white-space: nowrap; }
+.grid-view td{ border-bottom: 1px solid #eee; padding: 4px 8px 4px 0; vertical-align: top; }
+.grid-view td.n{ text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.grid-view td.nowrap{ white-space: nowrap; }
+.grid-view .muted{ color: #999; }
+.grid-view td details summary{ cursor: pointer; color: #777; }
+.grid-view td details p{ margin: 4px 0; color: #555; max-width: 640px; line-height: 1.4; white-space: pre-wrap; }
+
+.tooltip .grid-tip img{ display: block; max-width: 100%; max-height: 160px; margin-bottom: 6px; }
+.tooltip .grid-tip .tt-title{ font-weight: 600; }
+.tooltip .grid-tip .muted{ color: #999; }
+.tooltip .grid-tip .tt-shows{ margin-top: 5px; padding-top: 5px; border-top: 1px solid #eee; font-size: 11px; color: #555; }
+.tooltip .grid-tip .tt-wall{ color: #e63946; }

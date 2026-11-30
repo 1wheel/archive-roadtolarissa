@@ -1,0 +1,26 @@
+@import url('https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap');
+.bayer{ font-family: 'Jost', Futura, 'Century Gothic', 'Avenir Next', sans-serif; color: #1b1b1b; }
+.moma section.view.bayer h3{ font-family: 'Jost', Futura, 'Century Gothic', sans-serif; font-weight: 500; font-size: 22px; letter-spacing: .2px; margin: 0 0 2px; }
+.bayer .by-credit{ font-size: 12px; color: #6b6b6b; margin: 0 0 14px; letter-spacing: .2px; }
+.bayer svg{ display: block; overflow: visible; }
+.bayer text{ font-family: 'Jost', Futura, 'Century Gothic', sans-serif; font-size: 10px; fill: #1b1b1b; }
+.bayer .by-ringlabels text{ font-size: 9px; fill: #3f5f68; letter-spacing: .3px; paint-order: stroke; stroke: #cddfe2; stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+.bayer .by-ringlabels text.key{ font-weight: 600; fill: #1b1b1b; }
+.bayer .by-labels text{ font-size: 10px; font-weight: 500; paint-order: stroke; stroke: rgba(255,255,255,.85); stroke-width: 2.6px; stroke-linejoin: round; pointer-events: none; }
+.bayer .by-num{ font-size: 9px; font-weight: 400; fill: #555; font-variant-numeric: tabular-nums; }
+.bayer .by-us{ fill: #fff; font-weight: 600; font-size: 10.5px; pointer-events: none; }
+.bayer .by-us tspan + tspan{ font-weight: 400; font-size: 9.5px; }
+.bayer .by-key text{ font-size: 11px; fill: #333; }
+.bayer .by-head{ font-size: 11px; font-weight: 600; letter-spacing: .3px; }
+.bayer .by-rname{ font-size: 12px; font-weight: 500; }
+.bayer .by-rmi{ font-size: 10px; fill: #3f5f68; }
+.bayer .by-pct{ font-size: 10.5px; font-variant-numeric: tabular-nums; fill: #333; }
+.bayer .by-minis{ margin-top: 26px; }
+.bayer .by-bars{ margin-top: 8px; }
+.bayer .by-mt{ font-size: 10px; fill: #333; }
+.bayer .by-my{ font-weight: 600; fill: #1b1b1b; }
+.by-tt{ font-family: 'Jost', Futura, 'Century Gothic', sans-serif; }
+.by-tt .by-names{ font-size: 11px; color: #555; margin-top: 3px; }
+.by-tt .by-o{ color: #222; }
+.bayer .by-us-pct{ font-size: 9.5px; font-weight: 600; fill: #d4442a; font-variant-numeric: tabular-nums; }
+.bayer .by-key .by-num{ font-size: 10px; }

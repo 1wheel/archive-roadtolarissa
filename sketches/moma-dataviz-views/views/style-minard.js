@@ -1,61 +1,66 @@
-// style-minard: homage to Minard's map of Napoleon's Russian campaign. A band starts with the
-// Elastic Mind (2008) works that have MoMA object ids; its width is how many of them each later
-// show put back on view. The black strand is the part that reaches Full Disclosure (2026).
-// Lower panel, aligned in time: data vis shows per year.
+// style-minard: after Minard's 1869 map of the Russian campaign. The tan band is the Design and the
+// Elastic Mind (2008) cohort still on the march: its width at each show is how many of the 2008
+// objects appear at that show or a later one. It loses the loans when they go home, then thins
+// show by show; the black strand is the part that reaches Full Disclosure (2026). Below, in place
+// of Minard's thermometer, the median age of the cohort objects on view at each stop.
+// Wide screens run time left to right; phones run it down the page.
 window.views = window.views || {}
 window.views['style-minard'] = function(sel, data){
-  var EM = '58', FD = '5926', TAN = '#d9bf93', INK = '#1a1a1a'
-  var state = {shows: 'all'}
-
+  var EM = '58', FD = '5926'
+  var shows = data.shows || [], works = data.works || {}
   var showById = {}
-  data.shows.forEach(s => showById[s.id] = s)
-  var cohort = showById[EM].work_ids.filter(id => !/^x-/.test(id) && data.works[id])
-  var fdBound = {}
-  cohort.forEach(id => { if (data.works[id].shows.indexOf(FD) > -1) fdBound[id] = 1 })
+  shows.forEach(s => showById[s.id] = s)
+  if (!showById[EM]) return
 
   function when(s){
     var m = String(s.start || '').match(/^(\d{4})(?:-(\d\d))?(?:-(\d\d))?/)
     if (m) return new Date(+m[1], m[2] ? m[2] - 1 : 6, m[3] ? +m[3] : (m[2] ? 15 : 1))
     return s.year ? new Date(s.year, 6, 1) : null
   }
-  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]) }
-  function short(t){ t = t.split(/:| — /)[0].trim(); return t.length > 28 ? t.slice(0, 26) + '…' : t }
-  var fmt = d3.timeFormat('%b %Y')
-
-  function stops(){
-    var ids = {}
-    cohort.forEach(id => data.works[id].shows.forEach(s => ids[s] = 1))
-    return Object.keys(ids).map(id => showById[id])
-      .filter(s => s && when(s) && when(s) >= when(showById[EM]))
-      .filter(s => s.id == EM || s.id == FD || state.shows == 'all' || s.is_dataviz)
-      .map(s => {
-        var works = cohort.filter(id => data.works[id].shows.indexOf(s.id) > -1)
-        return {show: s, date: when(s), works: works, n: works.length,
-          nFD: works.filter(id => fdBound[id]).length}
-      })
-      .sort((a, b) => a.date - b.date)
+  function ends(s, next){
+    var m = String(s.end || '').match(/^(\d{4})-(\d\d)-(\d\d)/)
+    var e = m ? new Date(+m[1], m[2] - 1, +m[3]) : d3.timeMonth.offset(when(s), 3)
+    return next && e > next ? next : e
   }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]) }
+  function short(t){ t = String(t || '').split(/:| — /)[0].trim(); return t.length > 28 ? t.slice(0, 26) + '…' : t }
+  function workShort(t){ t = String(t || '').split(/ from the | \(|:/)[0].trim(); return t.length > 30 ? t.slice(0, 28) + '…' : t }
+  var fmt = d3.timeFormat('%b %Y'), fmtShort = d3.timeFormat('%b ’%y')
 
-  var perYear = d3.range(2008, 2027).map(y => ({year: y, date: new Date(y, 6, 1),
-    shows: data.shows.filter(s => s.is_dataviz && s.year == y)}))
-  var cohortShows = {}
-  cohort.forEach(id => data.works[id].shows.forEach(s => cohortShows[s] = 1))
+  var t0 = when(showById[EM])
+  var cohort = (showById[EM].work_ids || []).filter(id => works[id])
+  var byShow = {}
+  cohort.forEach(id => (works[id].shows || []).forEach(sid => {
+    var s = showById[sid]
+    if (s && when(s) && when(s) >= t0) (byShow[sid] = byShow[sid] || []).push(id)
+  }))
+  var stops = Object.keys(byShow).map(sid => ({show: showById[sid], date: when(showById[sid]), works: byShow[sid]}))
+    .sort((a, b) => a.date - b.date || (a.show.id == EM ? -1 : 1))
+  if (!stops.length) return
+  var last = {}
+  stops.forEach((d, i) => d.works.forEach(id => last[id] = i))
+  var fdStop = stops.find(d => d.show.id == FD)
+  var fdWorks = fdStop ? fdStop.works : []
+  var fdSet = {}
+  fdWorks.forEach(id => fdSet[id] = 1)
+  stops.forEach((d, i) => {
+    d.S = cohort.filter(id => last[id] >= i).length
+    d.lost = cohort.filter(id => last[id] == i)
+    d.end = ends(d.show, stops[i + 1] && stops[i + 1].date)
+    var ages = d.works.map(id => +works[id].year_made).filter(y => y > 1800).map(y => d.date.getFullYear() - y)
+    d.age = ages.length >= 3 ? d3.median(ages) : null
+  })
+  var nFD = fdWorks.length
+  var emStop = stops[0]
+  var loans = emStop.lost.filter(id => !works[id].year_acquired && !works[id].date_acquired).length, keptUnseen = emStop.lost.length - loans
+  var ageStops = stops.filter(d => d.age != null)
+  var tEnd = stops[stops.length - 1].end
 
   sel.html('').classed('mn-view', true)
-  sel.append('h3').text('The march of Elastic Mind’s ' + cohort.length + ' objects, 2008–2026')
-  var controls = sel.append('div.controls')
-  var ctl = controls.append('div.ctl')
-  ctl.append('span.ctl-label').text('Shows')
-  var tg = ctl.append('div.toggle')
-  tg.appendMany('button', [['all', 'All'], ['dv', 'Data vis only']]).text(d => d[1])
-    .classed('on', d => state.shows == d[0])
-    .on('click', d => {
-      state.shows = d[0]
-      tg.selectAll('button').classed('on', e => state.shows == e[0])
-      draw()
-    })
-
+  sel.append('h3').text('Figurative map of the successive losses in objects of Design and the Elastic Mind, 2008–2026')
+  sel.append('div.mn-credit').text('after Charles Joseph Minard, Carte figurative des pertes successives en hommes de l’Armée française dans la campagne de Russie 1812–1813, 1869')
   var chart = sel.append('div.chart')
+
   var tt = d3.select('body').selectAll('.mn-tt').data([0])
   tt = tt.enter().append('div').attr('class', 'tooltip mn-tt tooltip-hidden').merge(tt)
   function showTT(html){
@@ -66,104 +71,179 @@ window.views['style-minard'] = function(sel, data){
     tt.st({left: Math.max(4, x), top: e.pageY + 12})
   }
   function hideTT(){ tt.classed('tooltip-hidden', true) }
-  function workList(ids){
-    return ids.map(id => '<div class="mn-w' + (fdBound[id] ? ' fd' : '') + '">' + esc(data.works[id].title) + '</div>').join('')
+  function list(ids){
+    return ids.map(id => '<div class="mn-w' + (fdSet[id] ? ' fd' : '') + '">' + esc(works[id].title) + '</div>').join('')
   }
 
   function draw(){
     var W = Math.min(1000, sel.node().getBoundingClientRect().width || 1000)
-    var small = W < 560
-    var M = {top: 34, right: small ? 34 : 44, bottom: 22, left: small ? 8 : 14}
-    var k = Math.min(2.6, Math.max(1.4, W / 380))
-    var bandH = cohort.length * k
-    var labelH = small ? 128 : 150, tempH = small ? 110 : 130, gap = 26
-    var cy = M.top + bandH / 2 + 18
-    var bandBottom = cy + bandH / 2
-    var tempTop = bandBottom + labelH + gap, tempBottom = tempTop + tempH
-    var H = tempBottom + M.bottom
-
+    var vert = W < 640
     chart.html('')
-    var svg = chart.append('svg').at({width: W, height: H})
-    var x = d3.scaleTime().domain([new Date(2007, 11, 1), new Date(2027, 2, 1)]).range([M.left, W - M.right])
-    var pts = stops()
-    var end = x(new Date(2026, 11, 20))
+    var svg = chart.append('svg').at({width: W, height: 100})
+    var k, base, T, P, H, A, AP, ageTop
 
-    // band: full width while each show is up, then thins or thickens straight to the next show
-    function bandPts(get){
-      var out = []
-      pts.forEach((d, i) => {
-        var x0 = x(d.date), x1 = i < pts.length - 1 ? x(pts[i + 1].date) : end
-        var e = /^\d{4}-\d\d-\d\d/.test(d.show.end || '') ? x(new Date(d.show.end)) : x0 + 4
-        out.push({x: x0, w: get(d)})
-        out.push({x: Math.max(x0, Math.min(e, x1 - 1)), w: get(d)})
-      })
-      return out
+    // P(date, o): the point on the route at date, o px off the baseline (the black edge)
+    if (!vert){
+      k = Math.min(0.5, Math.max(0.3, W / 2000))
+      base = 44 + cohort.length * k
+      T = d3.scaleTime().domain([new Date(2007, 10, 1), tEnd]).range([12, W - 196])
+      P = (t, o) => [T(t), base - o]
+    } else {
+      k = Math.min(0.24, (W - 140) / 2 / cohort.length)
+      base = Math.min(120, W * 0.31)
+      T = d3.scaleTime().domain([new Date(2007, 11, 1), tEnd]).range([44, 44 + 19.5 * 46])
+      P = (t, o) => [base + o, T(t)]
     }
-    var area = d3.area().x(d => d.x)
-    var bg = svg.append('g.band')
-    bg.append('path').at({fill: TAN, d: area.y0(d => cy - d.w * k / 2).y1(d => cy + d.w * k / 2)(bandPts(d => d.n))})
-    bg.append('path').at({fill: INK, d: area.y0(d => cy + d.w * k / 2 - d.f * k).y1(d => cy + d.w * k / 2)(
-      bandPts(d => d.n).map((p, i) => Object.assign({f: pts[Math.floor(i / 2)].nFD}, p)))})
 
-    // Minard-style thin connector rules from each show down to the lower panel
+    // the band: hold each stop's width while the show is up, then taper to the next stop
+    var edge = []
+    stops.forEach(d => { edge.push([d.date, d.S]); edge.push([d.end, d.S]) })
+    function poly(get){
+      var a = edge.map(e => P(e[0], get(e) * k)), b = edge.map(e => P(e[0], 0)).reverse()
+      return 'M' + a.concat(b).join('L') + 'Z'
+    }
     var rules = svg.append('g.rules')
-    rules.appendMany('line', pts).at({x1: d => x(d.date), x2: d => x(d.date),
-      y1: d => cy + d.n * k / 2, y2: tempBottom})
+    var bg = svg.append('g.band')
+    bg.append('path.tan').at({d: poly(e => e[1])})
+    if (nFD) bg.append('path.ink').at({d: poly(() => nFD)})
+    var ticks = svg.append('g.wticks')
+    var labels = svg.append('g.towns'), counts = svg.append('g.counts')
 
-    // counts on top of the band
-    var lastX = -99
-    var counts = svg.append('g.counts').appendMany('text', pts)
-      .text(d => (d.show.list_complete || d.show.id == EM ? '' : '≥') + d.n)
-      .at({x: d => { var v = Math.max(x(d.date) + 2, lastX + 16); lastX = v; return v },
-        y: d => cy - d.n * k / 2 - 4})
+    // town labels: positions are frozen, then measured, then collisions resolved
+    var towns = stops.map(d => ({d: d, text: short(d.show.title)}))
+    var tl = labels.appendMany('text', towns).text(t => t.text)
+      .classed('em', t => t.d.show.id == EM || t.d.show.id == FD)
+    tl.each(function(t){ t.w = this.getComputedTextLength() })
+    var ageMax = Math.max(25, Math.ceil((d3.max(ageStops, d => d.age) || 0) / 5) * 5)
 
-    // show names, Minard's town labels, hanging under the band
-    lastX = -99
-    svg.append('g.towns').appendMany('text', pts)
-      .text(d => short(d.show.title))
-      .classed('em', d => d.show.id == EM || d.show.id == FD)
-      .at({transform: d => {
-        var v = Math.max(x(d.date) + 3, lastX + (small ? 13 : 18)); lastX = v
-        return 'translate(' + v + ',' + (bandBottom + 10) + ') rotate(56)'
-      }})
-
-    // hover targets per segment
-    svg.append('g.hit').appendMany('rect', pts)
-      .at({x: d => x(d.date) - 3, y: cy - bandH / 2 - 16,
-        width: (d, i) => Math.max(8, (i < pts.length - 1 ? x(pts[i + 1].date) : end) - x(d.date) + 3),
-        height: bandH + 32, fill: 'rgba(0,0,0,0)'})
-      .on('mousemove', function(d){
-        svg.selectAll('.rules line').classed('on', e => e == d)
-        showTT('<b>' + esc(d.show.title) + '</b><div class="mn-sub">' + fmt(d.date) + ' · ' + d.n + ' of ' + cohort.length +
-          (d.nFD ? ' · ' + d.nFD + ' later in Full Disclosure' : '') +
-          (d.show.list_complete || d.show.id == EM ? '' : ' · partial work list') + '</div>' + workList(d.works))
+    if (!vert){
+      var rowEnd = []
+      towns.forEach(t => {
+        t.x = T(t.d.date)
+        var r = 0
+        while (rowEnd[r] != null && rowEnd[r] + 8 > t.x) r++
+        rowEnd[r] = t.x + t.w
+        t.r = r
+        t.y = base + 17 + r * 14
       })
-      .on('mouseout', () => { svg.selectAll('.rules line').classed('on', 0); hideTT() })
+      tl.at({x: t => t.x, y: t => t.y})
+      labels.insert('g', 'text').appendMany('line', towns.filter(t => t.r))
+        .at({x1: t => t.x, x2: t => t.x, y1: base + 3, y2: t => t.y - 10})
 
-    // lower panel: data vis shows per year
-    var yMax = d3.max(perYear, d => d.shows.length)
-    var y = d3.scaleLinear().domain([0, Math.ceil(yMax / 2) * 2]).range([tempBottom, tempTop])
+      var cts = stops.filter((d, i) => i == 0 || d.S != stops[i - 1].S)
+      var lastX = -99
+      counts.appendMany('text', cts).text(d => d.S)
+        .at({x: d => { var v = Math.max(T(d.date) + 1, lastX + 22); lastX = v; return v }, y: d => base - d.S * k - 5})
+
+      ageTop = d3.max(towns, t => t.y) + 40
+      var ageH = 130
+      A = d3.scaleLinear().domain([0, ageMax]).range([ageTop, ageTop + ageH])
+      AP = (t, a) => [T(t), A(a)]
+      H = ageTop + ageH + 34
+    } else {
+      towns.forEach(t => { t.y0 = T(t.d.date) + 4; t.x = base + t.d.S * k + 7 })
+      var prev = -99
+      towns.forEach(t => { t.y = Math.max(t.y0, prev + 13); prev = t.y })
+      tl.at({x: t => t.x, y: t => t.y})
+      tl.append('tspan.n').text(t => '  ' + t.d.S)
+      labels.insert('g', 'text').appendMany('line', towns.filter(t => t.y - t.y0 > 2))
+        .at({x1: t => t.x - 6, x2: t => t.x - 2, y1: t => t.y0 - 4, y2: t => t.y - 4})
+      ageTop = base - 10
+      A = d3.scaleLinear().domain([0, ageMax]).range([ageTop, 34])
+      AP = (t, a) => [A(a), T(t)]
+      H = T(tEnd) + 20
+    }
+
+    // the first river crossing: the loans go home
+    if (emStop.lost.length){
+      var la = svg.append('g.loss')
+      var lp = vert ? [base + cohort.length * k + 7, T(emStop.date) + 17] : [T(emStop.end) + 8, base - cohort.length * k + 10]
+      la.append('text').at({x: lp[0], y: lp[1]}).text('−' + loans + ' loans went home')
+      if (keptUnseen) la.append('text').at({x: lp[0], y: lp[1] + 12}).text('−' + keptUnseen + ' acquisitions never shown again')
+    }
+
+    // thermometer
     var tg = svg.append('g.temp')
-    tg.appendMany('line.grid', y.ticks(4)).at({x1: M.left, x2: W - M.right, y1: y, y2: y})
-    tg.appendMany('text.ytick', y.ticks(4)).text(d => d).at({x: W - M.right + 6, y: d => y(d) + 4})
-    tg.append('text.ytitle').text('data vis shows per year').at({x: W - M.right, y: tempTop - 10, textAnchor: 'end'})
-    tg.append('path').at({d: d3.line().x(d => x(d.date)).y(d => y(d.shows.length))(perYear)})
-    var dots = tg.appendMany('g.pt', perYear).translate(d => [x(d.date), y(d.shows.length)])
-    dots.append('circle').at({r: 2.4})
-    dots.append('text').text(d => d.shows.length).at({y: -6, textAnchor: 'middle'})
-    var xg = svg.append('g.xaxis').translate([0, tempBottom + 15])
-    xg.appendMany('text', d3.range(2008, 2027, small ? 4 : 2)).text(d => d)
-      .at({x: d => x(new Date(d, 6, 1)), textAnchor: 'middle'})
-    tg.appendMany('rect', perYear)
-      .at({x: d => x(d.date) - 12, width: 24, y: tempTop - 4, height: tempH + 8, fill: 'rgba(0,0,0,0)'})
+    var aTicks = d3.range(0, ageMax + 1, 5)
+    tg.appendMany('line.grid', aTicks).at(vert
+      ? {x1: A, x2: A, y1: T.range()[0] - 6, y2: T(tEnd)}
+      : {x1: T.range()[0], x2: T.range()[1], y1: A, y2: A})
+    tg.appendMany('text.ytick', aTicks).text(d => d ? d + (vert ? '' : ' yrs') : '0').at(vert
+      ? {x: A, y: T.range()[0] - 10, textAnchor: 'middle'}
+      : {x: T.range()[1] + 8, y: d => A(d) + 3.5})
+    tg.append('text.ytitle').text(vert ? 'median age, yrs' : 'median age of the 2008 objects on view').at(vert
+      ? {x: A(0), y: T.range()[0] - 24, textAnchor: 'end'}
+      : {x: T.range()[1] + 8, y: ageTop - 12})
+
+    rules.appendMany('line', ageStops).at(vert
+      ? {x1: d => A(d.age), x2: base, y1: d => T(d.date), y2: d => T(d.date)}
+      : {x1: d => T(d.date), x2: d => T(d.date), y1: base, y2: d => A(d.age)})
+    tg.append('path').at({d: d3.line()(ageStops.map(d => AP(d.date, d.age)))})
+    var pts = tg.appendMany('g.pt', ageStops).translate(d => AP(d.date, d.age))
+    pts.append('circle').at({r: 2.2})
+    var prevEnd = -99
+    pts.append('text').each(function(d){
+      var s = d3.select(this), v = String(Math.round(d.age * 10) / 10)
+      if (vert){ s.text(v).at({x: -5, y: 3.5, textAnchor: 'end'}); return }
+      s.append('tspan.v').text(v + ' yrs')
+      s.append('tspan.dt').text(' ' + fmtShort(d.date))
+      s.at({x: 4, y: 14})
+      var x0 = T(d.date) + 4
+      if (x0 < prevEnd + 6){ s.select('.dt').remove(); s.at({x: -4, y: -5, textAnchor: 'end'}) }
+      else prevEnd = x0 + this.getComputedTextLength()
+    })
+
+    // years
+    var yrs = d3.range(2008, tEnd.getFullYear() + 1, 2)
+    var xg = svg.append('g.xaxis')
+    if (vert){
+      xg.appendMany('text', yrs).text(d => '’' + String(d).slice(2)).at({x: 0, y: d => T(new Date(d, 0, 1)) + 3.5})
+    } else {
+      xg.appendMany('text', yrs).text(d => d).at({x: d => T(new Date(d, 0, 1)), y: H - 12, textAnchor: 'middle'})
+    }
+
+    // the survivors, named at the end of the march
+    if (nFD){
+      var names = svg.append('g.names')
+      var nm = fdWorks.map(id => ({id: id, text: workShort(works[id].title)})).sort((a, b) => d3.ascending(a.text, b.text))
+      var nx, ny
+      if (!vert){ nx = T(tEnd) + 10; ny = base - 2 - (nm.length - 1) * 13 }
+      else { nx = base; ny = H + 22 }
+      names.append('text.hd').text(nFD + ' reach Full Disclosure').at({x: nx, y: ny - 17})
+      var rows = names.appendMany('text.nm', nm).text(d => d.text).at({x: nx, y: (d, i) => ny + i * 13})
+      if (vert) H = ny + nm.length * 13
+      rows.on('mouseover', d => {
+        rows.classed('on', e => e == d)
+        tl.classed('hit', t => t.d.works.indexOf(d.id) > -1)
+        ticks.selectAll('*').remove()
+        ticks.appendMany('circle', stops.filter(s => s.works.indexOf(d.id) > -1))
+          .at({r: 3, cx: s => P(s.date, nFD * k / 2)[0], cy: s => P(s.date, nFD * k / 2)[1]})
+      }).on('mouseout', () => { rows.classed('on', 0); tl.classed('hit', 0); ticks.selectAll('*').remove() })
+    }
+
+    // hover a stop
+    svg.append('g.hit').appendMany('rect', stops).each(function(d, i){
+      var p0 = P(d.date, 0), p1 = P(stops[i + 1] ? stops[i + 1].date : tEnd, 0), wide = cohort.length * k + 10
+      d3.select(this).at(vert
+        ? {x: base - 4, y: p0[1] - 2, width: wide, height: Math.max(6, p1[1] - p0[1])}
+        : {x: p0[0] - 2, y: base - wide, width: Math.max(6, p1[0] - p0[0]), height: wide + 6})
+    }).at({fill: 'rgba(0,0,0,0)'})
       .on('mousemove', d => {
-        showTT('<b>' + d.year + '</b><div class="mn-sub">' + d.shows.length + ' data vis shows</div>' +
-          d.shows.map(s => '<div class="mn-w' + (cohortShows[s.id] ? ' em' : '') + '">' + esc(s.title) + '</div>').join(''))
+        tl.classed('hit', t => t.d == d)
+        showTT('<b>' + esc(d.show.title) + '</b><div class="mn-sub">' + fmt(d.date) + ' · ' + d.works.length +
+          ' of the 2008 objects on view' + (d.show.list_complete || d.show.id == EM ? '' : ' (partial list)') +
+          ' · ' + d.S + ' still marching</div>' + (d.show.id == EM ? '' : list(d.works)) +
+          (d.lost.length && d.show.id != EM && d.show.id != FD ? '<div class="mn-sub mn-last">last seen here: ' + d.lost.length + '</div>' : ''))
       })
-      .on('mouseout', hideTT)
+      .on('mouseout', () => { tl.classed('hit', 0); hideTT() })
+
+    svg.at({height: H})
   }
 
   draw()
-  var rt
-  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(draw, 150) })
+  var rt, lw = sel.node().getBoundingClientRect().width
+  window.addEventListener('resize', () => {
+    clearTimeout(rt)
+    rt = setTimeout(() => { var w = sel.node().getBoundingClientRect().width; if (w != lw){ lw = w; draw() } }, 150)
+  })
 }
