@@ -1,0 +1,14 @@
+.cadence{max-width: 1000px;}
+.cadence-svg{overflow: visible; display: block;}
+.cadence-svg text{font-size: 12px; fill: #333;}
+.cadence-svg .cadence-tick{font-size: 11px; fill: #666;}
+.cadence-svg .cadence-axis{font-size: 11px; fill: #666;}
+.cadence-svg .cadence-lab{font-size: 12px; font-weight: 600;}
+.cadence-svg .cadence-row{font-size: 12px; fill: #333;}
+.cadence-svg .cadence-row.work{fill: #1d3557; font-weight: 600;}
+.cadence-gaps, .cadence-cur{margin-top: 18px;}
+.cadence-note{font-size: 11px; color: #666; margin-top: 10px; line-height: 1.4;}
+.tooltip .cadence-tip-sub{color: #666; font-size: 12px;}
+.tooltip .cadence-tip-show{font-size: 12px; padding-left: 8px; border-left: 2px solid #ccc; margin-top: 2px;}
+.tooltip .cadence-tip-show.dv{border-left-color: #1d3557; color: #1d3557;}
+@media (max-width: 600px){ .cadence-svg text, .cadence-svg .cadence-row{font-size: 11px;} .cadence-svg .cadence-lab{font-size: 11px;} }

@@ -1,0 +1,30 @@
+.nullm{max-width: 1000px;}
+.nullm-svg{overflow: visible; display: block;}
+.nullm-svg text{font-size: 12px; fill: #333;}
+.nullm-svg .nullm-tick{font-size: 11px; fill: #666;}
+.nullm-svg .nullm-axis{font-size: 11px; fill: #666;}
+.nullm-svg .nullm-label{font-size: 12px; fill: #444;}
+.nullm-svg .nullm-label.all{font-weight: 700; fill: #222;}
+.nullm-svg .nullm-label.dv{font-weight: 700; fill: #1d3557;}
+.nullm-svg .nullm-obs{font-size: 12px; font-weight: 700; fill: #222; font-variant-numeric: tabular-nums;}
+.nullm-svg .nullm-obs.dv{fill: #1d3557;}
+.nullm-halo{stroke: #EAECED; stroke-width: 3px; paint-order: stroke;}
+.nullm-toggle{margin: 0 0 6px; display: flex; flex-wrap: wrap;}
+.nullm-toggle button{
+  font: inherit; font-size: 11px; line-height: 1.4; color: #222;
+  background: #fff; border: 1px solid #222; border-radius: 0;
+  padding: 2px 8px; margin: 0 -1px -1px 0; cursor: pointer; box-shadow: none;
+  min-height: 22px; white-space: nowrap;
+}
+.nullm-toggle button:hover{background: #f2f2f2;}
+.nullm-toggle button.on{background: #000; color: #fff; border-color: #000; position: relative;}
+.nullm-toggle + div:not(.nullm-toggle){margin-top: 10px;}
+.tooltip .nullm-tip-sub{color: #666; font-size: 12px;}
+.tooltip .nullm-tip-work{font-size: 12px; padding-left: 8px; border-left: 2px solid #ccc; margin-top: 2px;}
+.tooltip .nullm-tip-work span{color: #888;}
+.tooltip .nullm-tip-work.dv{border-left-color: #1d3557; color: #1d3557;}
+@media (max-width: 600px){
+  .nullm-svg text{font-size: 11px;}
+  .nullm-svg .nullm-axis, .nullm-svg .nullm-tick{font-size: 10px;}
+  .nullm-toggle button{min-height: 32px; padding: 4px 9px;}
+}

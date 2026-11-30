@@ -1,0 +1,13 @@
+.xmus{max-width: 760px;}
+.xmus h3 .xmus-moma{color: #1d3557;}
+.xmus h3 .xmus-else{color: #6f747a;}
+.xmus-svg{overflow: visible; display: block;}
+.xmus-svg text{font-size: 12px; fill: #333;}
+.xmus-svg .xmus-tick, .xmus-svg .xmus-axis{font-size: 11px; fill: #666;}
+.xmus-svg .xmus-name{font-size: 12px; fill: #222;}
+.xmus-note{font-size: 12px; color: #666; margin-top: 6px;}
+.tooltip .xmus-tip-sub{color: #666; font-size: 12px;}
+.tooltip .xmus-tip-show{font-size: 12px; padding-left: 8px; border-left: 2px solid #aaa; margin-top: 2px;}
+.tooltip .xmus-tip-show.xm{border-left-color: #1d3557; color: #1d3557;}
+.tooltip .xmus-tip-show span{color: #888;}
+@media (max-width: 600px){ .xmus-svg .xmus-name, .xmus-svg text{font-size: 11px;} }

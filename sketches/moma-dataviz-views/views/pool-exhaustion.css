@@ -1,0 +1,21 @@
+.pool{max-width: 1000px;}
+.pool-ctl{display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;}
+.pool-toggle{display: inline-flex;}
+.pool-toggle button{
+  font: inherit; font-size: 11px; line-height: 1.4; color: #222;
+  background: #fff; border: 1px solid #222; border-radius: 0;
+  padding: 2px 8px; margin: 0 -1px 0 0; cursor: pointer; box-shadow: none;
+  min-height: 22px; white-space: nowrap;
+}
+.pool-toggle button:hover{background: #f2f2f2;}
+.pool-toggle button.on{background: #000; color: #fff; border-color: #000; position: relative;}
+.pool-chart{display: flex; flex-wrap: wrap; column-gap: 18px; row-gap: 14px;}
+.pool-head{height: 36px; padding-left: 30px;}
+.pool-kind{font-size: 12px; font-weight: 700; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+.pool-share{font-size: 12px; white-space: nowrap; line-height: 1.3; font-variant-numeric: tabular-nums;}
+.pool-svg{overflow: visible; display: block;}
+.pool-svg .pool-tick{font-size: 10px; fill: #666;}
+.pool-svg .pool-lab{font-size: 11px; font-weight: 600; paint-order: stroke; stroke: #EAECED; stroke-width: 3px;}
+.pool-note{font-size: 11px; color: #666; margin-top: 8px;}
+.tooltip .pool-tip-sub{color: #666; font-size: 12px; margin-top: 3px;}
+@media (max-width: 600px){ .pool-chart{column-gap: 14px;} .pool-head{padding-left: 0;} .pool-kind, .pool-share{font-size: 11.5px;} .pool-toggle button{min-height: 32px; padding: 4px 9px;} }

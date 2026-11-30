@@ -1,0 +1,24 @@
+.mr{max-width: 1000px;}
+.mr h3{margin: 0 0 8px;}
+.mr-controls{display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 0 0 8px; font-size: 11px; color: #666;}
+.mr-ctl{display: inline-flex; align-items: center; gap: 7px;}
+.mr-toggle{display: inline-flex;}
+.mr-toggle button{font: inherit; font-size: 11px; line-height: 1.4; color: #222; background: #fff; border: 1px solid #222; border-radius: 0;
+  padding: 2px 8px; margin: 0 -1px 0 0; cursor: pointer; box-shadow: none; min-height: 22px; white-space: nowrap;}
+.mr-toggle button:hover{background: #f2f2f2;}
+.mr-toggle button.on{background: #000; color: #fff; border-color: #000; position: relative;}
+.mr-legend{display: inline-flex; align-items: center; gap: 5px; color: #444;}
+.mr-key{display: inline-block; width: 8px; height: 8px; border-radius: 50%;}
+.mr-svg{overflow: visible; display: block;}
+.mr-svg .mr-tick{font-size: 11px; fill: #666; font-variant-numeric: tabular-nums;}
+.mr-svg .mr-axis{font-size: 11px; fill: #666;}
+.mr-svg .mr-diag{font-size: 10px; fill: #999;}
+.mr-dot{stroke: #EAECED; stroke-width: .6; cursor: default;}
+.mr-dot:hover{stroke: #000; stroke-width: 1;}
+.mr-svg .mr-lab{font-size: 12px; font-weight: 700; pointer-events: none; paint-order: stroke; stroke: #EAECED; stroke-width: 3px; stroke-linejoin: round;}
+.mr-svg .mr-lab.digital{fill: #1d3557;}
+.mr-svg .mr-lab.furniture{fill: #5f656d; font-weight: 600;}
+.mr-note{font-size: 11px; color: #666; margin-top: 6px;}
+.tooltip .mr-tip-sub{color: #666; font-size: 12px;}
+@media (max-width: 600px){ .mr-svg .mr-lab{font-size: 11px;} }
+.mr-svg .mr-cap{font-size: 11px; fill: #1d3557; font-weight: 600; paint-order: stroke; stroke: #EAECED; stroke-width: 3px; stroke-linejoin: round;}

@@ -1,0 +1,32 @@
+.conc{max-width: 1000px;}
+.conc-controls{margin: 0 0 6px;}
+.conc-toggle{display: inline-flex;}
+.conc-toggle button{
+  font: inherit; font-size: 11px; line-height: 1.4; color: #222; background: #fff;
+  border: 1px solid #222; border-radius: 0; padding: 2px 8px; margin: 0 -1px 0 0;
+  cursor: pointer; box-shadow: none; min-height: 22px; white-space: nowrap;
+}
+.conc-toggle button.on{background: #222; color: #fff;}
+.conc-top{display: flex; flex-wrap: wrap; gap: 0 30px; align-items: flex-start;}
+.conc-dots{flex: 1; min-width: 0;}
+.conc-cur{margin-top: 12px;}
+.conc-svg{overflow: visible; display: block;}
+.conc-svg text{font-size: 12px; fill: #333;}
+.conc-svg .conc-tick{font-size: 11px; fill: #666;}
+.conc-svg .conc-axis{font-size: 11px; fill: #666;}
+.conc-svg .conc-lab{font-size: 12px; font-weight: 700;}
+.conc-svg .conc-name{font-size: 12px;}
+.conc-svg .conc-cname{font-size: 11px;}
+.conc-svg .conc-cname.me{font-weight: 700; font-size: 12px;}
+.conc-svg .conc-curve{cursor: default;}
+.conc-svg .conc-row{cursor: default;}
+.conc-halo{stroke: #EAECED; stroke-width: 3px; paint-order: stroke;}
+.conc-note{font-size: 11px; color: #666; margin-top: 4px; line-height: 1.5;}
+.conc-note .dot{color: #1d3557;}
+.conc-note .bar{color: #bfc3c7;}
+.conc-note .tick{color: #111; font-weight: 700;}
+.tooltip .conc-tip-sub{color: #666; font-size: 12px;}
+.tooltip .conc-tip-show{font-size: 12px; padding-left: 8px; border-left: 2px solid #ccc; margin-top: 2px;}
+.tooltip .conc-tip-show span{color: #888;}
+.tooltip .conc-tip-show.dv{border-left-color: #1d3557; color: #1d3557;}
+@media (max-width: 640px){ .conc-svg text{font-size: 11px;} .conc-svg .conc-cname{font-size: 10.5px;} }
