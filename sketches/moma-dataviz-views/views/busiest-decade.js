@@ -98,13 +98,15 @@ window.views['busiest-decade'] = function(sel){
       var html = '<b>' + fmt(d.atLeast) + ' works</b> (' + pct(d.share) + ') were in ' + d.k + (d.k == rows.length ? '' : ' or more') + ' shows within some ' + L + ' years'
       if (d.k >= K[L]) html += top.slice(0, 14).map(e => '<div class="busiest-tip-show">' + e[0] + ' · ' + e[1] + (e[2] ? ' <span>' + e[2] + '</span>' : '') + '</div>').join('')
         + (top.length > 14 ? '<div class="busiest-tip-sub">+ ' + (top.length - 14) + ' more</div>' : '')
-      tooltip.html(html).classed('tooltip-hidden', false); moveTip()
+      tooltip.html(html).classed('tooltip-hidden', false).classed('bdl-tip', false); moveTip()
     }
     function showName(d){
-      var html = '<b>' + d.title + '</b><div class="busiest-tip-sub">' + (d.artist || '').slice(0, 120) + '</div>'
+      var html = (d.img ? '<img class="bdl-tip-img" src="' + d.img + '" referrerpolicy="no-referrer" onerror="this.remove()">' : '')
+        + '<b>' + d.title + '</b><div class="busiest-tip-sub">' + (d.artist || '').slice(0, 120) + '</div>'
         + '<div class="busiest-tip-sub">' + d.max + ' shows, ' + d.from + '–' + d.to + ' (' + d.all + ' MoMA shows in all)</div>'
         + d.shows.map(e => '<div class="busiest-tip-show' + (d.kind == 'dv' ? ' dv' : '') + '">' + e[0] + ' ' + e[1] + '</div>').join('')
-      tooltip.html(html).classed('tooltip-hidden', false); moveTip()
+      tooltip.html(html).classed('tooltip-hidden', false).classed('bdl-tip', true); moveTip()
+      tooltip.select('img').on('load', moveTip)
     }
   })
 
@@ -115,5 +117,5 @@ window.views['busiest-decade'] = function(sel){
     if (e.clientY + 16 + th > window.innerHeight) top = e.pageY - th - 12
     tooltip.st({left: left, top: top})
   }
-  function hideTip(){ tooltip.classed('tooltip-hidden', true) }
+  function hideTip(){ tooltip.classed('tooltip-hidden', true).classed('bdl-tip', false) }
 }

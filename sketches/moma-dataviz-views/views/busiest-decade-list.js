@@ -1,11 +1,18 @@
 // busiest-decade-list: every collection work in the top ~0.5% by themed MoMA exhibitions inside one 10/15/20-year
 // window (toggle; 4+, 5+, 5+ shows), plus the data vis / video game / interface works one below that. One row per work,
-// newest busiest window first: dots = show years, shaded band = its busiest window, number = shows in it. Digital rows navy.
+// newest busiest window first: dots = show years, shaded band = its busiest window, number = shows in it. Colored by A&D kind
+// (subgenre rule + hand overrides from build_subgenres.py), gray = other departments. Strip on top: the list vs all works shown.
 // Data: data/busiest-decade-list.json, built by data/build_busiest-decade-list.py.
 window.views = window.views || {}
 window.views['busiest-decade-list'] = function(sel){
-  var NAVY = '#1d3557', GRAY = '#8a8a8a'
-  var color = d => d.kind ? NAVY : GRAY
+  var GRAY = '#8a8a8a'
+  var KINDS = [['dv', 'data vis', '#1d3557'], ['vg', 'video games', '#c8553d'], ['ui', 'interface & icons', '#2a8c82'],
+    ['sp', 'speculative design', '#7a5c9e'], ['gr', 'graphics & posters', '#b8860b'], ['pr', 'furniture & products', '#8c7a5b'],
+    ['ar', 'architecture', '#5f7f3f'], ['ot', 'other A&D', '#7f98b5']]
+  var KC = {}; KINDS.forEach(d => KC[d[0]] = d[2])
+  var DEPTS = [['P&S', 'P&S', '#8f8f8f'], ['D&P', 'D&P', '#ababab'], ['Photo', 'Photo', '#c4c4c4'], ['rest', 'Media, film, other', '#dadada']]
+  var color = d => KC[d.ak] || GRAY
+  var clean = t => t.replace(/ \+ \d+ more$/, '')
   var tiny = {"Les Demoiselles d'Avignon": 'Demoiselles', 'Split Flap Board Flight Information Display System': 'Split-flap board'}
 
   var root = sel.append('div').attr('class', 'bdl')
@@ -13,9 +20,10 @@ window.views['busiest-decade-list'] = function(sel){
   var h3 = root.append('h3')
   var toggle = root.append('div.bdl-toggle')
   var legend = root.append('div').attr('class', 'bdl-legend')
-  legend.append('span').html('<i style="background:' + NAVY + '"></i>data vis / digital design')
-  legend.append('span').html('<i style="background:' + GRAY + '"></i>everything else')
-  var legendNote = legend.append('span')
+  KINDS.forEach(d => legend.append('span').html('<i style="background:' + d[2] + '"></i>' + d[1]))
+  legend.append('span').html('<i style="background:' + GRAY + '"></i>other departments')
+  var legendNote = root.append('div').attr('class', 'bdl-note')
+  var strip = root.append('div').attr('class', 'bdl-strip')
   var chart = root.append('div').attr('class', 'bdl-chart')
   var tooltip = d3.select('body').selectAppend('div.tooltip.tooltip-hidden')
   var shows = []
@@ -33,6 +41,7 @@ window.views['busiest-decade-list'] = function(sel){
       h3.text('Most shows in any ' + L + ' years')
       toggle.selectAll('button').classed('on', d => d == L)
       legendNote.text(k + '+ shows in ' + L + ' years: ' + win.n + ' works, top ' + d3.format('.1%')(win.share) + ' · themed exhibitions only · newest busiest window first')
+      drawStrip(data.works.filter(d => d.win[L][0] >= k), data.base)
       works = data.works.filter(d => (d.w = d.win[L][0], d.w0 = d.win[L][1], d.w >= k || (d.w == k - 1 && d.kind)))
         .sort((a, b) => (a.w < k) - (b.w < k) || b.w0 - a.w0 || b.w - a.w || b.s.length - a.s.length)
       var width = Math.min(1000, chart.node().getBoundingClientRect().width || 1000)
@@ -78,7 +87,7 @@ window.views['busiest-decade-list'] = function(sel){
       row.append('rect').at({x: -labelW, y: -ROW/2, width: labelW + c.width, height: ROW, class: 'bdl-hit'})
       row.append('rect').at({
         x: d => x(d.w0), width: d => Math.min(x(d.w0 + L), c.width) - x(d.w0), y: -ROW/2 + 1.5, height: ROW - 3,
-        fill: color, opacity: d => d.kind ? .2 : .16
+        fill: color, opacity: d => d.ak ? .22 : .16
       })
       var R = mobile ? 2 : 2.6
       // shows in the same year stack vertically
@@ -95,8 +104,9 @@ window.views['busiest-decade-list'] = function(sel){
       row.append('text.bdl-w').at({x: -6, dy: '.33em', textAnchor: 'end'}).text(d => d.w)
         .st({fill: d => color(d)})
       var label = row.append('text.bdl-label').at({x: -20, dy: '.33em', textAnchor: 'end'})
-      label.append('tspan').attr('class', 'bdl-title').text(d => mobile && tiny[d.title] || d.title)
-        .st({fill: d => d.kind ? color(d) : '#333'})
+      label.append('tspan').attr('class', 'bdl-title').text(d => mobile && tiny[d.title] || clean(d.title))
+        .st({fill: d => d.ak ? color(d) : '#333'})
+      label.filter(d => d.parts).append('tspan').attr('class', 'bdl-parts').text(d => ' ×' + d.parts)
       if (!mobile) label.append('tspan').attr('class', 'bdl-maker').text(d => '  ' + d.artist)
       var maxW = labelW - 26
       label.each(function(){
@@ -107,7 +117,7 @@ window.views['busiest-decade-list'] = function(sel){
             str = str.slice(0, -1).trimEnd()
             span.textContent = str + '…'
           }
-          if (i && this.getComputedTextLength() > maxW) d3.select(span).remove()
+          if (i && this.getComputedTextLength() > maxW && !d3.select(span).classed('bdl-parts')) d3.select(span).remove()
         }
       })
     }
@@ -118,15 +128,46 @@ window.views['busiest-decade-list'] = function(sel){
 
   function showTip(d){
     d3.select(this).classed('active', true)
-    var html = '<b>' + d.title + '</b>'
-      + '<div class="bdl-tip-sub">' + d.artist.slice(0, 120) + (d.made ? ', ' + d.made : '') + ' · ' + d.dept + '</div>'
-      + '<div class="bdl-tip-sub">' + d.w + ' shows in ' + d.w0 + '–' + (d.w0 + L - 1) + ', ' + d.s.length + ' in all</div>'
+    var inW = s => s.y >= d.w0 && s.y < d.w0 + L
+    var end = d3.max(d.s.map(i => shows[i]).filter(inW), s => s.y)
+    var kindName = (KINDS.find(e => e[0] == d.ak) || [])[1]
+    var html = (d.img ? '<img class="bdl-tip-img" src="' + d.img + '" referrerpolicy="no-referrer" onerror="this.remove()">' : '')
+      + '<div class="bdl-tip-title">' + clean(d.title) + (d.parts ? ' <span>(' + d.parts + ' works shown together)</span>' : '') + '</div>'
+      + '<div class="bdl-tip-sub">' + d.artist.slice(0, 120) + (d.made ? ', ' + d.made : '') + ' · ' + d.dept + (kindName ? ', ' + kindName : '') + '</div>'
+      + '<div class="bdl-tip-sub">' + d.w + ' shows in ' + d.w0 + (end > d.w0 ? '–' + end : '') + ', ' + d.s.length + ' in all</div>'
       + d.s.map(i => {
-        var s = shows[i], inW = s.y >= d.w0 && s.y < d.w0 + L
-        return '<div class="bdl-tip-show' + (inW ? ' w' : '') + '">' + s.y + ' ' + s.t + '</div>'
+        var s = shows[i]
+        return '<div class="bdl-tip-show' + (inW(s) ? ' w' : '') + '"' + (inW(s) ? ' style="border-left-color:' + color(d) + '"' : '') + '>' + s.y + ' ' + s.t + (s.a ? ' <span>· Antonelli</span>' : '') + '</div>'
       }).join('')
-    tooltip.html(html).classed('tooltip-hidden', false)
+    tooltip.html(html).classed('tooltip-hidden', false).classed('bdl-tip', true)
+    tooltip.select('img').on('load', moveTip)
     moveTip()
+  }
+
+  // 100% bars: the works with k+ shows in this window vs every work shown, by A&D kind then department
+  function drawStrip(list, base){
+    var key = d => d.ak || (['P&S', 'D&P', 'Photo'].includes(d.dept) ? d.dept : 'rest')
+    var cats = KINDS.concat(DEPTS)
+    var listC = d3.nest().key(key).rollup(v => v.length).object(list)
+    var baseC = {}; d3.entries(base).forEach(e => { var k = (KC[e.key] || ['P&S', 'D&P', 'Photo'].includes(e.key)) ? e.key : 'rest'; baseC[k] = (baseC[k] || 0) + e.value })
+    var recent = list.filter(d => d.win[L][1] >= 2005)
+    var bars = [['these ' + list.length + ' works', listC], ['the ' + recent.length + ' busiest since 2005', d3.nest().key(key).rollup(v => v.length).object(recent)], ['all ' + d3.format(',')(d3.sum(d3.values(baseC))) + ' works shown', baseC]]
+    strip.html('')
+    bars.forEach(b => {
+      var tot = d3.sum(cats, c => b[1][c[0]] || 0)
+      var ad = d3.sum(KINDS, c => b[1][c[0]] || 0)
+      var row = strip.append('div.bdl-strip-row')
+      row.append('div.bdl-strip-label').html(b[0] + ' <b>' + d3.format('.0%')(ad/tot) + ' A&D</b>')
+      var bar = row.append('div.bdl-strip-bar')
+      cats.forEach(c => {
+        var v = b[1][c[0]] || 0
+        if (!v) return
+        var pct = v/tot
+        bar.append('div').st({flex: pct + ' 0 0', background: c[2], color: KC[c[0]] ? '#fff' : '#333'})
+          .attr('title', c[1] + ': ' + v + ' (' + d3.format('.1%')(pct) + ')')
+          .text(pct > .07 ? (KC[c[0]] ? '' : c[1].split(',')[0] + ' ') + d3.format('.0%')(pct) : '')
+      })
+    })
   }
   function moveTip(){
     var e = d3.event, tw = tooltip.node().offsetWidth, th = tooltip.node().offsetHeight
@@ -137,6 +178,6 @@ window.views['busiest-decade-list'] = function(sel){
   }
   function hideTip(){
     d3.select(this).classed('active', false)
-    tooltip.classed('tooltip-hidden', true)
+    tooltip.classed('tooltip-hidden', true).classed('bdl-tip', false)
   }
 }
