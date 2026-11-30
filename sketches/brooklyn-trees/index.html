@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
-<link rel='stylesheet' href='style.css?v=4'>
+<link rel='stylesheet' href='style.css?v=6'>
 <title>Brooklyn Street Trees</title>
 
 <div class='trees'>
@@ -24,6 +24,21 @@
   <p class='sources'>Trees: <a href='https://data.cityofnewyork.us/Environment/2015-Street-Tree-Census-Tree-Data/uvpi-gqnh'>2015 Street Tree Census</a> (uvpi-gqnh), counts by the census's zipcode field; street length from the <a href='https://data.cityofnewyork.us/Environment/2015-Street-Tree-Census-Blockface-Data/ju3b-rwpy'>2015 blockface data</a> (ju3b-rwpy). Income: ACS 2019 5-year <a href='https://data.census.gov/table/ACSDT5Y2019.B19013'>B19013</a> median household income by ZCTA and tract; population <a href='https://data.census.gov/table/ACSDT5Y2019.B01003'>B01003</a>; race <a href='https://data.census.gov/table/ACSDT5Y2019.B03002'>B03002</a> (non-Hispanic white alone over total). Land area: 2019 Census ZCTA gazetteer; parks: NYC Parks properties (enfh-gkve) clipped to 2010 ZCTAs. 180 zips with an income value; her bars read off <a href='https://crooked-antechinus.files.svdcdn.com/production/images/DIG_E_2022_MONA_CHALABI_PANEL_05_PS20-Large-JPEG.jpg'>the museum's panel photo</a>, about ±15 each.</p>
 </div>
 
+<div class='trees income'>
+  <h2>By census tract and block group</h2>
+  <p class='cap'>The same measures on smaller units: 2,166 census tracts and 6,447 block groups in the five boroughs, with ACS 2019 5-year income, population and race for each. Each living tree is placed in a tract and block group by its coordinates, and each blockface by its midpoint. Units are dropped when they have no income value (mostly block groups with no or few households), fewer than 200 residents, more than half their land in NYC Parks property, or no surveyed street: 1 of 180 zips, 93 tracts and 764 block groups.</p>
+  <div class='controls bg-controls' data-k='level'><button data-v='zip'>Zip</button><button class='on' data-v='tract'>Tract</button><button data-v='bg'>Block group</button></div>
+  <div class='controls bg-controls' data-k='area'><button class='on' data-v='nyc'>NYC</button><button data-v='bk'>Brooklyn</button></div>
+  <div class='controls bg-controls' data-k='by'><button class='on' data-v='income'>Income</button><button data-v='white'>White share</button></div>
+  <div class='controls bg-controls' data-k='w'><button class='on' data-v='units'>Equal number of units</button><button data-v='pop'>Equal population</button></div>
+  <div class='bg-grid'></div>
+  <div class='bg-stats'></div>
+  <p class='cap'>On tracts and block groups, the highest-income tenth has about twice the trees per unit and per resident of the lowest-income tenth (2.0 and 2.0 for tracts, 2.0 and 2.2 for block groups); lower-income tracts have more residents per km of street. Per km² of land outside parks and per km of street the gap is 1.1–1.2× for tracts and 1.2× for block groups, close to the zip result. Log income and white share together explain 7% of the variation in trees per km of street between tracts and 6% between block groups. Most of that comes from white share, about 1 tree per km per 10 points; income adds 0.9 ± 0.5 per doubling for tracts and 2.2 ± 0.3 for block groups. Borough fixed effects raise R² to 9% and leave both coefficients about where they were.</p>
+  <p class='cap'>Half of the highest-income tenth of tracts and block groups is in Manhattan (88% of the top tenth of zips). Within Brooklyn the gaps are larger: 1.7× per km² and 1.5× per km of street for tracts, 1.5× and 1.35× for block groups, and most of it is in the top tenth (above $110,000 for tracts); trees per km of street are near flat across the lower nine tenths. Within the Bronx, trees per km of street fall slightly with income (Spearman −0.16 for tracts, −0.09 for block groups); Staten Island has the strongest positive relation (0.40, 0.30). Block group incomes have wide ACS margins, but they rank-correlate 0.86 with their tract's income, and the block group bars and correlations are within a few points of the tract ones.</p>
+  <p class='sources'>Trees: <a href='https://data.cityofnewyork.us/Environment/2015-Street-Tree-Census-Tree-Data/uvpi-gqnh'>2015 Street Tree Census</a> (uvpi-gqnh), 652,173 living trees, joined to 2019 cartographic boundary <a href='https://www2.census.gov/geo/tiger/GENZ2019/shp/'>block groups and tracts</a> (cb_2019_36_bg_500k, cb_2019_36_tract_500k) by latitude and longitude; 165 fall outside every unit. The census's own boro_ct field puts 98.9% of trees in the same tract. Street length: <a href='https://data.cityofnewyork.us/Environment/2015-Street-Tree-Census-Blockface-Data/ju3b-rwpy'>2015 blockface data</a> (ju3b-rwpy), each blockface assigned by its midpoint. ACS 2019 5-year by block group: <a href='https://data.census.gov/table/ACSDT5Y2019.B19013'>B19013</a> median household income (tract values from the tract table), <a href='https://data.census.gov/table/ACSDT5Y2019.B01003'>B01003</a> population, <a href='https://data.census.gov/table/ACSDT5Y2019.B03002'>B03002</a> non-Hispanic white share; tract population and race are sums of their block groups. Land: ALAND of each unit minus <a href='https://data.cityofnewyork.us/Recreation/Parks-Properties/enfh-gkve'>NYC Parks properties</a> (enfh-gkve) clipped to it. Zip rows are the ones above, with the borough that has most of each zip's trees.</p>
+</div>
+
 <script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
 <script src='init.js?v=2'></script>
-<script src='draw-income.js?v=1'></script>
+<script src='draw-income.js?v=2'></script>
+<script src='draw-income-bg.js?v=1'></script>
