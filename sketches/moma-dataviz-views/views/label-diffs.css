@@ -1,0 +1,25 @@
+.label-diffs{max-width: 1000px; font-family: Helvetica, Arial, sans-serif; color: #111;}
+.label-diffs h3{font-size: 20px; font-weight: 700; margin: 0 0 10px;}
+.label-diffs .ld-buttons{display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 14px;}
+.label-diffs .ld-button{border: 1px solid #000; padding: 3px 8px; font-size: 12px; cursor: pointer; user-select: none; background: #fff;}
+.label-diffs .ld-button:hover{background: #eee;}
+.label-diffs .ld-button.active{background: #000; color: #fff;}
+.label-diffs .ld-work{font-size: 14px; margin-bottom: 10px;}
+.label-diffs .ld-title{font-weight: 700; color: #111; text-decoration: none;}
+.label-diffs .ld-title:hover{text-decoration: underline;}
+.label-diffs .ld-meta{color: #666;}
+.label-diffs .ld-cols{display: grid; gap: 20px;}
+.label-diffs .ld-col{border-top: 1px solid #000; padding-top: 6px; min-width: 0;}
+.label-diffs .ld-head{font-size: 13px; font-weight: 700; cursor: default;}
+.label-diffs .ld-head a{color: #111; text-decoration: none;}
+.label-diffs .ld-head a:hover{text-decoration: underline;}
+.label-diffs .ld-year{font-weight: 400; color: #666;}
+.label-diffs .ld-stats{font-size: 11px; color: #666; margin: 2px 0 8px; font-variant-numeric: tabular-nums;}
+.label-diffs .ld-text{font-family: Georgia, serif; font-size: 13px; line-height: 1.5;}
+.label-diffs .ld-text .ld-add, .label-diffs .ld-stats .ld-add{color: #1d3557;}
+.label-diffs .ld-text .ld-add{background: #dfe7f1; color: #111;}
+.label-diffs .ld-text .ld-del{color: #aaa; text-decoration: line-through;}
+.label-diffs .ld-stats .ld-del{color: #999;}
+@media (max-width: 640px){ .label-diffs .ld-cols{grid-template-columns: 1fr !important;} }
+.tooltip.ld-tt{position: absolute; pointer-events: none; background: #fff; border: 1px solid #000; padding: 6px 8px; font: 12px/1.4 Helvetica, Arial, sans-serif; max-width: 260px; z-index: 100;}
+.tooltip.ld-tt.tooltip-hidden{opacity: 0;}

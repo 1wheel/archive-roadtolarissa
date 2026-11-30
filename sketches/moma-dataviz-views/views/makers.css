@@ -1,0 +1,40 @@
+.mk{ max-width: 1000px; font-family: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #222; }
+.mk h3{ font-size: 20px; font-weight: 700; margin: 0 0 8px; letter-spacing: -.01em; }
+
+.mk-controls{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 0 0 6px; font-size: 11px; color: #666; }
+.mk-ctl{ display: inline-flex; align-items: center; gap: 7px; }
+.mk-toggle{ display: inline-flex; }
+.mk-toggle button{
+  font: inherit; font-size: 11px; line-height: 1.4; color: #222;
+  background: #fff; border: 1px solid #222; border-radius: 0;
+  padding: 2px 8px; margin: 0 -1px 0 0; cursor: pointer; box-shadow: none;
+  min-height: 22px; white-space: nowrap;
+}
+.mk-toggle button:hover{ background: #f2f2f2; }
+.mk-toggle button.on{ background: #000; color: #fff; border-color: #000; position: relative; }
+
+.mk-chart svg{ display: block; overflow: visible; }
+.mk-panel{ fill: #EAECED; }
+.mk-grid{ stroke: #fff; stroke-width: 1; }
+.mk-axis{ font-size: 11px; fill: #888; font-variant-numeric: tabular-nums; }
+.mk-label{ font-size: 12px; fill: #333; }
+.mk-year{ fill: #999; font-variant-numeric: tabular-nums; }
+.mk-row.fd .mk-label{ font-weight: 700; fill: #000; }
+.mk-seg{ cursor: default; }
+.mk-seg.unk{ stroke: #c9cdd1; stroke-width: 1; }
+.mk-seg:hover{ stroke: #000; stroke-width: 1; }
+.mk-pct{ font-size: 10px; font-variant-numeric: tabular-nums; pointer-events: none; }
+.mk-total{ font-size: 11px; fill: #888; font-variant-numeric: tabular-nums; }
+@media (max-width: 560px){ .mk-label{ font-size: 11px; } }
+.mk-dl line{ stroke: #999; stroke-width: .5; }
+.mk-dl text{ font-size: 11px; fill: #333; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+
+.mk-tooltip{
+  position: absolute; pointer-events: none; z-index: 100; max-width: 280px;
+  background: #fff; border: 1px solid #ccc; padding: 7px 9px; font-size: 12px; line-height: 1.35;
+  box-shadow: 0 1px 4px rgba(0,0,0,.12); font-family: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+.mk-tooltip.tooltip-hidden{ opacity: 0; }
+.mk-tt-dim{ color: #999; }
+.mk-tt-cat{ border-left: 10px solid; padding-left: 5px; margin-top: 4px; }
+.mk-tt-names{ margin-top: 5px; color: #444; }

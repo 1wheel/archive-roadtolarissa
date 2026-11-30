@@ -1,0 +1,22 @@
+.v-acq{ max-width: 1000px; font-family: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #222; }
+.v-acq h3{ font-size: 20px; font-weight: 700; margin: 0 0 8px; }
+.v-acq .acq-row{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; font-size: 13px; }
+.v-acq .acq-lbl{ color: #666; margin-right: 2px; }
+.v-acq button{
+  font: inherit; font-size: 12px; background: #fff; color: #000; border: 1px solid #000;
+  border-radius: 0; padding: 3px 8px; cursor: pointer; line-height: 1.3;
+}
+.v-acq button:hover{ background: #eee; }
+.v-acq button.active{ background: #000; color: #fff; }
+.v-acq .acq-fd{ margin-left: 8px; }
+.v-acq .acq-count{ color: #666; margin-left: 8px; font-variant-numeric: tabular-nums; }
+.v-acq svg{ overflow: visible; }
+.v-acq .axis text, .v-acq text.axis-title{ font-size: 11px; fill: #666; }
+.v-acq text.annot{
+  font-size: 11px; fill: #333; stroke: #fff; stroke-width: 3px; paint-order: stroke; stroke-linejoin: round;
+  pointer-events: none;
+}
+.tooltip .tt-sub{ color: #888; font-size: 10.5px; text-transform: uppercase; letter-spacing: .4px; margin-top: 5px; }
+@media (max-width: 600px){
+  .v-acq h3{ font-size: 18px; }
+}

@@ -1,0 +1,52 @@
+.mediums{ max-width: 1000px; margin: 0 auto; font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #222; }
+.mediums h3{ font-size: 20px; font-weight: 700; margin: 0 0 8px; letter-spacing: -.1px; }
+.mediums .controls{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 0 0 12px; font-size: 11px; color: #666; }
+.mediums .ctl{ display: inline-flex; align-items: center; gap: 7px; }
+.mediums .toggle{ display: inline-flex; }
+.mediums .toggle button{
+  font: inherit; font-size: 11px; line-height: 1.4; color: #222; background: #fff;
+  border: 1px solid #222; border-radius: 0; padding: 2px 8px; margin: 0 -1px 0 0;
+  cursor: pointer; box-shadow: none; min-height: 22px; white-space: nowrap;
+}
+.mediums .toggle button.on{ background: #222; color: #fff; }
+.mediums .chart{ position: relative; width: 100%; }
+.mediums svg{ overflow: visible; display: block; }
+.mediums svg.bars{ margin-top: 14px; }
+.mediums text{ font-size: 11px; fill: #555; }
+.mediums .axis-tick{ fill: #8a8a8a; font-variant-numeric: tabular-nums; }
+.mediums .bg-rect{ shape-rendering: crispEdges; }
+.mediums .grid{ stroke: #fff; stroke-width: 1px; shape-rendering: crispEdges; }
+.mediums .axis-title{ fill: #666; paint-order: stroke; stroke: #EAECED; stroke-width: 3px; }
+.mediums .show-dot{ cursor: pointer; stroke-width: 1px; transition: opacity .15s; }
+.mediums .show-dot.faded{ opacity: .15; }
+.mediums .show-dot.hl{ stroke: #111; stroke-width: 2px; }
+.mediums .annotation{ font-size: 12px; font-weight: 600; fill: #1d3557; paint-order: stroke; stroke: #fff; stroke-width: 3.5px; stroke-linejoin: round; pointer-events: none; }
+.mediums .annotation.light{ font-weight: 400; font-size: 11px; fill: #333; stroke: #EAECED; }
+.mediums .row{ transition: opacity .15s; }
+.mediums .row.faded{ opacity: .3; }
+.mediums .row-label{ fill: #333; cursor: pointer; }
+.mediums .row-label:hover{ text-decoration: underline; }
+.mediums .row.total .row-label{ font-weight: 600; fill: #111; cursor: default; text-decoration: none; }
+.mediums .row.fd .row-label{ font-weight: 700; fill: #1d3557; }
+.mediums .row-year{ fill: #8a8a8a; font-variant-numeric: tabular-nums; }
+.mediums .row-n{ fill: #8a8a8a; font-size: 10px; font-variant-numeric: tabular-nums; }
+.mediums .seg{ shape-rendering: crispEdges; cursor: pointer; }
+.mediums .seg:hover{ stroke: #111 !important; stroke-width: 1px; }
+.mediums .class-label{ font-size: 11px; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.mediums .leader{ stroke: #999; stroke-width: 1px; shape-rendering: crispEdges; }
+
+.mediums-tt{
+  position: absolute; z-index: 10; pointer-events: none; background: #fff;
+  border: 1px solid #ccc; border-radius: 0; box-shadow: 0 2px 8px rgba(0,0,0,.08);
+  padding: 7px 9px; font: 12px/1.4 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  max-width: 300px; color: #333;
+}
+.mediums-tt .tt-show{ color: #888; font-size: 10.5px; text-transform: uppercase; letter-spacing: .4px; }
+.mediums-tt .tt-title{ font-weight: 600; margin: 2px 0 4px; }
+.mediums-tt .tt-row{ display: flex; align-items: center; gap: 6px; font-size: 11px; }
+.mediums-tt .tt-row b{ margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mediums-tt .sw{ width: 9px; height: 9px; border: 1px solid #c3c8cd; display: inline-block; }
+.mediums-tt .tt-num{ color: #666; font-size: 11px; margin-top: 3px; font-variant-numeric: tabular-nums; }
+.mediums-tt .tt-src{ color: #999; font-size: 10.5px; margin-top: 2px; }
+.mediums-tt ul{ margin: 0; padding-left: 14px; font-size: 11px; }
+.mediums-tt.tooltip-hidden{ opacity: 0; transition: opacity .2s; }

@@ -1,0 +1,38 @@
+.wgc{ max-width: 1000px; font-family: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #222; }
+.wgc h3{ font-size: 20px; font-weight: 700; margin: 0 0 8px; letter-spacing: -.01em; }
+
+.wgc-controls{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 0 0 6px; font-size: 11px; color: #666; }
+.wgc-ctl{ display: inline-flex; align-items: center; gap: 7px; }
+.wgc-toggle{ display: inline-flex; }
+.wgc-toggle button{
+  font: inherit; font-size: 11px; line-height: 1.4; color: #222;
+  background: #fff; border: 1px solid #222; border-radius: 0;
+  padding: 2px 8px; margin: 0 -1px 0 0; cursor: pointer; box-shadow: none;
+  min-height: 22px; white-space: nowrap;
+}
+.wgc-toggle button:hover{ background: #f2f2f2; }
+.wgc-toggle button.on{ background: #000; color: #fff; border-color: #000; position: relative; }
+
+.wgc-chart svg{ display: block; overflow: visible; }
+.wgc-panel{ fill: #EAECED; }
+.wgc-grid{ stroke: #fff; stroke-width: 1; }
+.wgc-axis{ font-size: 11px; fill: #888; font-variant-numeric: tabular-nums; }
+.wgc-label{ font-size: 12px; fill: #333; }
+.wgc-year{ fill: #999; font-variant-numeric: tabular-nums; }
+.wgc-row.named .wgc-label{ font-weight: 700; fill: #000; }
+.wgc-row.summary .wgc-label{ font-weight: 700; fill: #000; }
+.wgc-total{ font-size: 11px; fill: #888; font-variant-numeric: tabular-nums; }
+.wgc-seg{ cursor: default; }
+.wgc-seg:hover{ stroke: #000; stroke-width: 1; }
+.wgc-dl line{ stroke: #999; stroke-width: .5; }
+.wgc-dl text{ font-size: 11px; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+
+.wgc-tooltip{
+  position: absolute; pointer-events: none; z-index: 100; max-width: 280px;
+  background: #fff; border: 1px solid #ccc; padding: 7px 9px; font-size: 12px; line-height: 1.35;
+  box-shadow: 0 1px 4px rgba(0,0,0,.12); font-family: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+.wgc-tooltip.tooltip-hidden{ opacity: 0; }
+.wgc-tt-role{ border-left: 10px solid; padding-left: 5px; }
+.wgc-tt-names{ margin-top: 5px; color: #444; }
+.wgc-tt-names span{ color: #999; }

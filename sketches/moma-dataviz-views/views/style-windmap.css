@@ -1,0 +1,24 @@
+.wm-view{ max-width: 1000px; margin: 0 auto; font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #222; }
+.wm-view h3{ font-size: 20px; font-weight: 700; margin: 0 0 8px; letter-spacing: -.1px; }
+.wm-view .controls{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 0 0 10px; font-size: 11px; color: #666; }
+.wm-view .ctl{ display: inline-flex; align-items: center; gap: 7px; }
+.wm-view .toggle{ display: inline-flex; }
+.wm-view .toggle button{
+  font: inherit; font-size: 11px; line-height: 1.4; color: #222; background: #fff;
+  border: 1px solid #222; border-radius: 0; padding: 2px 8px; margin: 0 -1px 0 0;
+  cursor: pointer; box-shadow: none; min-height: 22px; white-space: nowrap;
+}
+.wm-view .toggle button.on{ background: #222; color: #fff; }
+.wm-view .chart{ position: relative; width: 100%; background: #fff; }
+.wm-view canvas, .wm-view svg{ position: absolute; left: 0; top: 0; display: block; }
+.wm-view svg{ overflow: visible; }
+.wm-view .grid line{ stroke: #f0f0f0; stroke-width: 1px; shape-rendering: crispEdges; }
+.wm-view .axis text{ font-size: 11px; fill: #8a8a8a; font-variant-numeric: tabular-nums; }
+.wm-view .nodes circle{ fill: rgba(255,255,255,.55); stroke: #9a9a9a; stroke-width: .8px; }
+.wm-view .nodes circle.on{ stroke: #1d3557; stroke-width: 1.6px; }
+.wm-view .labels text{ font-size: 11px; fill: #555; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+.wm-view .labels text.on{ fill: #1d3557; font-weight: 700; }
+.wm-tt{ position: absolute; z-index: 1000; max-width: 280px; background: #fff; border: 1px solid #222; padding: 6px 8px; font: 12px/1.4 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #222; pointer-events: none; }
+.wm-tt.tooltip-hidden{ display: none; }
+.wm-tt .wm-shows{ margin-top: 4px; border-top: 1px solid #eee; padding-top: 3px; color: #555; }
+.wm-tt .wm-shows span{ color: #1d3557; font-weight: 700; font-variant-numeric: tabular-nums; }

@@ -1,0 +1,49 @@
+.now-view{ max-width: 1000px; margin: 0 auto; font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #222; }
+.now-view h3{ font-size: 20px; font-weight: 700; margin: 0 0 8px; letter-spacing: -.1px; }
+.now-view .controls{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 0 0 10px; font-size: 11px; color: #666; }
+.now-view .ctl{ display: inline-flex; align-items: center; gap: 7px; }
+.now-view .toggle{ display: inline-flex; }
+.now-view .toggle button{
+  font: inherit; font-size: 11px; line-height: 1.4; color: #222; background: #fff;
+  border: 1px solid #222; border-radius: 0; padding: 2px 8px; margin: 0 -1px 0 0;
+  cursor: pointer; box-shadow: none; min-height: 22px; white-space: nowrap;
+}
+.now-view .toggle button.on{ background: #222; color: #fff; }
+.now-view .chart{ position: relative; width: 100%; }
+.now-view svg{ overflow: visible; display: block; }
+.now-view text{ font-size: 11px; fill: #555; }
+.now-view .axis-label{ fill: #8a8a8a; }
+.now-view .bg-rect{ shape-rendering: crispEdges; }
+.now-view .grid{ stroke: #fff; stroke-width: 1px; shape-rendering: crispEdges; }
+.now-view .row{ cursor: pointer; }
+.now-view .row:hover .bar{ fill: #7d868f; }
+.now-view .row.fd:hover .bar{ fill: #1d3557; }
+.now-view .row.fd text{ fill: #1d3557; font-weight: 700; }
+.now-view .pct{ font-variant-numeric: tabular-nums; paint-order: stroke; stroke: #EAECED; stroke-width: 3px; }
+.now-view .show-label{ font-variant-numeric: tabular-nums; }
+.now-view .now-sub{ font-size: 13px; font-weight: 600; margin: 22px 0 6px; }
+.now-view .cell{ cursor: pointer; shape-rendering: crispEdges; }
+.now-view .cell:hover{ stroke: #222; stroke-width: 1px; }
+.now-view .cut{ stroke: #1d3557; stroke-width: 1px; stroke-dasharray: 2 2; }
+.now-view .now-list{ margin: 10px 0 0; font-size: 12px; line-height: 1.5; columns: 2 320px; column-gap: 28px; }
+.now-view .now-list .item{ break-inside: avoid; display: flex; gap: 8px; border-top: 1px solid #eee; padding: 2px 0; }
+.now-view .now-list .yr{ color: #1d3557; font-weight: 700; font-variant-numeric: tabular-nums; flex: 0 0 34px; }
+.now-view .now-list .who{ color: #666; flex: 0 0 38%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.now-view .now-list .what{ flex: 1; min-width: 0; }
+.now-view .now-list a{ color: #222; text-decoration: none; border-bottom: 1px solid #ccc; }
+.now-view .now-list a:hover{ border-bottom-color: #1d3557; color: #1d3557; }
+.now-view .now-list .n{ color: #888; }
+
+.now-tt{
+  position: absolute; z-index: 10; pointer-events: none; background: #fff;
+  border: 1px solid #ccc; border-radius: 0; box-shadow: 0 2px 8px rgba(0,0,0,.08);
+  padding: 7px 9px; font: 12px/1.4 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  max-width: 300px; color: #333;
+}
+.now-tt.tooltip-hidden{ display: none; }
+.now-tt .tt-show{ color: #888; font-size: 10.5px; text-transform: uppercase; letter-spacing: .4px; }
+.now-tt .tt-title{ font-weight: 600; margin: 2px 0; }
+.now-tt .tt-num{ color: #666; font-size: 11px; margin-top: 2px; }
+.now-view .row.partial .bar{ fill: #fff; stroke: #9aa1a8; stroke-width: 1px; }
+.now-view .row.partial:hover .bar{ fill: #fff; stroke: #555; }
+.now-view .row.partial .pct{ fill: #8a8a8a; }

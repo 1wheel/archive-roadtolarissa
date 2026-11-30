@@ -1,0 +1,38 @@
+.v-fry{ max-width: 1000px; font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif; color: #222; }
+.v-fry h3{ font-size: 18px; font-weight: 700; margin: 0 0 8px; letter-spacing: -.01em; }
+
+.v-fry .fry-controls{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 0 0 6px; font-size: 11px; color: #666; }
+.v-fry .fry-ctl{ display: inline-flex; align-items: center; gap: 7px; }
+.v-fry .fry-toggle{ display: inline-flex; }
+.v-fry .fry-toggle button{
+  font: inherit; font-size: 11px; line-height: 1.4; color: #222;
+  background: #fff; border: 1px solid #222; border-radius: 0;
+  padding: 2px 8px; margin: 0 -1px 0 0; cursor: pointer; box-shadow: none;
+  min-height: 22px; white-space: nowrap;
+}
+.v-fry .fry-toggle button:hover{ background: #f2f2f2; }
+.v-fry .fry-toggle button.on{ background: #000; color: #fff; border-color: #000; position: relative; }
+
+.v-fry .fry-key{ display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 12px; font-size: 11px; color: #555; }
+.v-fry .fry-item{ display: inline-flex; align-items: center; gap: 5px; }
+.v-fry .fry-item i{ display: inline-block; width: 10px; height: 6px; }
+.v-fry .fry-count{ color: #999; }
+
+.v-fry .fry-wrap{ position: relative; width: 100%; }
+.v-fry canvas{ position: absolute; left: 0; top: 0; display: block; }
+.v-fry canvas.fry-over{ touch-action: pan-y; }
+
+.tooltip.fry-tt{
+  position: absolute; z-index: 30; pointer-events: none;
+  background: #fff; border: 1px solid #222; border-radius: 0;
+  padding: 7px 9px; font-size: 12px; line-height: 1.45; color: #333; max-width: 320px;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+.tooltip.fry-tt .tt-h{ font-weight: 600; }
+.tooltip.fry-tt .tt-y{ font-weight: 400; color: #888; }
+.tooltip.fry-tt .tt-sub{ color: #888; font-size: 11px; margin-bottom: 4px; }
+.tooltip.fry-tt .tt-text{ color: #666; font-size: 11.5px; }
+.tooltip.fry-tt .tt-text b.c2{ color: #1d3557; font-weight: 700; }
+.tooltip.fry-tt .tt-text b.c1{ color: #222; font-weight: 700; }
+.tooltip.fry-tt .tt-also{ border-top: 1px solid #ddd; margin-top: 5px; padding-top: 4px; font-size: 11px; color: #1d3557; }
+.tooltip.fry-tt.tooltip-hidden{ opacity: 0; transition: opacity .2s; transition-delay: .1s; }

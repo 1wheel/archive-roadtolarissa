@@ -1,0 +1,31 @@
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&display=swap');
+
+.dear-data{ max-width: 1000px; margin: 0 auto; color: #2b2a33; }
+.dear-data h3{ font-size: 20px; font-weight: 600; margin: 0 0 10px; }
+.dear-data .dd-controls{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 12px; font-size: 12px; }
+.dear-data .dd-toggle{ display: inline-flex; flex-wrap: wrap; }
+.dear-data .dd-toggle button{
+  font: inherit; font-size: 12px; line-height: 1.4; color: #000; background: #fff;
+  border: 1px solid #000; border-radius: 0; padding: 2px 8px; margin: 0 -1px 0 0;
+  cursor: pointer; box-shadow: none; white-space: nowrap;
+}
+.dear-data .dd-toggle button.on{ background: #000; color: #fff; }
+.dear-data .dd-card{ margin: 0 0 18px; }
+.dear-data svg{ display: block; overflow: visible; }
+.dear-data .dd-paper{ fill: #fdfbf5; stroke: #d9d4c7; stroke-width: 1; filter: drop-shadow(0 1px 3px rgba(60,50,30,.12)); }
+.dear-data .dd-hand{ font-family: 'Caveat', 'Bradley Hand', 'Segoe Print', cursive; font-size: 19px; fill: #2b2a33; }
+.dear-data .dd-head{ font-size: 23px; font-weight: 600; }
+.dear-data .dd-small{ font-size: 15px; }
+.dear-data .dd-big{ font-size: 38px; font-weight: 600; }
+.dear-data .dd-glyph{ transition: opacity .15s; }
+.dear-data .dd-glyph.dd-dim{ opacity: .28; }
+
+.dd-tt{
+  position: absolute; z-index: 10; pointer-events: none; background: #fff; border: 1px solid #000; border-radius: 0;
+  padding: 7px 9px; max-width: 300px; font: 12px/1.4 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif; color: #111;
+}
+.dd-tt b{ font-weight: 600; display: block; margin-bottom: 2px; }
+.dd-tt .dd-m{ color: #666; }
+.dd-tt .dd-h{ margin-top: 5px; font-weight: 600; font-size: 11px; color: #444; }
+.dd-tt .dd-s{ font-size: 11px; color: #333; }
+.dd-tt.tooltip-hidden{ display: none; }

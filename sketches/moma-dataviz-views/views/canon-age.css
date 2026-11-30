@@ -1,0 +1,40 @@
+.canon-age{ max-width: 1000px; margin: 0 auto; font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #222; }
+.canon-age h3{ font-size: 20px; font-weight: 700; margin: 0 0 8px; letter-spacing: -.1px; }
+.canon-age .controls{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 0 0 10px; font-size: 11px; color: #666; }
+.canon-age .ctl{ display: inline-flex; align-items: center; gap: 7px; }
+.canon-age .toggle{ display: inline-flex; }
+.canon-age .toggle button{
+  font: inherit; font-size: 11px; line-height: 1.4; color: #222; background: #fff;
+  border: 1px solid #222; border-radius: 0; padding: 2px 8px; margin: 0 -1px 0 0;
+  cursor: pointer; box-shadow: none; min-height: 22px; white-space: nowrap;
+}
+.canon-age .toggle button.on{ background: #222; color: #fff; }
+.canon-age .chart{ position: relative; width: 100%; }
+.canon-age svg{ overflow: visible; display: block; }
+.canon-age text{ font-size: 11px; fill: #555; }
+.canon-age .axis text{ fill: #8a8a8a; font-size: 11px; }
+.canon-age .bg-rect{ shape-rendering: crispEdges; }
+.canon-age .grid{ stroke: #fff; stroke-width: 1px; shape-rendering: crispEdges; }
+.canon-age .iso{ stroke: #c3c8cd; stroke-width: 1px; stroke-dasharray: 3 3; fill: none; }
+.canon-age .iso-label{ font-size: 10px; fill: #8f969c; paint-order: stroke; stroke: #EAECED; stroke-width: 3px; }
+.canon-age .axis-title{ font-size: 11px; fill: #666; paint-order: stroke; stroke: #EAECED; stroke-width: 3px; }
+.canon-age .dot{ cursor: pointer; transition: opacity .15s; }
+.canon-age .dot.faded{ opacity: .12; }
+.canon-age .med{ stroke-width: 2px; cursor: pointer; }
+.canon-age .med-line{ fill: none; stroke: #222; stroke-width: 1.5px; }
+.canon-age .show-dot{ cursor: pointer; stroke-width: 1px; }
+.canon-age .work-link{ fill: none; stroke: #111; stroke-width: 1.5px; pointer-events: none; }
+.canon-age .hl{ fill: none; stroke: #111; stroke-width: 1.5px; pointer-events: none; }
+.canon-age .annotation{ font-size: 12px; font-weight: 600; fill: #1d3557; paint-order: stroke; stroke: #fff; stroke-width: 3.5px; stroke-linejoin: round; }
+.canon-age .annotation.light{ font-weight: 400; fill: #1d3557; font-size: 11px; }
+
+.canon-age-tt{
+  position: absolute; z-index: 10; pointer-events: none; background: #fff;
+  border: 1px solid #ccc; border-radius: 0; box-shadow: 0 2px 8px rgba(0,0,0,.08);
+  padding: 7px 9px; font: 12px/1.4 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  max-width: 280px; color: #333;
+}
+.canon-age-tt .tt-show{ color: #888; font-size: 10.5px; text-transform: uppercase; letter-spacing: .4px; }
+.canon-age-tt .tt-title{ font-weight: 600; margin: 2px 0; }
+.canon-age-tt .tt-num{ color: #666; font-size: 11px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.canon-age-tt.tooltip-hidden{ opacity: 0; transition: opacity .2s; }

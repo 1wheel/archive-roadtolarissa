@@ -1,0 +1,22 @@
+.style-historyflow{max-width: 1000px; font-family: Helvetica, Arial, sans-serif; color: #111;}
+.style-historyflow h3{font-size: 20px; font-weight: 700; margin: 0 0 14px;}
+.style-historyflow .hf-grid{display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 24px;}
+.style-historyflow .hf-panel{border-top: 1px solid #000; padding-top: 6px; min-width: 0;}
+.style-historyflow .hf-head{min-height: 34px; margin-bottom: 4px;}
+.style-historyflow .hf-title{font-size: 13px; font-weight: 700; color: #111; text-decoration: none;}
+.style-historyflow .hf-title:hover{text-decoration: underline;}
+.style-historyflow .hf-meta{font-size: 11px; color: #666; margin-top: 1px;}
+.style-historyflow svg{overflow: visible; display: block;}
+.style-historyflow .hf-panel-bg{fill: none;}
+.style-historyflow .hf-band{opacity: .85; pointer-events: none; transition: opacity .15s;}
+.style-historyflow .hf-seg{cursor: default; stroke: #fff; stroke-width: .4; transition: opacity .15s;}
+.style-historyflow .hf-dim{opacity: .15;}
+.style-historyflow .hf-vlabel{font-size: 11px; font-weight: 700; fill: #111;}
+.style-historyflow .hf-vlabel .hf-year{font-weight: 400; fill: #666; font-variant-numeric: tabular-nums;}
+.style-historyflow .hf-vlabel .hf-kept{font-weight: 400; font-variant-numeric: tabular-nums;}
+@media (max-width: 760px){ .style-historyflow .hf-grid{grid-template-columns: repeat(2, minmax(0, 1fr));} }
+@media (max-width: 480px){ .style-historyflow .hf-grid{grid-template-columns: 1fr;} }
+.tooltip.hf-tt{position: absolute; pointer-events: none; background: #fff; border: 1px solid #000; padding: 6px 8px; font: 12px/1.4 Helvetica, Arial, sans-serif; max-width: 300px; z-index: 100;}
+.tooltip.hf-tt .hf-tt-sub{color: #666; font-size: 11px; margin-bottom: 4px;}
+.tooltip.hf-tt .hf-tt-text{font-family: Georgia, serif; font-size: 12px;}
+.tooltip.hf-tt.tooltip-hidden{opacity: 0;}

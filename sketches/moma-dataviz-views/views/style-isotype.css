@@ -1,0 +1,41 @@
+@import url('https://fonts.googleapis.com/css2?family=Jost:wght@400;500;700&display=swap');
+
+.iso{ max-width: 1000px; margin: 0 auto; background: #f4efe4; color: #1a1a1a; padding: 22px 20px 18px; box-sizing: border-box;
+  font-family: Futura, 'Jost', 'Century Gothic', 'Trebuchet MS', sans-serif; }
+.iso h3{ font-size: 22px; font-weight: 700; margin: 0 0 12px; letter-spacing: .6px; text-transform: uppercase; }
+.iso .controls{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 0 0 12px; font-size: 11px; letter-spacing: .4px; text-transform: uppercase; }
+.iso .ctl{ display: inline-flex; align-items: center; gap: 7px; }
+.iso .toggle{ display: inline-flex; }
+.iso .toggle button{
+  font: inherit; font-size: 11px; letter-spacing: .4px; text-transform: uppercase; line-height: 1.4; color: #1a1a1a; background: transparent;
+  border: 1px solid #1a1a1a; border-radius: 0; padding: 2px 8px; margin: 0 -1px 0 0;
+  cursor: pointer; box-shadow: none; min-height: 22px; white-space: nowrap;
+}
+.iso .toggle button.on{ background: #1a1a1a; color: #f4efe4; }
+.iso .key{ display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 10px; font-size: 12px; letter-spacing: .3px; }
+.iso .key span{ display: inline-flex; align-items: center; gap: 6px; }
+.iso .key svg{ display: block; }
+.iso .chart{ position: relative; width: 100%; border-top: 2px solid #1a1a1a; border-bottom: 2px solid #1a1a1a; padding: 6px 0; }
+.iso svg{ overflow: visible; display: block; }
+.iso text{ font-family: inherit; fill: #1a1a1a; }
+.iso .lbl{ font-size: 12px; letter-spacing: .2px; }
+.iso .lbl .yr{ font-weight: 700; }
+.iso .row.fd .lbl{ font-weight: 700; fill: #c6362c; }
+.iso .row.fd .lbl .yr{ fill: #c6362c; }
+.iso .row a{ cursor: pointer; }
+.iso .row a:hover text.lbl{ text-decoration: underline; }
+.iso .num{ font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.iso .num.partial{ fill: #8a8273; }
+.iso .rule{ stroke: #1a1a1a; stroke-opacity: .12; shape-rendering: crispEdges; }
+.iso .sym{ cursor: pointer; }
+.iso .sym:hover{ opacity: .7; }
+.iso .foot{ font-size: 11px; letter-spacing: .3px; margin: 8px 0 0; color: #5a554b; }
+
+.iso-tt{
+  position: absolute; z-index: 10; pointer-events: none; background: #f4efe4;
+  border: 1.5px solid #1a1a1a; border-radius: 0; padding: 7px 9px; max-width: 300px;
+  font: 12px/1.4 Futura, 'Jost', 'Century Gothic', sans-serif; color: #1a1a1a;
+}
+.iso-tt b{ font-weight: 700; }
+.iso-tt .m{ color: #5a554b; }
+.iso-tt.tooltip-hidden{ display: none; }
