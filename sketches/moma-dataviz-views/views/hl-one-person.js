@@ -11,7 +11,7 @@ window.views['hl-one-person'] = function(sel){
   var pct = d3.format('.0%')
 
   var root = sel.append('div.hl-op')
-  root.append('h3').text('Works with 5+ shows, by their top curator’s share')
+  root.append('h3').text('Works in 5+ themed shows, by their top curator’s share')
   var chart = root.append('div.hl-op-chart')
   var tooltip = d3.select('body').selectAppend('div.tooltip.tooltip-hidden')
 
@@ -26,7 +26,7 @@ window.views['hl-one-person'] = function(sel){
 
     var lastWidth = 0
     function render(){
-      var width = Math.min(900, chart.node().getBoundingClientRect().width || 900)
+      var width = Math.min(900, root.node().getBoundingClientRect().width || 900)
       if (width == lastWidth) return
       lastWidth = width
       chart.html('')

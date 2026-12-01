@@ -1,13 +1,14 @@
-// st-storage: every MoMA-owned data vis, map/transit diagram and chip-plot unit (71) as a tile in one of three rooms of a
-// floor plan. Upper shelf: units in a themed show, tile area ∝ themed shows, navy outline if Antonelli showed it.
-// Lower shelf: units never in a themed show, hatched. Bar on top: the 71 against every owned A&D unit. Click a tile for its shows.
+// st-storage: every MoMA-owned data vis, map/transit diagram and chip-plot work (69; split catalog pairs are one work) as a
+// tile in one of three rooms of a floor plan. Upper shelf: works in a themed show, tile area ∝ themed shows, navy outline if
+// Antonelli showed it. Lower shelf: works never in a themed show, hatched. Bar on top: the 69 against every owned A&D work.
+// Click a tile for its shows. Tile titles shrink 9px → 7px to fit whole words, else hide (count badge + tooltip remain).
 // Data: data/st-storage.json, built by data/build_st-storage.py.
 window.views = window.views || {}
 window.views['st-storage'] = function(sel){
   var NAVY = '#1d3557'
   var ROOMS = [['dv', 'data vis'], ['map', 'maps & transit diagrams'], ['chip', 'chip plots']]
   var root = sel.append('div.sts')
-  root.append('h3').text("MoMA's data vis, maps and chip plots: on view vs. never shown")
+  root.append('h3').text('MoMA’s data vis, maps and chip plots: in a themed show or never')
   var bar = root.append('div.sts-bar')
   var key = root.append('div.sts-key')
   var plan = root.append('div.sts-plan')
@@ -19,7 +20,7 @@ window.views['st-storage'] = function(sel){
     var all = d3.merge(ROOMS.map(r => data.rooms[r[0]]))
     var n = all.length
 
-    bar.append('div.sts-bar-label').html('<b>' + n + '</b> of ' + fmt(data.total_ad) + ' A&D units')
+    bar.append('div.sts-bar-label').html('<b>' + n + '</b> of ' + fmt(data.total_ad) + ' A&D works')
     var track = bar.append('div.sts-bar-track')
     track.append('div.sts-bar-fill').st({width: n/data.total_ad*100 + '%'})
 
@@ -43,10 +44,15 @@ window.views['st-storage'] = function(sel){
         room.append('div.sts-door')
         var head = room.append('div.sts-room-head')
         head.append('span.sts-room-name').text(r[1])
-        head.append('span.sts-room-n').text(units.length + ' units · ' + d3.sum(shown, d => d.n_themed) + ' themed showings')
+        head.append('span.sts-room-n').text(units.length + ' works · ' + d3.sum(shown, d => d.n_themed) + ' themed showings')
 
         shelf(room, 'in a themed show: ' + shown.length, shown, false)
         shelf(room, 'never in a themed show: ' + never.length, never, true)
+      })
+      // whole words only: shrink a title that overflows its tile, then give up on it
+      plan.selectAll('.sts-tile-title').each(function(){
+        for (var fs = 9; fs >= 7 && this.scrollWidth > this.clientWidth; fs -= .5) this.style.fontSize = fs + 'px'
+        if (this.scrollWidth > this.clientWidth) this.style.display = 'none'
       })
 
       function shelf(room, label, units, store){
@@ -96,7 +102,7 @@ window.views['st-storage'] = function(sel){
         return '<div class="sts-tip-show' + (ant ? ' ant' : '') + '">' + s.y + ' ' + s.title
           + (s.curators.length ? ' <span>· ' + s.curators.map(c => c == 'Paola Antonelli' ? '<b>' + c + '</b>' : c).join(', ') + '</span>' : '') + '</div>'
       }).join('')
-      + '<a class="sts-tip-link" href="https://www.moma.org/collection/works/' + d.oid + '" target="_blank" rel="noopener">moma.org</a>'
+      + (d.oid ? '<a class="sts-tip-link" href="https://www.moma.org/collection/works/' + d.oid + '" target="_blank" rel="noopener">moma.org</a>' : '')
     tip.html(html).classed('tooltip-hidden', false).classed('sts-tip', true)
       .on('click', () => d3.event.stopPropagation())
     var place = () => {

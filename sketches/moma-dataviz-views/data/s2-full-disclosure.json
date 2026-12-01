@@ -1,0 +1,1056 @@
+{
+"fd": {
+"id": "5926",
+"t": "Full Disclosure: The Edge of Information Design",
+"d": 2026.737,
+"cur": [
+"Paola Antonelli",
+"Jules Bernstein",
+"Forrest Pelsue"
+]
+},
+"units": [
+{
+"unit": "aSC515.2008",
+"title": "History Flow",
+"short": "History Flow",
+"tiny": "History Flow",
+"artist": "Fernanda Bertini Viégas, Martin Wattenberg, IBM Thomas J. Watson Research Center",
+"maker": "Viégas, Wattenberg",
+"made": 2003,
+"acq": 2008,
+"acq_d": 2008.5,
+"credit": "Gift of the designers",
+"b08": true,
+"kind": "owned",
+"group": "wall",
+"status": "rerun",
+"section": "The Expression of Data wall",
+"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/English_Wikipedia_Treaty_of_Trianon_History_Flow.png/500px-English_Wikipedia_Treaty_of_Trianon_History_Flow.png",
+"rows": 1,
+"oid": "110349",
+"prior": [
+{
+"y": 2008,
+"d": 2008.148,
+"t": "Design and the Elastic Mind",
+"id": "58",
+"cls": "ta",
+"flag": null,
+"cur": [
+"Paola Antonelli",
+"Patricia Juncosa Vecchierini"
+],
+"src": null
+},
+{
+"y": 2010,
+"d": 2010.096,
+"t": "Action! Design over Time",
+"id": "1036",
+"cls": "ta",
+"flag": null,
+"cur": [
+"Paola Antonelli",
+"Patricia Juncosa Vecchierini",
+"Kate Carmody"
+],
+"src": null
+},
+{
+"y": 2014,
+"d": 2014.123,
+"t": "A Collection of Ideas",
+"id": "1421",
+"cls": "ta",
+"flag": null,
+"cur": [
+"Paola Antonelli",
+"Kate Carmody"
+],
+"src": null
+},
+{
+"y": 2015,
+"d": 2015.121,
+"t": "This Is for Everyone: Design Experiments for the Common Good",
+"id": "1501",
+"cls": "ta",
+"flag": null,
+"cur": [
+"Paola Antonelli",
+"Michelle Millar Fisher"
+],
+"src": null
+},
+{
+"y": 2025,
+"d": 2025.068,
+"t": "Pirouette: Turning Points in Design",
+"id": "5756",
+"cls": "ta",
+"flag": null,
+"cur": [
+"Paola Antonelli",
+"Maya Ellerkmann"
+],
+"src": null
+}
+]
+},
+{
+"unit": "a466.2008",
+"title": "Distellamap (Pac-Man)",
+"short": "Distellamap (Pac-Man)",
+"tiny": "Distellamap",
+"artist": "Ben Fry",
+"maker": "Ben Fry",
+"made": 2004,
+"acq": 2008,
+"acq_d": 2008.389,
+"credit": "Gift of the designer",
+"b08": true,
+"kind": "owned",
+"group": "wall",
+"status": "rerun",
+"section": "The Expression of Data wall",
+"img": "https://www.moma.org/media/W1siZiIsIjEyMjM4MiJdLFsicCIsImNvbnZlcnQiLCItcmVzaXplIDEwMjR4MTAyNFx1MDAzZSJdXQ.jpg?sha=d9a52c4c221e02a5",
+"rows": 1,
+"oid": "110352",
+"prior": [
+{
+"y": 2008,
+"d": 2008.148,
+"t": "Design and the Elastic Mind",
+"id": "58",
+"cls": "ta",
+"flag": null,
+"cur": [
+"Paola Antonelli",
+"Patricia Juncosa Vecchierini"
+],
+"src": null
+},
+{
+"y": 2013,
+"d": 2013.164,
+"t": "Applied Design",
+"id": "1328",
+"cls": "ta",
+"flag": null,
+"cur": [
+"Paola Antonelli",
+"Kate Carmody"
+],
+"src": null
+},
+{
+"y": 2014,
+"d": 2014.123,
+"t": "A Collection of Ideas",
+"id": "1421",
+"cls": "ta",
+"flag": null,
+"cur": [
+"Paola Antonelli",
+"Kate Carmody"
+],
+"src": null
+},
+{
+"y": 2015,
+"d": 2015.121,
+"t": "This Is for Everyone: Design Experiments for the Common Good",
+"id": "1501",
+"cls": "ta",
+"flag": null,
+"cur": [
+"Paola Antonelli",
+"Michelle Millar Fisher"
+],
+"src": null
+}
+]
+},
+{
+"unit": "aSC529.2008",
+"title": "Flight Patterns",
+"short": "Flight Patterns",
+"tiny": "Flight Patterns",
+"artist": "Aaron Koblin, UCLA Design|Media Arts",
+"maker": "Aaron Koblin",
+"made": 2005,
+"acq": 2008,
+"acq_d": 2008.5,
+"credit": "Gift of the designer",
+"b08": true,
+"kind": "owned",
+"group": "wall",
+"status": "rerun",
+"section": "The Expression of Data wall",
+"img": null,
+"rows": 1,
+"oid": "110268",
+"prior": [
+{
+"y": 2008,
+"d": 2008.148,
+"t": "Design and the Elastic Mind",
+"id": "58",
+"cls": "ta",
+"flag": null,
+"cur": [
+"Paola Antonelli",
+"Patricia Juncosa Vecchierini"
+],
+"src": null
+},
+{
+"y": 2010,
+"d": 2010.096,
+"t": "Action! Design over Time",
+"id": "1036",
+"cls": "ta",
+"flag": null,
+"cur": [
+"Paola Antonelli",
+"Patricia Juncosa Vecchierini",
+"Kate Carmody"
+],
+"src": null
+},
+{
+"y": 2013,
+"d": 2013.164,
+"t": "Applied Design",
+"id": "1328",
+"cls": "ta",
+"flag": null,
+"cur": [
+"Paola Antonelli",
+"Kate Carmody"
+],
+"src": null
+},
+{
+"y": 2014,
+"d": 2014.123,
+"t": "A Collection of Ideas",
+"id": "1421",
+"cls": "ta",
+"flag": null,
+"cur": [
+"Paola Antonelli",
+"Kate Carmody"
+],
+"src": null
+}
+]
+},
+{
+"unit": "a464.2008",
+"title": "Genomic Cartography: Chromosome 18",
+"short": "Genomic Cartography",
+"tiny": "Genomic Cartography",
+"artist": "Ben Fry, Aesthetics + Computation Group, MIT Media Laboratory",
+"maker": "Ben Fry",
+"made": 2001,
+"acq": 2008,
+"acq_d": 2008.389,
+"credit": "Gift of the designer",
+"b08": true,
+"kind": "owned",
+"group": "wall",
+"status": "rerun",
+"section": "The Expression of Data wall, as the wallpaper",
+"img": "https://www.moma.org/media/W1siZiIsIjEyMjIwNCJdLFsicCIsImNvbnZlcnQiLCItcmVzaXplIDEwMjR4MTAyNFx1MDAzZSJdXQ.jpg?sha=c709bfc530915464",
+"rows": 1,
+"oid": "110123",
+"prior": [
+{
+"y": 2008,
+"d": 2008.148,
+"t": "Design and the Elastic Mind",
+"id": "58",
+"cls": "ta",
+"flag": "handbuilt",
+"cur": [
+"Paola Antonelli",
+"Patricia Juncosa Vecchierini"
+],
+"src": "hand-built list only: Elastic Mind site, MoMA exhibition record"
+},
+{
+"y": 2014,
+"d": 2014.123,
+"t": "A Collection of Ideas",
+"id": "1421",
+"cls": "ta",
+"flag": "inferred",
+"cur": [
+"Paola Antonelli",
+"Kate Carmody"
+],
+"src": "hand-built list only, inferred from the show's artist list"
+},
+{
+"y": 2015,
+"d": 2015.121,
+"t": "This Is for Everyone: Design Experiments for the Common Good",
+"id": "1501",
+"cls": "ta",
+"flag": "inferred",
+"cur": [
+"Paola Antonelli",
+"Michelle Millar Fisher"
+],
+"src": "hand-built list only, inferred from the show's artist list"
+},
+{
+"y": 2025,
+"d": 2025.068,
+"t": "Pirouette: Turning Points in Design",
+"id": "5756",
+"cls": "ta",
+"flag": null,
+"cur": [
+"Paola Antonelli",
+"Maya Ellerkmann"
+],
+"src": null
+}
+]
+},
+{
+"unit": "aSC541.2008",
+"title": "Thinking Machine 4",
+"short": "Thinking Machine 4",
+"tiny": "Thinking Machine 4",
+"artist": "Martin Wattenberg, Marek Walczak, MW2MW",
+"maker": "Wattenberg, Walczak",
+"made": 2003,
+"acq": 2008,
+"acq_d": 2008.5,
+"credit": "Gift of the designers",
+"b08": true,
+"kind": "owned",
+"group": "wall",
+"status": "rerun",
+"section": "The Expression of Data wall",
+"img": null,
+"rows": 1,
+"oid": "110350",
+"prior": [
+{
+"y": 2008,
+"d": 2008.148,
+"t": "Design and the Elastic Mind",
+"id": "58",
+"cls": "ta",
+"flag": "handbuilt",
+"cur": [
+"Paola Antonelli",
+"Patricia Juncosa Vecchierini"
+],
+"src": "hand-built list only: MoMA artist page (Internet Archive)"
+},
+{
+"y": 2010,
+"d": 2010.096,
+"t": "Action! Design over Time",
+"id": "1036",
+"cls": "ta",
+"flag": "handbuilt",
+"cur": [
+"Paola Antonelli",
+"Patricia Juncosa Vecchierini",
+"Kate Carmody"
+],
+"src": "hand-built list only: MoMA artist page (Internet Archive)"
+},
+{
+"y": 2014,
+"d": 2014.123,
+"t": "A Collection of Ideas",
+"id": "1421",
+"cls": "ta",
+"flag": "handbuilt",
+"cur": [
+"Paola Antonelli",
+"Kate Carmody"
+],
+"src": "hand-built list only: MoMA artist page (Internet Archive)"
+},
+{
+"y": 2022,
+"d": 2022.69,
+"t": "Never Alone: Video Games and Other Interactive Design",
+"id": "5453",
+"cls": "ta",
+"flag": null,
+"cur": [
+"Paola Antonelli",
+"Paul Galloway",
+"Anna Burckhardt",
+"Amanda Forment"
+],
+"src": null
+}
+]
+},
+{
+"unit": "a465.2008",
+"title": "isometricblocks",
+"short": "isometricblocks",
+"tiny": "isometricblocks",
+"artist": "Ben Fry, MIT Media Laboratory, Aesthetics + Computation Group",
+"maker": "Ben Fry",
+"made": 2002,
+"acq": 2008,
+"acq_d": 2008.389,
+"credit": "Gift of the designer",
+"b08": true,
+"kind": "owned",
+"group": "wall",
+"status": "rerun",
+"section": "The Expression of Data wall",
+"img": "https://www.moma.org/media/W1siZiIsIjEyMjM4MyJdLFsicCIsImNvbnZlcnQiLCItcmVzaXplIDEwMjR4MTAyNFx1MDAzZSJdXQ.jpg?sha=370c280512d11eed",
+"rows": 1,
+"oid": "110353",
+"prior": [
+{
+"y": 2008,
+"d": 2008.148,
+"t": "Design and the Elastic Mind",
+"id": "58",
+"cls": "ta",
+"flag": null,
+"cur": [
+"Paola Antonelli",
+"Patricia Juncosa Vecchierini"
+],
+"src": null
+},
+{
+"y": 2014,
+"d": 2014.123,
+"t": "A Collection of Ideas",
+"id": "1421",
+"cls": "ta",
+"flag": "inferred",
+"cur": [
+"Paola Antonelli",
+"Kate Carmody"
+],
+"src": "hand-built list only, inferred from the show's artist list"
+},
+{
+"y": 2015,
+"d": 2015.121,
+"t": "This Is for Everyone: Design Experiments for the Common Good",
+"id": "1501",
+"cls": "ta",
+"flag": "inferred",
+"cur": [
+"Paola Antonelli",
+"Michelle Millar Fisher"
+],
+"src": "hand-built list only, inferred from the show's artist list"
+}
+]
+},
+{
+"unit": "a1078.2015",
+"title": "Information Landscapes",
+"short": "Information Landscapes",
+"tiny": "Info Landscapes",
+"artist": "David Small, Suguru Ishizaki, Yin Yin Wong, Muriel Cooper, Robert Silvers, Earl Rennison, Lisa Strausfeld, Jeffrey Ventrella",
+"maker": "Muriel Cooper et al.",
+"made": 1994,
+"acq": 2015,
+"acq_d": 2015.797,
+"credit": "Gift of Lisa Strausfeld and David Small",
+"b08": false,
+"kind": "owned",
+"group": "wall",
+"status": "rerun",
+"section": "The Expression of Data wall",
+"img": "https://www.moma.org/media/W1siZiIsIjM3NTIzMCJdLFsicCIsImNvbnZlcnQiLCItcmVzaXplIDEwMjR4MTAyNFx1MDAzZSJdXQ.jpg?sha=4dc1e66254634929",
+"rows": 1,
+"oid": "199050",
+"prior": [
+{
+"y": 2016,
+"d": 2016.364,
+"t": "Inbox: Muriel Cooper's Information Landscapes",
+"id": "1654",
+"cls": "to",
+"flag": "handbuilt",
+"cur": [],
+"src": "hand-built list only: MoMA's exhibition page"
+},
+{
+"y": 2022,
+"d": 2022.69,
+"t": "Never Alone: Video Games and Other Interactive Design",
+"id": "5453",
+"cls": "ta",
+"flag": "handbuilt",
+"cur": [
+"Paola Antonelli",
+"Paul Galloway",
+"Anna Burckhardt",
+"Amanda Forment"
+],
+"src": "hand-built list only: MoMA's exhibition page"
+},
+{
+"y": 2025,
+"d": 2025.068,
+"t": "Pirouette: Turning Points in Design",
+"id": "5756",
+"cls": "ta",
+"flag": null,
+"cur": [
+"Paola Antonelli",
+"Maya Ellerkmann"
+],
+"src": null
+}
+]
+},
+{
+"unit": "o110422",
+"title": "Cabspotting",
+"short": "Cabspotting",
+"tiny": "Cabspotting",
+"artist": "Scott Snibbe and Amy Balkin; Eric Rodenbeck, Michal Migurski, Shawn Allen, Tomas Apodaca and Gabriel Dunne; Stamen Design",
+"maker": "Stamen Design",
+"made": 2004,
+"acq": 2008,
+"acq_d": 2008.5,
+"credit": "Gift of Stamen Design",
+"b08": true,
+"kind": "owned",
+"group": "wall",
+"status": "rerun",
+"section": "The Expression of Data wall",
+"img": null,
+"rows": 1,
+"oid": "110422",
+"prior": [
+{
+"y": 2008,
+"d": 2008.148,
+"t": "Design and the Elastic Mind",
+"id": "58",
+"cls": "ta",
+"flag": "handbuilt",
+"cur": [
+"Paola Antonelli",
+"Patricia Juncosa Vecchierini"
+],
+"src": "hand-built list only: MoMA artist page (Internet Archive)"
+},
+{
+"y": 2010,
+"d": 2010.096,
+"t": "Action! Design over Time",
+"id": "1036",
+"cls": "ta",
+"flag": "handbuilt",
+"cur": [
+"Paola Antonelli",
+"Patricia Juncosa Vecchierini",
+"Kate Carmody"
+],
+"src": "hand-built list only: MoMA artist page (Internet Archive); Action! press release"
+}
+]
+},
+{
+"unit": "L:theyrule",
+"title": "They Rule",
+"short": "They Rule",
+"tiny": "They Rule",
+"artist": "Josh On, Futurefarmers",
+"maker": "Josh On",
+"made": 2004,
+"acq": null,
+"acq_d": null,
+"credit": "Lender: Josh On",
+"b08": false,
+"kind": "loan",
+"group": "wall",
+"status": "loan_rerun",
+"section": "The Expression of Data wall",
+"img": null,
+"rows": 1,
+"oid": null,
+"prior": [
+{
+"y": 2011,
+"d": 2011.559,
+"t": "Talk to Me: Design and the Communication between People and Objects",
+"id": "1071",
+"cls": "loan",
+"flag": "handbuilt",
+"cur": [
+"Paola Antonelli",
+"Kate Carmody"
+],
+"src": "hand-built list only: MoMA's exhibition page"
+}
+]
+},
+{
+"unit": "a469.2008",
+"title": "Architecture and Justice from the Million Dollar Blocks project",
+"short": "Million Dollar Blocks",
+"tiny": "Million Dollar Blocks",
+"artist": "Laura Kurgan, Eric Cadora, David Reinfurt, Spatial Information Design Lab, Graduate School of Architecture, Planning and Preservation, Columbia University, Sarah Williams",
+"maker": "Kurgan, Cadora et al.",
+"made": 2006,
+"acq": 2008,
+"acq_d": 2008.389,
+"credit": "Gift of the designers",
+"b08": true,
+"kind": "owned",
+"group": "before",
+"status": "rerun",
+"section": "",
+"img": "https://www.moma.org/media/W1siZiIsIjIzNTAyNiJdLFsicCIsImNvbnZlcnQiLCItcmVzaXplIDEwMjR4MTAyNFx1MDAzZSJdXQ.jpg?sha=ca4e0b61fc86aa1e",
+"rows": 4,
+"oid": "110423",
+"prior": [
+{
+"y": 2008,
+"d": 2008.148,
+"t": "Design and the Elastic Mind",
+"id": "58",
+"cls": "ta",
+"flag": null,
+"cur": [
+"Paola Antonelli",
+"Patricia Juncosa Vecchierini"
+],
+"src": null
+},
+{
+"y": 2008,
+"d": 2008.904,
+"t": "Rough Cut: Design Takes a Sharp Edge",
+"id": "319",
+"cls": "ta",
+"flag": null,
+"cur": [
+"Paola Antonelli",
+"Patricia Juncosa Vecchierini"
+],
+"src": null
+},
+{
+"y": 2011,
+"d": 2011.874,
+"t": "Contemporary Collection",
+"id": "3563",
+"cls": "gallery",
+"flag": null,
+"cur": [],
+"src": null
+},
+{
+"y": 2014,
+"d": 2014.123,
+"t": "A Collection of Ideas",
+"id": "1421",
+"cls": "ta",
+"flag": "handbuilt",
+"cur": [
+"Paola Antonelli",
+"Kate Carmody"
+],
+"src": "hand-built list only: MoMA artist page (Internet Archive)"
+},
+{
+"y": 2015,
+"d": 2015.181,
+"t": "Scenes for a New Heritage: Contemporary Art from the Collection",
+"id": "1504",
+"cls": "to",
+"flag": null,
+"cur": [
+"Quentin Bajac",
+"Eva Respini",
+"Ana Janevski",
+"Sarah Suzuki",
+"Katerina Stathopoulou"
+],
+"src": null
+},
+{
+"y": 2022,
+"d": 2022.389,
+"t": "Gallery 216: Systems",
+"id": "5472",
+"cls": "gallery",
+"flag": null,
+"cur": [
+"Paola Antonelli",
+"Anna Burckhardt",
+"Maya Ellerkmann"
+],
+"src": null
+}
+]
+},
+{
+"unit": "a169.2012",
+"title": "Feltron Annual Reports",
+"short": "Feltron Annual Reports",
+"tiny": "Feltron Reports",
+"artist": "Nicholas Felton",
+"maker": "Nicholas Felton",
+"made": 2006,
+"acq": 2012,
+"acq_d": 2012.107,
+"credit": "Gift of the designer",
+"b08": false,
+"kind": "owned",
+"group": "before",
+"status": "rerun",
+"section": "",
+"img": "https://www.moma.org/media/W1siZiIsIjI0MzkwMyJdLFsicCIsImNvbnZlcnQiLCItcmVzaXplIDEwMjR4MTAyNFx1MDAzZSJdXQ.jpg?sha=ca0c661d151bded0",
+"rows": 3,
+"oid": "145531",
+"prior": [
+{
+"y": 2011,
+"d": 2011.559,
+"t": "Talk to Me: Design and the Communication between People and Objects",
+"id": "1071",
+"cls": "ta",
+"flag": "handbuilt",
+"cur": [
+"Paola Antonelli",
+"Kate Carmody"
+],
+"src": "hand-built list only: MoMA's exhibition page"
+}
+]
+},
+{
+"unit": "a962.2016",
+"title": "Dear Data",
+"short": "Dear Data",
+"tiny": "Dear Data",
+"artist": "Giorgia Lupi, Stefanie Posavec",
+"maker": "Lupi, Posavec",
+"made": 2014,
+"acq": 2016,
+"acq_d": 2016.795,
+"credit": "Committee on Architecture and Design Funds",
+"b08": false,
+"kind": "owned",
+"group": "before",
+"status": "rerun",
+"section": "",
+"img": "https://www.moma.org/media/W1siZiIsIjQwMzM1MyJdLFsicCIsImNvbnZlcnQiLCItcmVzaXplIDEwMjR4MTAyNFx1MDAzZSJdXQ.jpg?sha=46293c9ea594b756",
+"rows": 9,
+"oid": "214559",
+"prior": [
+{
+"y": 2020,
+"d": 2020.871,
+"t": "209: Search Engines (Collection 1970s–Present gallery)",
+"id": "5254",
+"cls": "gallery",
+"flag": null,
+"cur": [
+"Lanka Tattersall",
+"Gee Wesley"
+],
+"src": null
+}
+]
+},
+{
+"unit": "a94.2023",
+"title": "The Poverty Line",
+"short": "The Poverty Line",
+"tiny": "The Poverty Line",
+"artist": "Chow and Lin, Stefen Chow, Huiyi Lin",
+"maker": "Chow and Lin",
+"made": 2010,
+"acq": 2023,
+"acq_d": 2023.337,
+"credit": "Gift of the Fund for the Twenty-first Century and Committee on Architecture and Design Funds",
+"b08": false,
+"kind": "owned",
+"group": "before",
+"status": "rerun",
+"section": "",
+"img": "https://www.moma.org/media/W1siZiIsIjU5NDY2NSJdLFsicCIsImNvbnZlcnQiLCItcmVzaXplIDEwMjR4MTAyNFx1MDAzZSJdXQ.jpg?sha=e61da1f81d26d40f",
+"rows": 15,
+"oid": "446167",
+"prior": [
+{
+"y": 2023,
+"d": 2023.677,
+"t": "Gallery 216: Systems",
+"id": "5472",
+"cls": "gallery",
+"flag": "handbuilt",
+"cur": [
+"Paola Antonelli",
+"Anna Burckhardt",
+"Maya Ellerkmann"
+],
+"src": "hand-built list only: MoMA's gallery page",
+"note": "Tomatoes sheets 2023, Eggs sheets 2024"
+}
+]
+},
+{
+"unit": "a178.2024",
+"title": "Global Temperature Spiral",
+"short": "Global Temperature Spiral",
+"tiny": "Temperature Spiral",
+"artist": "Ed Hawkins",
+"maker": "Ed Hawkins",
+"made": 2016,
+"acq": 2024,
+"acq_d": 2024.364,
+"credit": "Gift of the designer",
+"b08": false,
+"kind": "owned",
+"group": "before",
+"status": "rerun",
+"section": "",
+"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/20171231_Climate_spiral_%28HadCRUT4.6_1850-_%29_2017_SCREENSHOT_-_Ed_Hawkins.png/500px-20171231_Climate_spiral_%28HadCRUT4.6_1850-_%29_2017_SCREENSHOT_-_Ed_Hawkins.png",
+"rows": 1,
+"oid": "468910",
+"prior": [
+{
+"y": 2025,
+"d": 2025.068,
+"t": "Pirouette: Turning Points in Design",
+"id": "5756",
+"cls": "ta",
+"flag": null,
+"cur": [
+"Paola Antonelli",
+"Maya Ellerkmann"
+],
+"src": null
+}
+]
+},
+{
+"unit": "L:stripes",
+"title": "Warming Stripes",
+"short": "Warming Stripes",
+"tiny": "Warming Stripes",
+"artist": "Ed Hawkins",
+"maker": "Ed Hawkins",
+"made": 2018,
+"acq": null,
+"acq_d": null,
+"credit": "Lender: Ed Hawkins",
+"b08": false,
+"kind": "loan",
+"group": "before",
+"status": "loan_rerun",
+"section": "",
+"img": null,
+"rows": 1,
+"oid": null,
+"prior": [
+{
+"y": 2025,
+"d": 2025.068,
+"t": "Pirouette: Turning Points in Design",
+"id": "5756",
+"cls": "loan",
+"flag": null,
+"cur": [
+"Paola Antonelli",
+"Maya Ellerkmann"
+],
+"src": null
+}
+]
+},
+{
+"unit": "a349.2025",
+"title": "Calculating Empires",
+"short": "Calculating Empires",
+"tiny": "Calculating Empires",
+"artist": "Kate Crawford, Vladan Joler",
+"maker": "Crawford, Joler",
+"made": 2023,
+"acq": 2025,
+"acq_d": 2025.819,
+"credit": "Gift of the Committee on Architecture and Design Funds and Ryan Zurrer",
+"b08": false,
+"kind": "owned",
+"group": "new",
+"status": "debut",
+"section": "",
+"img": null,
+"rows": 1,
+"oid": "503056",
+"prior": []
+},
+{
+"unit": "a351.2025",
+"title": "The Seizure of the Iuventa",
+"short": "The Seizure of the Iuventa",
+"tiny": "Iuventa",
+"artist": "Forensic Architecture",
+"maker": "Forensic Architecture",
+"made": 2018,
+"acq": 2025,
+"acq_d": 2025.819,
+"credit": "Committee on Architecture and Design Funds",
+"b08": false,
+"kind": "owned",
+"group": "new",
+"status": "debut",
+"section": "",
+"img": null,
+"rows": 1,
+"oid": "503058",
+"prior": []
+},
+{
+"unit": "a352.2025",
+"title": "Two Sides of the Same Coin",
+"short": "Two Sides of the Same Coin",
+"tiny": "Two Sides of the Same Coin",
+"artist": "Laura Kurgan, Dan Miller, Adam Vosburgh",
+"maker": "Kurgan et al.",
+"made": 2025,
+"acq": 2025,
+"acq_d": 2025.819,
+"credit": "Committee on Architecture and Design Funds; Gift of the designer",
+"b08": false,
+"kind": "owned",
+"group": "new",
+"status": "debut",
+"section": "",
+"img": "https://www.moma.org/media/W1siZiIsIjYyMzc2MiJdLFsicCIsImNvbnZlcnQiLCItcmVzaXplIDEwMjR4MTAyNFx1MDAzZSJdXQ.jpg?sha=26b31066387474e9",
+"rows": 3,
+"oid": "503059",
+"prior": []
+},
+{
+"unit": "a354.2025",
+"title": "What the Tulsa Race Massacre Destroyed",
+"short": "What the Tulsa Race Massacre Destroyed",
+"tiny": "Tulsa Massacre",
+"artist": "The New York Times, Audra D.S. Burch, Yuliya Parshina-Kottas, Anjali Singhvi, Lingdong Huang, Josh Williams, Troy Griggs, Mika Gröndahl, Tim Wallace, Jeremy White",
+"maker": "NYT",
+"made": 2021,
+"acq": 2025,
+"acq_d": 2025.819,
+"credit": "Committee on Architecture and Design Funds",
+"b08": false,
+"kind": "owned",
+"group": "new",
+"status": "debut",
+"section": "",
+"img": "https://www.moma.org/media/W1siZiIsIjYxNDMxNSJdLFsicCIsImNvbnZlcnQiLCItcmVzaXplIDEwMjR4MTAyNFx1MDAzZSJdXQ.jpg?sha=8ff4479281862a4c",
+"rows": 1,
+"oid": "503099",
+"prior": []
+},
+{
+"unit": "a353.2025",
+"title": "Why Notre Dame Was a Tinderbox",
+"short": "Why Notre Dame Was a Tinderbox",
+"tiny": "Notre Dame",
+"artist": "The New York Times, Larry Buchanan, K.K. Rebecca Lai, James Glanz, Evan Grothjan, Allison McCann, Karthik Patanjali, Yuliya Parshina-Kottas, Jeremy White, Graham Roberts",
+"maker": "NYT",
+"made": 2019,
+"acq": 2025,
+"acq_d": 2025.819,
+"credit": "Committee on Architecture and Design Funds",
+"b08": false,
+"kind": "owned",
+"group": "new",
+"status": "debut",
+"section": "",
+"img": "https://www.moma.org/media/W1siZiIsIjYxNDMxNyJdLFsicCIsImNvbnZlcnQiLCItcmVzaXplIDEwMjR4MTAyNFx1MDAzZSJdXQ.jpg?sha=47644642131e910b",
+"rows": 1,
+"oid": "503098",
+"prior": []
+},
+{
+"unit": "xPBA2026",
+"title": "Printing Black America: Du Bois's Data Portraits in the 21st Century",
+"short": "Printing Black America",
+"tiny": "Printing Black Am.",
+"artist": "William Villalongo, Shraddha Ramani",
+"maker": "Villalongo, Ramani",
+"made": 2026,
+"acq": 2026,
+"acq_d": 2026.4,
+"credit": "Fund for the Twenty-First Century",
+"b08": false,
+"kind": "owned",
+"group": "new",
+"status": "debut",
+"section": "",
+"img": "https://www.moma.org/media/W1siZiIsIjYzNjYzMSJdLFsicCIsImNvbnZlcnQiLCItcmVzaXplIDEwMjR4MTAyNFx1MDAzZSJdXQ.jpg?sha=33f917f84c321f71",
+"rows": 12,
+"oid": "508471",
+"prior": []
+},
+{
+"unit": "L:missingdata",
+"title": "The Library of Missing Data Sets",
+"short": "The Library of Missing Data Sets",
+"tiny": "Missing Data Sets",
+"artist": "Mimi Onuoha",
+"maker": "Mimi Onuoha",
+"made": 2016,
+"acq": null,
+"acq_d": null,
+"credit": "Lender: Mimi Ọnụọha",
+"b08": false,
+"kind": "loan",
+"group": "new",
+"status": "loan",
+"section": "",
+"img": null,
+"rows": 1,
+"oid": null,
+"prior": []
+}
+],
+"counts": {
+"n": 22,
+"before": 15,
+"before_units": 15,
+"new": 7,
+"new_units": 7,
+"wall": 9,
+"wall_b08": 7,
+"b08": 8,
+"recent": 8,
+"without_recent": [
+13,
+14
+],
+"themed_prior": 37,
+"prior_all": 41,
+"flagged": 16,
+"before_confirmed": 11,
+"without_recent_confirmed": [
+10,
+14
+],
+"antonelli_prior": 35
+}
+}

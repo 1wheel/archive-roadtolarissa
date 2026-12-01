@@ -2,7 +2,8 @@ window.views = window.views || {}
 
 // after Viégas & Wattenberg, History Flow (2003): each label version is a vertical line,
 // its length the label's word count, colored by the show whose team first wrote each passage.
-// Passages that survive to the next version are joined by straight-edged ribbons.
+// Passages that survive to the next version are joined by straight-edged ribbons. Labels arrive as word ids
+// (base.json labels[].tok, no text): passages match on ids, the tooltip shows word blocks.
 window.views['style-historyflow'] = function(sel, data){
   var showById = {}
   ;(data.shows || []).forEach(d => showById[d.id] = d)
@@ -22,7 +23,7 @@ window.views['style-historyflow'] = function(sel, data){
 
   var byWork = {}
   ;(data.labels || []).forEach(l => {
-    if (!l || l.object_id == null || !l.text) return
+    if (!l || l.object_id == null || !l.tok) return
     ;(byWork[l.object_id] = byWork[l.object_id] || []).push(l)
   })
 
@@ -35,12 +36,12 @@ window.views['style-historyflow'] = function(sel, data){
     var versions = labels.map((d, i) => {
       var l = d.l, s = showById[l.show_id] || {}
       seen[l.show_id] = (seen[l.show_id] || 0) + 1
-      var words = l.text.split(/\s+/).filter(d => d)
+      var words = l.tok.filter(d => d)
       return {
         i, l, t: d.t, show: l.show_id, year: s.year || l.year,
         name: shortName[s.title] || (s.title || l.show_id + '').split(':')[0],
         part: count[l.show_id] > 1 ? seen[l.show_id] : 0,
-        words, keys: words.map(t => t.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')),
+        words, keys: words,
       }
     })
     versions.forEach((v, i) => {
@@ -270,7 +271,7 @@ window.views['style-historyflow'] = function(sel, data){
       ' · ' + esc(work.title) + '</div>' +
       '<div class="hf-tt-sub">' + n + ' words, ' +
       (origin == v.i ? 'new here' : 'first written for <span style="color:' + colorOf[o.show] + '">' + esc(o.name + ' ' + o.year) + '</span>') + '</div>' +
-      '<div class="hf-tt-text">' + esc(v.words.slice(s, s + n).join(' ')) + '</div>')
+      '<div class="hf-tt-blocks">' + d3.range(Math.min(n, 120)).map(() => '<i style="background:' + colorOf[o.show] + '"></i>').join('') + (n > 120 ? ' …' : '') + '</div>')
     move()
   }
   function move(){

@@ -1,5 +1,5 @@
 // hl-pack: show × work matrices. Left: Antonelli's two packs (loop works linked when their show lists overlap, Jaccard >= .5).
-// Right: the most-shown Painting & Sculpture work of each of the 14 most-shown P&S artists. Columns = shows holding 2+ of
+// Right: the Painting & Sculpture work in the most themed shows, one per artist, for the 14 P&S artists with the most. Columns = shows holding 2+ of
 // the panel's works, oldest first; squares after the gap = that work's other shows. Data: data/hl-pack.json (data/build_hl-pack.py).
 window.views = window.views || {}
 window.views['hl-pack'] = function(sel){
@@ -11,7 +11,7 @@ window.views['hl-pack'] = function(sel){
   var shortShow = t => t.split(/[:(]/)[0].replace(/^Design and the /, '').replace(/^Installation view of the exhibition [“"]?/, '').trim()
 
   var root = sel.append('div.hl-pack')
-  root.append('h3').text('Which shows each work was in')
+  root.append('h3').text('Which themed shows each work was in')
   var wrap = root.append('div.hl-pack-wrap')
   var tooltip = d3.select('body').selectAppend('div.tooltip.tooltip-hidden')
 
@@ -19,7 +19,7 @@ window.views['hl-pack'] = function(sel){
     var shows = data.shows
     var panels = [
       {title: 'Antonelli’s two packs', works: data.works.filter(d => d.g !== 'ps'), color: NAVY},
-      {title: 'Painting & Sculpture, most-shown work per artist', works: data.works.filter(d => d.g === 'ps'), color: GRAY},
+      {title: 'Painting & Sculpture: per artist, the work in the most themed shows', works: data.works.filter(d => d.g === 'ps'), color: GRAY},
     ]
     panels.forEach(p => {
       var n = {}

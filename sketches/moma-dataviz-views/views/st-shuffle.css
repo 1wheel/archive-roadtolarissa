@@ -23,6 +23,7 @@
 .stshuf-sq{line-height: 0;}
 .stshuf-sq i{margin: 0 1px 0 0; transform-origin: center; cursor: default;}
 .stshuf-sq i.dark{border-color: transparent;}
+.stshuf-sq i.fw, .stshuf-legend i.fw{background-image: repeating-linear-gradient(45deg, #8d96a0 0 1px, transparent 1px 3px) !important; border-color: #8d96a0;}
 .stshuf-foot{padding: 6px 0 0; color: #555;}
 .stshuf-foot b{color: #1d3557;}
 .stshuf-meters{margin-top: 26px;}

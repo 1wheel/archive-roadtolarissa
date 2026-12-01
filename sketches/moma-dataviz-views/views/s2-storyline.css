@@ -1,0 +1,117 @@
+.s2sl-bar{display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 8px;}
+.s2sl-toggle{display: flex;}
+.s2sl-toggle button{
+  font: inherit; font-size: 11px; line-height: 1.4; color: #222;
+  background: #fff; border: 1px solid #222; border-radius: 0;
+  padding: 2px 8px; margin: 0 -1px 0 0; cursor: pointer; box-shadow: none;
+  min-height: 22px; white-space: nowrap;
+}
+.s2sl-toggle button:hover{background: #f2f2f2;}
+.s2sl-toggle button.on{background: #000; color: #fff; border-color: #000; position: relative;}
+.s2sl-legend{font-size: 11px; color: #555; margin: 0 0 6px; line-height: 1.6;}
+.s2sl-legend span{white-space: nowrap; margin-right: 12px; display: inline-block; transition: opacity .3s;}
+.s2sl-legend svg{vertical-align: -1px; margin-right: 4px;}
+.s2sl-legend span.off{display: none;}
+.s2sl-wrap{position: relative; width: 100%;}
+.s2sl-svg{display: block; overflow: visible; margin-top: 4px;}
+
+.s2sl-panel rect{fill: #EAECED;}
+.s2sl-vgrid{stroke: #fff; stroke-width: 1;}
+.s2sl-hgrid{stroke: #fff; stroke-width: 1; opacity: 0; transition: opacity .7s;}
+.s2sl-svg.age .s2sl-hgrid{opacity: 1;}
+.s2sl-year{font-size: 10px; fill: #777; text-anchor: middle; font-variant-numeric: tabular-nums;}
+.s2sl-ageaxis{opacity: 0; transition: opacity .7s; pointer-events: none;}
+.s2sl-svg.age .s2sl-ageaxis{opacity: 1;}
+.s2sl-ageaxis text{font-size: 10px; fill: #777; font-variant-numeric: tabular-nums;}
+.s2sl-ageaxis .s2sl-axtitle{text-anchor: start; fill: #555;}
+
+.s2sl-rows text{font-size: 10px; fill: #888; letter-spacing: .2px; transition: opacity .7s; pointer-events: none;
+  stroke: #fff; stroke-width: 3px; paint-order: stroke; stroke-linejoin: round;}
+.s2sl-rows text.main{fill: #1d3557;}
+.s2sl-rows text.store{stroke: #EAECED;}
+.s2sl-rows text.acq{stroke: #EAECED; text-anchor: end; font-size: 9px; fill: #8d949b; font-variant-numeric: tabular-nums;}
+.s2sl-svg.phone .s2sl-rows text.acq{font-size: 7px; stroke-width: 2px;}
+.s2sl-svg.age .s2sl-rows text{opacity: 0;}
+
+.s2sl-knot{fill: #f6f6f6; stroke: #9aa1a8; stroke-width: 1.25; transition: opacity .15s;}
+.s2sl-knot.ant{stroke: #1d3557; fill: #f3f5f8;}
+.s2sl-svg.age .s2sl-knot{fill: #fff;}
+
+.s2sl-seg{fill: none; stroke-linecap: butt; transition: opacity .7s;}
+.s2sl-piece.b08 .s2sl-seg{stroke: #1d3557; stroke-width: 2;}
+.s2sl-piece.own .s2sl-seg{stroke: #6b7680; stroke-width: 1.5;}
+.s2sl-piece.loan .s2sl-seg{stroke: #b3b8bd; stroke-width: 1;}
+.s2sl-seg.inf{stroke-dasharray: 2.4 1.8;}
+.s2sl-seg.store{opacity: .5;}
+.s2sl-svg.conf .s2sl-seg.inf{stroke-dasharray: none;}
+.s2sl-svg.conf:not(.age) .s2sl-seg.inf{opacity: .5;}   /* dropped appearances sit back in storage */
+.s2sl-svg.age .s2sl-seg.store, .s2sl-svg.age .s2sl-seg.move{opacity: .22;}
+.s2sl-svg.age .s2sl-seg.drop, .s2sl-svg.age .s2sl-seg.leave{opacity: 0;}
+.s2sl-svg.age .s2sl-piece.b08 .s2sl-seg.knot{stroke-width: 3;}
+.s2sl-svg.age .s2sl-piece.own .s2sl-seg.knot{stroke-width: 2.5;}
+.s2sl-svg.age .s2sl-piece.loan .s2sl-seg.knot{stroke-width: 2; stroke: #a3a9af;}
+.s2sl-svg.age.conf .s2sl-seg.knot.inf{opacity: .22;}
+.s2sl-piece{transition: opacity .15s;}
+
+.s2sl-tick{fill: #fff; stroke-width: 1.2;}
+.s2sl-tick.b08{stroke: #1d3557;}
+.s2sl-tick.own{stroke: #6b7680;}
+
+.s2sl-median{opacity: 0; transition: opacity .7s; pointer-events: none;}
+.s2sl-svg.age .s2sl-median{opacity: 1;}
+.s2sl-median path{fill: none; stroke-dasharray: 4 2.5;}
+.s2sl-median path.main{stroke: #1d3557; stroke-width: 1.5;}
+.s2sl-median path.other{stroke: #8d949b; stroke-width: 1.25;}
+.s2sl-median text{font-size: 10px; font-weight: 700; fill: #1d3557; stroke: #fff; stroke-width: 3px; paint-order: stroke;}
+.s2sl-clipped text{font-size: 10px; fill: #666; opacity: 0; transition: opacity .7s; stroke: #fff; stroke-width: 3px; paint-order: stroke;}
+.s2sl-svg.age .s2sl-clipped text{opacity: 1;}
+
+.s2sl-klabel{cursor: default;}
+.s2sl-klabel text{font-size: 10.5px; fill: #444; stroke: #fff; stroke-width: 3px; paint-order: stroke; stroke-linejoin: round;}
+.s2sl-klabel text .y{font-weight: 700; fill: #8d949b;}
+.s2sl-klabel.ant text .y{fill: #1d3557;}
+.s2sl-klabel:not(.ant) text{font-size: 10px; fill: #666;}
+.s2sl-klabel rect.hit{fill: transparent;}
+.s2sl-leader{stroke: #c4c8cc; stroke-width: .75; transition: opacity .3s;}
+
+.s2sl-rtext{font-size: 10px; fill: #555; stroke: #fff; stroke-width: 3px; paint-order: stroke;}
+.s2sl-rtext.b08{fill: #1d3557; font-weight: 600;}
+.s2sl-rtext.loan{fill: #8d949b;}
+.s2sl-rlead{fill: none; stroke-width: .75; stroke: #6b7680;}
+.s2sl-rlead.b08{stroke: #1d3557;}
+.s2sl-rlead.loan{stroke: #b3b8bd;}
+.s2sl-wind{font-size: 10px; fill: #4f5862; font-weight: 600; stroke: #EAECED; stroke-width: 3px; paint-order: stroke;}
+
+.s2sl-hits path{fill: none; stroke: transparent; stroke-width: 6; pointer-events: stroke; cursor: default;}
+.s2sl-svg.phone .s2sl-hits path{stroke-width: 4;}
+
+/* hover: the lit line and its knots stay, the rest fades */
+.s2sl-svg.hovering .s2sl-piece{opacity: .15;}
+.s2sl-svg.hovering .s2sl-piece.lit{opacity: 1;}
+.s2sl-svg.hovering:not(.age) .s2sl-piece.lit .s2sl-seg.store, .s2sl-svg.hovering.conf:not(.age) .s2sl-piece.lit .s2sl-seg.inf{opacity: .85;}
+.s2sl-svg.hovering .s2sl-knot, .s2sl-svg.hovering .s2sl-tick{opacity: .15;}
+.s2sl-svg.hovering .s2sl-klabel{opacity: .3;}
+.s2sl-svg.hovering .s2sl-knot.lit, .s2sl-svg.hovering .s2sl-klabel.lit, .s2sl-svg.hovering .s2sl-tick.lit{opacity: 1;}
+.s2sl-svg.hovering .s2sl-knot.lit{stroke-width: 2;}
+.s2sl-svg.hovering .s2sl-rtext{opacity: .3;}
+.s2sl-svg.hovering .s2sl-rtext.lit{opacity: 1;}
+.tooltip .s2sl-tip-cur{font-size: 11px; color: #333; margin-top: 2px;}
+.tooltip .s2sl-tip-n{font-size: 11px; color: #1d3557; font-weight: 600; margin-top: 3px;}
+.tooltip .s2sl-tip-gal{font-style: italic;}
+
+/* phone: thinner lines, smaller type */
+.s2sl-svg.phone .s2sl-piece.b08 .s2sl-seg{stroke-width: 1.5;}
+.s2sl-svg.phone .s2sl-piece.own .s2sl-seg{stroke-width: 1;}
+.s2sl-svg.phone .s2sl-piece.loan .s2sl-seg{stroke-width: .75;}
+.s2sl-svg.phone.age .s2sl-piece.b08 .s2sl-seg.knot{stroke-width: 2.25;}
+.s2sl-svg.phone.age .s2sl-piece.own .s2sl-seg.knot{stroke-width: 1.75;}
+.s2sl-svg.phone.age .s2sl-piece.loan .s2sl-seg.knot{stroke-width: 1.5;}
+.s2sl-svg.phone .s2sl-knot{stroke-width: 1;}
+.s2sl-svg.phone .s2sl-klabel text{font-size: 9px;}
+.s2sl-svg.phone .s2sl-rows text, .s2sl-svg.phone .s2sl-year, .s2sl-svg.phone .s2sl-ageaxis text, .s2sl-svg.phone .s2sl-median text, .s2sl-svg.phone .s2sl-clipped text{font-size: 8px;}
+.s2sl-svg.phone .s2sl-tick{stroke-width: 1;}
+@media (max-width: 600px){
+  .s2sl-toggle button{min-height: 32px; padding: 4px 9px;}
+  .s2sl-legend{font-size: 10px;}
+  .s2sl-legend span{margin-right: 8px;}
+}

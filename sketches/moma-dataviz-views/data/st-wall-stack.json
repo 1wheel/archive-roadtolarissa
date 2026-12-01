@@ -49,7 +49,8 @@
 "a467.2008",
 "o110422",
 "aSC534.2008",
-"o110269"
+"o110269",
+"aSC516.2008"
 ]
 },
 {
@@ -98,7 +99,9 @@
 "aSC529.2008",
 "a470.2008",
 "o110422",
-"o110269"
+"o110269",
+"aSC516.2008",
+"a618.2009"
 ]
 },
 {
@@ -407,8 +410,8 @@
 "tier": "chip",
 "title": "Diagram of Microprocessor (CRISP)",
 "artist": "AT&T Bell Laboratories, Murray Hill, NJ",
-"made": 1986,
-"acq": 1990,
+"made": "1986",
+"acq": "1990",
 "img": null,
 "shows": [
 "2101",
@@ -546,8 +549,8 @@
 "tier": "chip",
 "title": "Diagram of application-specific integrated circuit (ASIC)",
 "artist": "LSI Logic Corporation, Milpitas, CA",
-"made": 1988,
-"acq": 1990,
+"made": "1988",
+"acq": "1990",
 "img": "https://www.moma.org/media/W1siZiIsIjIxMTYwNiJdLFsicCIsImNvbnZlcnQiLCItcmVzaXplIDEwMjR4MTAyNFx1MDAzZSJdXQ.jpg?sha=3c37fa6dc387835f",
 "shows": [
 "2101"
@@ -791,12 +794,25 @@
 ]
 },
 {
+"unit": "aSC516.2008",
+"tier": "dv",
+"title": "Cinema Redux",
+"artist": "Brendan Dawes, magneticNorth",
+"made": "2004",
+"acq": "2008",
+"img": null,
+"shows": [
+"58",
+"1036"
+]
+},
+{
 "unit": "a169.2012",
 "tier": "dv",
 "title": "Feltron Annual Reports",
 "artist": "Nicholas Felton",
-"made": 2006,
-"acq": 2012,
+"made": "2006",
+"acq": "2012",
 "img": null,
 "shows": [
 "1071",
@@ -845,8 +861,8 @@
 "tier": "dv",
 "title": "Dear Data",
 "artist": "Giorgia Lupi, Stefanie Posavec",
-"made": 2014,
-"acq": 2016,
+"made": "2014",
+"acq": "2016",
 "img": null,
 "shows": [
 "5926"
@@ -855,10 +871,10 @@
 {
 "unit": "a94.2023",
 "tier": "dv",
-"title": "The Poverty Line (Eggs)",
+"title": "The Poverty Line",
 "artist": "Chow and Lin, Stefen Chow, Huiyi Lin",
-"made": 2010,
-"acq": 2023,
+"made": "2010",
+"acq": "2023",
 "img": null,
 "shows": [
 "5926"
@@ -905,8 +921,8 @@
 "tier": "dv",
 "title": "The Seizure of the Iuventa",
 "artist": "Forensic Architecture",
-"made": 2018,
-"acq": 2025,
+"made": "2018",
+"acq": "2025",
 "img": null,
 "shows": [
 "5926"
@@ -970,6 +986,18 @@
 "img": "https://www.moma.org/media/W1siZiIsIjE3MjIwNCJdLFsicCIsImNvbnZlcnQiLCItcmVzaXplIDEwMjR4MTAyNFx1MDAzZSJdXQ.jpg?sha=f5d5af7b4063b398",
 "shows": [
 "304"
+]
+},
+{
+"unit": "a618.2009",
+"tier": "map",
+"title": "\"New York City Unfolds\" Map",
+"artist": "Stephan Van Dam",
+"made": "1984",
+"acq": "2009",
+"img": null,
+"shows": [
+"1036"
 ]
 },
 {

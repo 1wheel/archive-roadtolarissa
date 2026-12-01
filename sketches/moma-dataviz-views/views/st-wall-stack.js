@@ -40,14 +40,17 @@ window.views['st-wall-stack'] = function(sel){
 
       var GAP = width < 600 ? 2 : 3
       var colW = Math.max(18, Math.floor((width - GAP*(cols.length - 1))/cols.length)), tiny = colW < 40
-      var cardH = Math.round(colW*(tiny ? .9 : .72)), HEAD = tiny ? 104 : 70, rowH = cardH + GAP
+      // cards shrink so the body stays near 560px tall; object-fit: cover crops the thumbnails
+      var cardH = Math.min(Math.round(colW*(tiny ? .9 : .72)), Math.max(14, Math.floor(560/rows.length) - GAP))
+      var HEAD = tiny ? 104 : 70, rowH = cardH + GAP
       var totalW = cols.length*colW + (cols.length - 1)*GAP
       var x = i => i*(colW + GAP), y = i => HEAD + i*rowH
       var bodyH = rows.length*rowH
       var maxN = d3.max(cols, c => c.nNew + c.nRe)
 
       scroll.html('')
-      var wall = scroll.append('div.sws-wall').st({width: totalW, height: HEAD + bodyH + 40}).classed('tiny', tiny)
+      // under 18px the NEW / R badges drop: the navy border already marks a debut
+      var wall = scroll.append('div.sws-wall').st({width: totalW, height: HEAD + bodyH + 40}).classed('tiny', tiny).classed('nobadge', cardH < 18)
 
       var head = wall.appendMany('div.sws-head', cols).st({left: (d, i) => x(i), width: colW, height: HEAD - 6})
         .classed('other', d => !d.antonelli)

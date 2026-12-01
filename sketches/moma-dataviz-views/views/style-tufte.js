@@ -15,11 +15,11 @@ window.views['style-tufte'] = function(sel, data){
 
   var labelsBy = {}
   ;(data.labels || []).forEach(l => {
-    if (!l || !l.object_id || !l.text) return
+    if (!l || !l.object_id || !l.n_words) return
     var arr = labelsBy[l.object_id] = labelsBy[l.object_id] || []
     var y = (showById[l.show_id] || {}).year || l.year
     // keep one label per show (the longer one if a show printed two)
-    var n = l.text.trim().split(/\s+/).length
+    var n = l.n_words
     var prev = arr.filter(d => d.show_id == l.show_id)[0]
     if (prev){ if (n > prev.n) prev.n = n; return }
     arr.push({show_id: l.show_id, year: y, n: n, fd: l.show_id == FD})

@@ -1,5 +1,6 @@
 // st-shuffle: MoMA's 15 data-vis shows as two playlists. 'repeat' = the data-vis works each show really hung,
-// 'shuffle' = a random draw of the same number from the data-vis works MoMA owned that year (or + maps & chip plots).
+// 'shuffle' = a random draw of the same number from the data-vis works MoMA owned that year (or + maps & chip plots,
+// or, hypothetically, + every prize-list work listed before that year).
 // A square is one work; its color is which play this is for that work (1st white ... 4th+ navy).
 // Meters: MoMA (navy) vs 1,000 shuffles (gray); ringed dot = the shuffle shown above.
 // Data: data/st-shuffle.json from data/build_st-shuffle.py.
@@ -8,14 +9,16 @@ window.views['st-shuffle'] = function(sel){
   var NAVY = '#1d3557'
   var PLAY = ['#fff', '#b9c6d6', '#6f86a3', NAVY]
   var root = sel.append('div.stshuf')
-  root.append('h3').text('MoMA’s data-vis shows: actual picks vs. random picks from the holdings')
+  root.append('h3').text('MoMA’s data-vis shows: actual picks vs. random picks')
   var tog = root.append('div.stshuf-toggle')
   var legend = root.append('div.stshuf-legend')
   var lists = root.append('div.stshuf-lists')
   var meters = root.append('div.stshuf-meters')
   var tooltip = d3.select('body').selectAppend('div.tooltip.tooltip-hidden')
   var state = {pool: 'dv', run: 0}
-  var pools = [{key: 'dv', label: 'data vis owned at the time'}, {key: 'all', label: '+ maps & chip plots owned at the time'}]
+  var pools = [{key: 'dv', label: 'data vis owned at the time', short: 'data vis owned'},
+    {key: 'all', label: '+ maps & chip plots owned at the time', short: '+ maps & chips'},
+    {key: 'field', label: '+ prize-list works (hypothetical)', short: '+ prize lists (hypothetical)'}]
 
   fetch('data/st-shuffle.json').then(r => r.json()).then(data => {
     var shows = data.shows
@@ -35,11 +38,12 @@ window.views['st-shuffle'] = function(sel){
     var real = shows.map(s => s.real)
 
     var narrow = window.innerWidth < 600
-    tog.appendMany('button', pools).text(d => narrow ? d.label.replace(' owned at the time', '').replace(' plots', 's') : d.label).on('click', d => { state.pool = d.key; update(true) })
+    tog.appendMany('button', pools).text(d => narrow ? d.short : d.label).on('click', d => { state.pool = d.key; update(true) })
     tog.append('button.stshuf-again').text('shuffle again').on('click', () => { state.run = (state.run + 1) % 20; update(true) })
 
     legend.appendMany('span', ['1st', '2nd', '3rd', '4th+']).html((d, i) =>
       '<i style="background:' + PLAY[i] + '"></i>' + d + (i == 3 ? ' play' : ''))
+    var fwKey = legend.append('span.stshuf-fwkey').html('<i class="fw"></i>prize-list work, not in MoMA’s collection')
 
     var cols = lists.appendMany('div.stshuf-col', ['repeat', 'shuffle'])
     var head = cols.append('div.stshuf-head')
@@ -53,6 +57,7 @@ window.views['st-shuffle'] = function(sel){
 
     function update(animate){
       tog.selectAll('button').classed('on', d => d && d.key == state.pool)
+      fwKey.st({display: state.pool == 'field' ? null : 'none'})
       var ex = data.examples[state.pool][state.run]
       var runs = {repeat: plays(real), shuffle: plays(ex)}
       rows.each(function(r){
@@ -62,7 +67,7 @@ window.views['st-shuffle'] = function(sel){
         var all = sq.enter().append('i').st({background: '#fff'})
           .on('mouseover', d => tip(d)).on('mousemove', moveTip).on('mouseout', hideTip)
           .merge(sq)
-        all.classed('dark', d => d.n >= 3)
+        all.classed('dark', d => d.n >= 3).classed('fw', d => data.units[d.u].tier == 'field')
         if (animate && r.col == 'shuffle'){
           all.transition().duration(140).delay((d, j) => r.i*45 + j*6).st({transform: 'scaleY(0)'})
             .transition().duration(0).st({background: d => PLAY[Math.min(d.n, 4) - 1]})
@@ -88,7 +93,7 @@ window.views['st-shuffle'] = function(sel){
       var cur = stats(data.examples[state.pool][state.run])
       var defs = [
         {key: 'distinct', label: 'distinct works across the 15 shows', real: data.real.distinct, vals: sim.distinct,
-          dom: [20, 52], fmt: d => d, cur: cur.distinct},
+          dom: [20, 76], fmt: d => d, cur: cur.distinct},
         {key: 'late_share', label: 'share of slots that are a 3rd-or-later play', real: data.real.late_share, vals: sim.late_share,
           dom: [0, .5], fmt: d3.format('.0%'), cur: cur.late},
       ]
@@ -126,11 +131,14 @@ window.views['st-shuffle'] = function(sel){
 
     function tip(d){
       var w = data.units[d.u]
-      tooltip.html('<b>' + w.t + '</b><div>' + w.a + '</div><div class="stshuf-tip-sub">acquired ' + w.acq
-        + (w.tier != 'dv' ? ' · ' + (w.tier == 'map' ? 'map' : 'chip plot') : '') + ' · play ' + d.n + '</div>')
+      tooltip.html('<b>' + esc(w.t) + '</b><div>' + esc(w.a) + '</div><div class="stshuf-tip-sub">'
+        + (w.tier == 'field' ? esc(w.list) + ' · not in MoMA’s collection'
+          : 'acquired ' + w.acq + (w.tier != 'dv' ? ' · ' + (w.tier == 'map' ? 'map' : 'chip plot') : ''))
+        + ' · play ' + d.n + '</div>')
         .classed('tooltip-hidden', false)
       moveTip()
     }
+    function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]) }
   })
 
   function moveTip(){

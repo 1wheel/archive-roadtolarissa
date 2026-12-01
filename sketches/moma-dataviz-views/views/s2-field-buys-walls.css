@@ -1,0 +1,89 @@
+.s2f{max-width: 1000px;}
+.s2f-ctl{display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0 0 8px;}
+.s2f-seg{display: inline-flex;}
+.s2f-ctl button{
+  font: inherit; font-size: 11px; line-height: 1.4; color: #222;
+  background: #fff; border: 1px solid #222; border-radius: 0;
+  padding: 2px 8px; margin: 0 -1px 0 0; cursor: pointer; box-shadow: none;
+  min-height: 22px; white-space: nowrap;
+}
+.s2f-ctl button:hover{background: #f2f2f2;}
+.s2f-ctl button.on{background: #000; color: #fff; border-color: #000; position: relative;}
+.s2f-totals{font-size: 12px; color: #555; font-variant-numeric: tabular-nums; margin: 0 0 14px;}
+
+.s2f-chart{position: relative;}
+.s2f-svg{display: block; overflow: visible;}
+.s2f-svg text{font-size: 11px; fill: #555;}
+.s2f-svg .s2f-tier{font-size: 11px; font-weight: 700; fill: #111; text-transform: uppercase; letter-spacing: .05em;}
+.s2f-svg .s2f-leg text{fill: #666;}
+.s2f-svg .s2f-tier, .s2f-svg .s2f-leg text{stroke: #fff; stroke-width: 3px; paint-order: stroke; stroke-linejoin: round;}
+.s2f-svg .s2f-list{font-size: 10px; fill: #777;}
+.s2f-svg .s2f-listbar{fill: #b9bec3;}
+.s2f-svg .s2f-year{font-size: 10px; fill: #555; font-variant-numeric: tabular-nums; cursor: pointer;}
+.s2f-svg .s2f-year.on{font-weight: 700; fill: #000;}
+.s2f-svg .s2f-year-b{fill: #888; cursor: default;}
+.s2f-svg .s2f-hit{fill: transparent; cursor: pointer;}
+.s2f-svg .s2f-hit:hover{fill: rgba(0,0,0,.025);}
+.s2f-svg .s2f-hit.on{fill: rgba(29,53,87,.08);}
+.s2f-svg .s2f-f{cursor: pointer;}
+.s2f-svg .s2f-f.s2f-off{pointer-events: none;}
+.s2f-svg .s2f-f.s2f-hi{stroke: #000; stroke-width: 1px;}
+.s2f-svg .s2f-flab text{font-size: 11px; font-weight: 600; fill: #1d3557; stroke: #fff; stroke-width: 3px; paint-order: stroke; stroke-linejoin: round;}
+.s2f-svg .s2f-flab path{stroke: #1d3557; stroke-width: 1px; fill: none; opacity: .55;}
+.s2f-svg .s2f-a, .s2f-svg .s2f-w{cursor: pointer; transition: opacity .12s;}
+.s2f-svg .s2f-dim{opacity: .14;}
+/* equal specificity from here on, so the later rule wins: base, 2008 batch, hover focus, links off, hovered */
+.s2f-svg .s2f-link{fill: none; stroke-width: 1px; stroke-opacity: .15; pointer-events: none; transition: stroke-opacity .12s;}
+.s2f-svg .s2f-link.b08{stroke-opacity: .22;}
+.s2f-svg.s2f-focus .s2f-link{stroke-opacity: .06;}
+.s2f-nolinks .s2f-svg .s2f-link{stroke-opacity: 0;}
+.s2f-svg .s2f-link.hi{stroke-opacity: .9; stroke-width: 1.5px;}
+
+.s2f-drawer{display: none; margin: 12px 0 0; padding: 10px 0 4px; border-top: 1px solid #222;}
+.s2f-drawer.open{display: block;}
+.s2f-dhead{display: flex; align-items: baseline; gap: 10px; font-size: 13px; margin: 0 0 8px;}
+.s2f-dhead b{font-size: 16px;}
+.s2f-dhead span{color: #666; font-size: 12px;}
+.s2f-dhead button{margin-left: auto; font: inherit; font-size: 14px; line-height: 1; background: #fff; border: 1px solid #222; border-radius: 0; width: 24px; height: 24px; cursor: pointer;}
+.s2f-dhead button:hover{background: #000; color: #fff;}
+.s2f-drow{margin: 0 0 10px;}
+.s2f-dlab{font-size: 11px; color: #444; font-weight: 600; margin: 0 0 4px;}
+.s2f-tiles{display: flex; flex-wrap: wrap; gap: 4px;}
+.s2f-tile{position: relative; display: block; width: 64px; height: 64px; box-sizing: border-box; overflow: hidden; background: #f4f5f6;
+  border: 2px solid #9aa0a6; text-decoration: none; color: #444; flex: 0 0 auto;}
+.s2f-tile img{position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;}
+.s2f-tile .s2f-tile-t{display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden;
+  font-size: 9px; line-height: 10px; padding: 3px 3px 0; word-break: break-word; -webkit-hyphens: auto; hyphens: auto;}
+.s2f-tile.has-img .s2f-tile-t{visibility: hidden;}
+.s2f-tile:hover{outline: 2px solid #000; outline-offset: 1px; z-index: 1;}
+.s2f-tile.a-designer{border: 2px solid #1d3557; background: #fff;}
+.s2f-tile.a-funds{border: 2px solid #1d3557; background: #dfe5ec;}
+.s2f-tile.a-other{border: 2px solid #9aa0a6;}
+.s2f-tile.a-none{border: 2px dotted #5f6368; background: #fff;}
+.s2f-tile.w-0{border: 2px solid #1d3557;}
+.s2f-tile.w-1{border: 2px solid #5f6368;}
+.s2f-tile.w-2{border: 1px solid #9aa0a6; background: #fff;}
+.s2f-tile.w-inf{border-style: dashed;}
+
+.s2f-source{font-size: 11px; color: #888; margin: 10px 0 0; line-height: 1.4;}
+
+.tooltip .s2f-tip-img{display: block; max-width: 160px; max-height: 110px; margin: 0 0 6px; background: #eee;}
+.tooltip .s2f-tip-t{font-weight: 700;}
+.tooltip .s2f-tip-s{color: #666; font-size: 11px;}
+.tooltip .s2f-tip-r{font-size: 11px; margin-top: 3px;}
+.tooltip .s2f-tip-c{color: #444; font-style: italic;}
+.tooltip .s2f-tip-n{color: #1d3557; font-weight: 600;}
+
+@media (max-width: 632px){
+  .s2f-ctl{gap: 6px 10px;}
+  .s2f-ctl button{min-height: 30px; padding: 4px 8px;}
+  .s2f-totals{font-size: 11px;}
+  .s2f-svg text{font-size: 10px;}
+  .s2f-svg .s2f-tier{font-size: 10px;}
+  .s2f-svg .s2f-year{font-size: 9px;}
+  .s2f-svg .s2f-list{font-size: 9px;}
+  .s2f-svg .s2f-flab text{font-size: 10px;}
+  .s2f-tile{width: 40px; height: 40px;}
+  .s2f-tile .s2f-tile-t{font-size: 7px; line-height: 8px; padding: 2px 2px 0; -webkit-line-clamp: 4;}
+  .s2f-source{font-size: 10px;}
+}

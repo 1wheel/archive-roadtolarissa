@@ -18,4 +18,5 @@
 @media (max-width: 600px){
   .v-sbh .sbh-totals{ margin-left: 0; width: 100%; }
   .v-sbh text.sbh-year{ font-size: 10px; }
+  .v-sbh text.sbh-side{ font-size: 10px; }
 }

@@ -40,3 +40,5 @@
 .tooltip.hf-tt .hf-tt-head{font-weight: 700;}
 .tooltip.hf-tt .hf-tt-sub{color: #666; font-size: 11px; margin-bottom: 4px;}
 .tooltip.hf-tt .hf-tt-text{font-family: Georgia, serif; font-size: 12px;}
+.hf-tt .hf-tt-blocks{line-height: 0; margin-top: 5px; max-width: 300px;}
+.hf-tt .hf-tt-blocks i{display: inline-block; width: 9px; height: 5px; margin: 0 2px 3px 0; opacity: .85;}

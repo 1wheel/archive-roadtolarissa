@@ -1,10 +1,15 @@
 // style-fragapane: after Federica Fragapane, Shapes of Inequalities (2025) / Space Junk.
 // One flower per data-vis show from MoMA's design department (plus every core show), ordered by year.
 // Petal = work; colour = maker type; length = the work's age when shown; solid = already shown in an earlier
-// flower, outline = first showing; dot at the tip = a label text survives for it in this show.
+// flower, outline = first showing; dot at the tip = a label text survives for it in this show. The Full Disclosure
+// flower holds its 22 data-vis pieces from data/fd-units.json (story/F_thennow.py: loans included, split catalog pairs
+// folded, Wind Map out); solid there = any earlier MoMA showing, collection galleries and loans included.
 window.views = window.views || {}
-window.views['style-fragapane'] = function(sel, data){
-  var works = data.works || {}, artists = data.artists || {}
+window.views['style-fragapane'] = function(sel, data, fdu){
+  if (!fdu) return fetch('data/fd-units.json').then(r => r.json()).then(fdu => window.views['style-fragapane'](sel, data, fdu))
+  var works = data.works || {}, artists = data.artists || {}, FD = '5926'
+  var showById = {}
+  ;(data.shows || []).forEach(s => showById[s.id] = s)
 
   var ROLES = [
     {key: 'designer', label: 'designer', color: '#ff8b8b', test: r => r == 'designer'},
@@ -31,11 +36,16 @@ window.views['style-fragapane'] = function(sel, data){
   }).sort((a, b) => d3.ascending(a.start || String(a.year), b.start || String(b.year)))
 
   var labelKey = {}
-  ;(data.labels || []).forEach(l => { if (l && l.text) labelKey[l.object_id + '|' + l.show_id] = 1 })
+  ;(data.labels || []).forEach(l => { if (l && l.n_words) labelKey[l.object_id + '|' + l.show_id] = 1 })
 
   var seenAt = {}   // work id -> titles of flowers it already appeared in
   var flowers = shows.map((s, si) => {
-    var petals = (s.work_ids || []).filter(id => works[id]).map(id => {
+    var petals = s.id == FD ? fdu.units.map(u => {
+      var w = works[u.wid] || {title: u.title, year_made: u.made, artists: []}
+      var age = w.year_made != null && s.year != null ? Math.max(0, s.year - w.year_made) : null
+      return {id: String(u.wid || u.unit), w, s, role: roleOf(w), age, label: !!labelKey[u.wid + '|' + s.id],
+        before: u.prior.map(x => showById[x] ? shortTitle(showById[x]) + ' ' + showById[x].year : x)}
+    }) : (s.work_ids || []).filter(id => works[id]).map(id => {
       var w = works[id]
       var age = w.year_made != null && s.year != null ? Math.max(0, s.year - w.year_made) : null
       return {id: String(id), w, s, role: roleOf(w), age, before: (seenAt[id] || []).slice(),

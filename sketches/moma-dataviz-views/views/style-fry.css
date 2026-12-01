@@ -32,3 +32,5 @@
 .tooltip.fry-tt .tt-from{ border-top: 2px solid #ddd; margin-top: 6px; padding-top: 4px; font-size: 11px; }
 .tooltip.fry-tt .tt-from > span{ font-weight: 600; }
 .tooltip.fry-tt.tooltip-hidden{ opacity: 0; transition: opacity .2s; transition-delay: .1s; }
+.fry-tt .fry-wb{display: block; line-height: 0; margin: 3px 0; max-width: 320px;}
+.fry-tt .fry-wb i{display: inline-block; width: 10px; height: 5px; margin: 0 2px 3px 0;}

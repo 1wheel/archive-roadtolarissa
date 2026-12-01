@@ -33,7 +33,7 @@
 .sws-card.other{border-color: #999;}
 .sws-card.new.other{border-color: #888;}
 .sws-type{position: absolute; inset: 0; padding: 3px; font-size: 8.5px; line-height: 1.08; font-weight: 600; color: #1d3557;
-  overflow: hidden; word-break: break-word; background: #e6e9ee; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; bottom: auto; padding-bottom: 0;}
+  overflow: hidden; word-break: normal; overflow-wrap: normal; hyphens: manual; background: #e6e9ee; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; bottom: auto; padding-bottom: 0;}
 .sws-card:has(.sws-type){background: #e6e9ee;}
 .sws-card.other:has(.sws-type){background: #ececec;}
 .sws-card.other .sws-type{color: #555; background: #ececec;}
@@ -66,3 +66,6 @@
 .sws-wall.tiny .sws-type{font-size: 8px; padding: 2px 1px; text-align: center;}
 .sws-wall.tiny .sws-card.re .sws-type{padding-top: 9px;}
 .sws-wall.tiny .sws-count{font-size: 8px; gap: 1px;}
+.sws-wall.nobadge .sws-new, .sws-wall.nobadge .sws-r{display: none;}
+.sws-wall.nobadge .sws-card.re .sws-type{padding-top: 2px;}
+.sws-wall.nobadge .sws-type{display: block; padding: 0 2px; font-size: 8px; line-height: 13px; white-space: nowrap; text-overflow: ellipsis;}

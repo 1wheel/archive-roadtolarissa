@@ -1,3 +1,16 @@
 .hl-cur{max-width: 760px;}
 .moma .hl-label.m{fill: #000; font-weight: 600;}
 .hl-cur-dot.active{stroke: #000; stroke-width: 2;}
+.hl-cur-toggles{display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 12px;}
+.hl-cur-toggle{display: flex; flex-wrap: wrap;}
+.hl-cur-toggle button{
+  font: inherit; font-size: 11px; line-height: 1.4; color: #222;
+  background: #fff; border: 1px solid #222; border-radius: 0;
+  padding: 2px 8px; margin: 0 -1px -1px 0; cursor: pointer; box-shadow: none;
+  min-height: 22px; white-space: nowrap;
+}
+.hl-cur-toggle button:hover{background: #f2f2f2;}
+.hl-cur-toggle button.on{background: #000; color: #fff; border-color: #000; position: relative;}
+.hl-cur-toggle button.off:not(.on){color: #aaa; border-color: #ccc; cursor: default;}
+@media (max-width: 600px){ .hl-cur-toggle button{min-height: 32px; padding: 4px 9px;} }
+.hl-cur-hollow{cursor: default;}

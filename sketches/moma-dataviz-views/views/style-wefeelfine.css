@@ -53,3 +53,8 @@
 }
 .v-wff svg .wff-link{ fill: none; stroke: #666; stroke-width: 1; }
 .v-wff svg .wff-num{ fill: #fff; font-weight: 700; font-size: 10px; }
+.v-wff .wff-wb{display: inline; line-height: 0;}
+.v-wff .wff-wb i{display: inline-block; width: 9px; height: 5px; margin: 0 2px 3px 0; background: #6d6d6d; vertical-align: middle;}
+.v-wff .wff-wb.me i{background: #bdbdbd;}
+.v-wff .wff-wb i.br{width: 4px; background: none;}
+.v-wff .wff-n{color: #888; font-size: 11px;}

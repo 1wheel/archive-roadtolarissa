@@ -1,7 +1,9 @@
 window.views = window.views || {}
 
 // after Ben Fry, The Preservation of Favoured Traces (2009): each exhibition's texts are an
-// "edition"; every word is colored by the earliest edition in which its phrase was written.
+// "edition"; every word is colored by the earliest edition in which its phrase was written. The texts arrive as word
+// ids (data/style-fry.json tok, from data/build_labels_tok.py; the vocabulary and the texts stay private), so each
+// word is drawn as a block, not a glyph. base.json labels the press texts miss are merged in at build time.
 window.views['style-fry'] = function(sel, data){
   var root = sel.append('div.v-fry')
   root.append('h3').text('Favoured traces')
@@ -28,25 +30,13 @@ window.views['style-fry'] = function(sel, data){
 
   var eds, edById, blocks, state = {ed: null}, layout, rows
 
-  function norm(w){ return w.toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9'°%]+/g, '').replace(/^'+|'+$/g, '') }
   function startOf(s){ return s.start || (s.year ? s.year + '-06' : '9999') }
   function short(t){ return (t || '').split(':')[0] }
 
   function init(raw){
     var kindOrder = {'wall text': 0, 'label': 1, 'handout': 2, 'moma.org gallery label': 3}
-    blocks = (raw || []).filter(function(d){ return d && d.text && d.show }).map(function(d, i){
-      return {d: d, show: d.show, work: d.work, kind: d.kind || 'label', text: undouble(d.text.replace(/\/f_/g, 'f')), i: i}
-    })
-    // base.json labels fill in editions the press texts miss, unless already there
-    var have = {}
-    blocks.forEach(function(b){ grams(b.text).forEach(function(g){ have[b.show + '|' + g] = 1 }) })
-    ;(data.labels || []).forEach(function(l, i){
-      if (!l || !l.text || !l.show_id) return
-      var gs = grams(l.text)
-      var hit = gs.filter(function(g){ return have[l.show_id + '|' + g] }).length
-      if (gs.length && hit / gs.length > .5) return
-      gs.forEach(function(g){ have[l.show_id + '|' + g] = 1 })
-      blocks.push({d: l, show: l.show_id, work: l.object_id, kind: 'moma.org gallery label', text: l.text.replace(/\/f_/g, 'f'), i: 1000 + i})
+    blocks = (raw || []).filter(function(d){ return d && d.tok && d.show }).map(function(d, i){
+      return {d: d, show: d.show, work: d.work, kind: d.kind || 'label', ids: d.tok.filter(function(t){ return t }), i: i}
     })
     blocks.forEach(function(b){
       var s = showById[b.show] || {}
@@ -68,8 +58,8 @@ window.views['style-fry'] = function(sel, data){
     // first appearance of every 5-word phrase
     var first = {}
     blocks.forEach(function(b){
-      b.words = b.text.split(/\s+/).filter(function(t){ return t }).map(function(t){ return {t: t, k: norm(t), b: b} })
-      b.kw = b.words.filter(function(w){ return w.k })
+      b.words = b.ids.map(function(t){ return {k: t, b: b} })
+      b.kw = b.words
       b.kw.forEach(function(w, i){ w.ki = i })
       b.ed = edById[b.show]
       b.gk = []
@@ -112,28 +102,6 @@ window.views['style-fry'] = function(sel, data){
     })
   }
 
-  // two-column PDF extraction repeats each line fragment ("as a In recent decades… as a");
-  // drop any run of 4+ words that repeats a run from the previous 40 words
-  function undouble(text){
-    var t = text.split(/\s+/).filter(function(d){ return d }), k = t.map(norm), out = [], ok = []
-    for (var i = 0; i < t.length;){
-      var best = 0
-      for (var j = Math.max(0, ok.length - 40); j < ok.length; j++){
-        var m = 0
-        while (i + m < t.length && j + m < ok.length && k[i + m] && ok[j + m] == k[i + m]) m++
-        if (m > best) best = m
-      }
-      if (best >= 4){ i += best; continue }
-      out.push(t[i]); ok.push(k[i]); i++
-    }
-    return out.join(' ')
-  }
-
-  function grams(text){
-    var k = text.split(/\s+/).map(norm).filter(function(d){ return d }), out = []
-    for (var i = 0; i + N <= k.length; i++) out.push(k.slice(i, i + N).join(' '))
-    return out
-  }
 
   // the editions in parallel, like Fry's first sketch: bar length = words, colored by origin
   function drawStrip(){
@@ -175,9 +143,8 @@ window.views['style-fry'] = function(sel, data){
     var ncol = narrow ? 2 : 5, gap = narrow ? 10 : 16
     var colW = (W - gap * (ncol - 1)) / ncol
     var ctx = canvas.node().getContext('2d')
-    var font = fs + 'px ' + SANS, sp
+    var font = fs + 'px ' + SANS, sp = fs * .45, BW = fs * 2.3   // every word is one block BW wide
     ctx.font = font
-    sp = ctx.measureText(' ').width
     var e = state.ed
     var headH = 9
 
@@ -188,7 +155,7 @@ window.views['style-fry'] = function(sel, data){
       if (head) rows.push({type: 'head', h: headH, t: head, b: b})
       var line = [], x = 0
       b.words.forEach(function(w){
-        var tw = w.tw = ctx.measureText(w.t).width
+        var tw = w.tw = BW
         if (x && x + tw > colW){ rows.push({type: 'line', h: lh, words: line}); line = []; x = 0 }
         w.lx = x; x += tw + sp
         line.push(w)
@@ -246,7 +213,7 @@ window.views['style-fry'] = function(sel, data){
           ctx.fillRect(w.x - sp / 2, w.y, w.tw + sp, lh)
           ctx.globalAlpha = 1
         }
-        ctx.fillText(w.t, w.x, r.y + fs)
+        ctx.fillRect(w.x, r.y + lh*.18, w.tw, fs*.82)
       })
       ctx.globalAlpha = 1
     })
@@ -276,12 +243,12 @@ window.views['style-fry'] = function(sel, data){
     return {a: a, z: z}
   }
   function esc(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;') }
-  function snippet(ws, a, z, mark, color){
+  function snippet(ws, a, z, mark, color){   // word blocks: the run in its edition's color, 10 words either side in gray
     var lo = Math.max(0, a - 10), hi = Math.min(ws.length, z + 11)
-    return (lo ? '… ' : '') + ws.slice(lo, hi).map(function(d, k){
-      var j = lo + k, t = esc(d.t)
-      return (mark ? mark[j] : j >= a && j <= z) ? '<b style="color:' + color + '">' + t + '</b>' : t
-    }).join(' ') + (hi < ws.length ? ' …' : '')
+    return '<span class="fry-wb">' + (lo ? '… ' : '') + ws.slice(lo, hi).map(function(d, k){
+      var j = lo + k
+      return '<i style="background:' + ((mark ? mark[j] : j >= a && j <= z) ? color : '#d0d3d6') + '"></i>'
+    }).join('') + (hi < ws.length ? ' …' : '') + '</span>'
   }
   function who(b){
     return b.w ? short(b.w.title) + (b.w.artist_display ? ', ' + b.w.artist_display.split(/[,(]/)[0] : '') : b.kind

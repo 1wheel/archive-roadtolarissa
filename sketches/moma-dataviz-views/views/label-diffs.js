@@ -1,3 +1,5 @@
+// label-diffs: one work's label versions side by side, kept / added / dropped words as blocks. Labels arrive as word ids
+// (base.json labels[].tok, no text), so the diff runs on ids and no glyphs are drawn.
 window.views = window.views || {}
 
 window.views['label-diffs'] = function(sel, data){
@@ -5,7 +7,7 @@ window.views['label-diffs'] = function(sel, data){
   data.shows.forEach(d => showById[d.id] = d)
 
   var byWork = {}
-  data.labels.forEach(d => (byWork[d.object_id] = byWork[d.object_id] || []).push(d))
+  data.labels.filter(d => d.tok).forEach(d => (byWork[d.object_id] = byWork[d.object_id] || []).push(d))
 
   var small = {a:1, an:1, the:1, of:1, in:1, on:1, at:1, to:1, for:1, by:1, and:1, or:1, as:1, is:1, it:1, its:1, with:1, from:1, that:1, this:1, '':1}
 
@@ -24,7 +26,7 @@ window.views['label-diffs'] = function(sel, data){
         l.dupe = seen[l.show_id]
       })
       labels.forEach(l => { if (seen[l.show_id] > 1) l.showTitle += ' (' + 'ab'[l.dupe - 1] + ')' })
-      labels.forEach((l, i) => l.tokens = i ? diff(labels[i - 1].text, l.text) : tok(l.text).map(t => ({t, type: 'same'})))
+      labels.forEach((l, i) => l.tokens = i ? diff(labels[i - 1].tok, l.tok) : tok(l.tok).map(t => ({t, type: 'same'})))
       return {id, w, labels, title: w.title || id, artist: w.artist_display || ''}
     })
     .sort((a, b) => b.labels.length - a.labels.length || d3.ascending(a.w.year_made, b.w.year_made))
@@ -67,13 +69,12 @@ window.views['label-diffs'] = function(sel, data){
         + d3.format('.0%')(same / (same + del)) + ' kept'
     })
 
-    col.append('div.ld-text').appendMany('span', d => d.tokens)
+    col.append('div.ld-text.ld-blocks').appendMany('span', d => d.tokens)
       .attr('class', t => 'ld-' + t.type)
-      .text(t => t.t + ' ')
   }
 
-  function tok(s){ return s.trim().split(/\s+/) }
-  function norm(s){ return s.toLowerCase().replace(/[’‘]/g, "'").replace(/[^\w'-]/g, '') }
+  function tok(ids){ return ids.filter(t => t) }   // 0 = sentence break
+  function norm(t){ return t }
 
 
   // word LCS, then semantic cleanup so edits read as whole phrases: deleted phrase, then inserted phrase

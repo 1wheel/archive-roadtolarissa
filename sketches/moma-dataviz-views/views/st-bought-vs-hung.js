@@ -1,6 +1,7 @@
 // st-bought-vs-hung: mirrored unit chart on one year axis, 2005-2026. Below: one outline square per work acquired that
-// year. Above: one filled square per themed showing that year, colored by the work's acquisition batch (navy = the batch
-// with the most showings, gray = other buys, light gray = pre-2005 holdings). Toggle data vis / video games / interface.
+// year. Above: one filled square per themed showing that year, colored by the work's acquisition year (navy = the year
+// whose works got the most showings, gray = other acquisitions, light gray = pre-2005 holdings). Toggle data vis / video
+// games / interface. Split catalog pairs are one work. Phone: year labels every third year from 2008.
 // Data: data/st-bought-vs-hung.json (data/build_st-bought-vs-hung.py).
 window.views = window.views || {}
 window.views['st-bought-vs-hung'] = function(sel){
@@ -27,7 +28,7 @@ window.views['st-bought-vs-hung'] = function(sel){
       wrap.html('')
       btns.classed('active', d => d.key == cur)
       var lab = KINDS.find(d => d.key == cur).label
-      h3.text(lab[0].toUpperCase() + lab.slice(1) + ' bought vs. ' + lab + ' shown, by year')
+      h3.text(lab[0].toUpperCase() + lab.slice(1) + ' acquired vs. shown, by year')
       var mobile = width < 600
       var units = data[cur].units
       units.forEach(u => u.shown = u.shows.filter(s => s.y >= Y0 && s.y <= Y1))
@@ -37,9 +38,9 @@ window.views['st-bought-vs-hung'] = function(sel){
       var batch = +byBatch.sort((a, b) => b.value - a.value)[0].key
       var color = u => u.acq == batch ? NAVY : (u.acq < Y0 ? LIGHT : GRAY)
       var nShown = d3.sum(units, u => u.shown.length), nBatch = d3.sum(units.filter(u => u.acq == batch), u => u.shown.length)
-      totals.text(units.length + ' owned · ' + nShown + ' showings · ' + nBatch + ' of them the ' + batch + ' batch')
+      totals.text(units.length + ' works · ' + nShown + ' showings · ' + nBatch + ' from ' + batch)
 
-      // squares: above = showings, ordered navy batch first so it sits on the axis; below = buys, most-shown first
+      // squares: above = showings, ordered navy batch first so it sits on the axis; below = acquisitions, most showings first
       var rank = u => u.acq == batch ? 0 : (u.acq < Y0 ? 2 : 1)
       var shown = [], bought = []
       units.forEach(u => u.shown.forEach(s => shown.push({u, s, y: s.y})))
@@ -60,23 +61,23 @@ window.views['st-bought-vs-hung'] = function(sel){
       var upY = d => axY - d.i*STEP, downY = d => axY + AX + (d.i - 1)*STEP + 2
 
       c.svg.append('rect').at({x: 0, y: axY, width: colW*years.length, height: AX, fill: '#EAECED'})
-      c.svg.appendMany('text.sbh-year', years.filter(y => !mobile || (y - Y0) % 3 == 0))
+      c.svg.appendMany('text.sbh-year', years.filter(y => !mobile || (y >= 2008 && (y - 2008) % 3 == 0)))
         .at({x: y => x(y) + CELL/2, y: axY + AX/2, dy: '.35em', textAnchor: 'middle'})
         .text(y => mobile ? "'" + String(y).slice(2) : y)
       // on phone the labels sit in the 2005-07 columns, empty for all three kinds
-      ;[['shown', axY - 4], ['bought', axY + AX + 2]].forEach(([t, y], i) => c.svg.append('text.sbh-side')
+      ;[['shown', axY - 4], ['acquired', axY + AX + 2]].forEach(([t, y], i) => c.svg.append('text.sbh-side')
         .at({x: mobile ? 0 : -8, y, dy: i ? '.8em' : 0, textAnchor: mobile ? 'start' : 'end'}).text(t))
 
       var links = c.svg.append('g.sbh-links')
       var up = c.svg.appendMany('rect.sbh-sq.sbh-shown', shown)
         .at({x: d => x(d.y), y: upY, width: CELL, height: CELL, fill: d => color(d.u)})
         .on('mouseover', shownTip).on('mousemove', moveTip).on('mouseout', hide)
-        .on('click', d => window.open('https://www.moma.org/collection/works/' + d.u.oid, '_blank'))
+        .on('click', d => d.u.oid && window.open('https://www.moma.org/collection/works/' + d.u.oid, '_blank'))
       var down = c.svg.appendMany('rect.sbh-sq.sbh-bought', bought)
         .at({x: d => x(d.y) + .75, y: downY, width: CELL - 1.5, height: CELL - 1.5, fill: '#fff',
           stroke: d => d.u.acq == batch ? NAVY : GRAY, strokeWidth: 1.5})
         .on('mouseover', boughtTip).on('mousemove', moveTip).on('mouseout', hide)
-        .on('click', d => window.open('https://www.moma.org/collection/works/' + d.u.oid, '_blank'))
+        .on('click', d => d.u.oid && window.open('https://www.moma.org/collection/works/' + d.u.oid, '_blank'))
 
       function focus(u){
         up.classed('dim', d => d.u != u)
@@ -85,7 +86,7 @@ window.views['st-bought-vs-hung'] = function(sel){
       function head(u){
         return (u.img ? '<img class="sbh-tip-img" src="' + esc(u.img) + '" referrerpolicy="no-referrer" onerror="this.remove()">' : '') +
           '<div class="tt-title">' + esc(u.title) + '</div><div class="sbh-tip-sub">' + esc(u.artist) + '</div>' +
-          '<div class="sbh-tip-sub">bought ' + (u.acq || '?') + '</div>'
+          '<div class="sbh-tip-sub">acquired ' + (u.acq || '?') + (u.credit ? ' · ' + esc(u.credit) : '') + '</div>'
       }
       function showTip(html){
         tooltip.html(html).classed('tooltip-hidden', false)

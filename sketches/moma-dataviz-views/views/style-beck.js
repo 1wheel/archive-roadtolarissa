@@ -1,19 +1,23 @@
-// style-beck: homage to Harry Beck's London Underground diagram (1933). Every work on the
-// Full Disclosure (2026) checklist that MoMA had shown before is a line; works with the same
-// itinerary share one line. Shows are stations, evenly spaced in date order (Beck's trick:
+// style-beck: homage to Harry Beck's London Underground diagram (1933). Every data-vis piece in
+// Full Disclosure (2026) that MoMA had shown before is a line; pieces with the same itinerary share
+// one line. Pieces and earlier showings: data/fd-units.json (data/build_fd-units.py, story/F_thennow.py's
+// 22, split catalog pairs folded, loans included, Wind Map out). Shows are stations, evenly spaced in date order (Beck's trick:
 // topology, not distance). Rings mark interchanges. The river splits shows Paola Antonelli
 // curated (north bank) from the rest. Layout is annealed once per orientation, then frozen
 // with its labels.
 window.views = window.views || {}
 var BECK_SRC = document.currentScript && document.currentScript.src
-window.views['style-beck'] = function(sel, data){
+window.views['style-beck'] = function(sel, data, fdu){
+  if (!fdu) return fetch(new URL('../data/fd-units.json', BECK_SRC || location.href)).then(r => r.json())
+    .then(fdu => window.views['style-beck'](sel, data, fdu))
   var FD = '5926'
   var COLORS = ['#DC241F', '#0019A8', '#00782A', '#B36305', '#9B0056', '#000000', '#0098D4',
     '#EF7B10', '#00A4A7', '#A0A5A9', '#F3A9BB', '#FFD300', '#84B817', '#6950A1']
   var FONT = "'Gill Sans', 'Gill Sans MT', 'Johnston', Calibri, 'Trebuchet MS', sans-serif"
   var RIVER = '#a9d6f2', INK = '#10257a'
 
-  var shows = data.shows || [], works = data.works || {}
+  var shows = data.shows || [], works = {}
+  fdu.units.forEach(u => works[u.unit] = {title: u.title, year_made: ((data.works || {})[u.wid] || {}).year_made || u.made, shows: u.prior.concat([FD])})
   var showById = {}
   shows.forEach(s => showById[s.id] = s)
 
@@ -70,7 +74,7 @@ window.views['style-beck'] = function(sel, data){
   var nRet = d3.sum(lines, l => l.works.length), byOrigin = {}
   lines.forEach(l => byOrigin[l.stops[0]] = (byOrigin[l.stops[0]] || 0) + l.works.length)
   var top = Object.keys(byOrigin).sort((a, b) => byOrigin[b] - byOrigin[a])[0]
-  title.text(nRet + ' of Full Disclosure’s ' + nFD + ' works had shown before; ' + byOrigin[top] + ' left from ' +
+  title.text(nRet + ' of Full Disclosure’s ' + nFD + ' data-vis works had shown before; ' + byOrigin[top] + ' left from ' +
     showName(showById[top]).replace(/^Design and the /, '') + ', ' + year(showById[top]))
   var stIds = {}
   lines.forEach(l => l.stops.forEach(s => stIds[s] = 1))

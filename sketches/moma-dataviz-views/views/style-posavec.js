@@ -17,108 +17,39 @@ window.views['style-posavec'] = function(sel, data){
   var color = {}
   THEMES.forEach(t => color[t.key] = t.color)
   var NONE = '#b9b9b9'
-  var WORDRE = {
-    info: /^(information|data|datasets?|visuali[sz]ations?|visual|records|statistical|maps?|graphs?|diagrams?|images?|portrait|depiction|visualize)$/,
-    machine: /^(computers?|machines?|digital|software|interface|app|internet|technology|code|genetic|genome|dna|routers?|ip|protocol|traceroute|3d|algorithms?|online)$/,
-    power: /^(power|powered|energy|force|forces|strategy|wind)$/,
-    people: /^(human|users?|editors?|society|students|colleagues|you|people|public|lives|viewers?)$/,
-    conflict: /^(war|disagreements?|vandalism|fiery|disasters?|outages|abortion|conflicts?)$/
-  }
-  var FIELDA = /^(information|data|visualization|interactive)$/, FIELDB = /^(design|designers?|visualization)$/
-  var PRI = ['field', 'conflict', 'power', 'people', 'machine', 'info']
+  // word themes (regexes, the field bigrams, names skipped) are applied in data/build_labels_tok.py
 
-  function norm(w){ return w.toLowerCase().replace(/[’‘]/g, "'").replace(/'s$/, '').replace(/[^a-z0-9]/g, '') }
-
-  // text → sentences → clauses → words
-  function parse(text){
-    var raw = String(text || '').replace(/—/g, '— ').replace(/\s+([.,;:”’)])/g, '$1').trim().split(/\s+/).filter(w => w)
-    var toks = raw.map(w => ({w, n: norm(w)})).filter(t => t.n || /[.!?]/.test(t.w))
-    // merge pure punctuation into the previous word
-    var words = []
-    toks.forEach(t => { if (!t.n && words.length) words[words.length - 1].w += t.w; else if (t.n) words.push(t) })
-    words.forEach((t, i) => {
-      var nx = words[i + 1]
-      if (nx && FIELDA.test(t.n) && FIELDB.test(nx.n) && !(t.n == 'visualization' && nx.n == 'visualization')) t.field = nx.field = 1
-      if (nx && t.n == 'information' && nx.n == 'and' && words[i + 2] && words[i + 2].n == 'data' && words[i + 3] && words[i + 3].n == 'visualization')
-        t.field = nx.field = words[i + 2].field = words[i + 3].field = 1
+  // labels arrive pre-parsed, without text (data/style-posavec.json, built by data/build_labels_tok.py from the private
+  // texts): sentences -> clauses -> words as [theme, letters(, 1 = names the field)]; c = kept from the previous version
+  // (Dice >= .4 on 4+ letter words); tw = [version, sentence] pairs elsewhere in the row with a similar sentence
+  sel.html('')
+  fetch('data/style-posavec.json').then(r => r.json()).then(pv => draw(pv.rows.map(r => {
+    var w = works[r.id] || {}
+    var vs = r.vs.map(x => {
+      var s = showById[x.show_id] || {}
+      return {l: x, show: s, start: s.start || String(x.year || ''), year: s.year || x.year, title: String(s.title || x.show_id || '').split(':')[0]}
     })
-    words.forEach((t, i) => {
-      // capitalized mid-sentence words are names (Information Landscapes, Visual Language Workshop), not themes
-      var proper = i && /^["“‘(]?[A-Z]/.test(t.w) && !/[.!?]["”’)]*$/.test(words[i - 1].w) && t.n != 'internet'
-      if (t.n == 'human' && words[i + 1] && /^genom/.test(words[i + 1].n)) proper = true
-      t.theme = proper ? null : t.field ? 'field' : PRI.find(k => WORDRE[k] && WORDRE[k].test(t.n)) || null
-      t.letters = t.n.length
-    })
-    var sents = [], cur = []
-    words.forEach((t, i) => {
-      cur.push(t)
-      var nx = words[i + 1]
-      var end = /[.!?]["”’)]*$/.test(t.w) && (!nx || /^["“‘(]?[A-Z0-9]/.test(nx.w)) && cur.length >= 3
-      if (end || !nx){ sents.push(cur); cur = [] }
-    })
-    return sents.map(ws => {
-      var clauses = [], c = []
-      ws.forEach((t, i) => {
-        c.push(t)
-        if (/[,;:—]["”’)]*$/.test(t.w) || i == ws.length - 1){ clauses.push(c); c = [] }
-      })
-      // fold one-word clauses into their neighbour so branches stay legible
-      var merged = []
-      clauses.forEach(cl => {
-        if (cl.length < 2 && merged.length) merged[merged.length - 1] = merged[merged.length - 1].concat(cl)
-        else merged.push(cl)
-      })
-      if (merged.length > 1 && merged[0].length < 2){ merged[1] = merged[0].concat(merged[1]); merged.shift() }
-      var s = {words: ws, clauses: merged.map(ws => ({words: ws, theme: dominant(ws)})), theme: dominant(ws),
-        text: ws.map(t => t.w).join(' ')}
-      s.bag = {}
-      ws.forEach(t => { if (t.n.length > 3) s.bag[t.n] = 1 })
-      return s
-    })
-  }
-  function dominant(ws){
-    var c = {}
-    ws.forEach(t => { if (t.theme) c[t.theme] = (c[t.theme] || 0) + 1 })
-    var best = null
-    PRI.forEach(k => { if (c[k] && (!best || c[k] > c[best])) best = k })
-    return best
-  }
-  function dice(a, b){
-    var ka = Object.keys(a.bag), kb = Object.keys(b.bag), n = 0
-    if (!ka.length || !kb.length) return 0
-    ka.forEach(k => { if (b.bag[k]) n++ })
-    return 2 * n / (ka.length + kb.length)
-  }
-  var SIM = .4
-
-  // group labels by work, keep works with 2+ versions
-  var byWork = {}
-  ;(data.labels || []).forEach(l => { if (l && l.text && l.object_id != null) (byWork[l.object_id] = byWork[l.object_id] || []).push(l) })
-  var rows = Object.keys(byWork).filter(id => byWork[id].length > 1).map(id => {
-    var w = works[id] || {}
-    var vs = byWork[id].map(l => {
-      var s = showById[l.show_id] || {}
-      return {l, show: s, start: s.start || String(l.year || ''), year: s.year || l.year,
-        title: String(s.title || l.show_id || '').split(':')[0]}
-    }).sort((a, b) => d3.ascending(a.start, b.start))
     var seen = {}, cnt = {}
     vs.forEach(v => cnt[v.l.show_id] = (cnt[v.l.show_id] || 0) + 1)
     vs.forEach(v => { if (cnt[v.l.show_id] > 1){ seen[v.l.show_id] = (seen[v.l.show_id] || 0) + 1; v.title += ' (' + 'abcd'[seen[v.l.show_id] - 1] + ')' } })
     vs.forEach((v, i) => {
       v.i = i
-      v.sents = parse(v.l.text)
+      v.sents = v.l.sents.map((s, si) => {
+        var clauses = s.cl.map(c => ({theme: c.t, words: c.w.map(x => ({theme: x[0], letters: x[1], field: !!x[2]}))}))
+        return {si: si, theme: s.t, carried: !!s.c, tw: s.tw, clauses: clauses, words: d3.merge(clauses.map(c => c.words))}
+      })
       v.nWords = d3.sum(v.sents, s => s.words.length)
-      if (i) v.sents.forEach(s => s.carried = vs[i - 1].sents.some(p => dice(s, p) >= SIM))
       v.nCarried = v.sents.filter(s => s.carried).length
       v.nField = v.sents.filter(s => s.words.some(t => t.field)).length
     })
     var fieldShifts = d3.sum(vs.slice(1), (v, i) => v.nField != vs[i].nField)
     var artist = String(w.artist_display || '').split(',').slice(0, 2).join(',')
-    return {id, w, vs, title: w.title || id, artist, year: w.year_made, fieldShifts}
+    return {id: r.id, w, vs, title: w.title || r.id, artist, year: w.year_made, fieldShifts}
   }).filter(r => r.vs.every(v => v.nWords > 0))
-    .sort((a, b) => b.vs.length - a.vs.length || b.fieldShifts - a.fieldShifts || d3.ascending(a.vs[a.vs.length - 1].start, b.vs[b.vs.length - 1].start) || d3.ascending(a.year, b.year))
+    .sort((a, b) => b.vs.length - a.vs.length || b.fieldShifts - a.fieldShifts || d3.ascending(a.vs[a.vs.length - 1].start, b.vs[b.vs.length - 1].start) || d3.ascending(a.year, b.year))))
 
-  sel.html('')
+  function draw(rows){
+
   var root = sel.append('div.v-posavec')
   root.append('h3').text('Writing without words: one work, rewritten')
   root.append('div.pv-credit').text('after Stefanie Posavec, Writing Without Words, 2006')
@@ -214,15 +145,17 @@ window.views['style-posavec'] = function(sel, data){
       tt.classed('tooltip-hidden', true)
       return
     }
+    var twin = (u, o) => s.tw.some(p => p[0] == u.i && p[1] == o.si)
     cells.filter(u => u.row == v.row).each(function(u){
       d3.select(this).selectAll('.pv-sent')
-        .classed('pv-on', o => o == s || (u != v && dice(o, s) >= SIM))
-        .classed('pv-fade', o => !(o == s || (u != v && dice(o, s) >= SIM)))
+        .classed('pv-on', o => o == s || (u != v && twin(u, o)))
+        .classed('pv-fade', o => !(o == s || (u != v && twin(u, o))))
     })
-    var twins = v.row.vs.filter(u => u != v && u.sents.some(o => dice(o, s) >= SIM)).map(u => u.year)
+    var twins = v.row.vs.filter(u => u != v && u.sents.some(o => twin(u, o))).map(u => u.year)
     tt.classed('tooltip-hidden', false).html('<div class="tt-h">' + esc(v.title) + ' <span>' + (v.year || '') + '</span></div>'
-      + '<div class="tt-text">' + s.words.map(t => t.theme ? '<b style="color:' + color[t.theme] + '">' + esc(t.w) + '</b>' : esc(t.w)).join(' ') + '</div>'
-      + '<div class="tt-sub">' + (twins.length ? 'also in ' + twins.join(', ') : 'only in this version') + '</div>')
+      + '<div class="pv-tt-blocks">' + s.words.map(t => '<i style="width:' + (3 + t.letters*.9).toFixed(1) + 'px;background:' + (t.theme ? color[t.theme] : '#ccc') + '"></i>').join('') + '</div>'
+      + '<div class="tt-sub">' + s.words.length + ' words · ' + (twins.length ? 'also in ' + twins.join(', ') : 'only in this version') + '</div>')
+  }
   }
 
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]) }

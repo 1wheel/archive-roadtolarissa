@@ -18,20 +18,11 @@ window.views['style-wefeelfine'] = function(sel, data){
     '5609': '#36dcc2', '5756': '#ffcf3a', '5779': '#ff8a36', '5926': '#ff4646'}
   var EXTRA = ['#9ad0ff', '#e0e0e0', '#c9ff7a', '#ffa3a3']
 
-  // the "feelings": words whose sentences get harvested into mounds. First match wins.
-  var WORDS = [
-    {k: 'data', rx: /\bdata(sets?)?\b/i},
-    {k: 'computer', rx: /\bcomputers?\b/i},
-    {k: 'AI', rx: /artificial(ly)? intelligen|\bAI\b|machine learning/},
-    {k: 'information', rx: /\binformation\b/i},
-    {k: 'program', rx: /\bprogram(s|med|ming|mers?)?\b/i},
-    {k: 'machine', rx: /\bmachines?\b/i},
-    {k: 'system', rx: /\bsystems?\b/i},
-    {k: 'interactive', rx: /\binteract\w*/i},
-    {k: 'digital', rx: /\bdigital\b/i},
-    {k: 'map', rx: /\bmap(s|ping|ped)?\b/i},
-    {k: 'visualization', rx: /\bvisuali[sz]\w*/i}
-  ]
+  // the "feelings": words whose sentences get harvested into mounds, first match wins. The sentences arrive as word ids
+  // (data/style-wefeelfine.json, from data/build_labels_tok.py, which applies the word regexes to the private texts):
+  // word = the feeling, hit = where it sits in tok. Tooltips and cards draw word blocks, not glyphs.
+  var WORDS = ['data', 'computer', 'AI', 'information', 'program', 'machine', 'system', 'interactive', 'digital', 'map', 'visualization']
+    .map(function(k){ return {k: k} })
   var MODES = [
     {k: 'madness', label: 'madness'},
     {k: 'word', label: 'by word'},
@@ -54,7 +45,7 @@ window.views['style-wefeelfine'] = function(sel, data){
     .catch(function(e){ console.warn('style-wefeelfine: no data', e); sel.remove() })
 
   function init(raw){
-    var rows = (raw || []).filter(function(d){ return d && d.text && showById[d.show] })
+    var rows = (raw || []).filter(function(d){ return d && d.tok && showById[d.show] })
     if (!rows.length) return sel.remove()
 
     var shows = d3.nest().key(function(d){ return d.show }).entries(rows).map(function(g){
@@ -79,10 +70,9 @@ window.views['style-wefeelfine'] = function(sel, data){
     var ps = rows.map(function(d, i){
       var s = showI[d.show]
       var w = d.work && works[d.work] ? works[d.work] : null
-      var word = null
-      for (var j = 0; j < WORDS.length; j++) if (WORDS[j].rx.test(d.text)){ word = WORDS[j].k; break }
+      var word = d.word || null
       var p = {i: i, d: d, show: s, color: s.color, year: +d.year || s.year, work: w, workId: w ? d.work : null,
-        word: word, len: d.text.length, phase: Math.random() * 6.28, speed: 0.5 + Math.random(),
+        word: word, len: d.n_words * 6, phase: Math.random() * 6.28, speed: 0.5 + Math.random(),
         vx: (Math.random() - .5) * .5, vy: (Math.random() - .5) * .5}
       var bk = d.show + '|' + d.block
       ;(blocks[bk] = blocks[bk] || []).push(p)
@@ -383,12 +373,12 @@ window.views['style-wefeelfine'] = function(sel, data){
       })
       return best
     }
-    function hl(p, text){
-      var w = WORDS.filter(function(w){ return w.k == p.word })[0]
-      var s = esc(text)
-      if (!w) return s
-      var g = new RegExp(w.rx.source, w.rx.flags.indexOf('i') >= 0 ? 'gi' : 'g')
-      return s.replace(g, function(m){ return '<b style="color:' + p.color + '">' + m + '</b>' })
+    function hl(p, me){   // the sentence as word blocks; its feeling word in the show's color
+      var hit = {}
+      ;(p.d.hit || []).forEach(function(i){ hit[i] = 1 })
+      return '<span class="wff-wb' + (me ? ' me' : '') + '">' + p.d.tok.map(function(t, i){
+        return t ? '<i' + (hit[i] ? ' style="background:' + p.color + '"' : '') + '></i>' : '<i class="br"></i>'
+      }).join('') + '</span>'
     }
     function meta(p){
       var bits = ['<span class="wff-dot" style="background:' + p.color + '"></span>' + esc(p.show.short) + ', ' + p.show.year]
@@ -401,7 +391,7 @@ window.views['style-wefeelfine'] = function(sel, data){
       var p = nearest(m[0], m[1])
       if (p !== hover){ hover = p; stage.st({cursor: p ? 'pointer' : null}) }
       if (!p) return hideTip()
-      tip.html('<div class="wff-tip-t">' + hl(p, p.d.text) + '</div><div class="wff-meta">' + meta(p) + '</div>')
+      tip.html('<div class="wff-tip-t">' + hl(p, true) + (p.word ? ' <b style="color:' + p.color + '">' + esc(p.word) + '</b>' : '') + ' <span class="wff-n">' + p.d.n_words + ' words</span></div><div class="wff-meta">' + meta(p) + '</div>')
         .classed('wff-hidden', false)
       var tw = tip.node().offsetWidth, th = tip.node().offsetHeight
       var x = m[0] + 14, y = m[1] + 14
@@ -428,7 +418,7 @@ window.views['style-wefeelfine'] = function(sel, data){
       var blk = p.block.slice().sort(function(a, b){ return a.d.i - b.d.i })
       var html = '<div class="wff-x">×</div><div class="wff-card-in">'
       blk.forEach(function(q){
-        html += q === p ? '<p class="wff-me">' + hl(q, q.d.text) + '</p>' : '<p>' + esc(q.d.text) + '</p>'
+        html += '<p' + (q === p ? ' class="wff-me"' : '') + '>' + hl(q, q === p) + '</p>'
       })
       var url = p.work && p.work.url ? p.work.url : (showById[p.show.id] || {}).url
       html += '<div class="wff-meta">' + meta(p) + (p.d.kind ? ' · ' + esc(p.d.kind) : '') +
