@@ -1,0 +1,9 @@
+.hl-op{max-width: 900px;}
+.hl-op-chart svg, .hl-pack-chart svg, .hl-cur-chart svg{overflow: visible; display: block;}
+.hl-op-chart text, .hl-cur-chart text{font-size: 11px; fill: #333;}
+.moma .hl-tick{fill: #666;}
+.moma .hl-axis{fill: #444;}
+.moma .hl-label{fill: #333; stroke: #EAECED; stroke-width: 3px; paint-order: stroke;}
+.moma .hl-label.a{fill: #1d3557; font-weight: 700;}
+.moma .hl-divider{border: 0; border-top: 1px solid #222; margin: 64px 0 0;}
+@media (max-width: 600px){ .hl-op-chart text, .hl-cur-chart text{font-size: 10px;} }

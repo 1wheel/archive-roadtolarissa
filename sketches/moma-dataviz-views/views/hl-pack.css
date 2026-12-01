@@ -1,0 +1,10 @@
+.hl-pack-wrap{display: flex; gap: 32px; align-items: flex-start;}
+.hl-pack-chart{flex: 0 0 auto;}
+.hl-pack-title{font-size: 12px; font-weight: 600; color: #444; margin: 0 0 6px;}
+.hl-pack-chart text{font-size: 11px; fill: #333;}
+.hl-pack-chart .hl-pack-colhead{font-size: 10px; fill: #666;}
+.hl-pack-chart .hl-pack-label{font-weight: 600;}
+.hl-pack-col.active .bdl-hit{fill: rgba(29,53,87,.07);}
+.hl-pack-wrap.stack{display: block;}
+.hl-pack-wrap.stack .hl-pack-chart{margin-bottom: 24px;}
+@media (max-width: 600px){ .hl-pack-chart text{font-size: 10px;} }
