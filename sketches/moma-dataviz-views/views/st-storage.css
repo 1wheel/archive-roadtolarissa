@@ -1,0 +1,58 @@
+.sts{max-width: 1000px;}
+.sts-bar{display: flex; align-items: center; gap: 10px; font-size: 12px; color: #666; margin: 0 0 8px;}
+.sts-bar-label{white-space: nowrap;}
+.sts-bar-label b{color: #1d3557;}
+.sts-bar-track{flex: 1; height: 10px; background: #EAECED; position: relative;}
+.sts-bar-fill{height: 100%; min-width: 2px; background: #1d3557;}
+.sts-key{font-size: 11px; color: #666; display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 10px;}
+.sts-key span{display: inline-flex; align-items: center;}
+.sts-key i{display: inline-block; width: 12px; height: 12px; margin-right: 5px; box-sizing: border-box; font-style: normal;}
+.sts-k-ant{border: 2px solid #1d3557; background: #EAECED;}
+.sts-k-oth{border: 1px solid #8a8a8a; background: #EAECED;}
+.sts-k-store{background: repeating-linear-gradient(45deg, #d8d8d8 0 2px, #f4f4f4 2px 5px); border: 1px solid #bbb;}
+.sts-k-n{background: #000; color: #fff; font-size: 9px; line-height: 12px; text-align: center; width: auto !important; padding: 0 3px;}
+
+.sts-plan{display: flex; align-items: stretch; border: 2px solid #000; background: #fff;}
+.sts-room{position: relative; padding: 18px 10px 10px; box-sizing: border-box; min-width: 0; border-left: 1px solid #000;}
+.sts-room:first-child{border-left: 0;}
+.sts-room-dv{flex: 1.45 1 0;}
+.sts-room-map{flex: 1 1 0;}
+.sts-room-chip{flex: 1 1 0;}
+.sts-door{position: absolute; top: -2px; left: 24px; width: 34px; height: 2px; background: #fff;}
+.sts-door:after{content: ''; position: absolute; left: 0; top: 2px; width: 34px; height: 34px; border-right: 1px solid #bbb; border-bottom: 1px dashed #ccc; border-bottom-right-radius: 34px; box-sizing: border-box; pointer-events: none;}
+.sts-room-head{margin: 0 0 6px 66px; line-height: 1.25; min-height: 30px;}
+.sts-room-name{display: block; font-size: 13px; font-weight: 700; color: #000; text-transform: uppercase; letter-spacing: .04em;}
+.sts-room-dv .sts-room-name{color: #1d3557;}
+.sts-room-n{display: block; font-size: 11px; color: #777;}
+
+.sts-shelf{margin-top: 8px;}
+.sts-shelf-label{font-size: 10px; color: #888; font-weight: 600; margin: 0 0 3px;}
+.sts-rack{display: flex; flex-wrap: wrap; align-items: flex-end; gap: 3px; padding-bottom: 3px; border-bottom: 3px solid #000;}
+.sts-store .sts-rack{border-bottom-color: #bbb; align-items: flex-start;}
+
+.sts-tile{position: relative; box-sizing: border-box; overflow: hidden; cursor: pointer; background: #EAECED; border: 1px solid #8a8a8a; flex: 0 0 auto;}
+.sts-tile.sts-ant{border: 2px solid #1d3557;}
+.sts-tile img{position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;}
+.sts-tile .sts-tile-title{display: none;}
+.sts-tile.sts-noimg .sts-tile-title, .sts-store .sts-tile .sts-tile-title{display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+  font-size: 9px; line-height: 10px; color: #444; padding: 2px 3px; word-break: break-word;}
+.sts-tile-n{position: absolute; right: 0; bottom: 0; background: #000; color: #fff; font-size: 9px; line-height: 11px; padding: 0 3px; font-variant-numeric: tabular-nums;}
+.sts-tile.sts-ant .sts-tile-n{background: #1d3557;}
+.sts-store .sts-tile{background: repeating-linear-gradient(45deg, #dedede 0 2px, #f6f6f6 2px 6px); border: 1px solid #bbb;}
+.sts-tile:hover, .sts-tile.active{outline: 2px solid #000; outline-offset: 1px; z-index: 1;}
+
+.sts-plan.sts-mobile{flex-direction: column;}
+.sts-mobile .sts-room{border-left: 0; border-top: 1px solid #000;}
+.sts-mobile .sts-room:first-child{border-top: 0;}
+.sts-mobile .sts-door{display: none;}
+.sts-mobile .sts-room-head{margin-left: 0; min-height: 0;}
+
+.tooltip.sts-tip{max-width: min(460px, calc(100vw - 16px)); box-sizing: border-box; background: #fff; pointer-events: auto;}
+.tooltip .sts-tip-img{display: block; max-height: 120px; max-width: 200px; margin: 0 0 6px; background: #eee;}
+.tooltip .sts-tip-title{font-weight: 700;}
+.tooltip .sts-tip-sub{color: #666; font-size: 12px;}
+.tooltip .sts-tip-show{font-size: 11px; padding-left: 8px; border-left: 2px solid #ccc; color: #333; margin-top: 2px;}
+.tooltip .sts-tip-show.ant{border-left-color: #1d3557;}
+.tooltip .sts-tip-show span{color: #888;}
+.tooltip .sts-tip-show b{color: #1d3557; font-weight: 600;}
+.tooltip .sts-tip-link{display: inline-block; margin-top: 6px; font-size: 11px; color: #1d3557;}

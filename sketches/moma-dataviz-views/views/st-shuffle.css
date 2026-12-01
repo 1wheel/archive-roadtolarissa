@@ -1,0 +1,48 @@
+.stshuf{max-width: 1000px;}
+.stshuf-toggle{margin: 0 0 8px; display: flex; flex-wrap: wrap;}
+.stshuf-toggle button{
+  font: inherit; font-size: 11px; line-height: 1.4; color: #222;
+  background: #fff; border: 1px solid #222; border-radius: 0;
+  padding: 2px 8px; margin: 0 -1px -1px 0; cursor: pointer; box-shadow: none;
+  min-height: 22px; white-space: nowrap;
+}
+.stshuf-toggle button:hover{background: #f2f2f2;}
+.stshuf-toggle button.on{background: #000; color: #fff; border-color: #000; position: relative;}
+.stshuf-toggle .stshuf-again{margin-left: 12px; background: #000; color: #fff; border-color: #000;}
+.stshuf-toggle .stshuf-again:hover{background: #333;}
+.stshuf-legend{font: 11px ui-monospace, Menlo, monospace; color: #666; margin: 0 0 10px;}
+.stshuf-legend span{margin-right: 10px; white-space: nowrap;}
+.stshuf-legend i, .stshuf-sq i, .stshuf-mnote i{display: inline-block; width: 9px; height: 9px; box-sizing: border-box; border: 1px solid #b0b6bc; vertical-align: -1px; margin-right: 3px;}
+.stshuf-lists{display: grid; grid-template-columns: 1fr 1fr; gap: 24px; font: 12px/1.3 ui-monospace, Menlo, monospace; color: #333;}
+.stshuf-col{min-width: 0;}
+.stshuf-head{border-bottom: 1px solid #222; padding: 0 0 4px; font-weight: 700; font-size: 13px; color: #111;}
+.stshuf-icon{display: inline-block; width: 18px;}
+.stshuf-row{display: grid; grid-template-columns: 38px minmax(0, 1fr) 190px; align-items: center; gap: 6px; padding: 3px 0; border-bottom: 1px solid #eee;}
+.stshuf-y{color: #888;}
+.stshuf-t{white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+.stshuf-sq{line-height: 0;}
+.stshuf-sq i{margin: 0 1px 0 0; transform-origin: center; cursor: default;}
+.stshuf-sq i.dark{border-color: transparent;}
+.stshuf-foot{padding: 6px 0 0; color: #555;}
+.stshuf-foot b{color: #1d3557;}
+.stshuf-meters{margin-top: 26px;}
+.stshuf-meter{margin-bottom: 14px;}
+.stshuf-mlabel{font-size: 12px; color: #333; font-weight: 600;}
+.stshuf-svg{overflow: visible; display: block;}
+.stshuf-svg .stshuf-tick{font-size: 11px; fill: #666;}
+.stshuf-svg .stshuf-real{font-size: 12px; font-weight: 700; fill: #1d3557; stroke: #EAECED; stroke-width: 3px; paint-order: stroke;}
+.stshuf-mnote{font-size: 11px; color: #666;}
+.stshuf-mnote i{border-radius: 50%; margin-left: 0;}
+.stshuf-mnote i.g{background: #8d96a0; border-color: #8d96a0; width: 6px; height: 6px;}
+.stshuf-mnote i.o{border: 1.5px solid #000; margin-left: 2px;}
+.tooltip .stshuf-tip-sub{color: #666; font-size: 12px;}
+@media (max-width: 600px){
+  .stshuf-lists{gap: 10px; font-size: 10px;}
+  .stshuf-head{font-size: 11px;}
+  .stshuf-row{grid-template-columns: 30px minmax(0, 1fr); gap: 0 4px; padding: 3px 0;}
+  .stshuf-sq{grid-column: 1 / 3; padding-top: 2px;}
+  .stshuf-sq i{width: 8px; height: 8px;}
+  .stshuf-toggle button{min-height: 32px; padding: 4px 9px;}
+  .stshuf-toggle .stshuf-again{margin-left: 0; margin-top: 6px;}
+  .stshuf-foot{font-size: 10px;}
+}

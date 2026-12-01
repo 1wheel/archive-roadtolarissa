@@ -1,0 +1,21 @@
+.v-sbh .sbh-row{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; font-size: 13px; }
+.v-sbh button{
+  font: inherit; font-size: 12px; background: #fff; color: #000; border: 1px solid #000;
+  border-radius: 0; padding: 3px 8px; cursor: pointer; line-height: 1.3;
+}
+.v-sbh button:hover{ background: #eee; }
+.v-sbh button.active{ background: #000; color: #fff; }
+.v-sbh .sbh-totals{ margin-left: auto; color: #666; font-size: 12px; font-variant-numeric: tabular-nums; }
+.v-sbh svg{ overflow: visible; }
+.v-sbh text.sbh-year{ font-size: 11px; fill: #555; font-variant-numeric: tabular-nums; }
+.v-sbh text.sbh-side{ font-size: 12px; fill: #333; font-weight: 600; }
+.v-sbh .sbh-sq{ cursor: pointer; transition: opacity .1s; }
+.v-sbh .sbh-sq.dim{ opacity: .18; }
+.v-sbh .sbh-links line{ pointer-events: none; }
+.tooltip .sbh-tip-img{ display: block; max-width: 140px; max-height: 100px; margin-bottom: 6px; }
+.tooltip .sbh-tip-sub{ color: #777; font-size: 11px; }
+.tooltip .sbh-tip-show{ margin-top: 5px; font-size: 11px; }
+@media (max-width: 600px){
+  .v-sbh .sbh-totals{ margin-left: 0; width: 100%; }
+  .v-sbh text.sbh-year{ font-size: 10px; }
+}

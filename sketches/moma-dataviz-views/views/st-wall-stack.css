@@ -1,0 +1,68 @@
+.sws-toggle{margin: 0 0 10px; display: flex; flex-wrap: wrap;}
+.sws-toggle button{
+  font: inherit; font-size: 11px; line-height: 1.4; color: #222;
+  background: #fff; border: 1px solid #222; border-radius: 0;
+  padding: 2px 8px; margin: 0 -1px 0 0; cursor: pointer; box-shadow: none;
+  min-height: 22px; white-space: nowrap;
+}
+.sws-toggle button:hover{background: #f2f2f2;}
+.sws-toggle button.on{background: #000; color: #fff; border-color: #000; position: relative;}
+@media (max-width: 600px){ .sws-toggle button{min-height: 32px; padding: 4px 9px;} }
+
+.sws-scroll{overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch;}
+.sws-wall{position: relative;}
+.sws-head{position: absolute; top: 0; overflow: hidden; border-bottom: 2px solid #1d3557; box-sizing: border-box;}
+.sws-head.other{border-bottom-color: #aaa;}
+.sws-year{font-size: 13px; font-weight: 700; color: #1d3557; font-variant-numeric: tabular-nums;}
+.sws-head.other .sws-year{color: #888;}
+.sws-show{font-family: 'Arial Narrow', 'Helvetica Neue Condensed', 'Roboto Condensed', sans-serif; font-stretch: condensed;
+  text-transform: uppercase; font-size: 10px; line-height: 1.05; font-weight: 600; color: #222; letter-spacing: -.1px;
+  max-height: 32px; overflow: hidden; margin-top: 1px;}
+.sws-cur{font-size: 8.5px; line-height: 1.1; color: #999; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+.sws-head.lit{background: rgba(29,53,87,.08);}
+
+.sws-rail{position: absolute; height: 0; border-top: 1px solid #c9ced6;}
+.sws-rail.lit{border-top: 2px solid #1d3557;}
+
+.sws-card{position: absolute; box-sizing: border-box; overflow: hidden; background: #f1f1f1; cursor: default;
+  border: 1px solid #c3c8d0; transition: opacity .1s;}
+.sws-card img{display: block; width: 100%; height: 100%; object-fit: cover;}
+.sws-card.new{border: 2px solid #1d3557;}
+.sws-card.re img, .sws-card.re .sws-type{opacity: .5;}
+.sws-card.re .sws-type{padding-top: 14px;}
+.sws-card.other{border-color: #999;}
+.sws-card.new.other{border-color: #888;}
+.sws-type{position: absolute; inset: 0; padding: 3px; font-size: 8.5px; line-height: 1.08; font-weight: 600; color: #1d3557;
+  overflow: hidden; word-break: break-word; background: #e6e9ee; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; bottom: auto; padding-bottom: 0;}
+.sws-card:has(.sws-type){background: #e6e9ee;}
+.sws-card.other:has(.sws-type){background: #ececec;}
+.sws-card.other .sws-type{color: #555; background: #ececec;}
+.sws-new{z-index: 1; position: absolute; left: 0; bottom: 0; background: #1d3557; color: #fff; font-size: 7.5px; font-weight: 700;
+  line-height: 1; padding: 2px 2px 1px; letter-spacing: .3px;}
+.sws-card.other .sws-new{background: #888;}
+.sws-r{position: absolute; left: 0; top: 0; background: #000; color: #fff; font-size: 8.5px; font-weight: 700;
+  line-height: 1; padding: 2px 3px; font-variant-numeric: tabular-nums;}
+.sws-wall.hovering .sws-card{opacity: .25;}
+.sws-wall.hovering .sws-card.lit{opacity: 1; box-shadow: 0 0 0 1px #000;}
+.sws-wall.hovering .sws-card.lit img, .sws-wall.hovering .sws-card.lit .sws-type{opacity: 1;}
+
+.sws-foot{position: absolute;}
+.sws-count{display: flex; align-items: center; gap: 2px; height: 12px; font-size: 9px; color: #666; white-space: nowrap;
+  font-variant-numeric: tabular-nums;}
+.sws-count i{display: block; height: 5px; flex: none;}
+.sws-count.new i{background: #1d3557;}
+.sws-count.re i{background: #000; opacity: .35;}
+.sws-count span{flex: none;}
+
+/* phone: every column fits; header turns vertical, NEW tag drops (navy border marks it), text cards show two letters */
+.sws-wall.tiny .sws-head{writing-mode: vertical-rl; transform: rotate(180deg); border-bottom: 0; border-top: 2px solid #1d3557;
+  display: flex; flex-direction: row; justify-content: flex-start; align-items: center;}
+.sws-wall.tiny .sws-head.other{border-top-color: #aaa;}
+.sws-wall.tiny .sws-year{font-size: 10px;}
+.sws-wall.tiny .sws-show{font-size: 9px; max-height: none; margin: 0 0 0 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-height: 80px;}
+.sws-wall.tiny .sws-cur, .sws-wall.tiny .sws-new{display: none;}
+.sws-wall.tiny .sws-card.new{border-width: 2px;}
+.sws-wall.tiny .sws-r{font-size: 7px; padding: 1px;}
+.sws-wall.tiny .sws-type{font-size: 8px; padding: 2px 1px; text-align: center;}
+.sws-wall.tiny .sws-card.re .sws-type{padding-top: 9px;}
+.sws-wall.tiny .sws-count{font-size: 8px; gap: 1px;}

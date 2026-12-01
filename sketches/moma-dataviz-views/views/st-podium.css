@@ -1,0 +1,39 @@
+.stp{max-width: 1000px;}
+.stp-toggles{display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 14px;}
+.stp-toggle{display: flex; flex-wrap: wrap;}
+.stp-toggle button{
+  font: inherit; font-size: 11px; line-height: 1.4; color: #222;
+  background: #fff; border: 1px solid #222; border-radius: 0;
+  padding: 2px 8px; margin: 0 -1px 0 0; cursor: pointer; box-shadow: none;
+  min-height: 22px; white-space: nowrap;
+}
+.stp-toggle button:hover{background: #f2f2f2;}
+.stp-toggle button.on{background: #000; color: #fff; border-color: #000; position: relative;}
+@media (max-width: 600px){ .stp-toggle button{min-height: 32px; padding: 4px 9px;} }
+.stp-wrap{position: relative; font-size: 11px;}
+.stp-baseline{position: absolute; left: 0; height: 1px; background: #222;}
+.stp-stack{position: absolute; cursor: pointer;}
+.stp-block{position: absolute; box-sizing: border-box; color: #fff; display: flex; align-items: center; justify-content: center;}
+.stp-block span{font-size: 8.5px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; opacity: .9;}
+.stp-block.stp-small span{font-size: 8px;}
+.stp-thumb{position: absolute; object-fit: cover; background: #eee; display: block;}
+.stp-title{position: absolute; white-space: nowrap; color: #333; font-size: 11px;}
+.stp-wrap:not(.stp-mobile) .stp-title{transform: rotate(-45deg); transform-origin: 100% 0;}
+.stp-ant .stp-title{color: #1d3557; font-weight: 600;}
+.stp-stack:hover .stp-title{text-decoration: underline;}
+.stp-stack:hover .stp-block{filter: brightness(1.15);}
+.stp-mobile .stp-title{text-align: right; overflow: hidden; text-overflow: ellipsis; font-size: 10.5px;}
+.stp-field{position: absolute;}
+.stp-field canvas{display: block;}
+.stp-field-title{position: absolute; bottom: 100%; left: 0; margin-bottom: 4px; white-space: nowrap; color: #666; font-size: 11px;}
+.stp-wrap:not(.stp-mobile) .stp-field-title{left: auto; right: 0;}
+.stp-field-labels div{position: absolute; white-space: nowrap; color: #888; font-size: 10px; line-height: 1;}
+.stp-wrap:not(.stp-mobile) .stp-field-labels div{left: 100%; margin-left: 6px;}
+.stp-mobile .stp-field-labels div{top: 100%; margin-top: 4px;}
+.stp-field-labels b{color: #333; font-weight: 600;}
+.tooltip.stp-tip{max-width: min(480px, calc(100vw - 16px)); box-sizing: border-box; background: #fff;}
+.tooltip .stp-tip-title{font-weight: 700;}
+.tooltip .stp-tip-sub{color: #666; font-size: 12px;}
+.tooltip .stp-tip-show{font-size: 11px; padding-left: 8px; border-left: 3px solid #b3b8bd; color: #555; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+.tooltip .stp-tip-show.a{border-left-color: #1d3557; color: #1d3557;}
+.tooltip .stp-tip-img{display: block; max-height: 120px; max-width: 200px; margin: 0 0 6px; background: #eee;}
