@@ -165,7 +165,7 @@ function drawBgMaps(){
       })
       ctx.fillStyle = '#dfe9cc'; ctx.fill(C.parks)
     }
-    if (mi == 0) bgDots(ctx, 'rgba(96, 112, 38, .55)')
+    if (mi == 0) bgDots(ctx, 'rgba(96, 112, 38, .45)')
     ctx.restore()
   })
   drawBgHi()
@@ -174,7 +174,7 @@ function drawBgMaps(){
 function bgDots(ctx, color){
   var C = bgCache, proj = C.proj
   if (bgState.area == 'bk' && window.data && window.data.pts){
-    var r = Math.max(0.6, C.width/700)
+    var r = 1/(window.devicePixelRatio || 1)
     ctx.fillStyle = color
     window.data.pts.forEach(p => { var xy = proj(p); ctx.fillRect(xy[0] - r/2, xy[1] - r/2, r, r) })
   } else if (bgGeo.rasterImg){
