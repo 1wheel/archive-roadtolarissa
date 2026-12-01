@@ -624,6 +624,19 @@
 "oid": "110423",
 "prior": [
 {
+"y": 2005,
+"d": 2005.789,
+"t": "SAFE: Design Takes On Risk",
+"id": "106",
+"cls": "ta",
+"flag": "citation",
+"cur": [
+"Paola Antonelli",
+"Patricia Juncosa Vecchierini"
+],
+"src": "label citation only: MoMA’s work page cites a gallery label from it"
+},
+{
 "y": 2008,
 "d": 2008.148,
 "t": "Design and the Elastic Mind",
@@ -1043,14 +1056,14 @@
 13,
 14
 ],
-"themed_prior": 37,
-"prior_all": 41,
-"flagged": 16,
+"themed_prior": 38,
+"prior_all": 42,
+"flagged": 17,
 "before_confirmed": 11,
 "without_recent_confirmed": [
 10,
 14
 ],
-"antonelli_prior": 35
+"antonelli_prior": 36
 }
 }

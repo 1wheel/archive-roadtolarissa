@@ -5,36 +5,36 @@ window.views = window.views || {}
 window.views['divider'] = sel => sel.style('min-height', null).st({padding: 0, border: 0}).append('hr.hl-divider')
 
 // each view renders only once its section comes within a screen of the viewport;
-// rendering all 37 at load ran phones out of memory
-fetch('data/base.json').then(r => r.json()).then(data => {
-  var io = window.IntersectionObserver && new IntersectionObserver(es => es.forEach(e => {
-    if (!e.isIntersecting) return
-    io.unobserve(e.target)
-    e.target.__render()
-  }), {rootMargin: '100% 0px'})
-  draw(d3.select('.views.crisp'), crisp, data, io)
-  draw(d3.select('.views.homage'), homage, data, io)
-  if (location.hash) setTimeout(() => {
-    var el = document.getElementById(location.hash.slice(1))
-    if (!el) return
-    el.scrollIntoView()
-    // sections above swap their 900px placeholders for real heights as they render; keep the target pinned until the reader scrolls
-    var secs = [].slice.call(document.querySelectorAll('section.view'))
-    var ro = window.ResizeObserver && new ResizeObserver(() => el.scrollIntoView())
-    if (!ro) return
-    secs.slice(0, secs.indexOf(el)).forEach(s => ro.observe(s))
-    var stop = () => ro.disconnect()
-    ;['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(t => window.addEventListener(t, stop, {passive: true, once: true}))
-    setTimeout(stop, 15000)
-  })
+// rendering all 37 at load ran phones out of memory. Views declared as function(sel) fetch their own data and render
+// at once; only the function(sel, data) views wait for the shared 3.8 MB base.json
+var base = fetch('data/base.json').then(r => r.json())
+var io = window.IntersectionObserver && new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return
+  io.unobserve(e.target)
+  e.target.__render()
+}), {rootMargin: '100% 0px'})
+draw(d3.select('.views.crisp'), crisp, io)
+draw(d3.select('.views.homage'), homage, io)
+if (location.hash) setTimeout(() => {
+  var el = document.getElementById(location.hash.slice(1))
+  if (!el) return
+  el.scrollIntoView()
+  // sections above swap their 900px placeholders for real heights as they render; keep the target pinned until the reader scrolls
+  var secs = [].slice.call(document.querySelectorAll('section.view'))
+  var ro = window.ResizeObserver && new ResizeObserver(() => el.scrollIntoView())
+  if (!ro) return
+  secs.slice(0, secs.indexOf(el)).forEach(s => ro.observe(s))
+  var stop = () => ro.disconnect()
+  ;['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(t => window.addEventListener(t, stop, {passive: true, once: true}))
+  setTimeout(stop, 15000)
 })
 
-function draw(parent, slugs, data, io){
+function draw(parent, slugs, io){
   slugs.forEach(slug => {
     var fn = window.views[slug]
     if (!fn) return console.warn('skipping view, module missing:', slug)
     var sec = parent.append('section').attr('class', 'view view-' + slug).attr('id', slug).st({minHeight: '900px'})
-    sec.node().__render = () => {
+    var run = data => {
       try {
         fn(sec, data)
         // keep the placeholder height while views that fetch their own data load, so the next sections don't all render too
@@ -44,6 +44,7 @@ function draw(parent, slugs, data, io){
         sec.remove()
       }
     }
+    sec.node().__render = () => fn.length < 2 ? run() : base.then(run)
     if (io) io.observe(sec.node())
     else sec.node().__render()
   })

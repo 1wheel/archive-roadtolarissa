@@ -1,7 +1,7 @@
 // s2-full-disclosure: the 22 data-vis works on the Full Disclosure (2026) checklist, one row each, grouped as hung
 // (Expression of Data wall / shown before, elsewhere in the show / first time at MoMA). Each row: thumbnail, title and a
 // timeline with a tick at the year made, a diamond at acquisition, a dot per earlier MoMA showing (navy = Antonelli show,
-// #555 = other themed show, hollow = collection gallery, ring = as a loan, dashed = on the hand-built list only)
+// #555 = other themed show, hollow = collection gallery, ring = as a loan, dashed = on the hand-built list or a label citation only)
 // and the 2026 dot. Toggles fold the 2023–26 acquisitions to hairlines and drop the dashed dots ('no hand-added evidence',
 // the same filter name as st-podium and s2-most-cast).
 // Data: data/s2-full-disclosure.json, built by data/build_s2-full-disclosure.py.
@@ -50,7 +50,7 @@ window.views['s2-full-disclosure'] = function(sel){
       .text(d => d[2]).on('click', d => { state[d[0]] = d[1]; update(true) })
 
     var LEG = [['ta', 'Antonelli show'], ['to', 'other themed show'], ['gallery', 'collection gallery'], ['loan', 'as a loan'],
-      ['weak', 'hand-built list only'], ['acq', 'acquired'], ['made', 'made'], ['fd', 'Full Disclosure, 2026: its nth MoMA showing']]
+      ['weak', 'hand-built list or label citation only'], ['acq', 'acquired'], ['made', 'made'], ['fd', 'Full Disclosure, 2026: its nth MoMA showing']]
     var li = legend.appendMany('span', LEG)
     li.append('svg').at({width: d => d[0] == 'fd' ? 17 : 12, height: 17}).each(function(d){
       var g = d3.select(this).append('g').translate([d[0] == 'fd' ? 8.5 : 6, 8.5])
@@ -240,7 +240,7 @@ window.views['s2-full-disclosure'] = function(sel){
         + (ps.length ? ps.map(p => '<div class="s2fd-tip-show ' + p.cls + (p.flag ? ' weak' : '') + '">' + p.y + ' ' + p.t
             + ' <span>· ' + (p.cls == 'gallery' ? gal({cur: p.cur.map(surname)}) : p.cur.length ? p.cur.map(surname).join(', ') : 'no curator credited')
             + (p.cls == 'loan' ? ' · as a loan' : '') + (p.note ? ' · ' + p.note : '')
-            + (p.flag ? ' · ' + (p.flag == 'handbuilt' ? 'hand-built list only' : 'inferred') : '') + '</span></div>').join('')
+            + (p.flag ? ' · ' + ({handbuilt: 'hand-built list only', citation: 'label citation only'}[p.flag] || 'inferred') : '') + '</span></div>').join('')
           : '<div class="s2fd-tip-show none">' + (u.prior.length ? 'earlier MoMA showings: hand-built list only' : 'no earlier MoMA showing') + '</div>'))
     }
 

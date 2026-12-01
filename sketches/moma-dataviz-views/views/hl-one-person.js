@@ -11,7 +11,7 @@ window.views['hl-one-person'] = function(sel){
   var pct = d3.format('.0%')
 
   var root = sel.append('div.hl-op')
-  root.append('h3').text('Works in 5+ themed shows, by their top curator’s share')
+  root.append('h3').text('Works in 5+ themed shows, 1929–2026, by their top curator’s share')
   var chart = root.append('div.hl-op-chart')
   var tooltip = d3.select('body').selectAppend('div.tooltip.tooltip-hidden')
 
@@ -62,29 +62,34 @@ window.views['hl-one-person'] = function(sel){
       c.svg.appendMany('circle.hl-op-dot', works).at({cx: d => d.px, cy: d => d.py, r: R, fill: d => d.ant ? NAVY : GRAY})
 
       // labels: leader line from the text to its dot, placed to dodge dots and other labels
-      var boxes = [], lg = c.svg.append('g')
+      var boxes = [], leads = [], lg = c.svg.append('g')
       var lab = works.filter(d => d.label)
       lab.sort((a, b) => (a.label == 'the Robots') - (b.label == 'the Robots') || a.py - b.py)
+      // does segment s ([x1, y1, x2, y2]) pass through box b
+      var crosses = (s, b) => d3.range(1, 10).some(k => { var sx = s[0] + (s[2] - s[0])*k/10, sy = s[1] + (s[3] - s[1])*k/10; return sx > b.x0 && sx < b.x1 && sy > b.y0 && sy < b.y1 })
       lab.forEach(d => {
         var t = lg.append('text.hl-label').classed('a', d.ant).text(d.label)
         var w = t.node().getComputedTextLength(), h = 11, best = null
-        var ds = [14, 26, 40, 56], ang = d3.range(0, 360, 22.5)
+        var ds = [14, 26, 40, 56, 72], ang = d3.range(0, 360, 22.5)
         ds.forEach((r, ri) => ang.forEach(a => {
           var px = d.px + r*Math.cos(a*Math.PI/180), py = d.py + r*Math.sin(a*Math.PI/180)
           var anchor = Math.abs(px - d.px) < 6 ? 'middle' : px > d.px ? 'start' : 'end'
           var x0 = anchor == 'start' ? px : anchor == 'end' ? px - w : px - w/2
           var b = {x0: x0 - 2, x1: x0 + w + 2, y0: py - h/2 - 1, y1: py + h/2 + 1}
+          var lead = [anchor == 'start' ? b.x0 + 1 : anchor == 'end' ? b.x1 - 1 : px, anchor == 'middle' ? (py < d.py ? b.y1 : b.y0) : py, d.px, d.py]
           var cost = ri*.5
           if (b.x0 < 0 || b.x1 > c.width || b.y0 < 0 || b.y1 > c.height) cost += 100
           boxes.forEach(o => { if (overlap(b, o)) cost += 50 })
-          works.forEach(o => { if (o.px > b.x0 - R && o.px < b.x1 + R && o.py > b.y0 - R && o.py < b.y1 + R) cost += 3 })
-          if (!best || cost < best.cost) best = {cost: cost, px: px, py: py, anchor: anchor, b: b}
+          works.forEach(o => { if (o.px > b.x0 - R && o.px < b.x1 + R && o.py > b.y0 - R && o.py < b.y1 + R) cost += 10 })
+          // leaders must not run through a labeled dot at another spot (it reads as that dot's label: "@ the Robots" on phones) or a label
+          lab.forEach(o => { if (o.n + '|' + o.k != d.n + '|' + d.k && crosses(lead, {x0: o.px - R - 3, x1: o.px + R + 3, y0: o.py - R - 3, y1: o.py + R + 3})) cost += 20 })
+          boxes.forEach(o => { if (crosses(lead, o)) cost += 20 })
+          leads.forEach(s => { if (crosses(s, b)) cost += 20 })
+          if (!best || cost < best.cost) best = {cost: cost, px: px, py: py, anchor: anchor, b: b, lead: lead}
         }))
         t.at({x: best.px, y: best.py, dy: '.35em', textAnchor: best.anchor})
-        boxes.push(best.b)
-        var lx = best.anchor == 'start' ? best.b.x0 + 1 : best.anchor == 'end' ? best.b.x1 - 1 : best.px
-        var ly = best.anchor == 'middle' ? (best.py < d.py ? best.b.y1 : best.b.y0) : best.py
-        lg.insert('path', ':first-child').at({d: 'M' + lx + ',' + ly + 'L' + d.px + ',' + d.py, stroke: d.ant ? NAVY : '#666', strokeWidth: .8})
+        boxes.push(best.b); leads.push(best.lead)
+        lg.insert('path', ':first-child').at({d: 'M' + best.lead.slice(0, 2) + 'L' + best.lead.slice(2), stroke: d.ant ? NAVY : '#666', strokeWidth: .8})
       })
       lg.raise()
 
