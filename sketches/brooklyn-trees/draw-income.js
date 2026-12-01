@@ -11,11 +11,12 @@ d3.selectAll('.by button').on('click', function(){
   drawIncome()
 })
 
-function barPanel(sel, title, vals, fmt, color, xLabels){
+function barPanel(sel, title, vals, fmt, color, xLabels, o){
+  o = o || {}
   var div = sel.append('div.panel')
   div.append('div.ptitle').text(title)
   var w = div.node().getBoundingClientRect().width
-  var c = d3.conventions({sel: div, totalWidth: w, height: 130, margin: {left: 38, right: 4, top: 6, bottom: 22}})
+  var c = d3.conventions({sel: div, totalWidth: w, height: o.height || 130, margin: {left: o.left || 38, right: 4, top: o.top || 6, bottom: o.bottom || 22}})
   c.x = d3.scaleBand().domain(d3.range(10)).range([0, c.width]).padding(.18)
   c.y = d3.scaleLinear().domain([0, d3.max(vals)*1.08]).range([c.height, 0]).nice(4)
   c.svg.append('g.y.axis').call(d3.axisLeft(c.y).ticks(4).tickFormat(fmt))
@@ -27,8 +28,8 @@ function barPanel(sel, title, vals, fmt, color, xLabels){
   c.svg.appendMany('rect.bar', vals).at({x: (v, i) => c.x(i), width: c.x.bandwidth(), y: c.y, height: v => c.height - c.y(v), fill: color})
   c.svg.appendMany('text.val', vals).at({x: (v, i) => c.x(i) + c.x.bandwidth()/2, y: v => c.y(v) - 3, textAnchor: 'middle'})
     .text(fmt)
-  c.svg.append('text.xl').at({y: c.height + 15}).text(xLabels[0])
-  c.svg.append('text.xl').at({x: c.width, y: c.height + 15, textAnchor: 'end'}).text(xLabels[1])
+  c.svg.append('text.xl').at({y: c.height + (o.bottom ? o.bottom - 4 : 15)}).text(xLabels[0])
+  c.svg.append('text.xl').at({x: c.width, y: c.height + (o.bottom ? o.bottom - 4 : 15), textAnchor: 'end'}).text(xLabels[1])
 }
 
 function drawIncome(){

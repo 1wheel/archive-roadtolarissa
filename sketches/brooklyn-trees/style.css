@@ -29,8 +29,20 @@ body{
 .panel text{ font-size: 10px; fill: #555; }
 .panel text.val{ font-size: 8.5px; fill: #333; stroke: #fff; stroke-width: 2px; paint-order: stroke; }
 @media (max-width: 600px){ .inc-top, .inc-grid{ grid-template-columns: repeat(2, 1fr); } .panel text.val{ display: none; } }
-.bg-grid{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 18px; margin: 10px 0 6px; }
+.bg-ctl{ display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 0 0 10px; }
+.bg-ctl .controls{ margin: 0; display: flex; }
+.bg-ctl .controls button{ font-size: 11px; padding: 2px 7px; }
 .bg-controls button + button{ border-left: 0; }
+.bg-viz{ display: grid; grid-template-columns: 2.3fr 2fr; gap: 10px 16px; align-items: start; }
+.bg-grid{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 14px; }
+.bg-grid .panel{ padding-bottom: 14px; }
+.bg-grid .panel .ptitle{ font-size: 11px; min-height: 0; margin: 0 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bg-grid .panel text{ font-size: 9px; }
+.bg-grid .panel text.val{ display: none; font-size: 9px; font-weight: 600; fill: #000; }
+.bg-grid .panel text.val.on{ display: block; }
+.bg-grid rect.bar{ cursor: pointer; transition: opacity .1s; }
+.bg-grid.hl rect.bar{ opacity: .3; }
+.bg-grid.hl rect.bar.hi{ opacity: 1; stroke: #000; stroke-width: 1.5px; }
 .bg-stats p{ font-size: 12px; line-height: 1.45; color: #555; max-width: 640px; margin: 0 0 6px; }
 .bg-stats{ margin: 0 0 16px; }
 
@@ -42,14 +54,15 @@ body{
 .recon svg{ display: block; }
 @media (max-width: 600px){ .recon{ font-size: 11px; } .recon th:nth-child(6), .recon td:nth-child(6){ display: none; } }
 
-.bg-maps{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0 4px; }
+.bg-maps{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .bg-map{ min-width: 0; }
-.bg-map .mt{ font-size: 12px; font-weight: 600; margin: 0 0 4px; }
+.bg-map .mt{ font-size: 11px; font-weight: 600; margin: 0 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bg-map .cbox{ position: relative; }
 .bg-map canvas.hi{ position: absolute; left: 0; top: 0; }
 .bg-maps.loading canvas{ opacity: .3; }
-.bg-key{ font-size: 11px; color: #555; margin: 0 0 6px; }
-.bg-key i{ display: inline-block; width: 12px; height: 10px; vertical-align: -1px; }
+.bg-key{ font-size: 10px; color: #555; margin: 6px 0 12px; line-height: 1.6; }
+.bg-key i{ display: inline-block; width: 10px; height: 9px; vertical-align: -1px; }
+.bg-key span{ white-space: nowrap; }
 .tooltip{ position: absolute; z-index: 10; pointer-events: none; background: #fff; border: 1px solid #000; font-size: 11px; line-height: 1.4; padding: 4px 7px; max-width: 260px; }
 .tooltip-hidden{ display: none; }
-@media (max-width: 600px){ .bg-maps{ grid-template-columns: 1fr; max-width: 420px; } }
+@media (max-width: 640px){ .bg-viz{ grid-template-columns: 1fr; } .bg-grid .panel text{ font-size: 8px; } }

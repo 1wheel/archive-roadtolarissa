@@ -1,5 +1,7 @@
 var bgState = {level: 'tract', area: 'nyc', by: 'income', w: 'units'}
-var bgPal = ['#7f3b08', '#b35806', '#e08214', '#fdb863', '#fee0b6', '#d8daeb', '#b2abd2', '#8073ac', '#542788', '#2d004b']
+// d3.interpolateBlues (spline through schemeBlues[9]), sampled from 0.15 to 1
+var bgBlues = d3.interpolateRgbBasis(['#f7fbff', '#deebf7', '#c6dbef', '#9ecae1', '#6baed6', '#4292c6', '#2171b5', '#08519c', '#08306b'])
+var bgPal = d3.range(10).map(i => bgBlues(0.15 + i*0.85/9))
 var bgGeo = {}, bgCache = {}, bgHi = {group: null, unit: null}
 
 fetch('income_bg.json?v=3').then(r => r.json()).then(d => {
@@ -66,22 +68,31 @@ function drawIncomeBg(){
   drawBgMaps()
 
   var fl = s.by == 'income' ? d3.format('$,.0f') : d3.format('.0%')
-  d3.select('.bg-key').html('')
-    .call(sel => sel.append('span').text(fl(rows[0].lo) + ' '))
+  var key = d3.select('.bg-key').html('')
+  key.append('span')
+    .call(sel => sel.append('b').st({fontWeight: 400}).text(fl(rows[0].lo) + ' '))
     .call(sel => sel.appendMany('i', bgPal).st({background: d => d}))
-    .call(sel => sel.append('span').text(' ' + fl(rows[9].hi) + ' ' + (s.by == 'income' ? 'median household income' : 'non-Hispanic white') + ', ten groups'))
-    .call(sel => sel.append('i').st({background: '#bbb', marginLeft: 14}))
-    .call(sel => sel.append('span').text(' dropped'))
-    .call(sel => sel.append('i').st({background: '#e4e4e4', marginLeft: 10}))
-    .call(sel => sel.append('span').text(' NYC Parks'))
+    .call(sel => sel.append('b').st({fontWeight: 400}).text(' ' + fl(rows[9].hi)))
+  key.append('span').st({marginLeft: 8, whiteSpace: 'normal'}).text((s.by == 'income' ? 'median household income' : 'non-Hispanic white') + ', ten groups ')
+  key.append('span').st({marginLeft: 6}).call(sel => sel.append('i').st({background: '#c4c4c4'})).call(sel => sel.append('b').st({fontWeight: 400}).text(' dropped'))
+  key.append('span').st({marginLeft: 10}).call(sel => sel.append('i').st({background: '#dfe9cc'})).call(sel => sel.append('b').st({fontWeight: 400}).text(' NYC Parks'))
 
   var grid = d3.select('.bg-grid').html('')
-  var M = [['alive', 'Trees per ' + unit], ['per_km2', 'Trees per km² of land outside parks'],
-    ['per_km', 'Trees per km of surveyed street'], ['per_1k', 'Trees per 1,000 residents']]
-  M.forEach(m => barPanel(grid, m[1], rows.map(r => r[m[0]]), f0, (v, i) => bgPal[i], labels))
+  var M = [['alive', 'Trees per ' + unit], ['per_km2', 'Trees per km² outside parks'],
+    ['per_km', 'Trees per km of street'], ['per_1k', 'Trees per 1,000 residents']]
+  var short = s.by == 'income' ? ['Low income', 'High'] : ['Least white', 'Most']
+  M.forEach(m => barPanel(grid, m[1], rows.map(r => r[m[0]]), f0, (v, i) => bgPal[i], short, {height: 64, left: 30, top: 12, bottom: 14}))
   grid.selectAll('rect.bar')
-    .on('mouseover', (v, i) => { bgHi.group = i; drawBgHi() })
-    .on('mouseout', () => { bgHi.group = null; drawBgHi() })
+    .on('mouseover click', (v, j) => {
+      var i = j % 10
+      bgHi.group = i; bgHi.unit = null; drawBgHi()
+      var r = rows[i], e = d3.event, tip = d3.select('.bg-tip').classed('tooltip-hidden', false)
+      tip.html('').appendMany('div', ['Group ' + (i + 1) + ' of 10', fl(r.lo) + '–' + fl(r.hi) + (s.by == 'income' ? ' median household income' : ' non-Hispanic white')].concat(M.map(m => f0(r[m[0]]) + ' ' + m[1].toLowerCase())))
+        .text(t => t)
+      bgTipAt(tip, e)
+    })
+    .on('mouseout', () => { bgHi.group = null; drawBgHi(); d3.select('.bg-tip').classed('tooltip-hidden', true) })
+  bgMark()
 
   var st = A.stats, dropped = d3.entries(L.dropped).filter(d => d.value)
   var ratios = M.map(m => '×' + fr(rows[9][m[0]]/rows[0][m[0]]) + ' ' + {alive: 'per ' + unit, per_km2: 'per km²', per_km: 'per km of street', per_1k: 'per resident'}[m[0]])
@@ -103,7 +114,7 @@ function drawIncomeBg(){
   d3.select('.bg-stats').html('').appendMany('p', lines).text(d => d)
 }
 
-// three maps: tree dots, the ten groups, groups under the dots
+// two maps: tree dots and the ten groups
 function drawBgMaps(){
   var s = bgState, feats = bgGeo[s.level], L = window.incBg && window.incBg[s.level]
   var wrap = d3.select('.bg-maps')
@@ -137,7 +148,7 @@ function drawBgMaps(){
     if (!cv.size()){
       var box = sel.append('div.cbox')
       cv = box.append('canvas.base'); box.append('canvas.hi')
-      box.on('mousemove', bgHover).on('mouseleave', () => { bgHi.unit = null; drawBgHi(); d3.select('.bg-tip').classed('tooltip-hidden', true) })
+      box.on('mousemove click', bgHover).on('mouseleave', () => { bgHi.unit = null; drawBgHi(); d3.select('.bg-tip').classed('tooltip-hidden', true) })
     }
     sel.selectAll('canvas').at({width: width*dpr, height: width*dpr}).st({width: width + 'px', height: width + 'px'})
     var ctx = cv.node().getContext('2d')
@@ -149,19 +160,18 @@ function drawBgMaps(){
       ctx.fillStyle = '#cbe0a8'; ctx.fill(C.parks)
     } else {
       items.forEach(d => {
-        ctx.fillStyle = d.u ? bgPal[groups.get(d.id)] || '#fff' : '#bbb'
+        ctx.fillStyle = d.u ? bgPal[groups.get(d.id)] || '#fff' : '#c4c4c4'
         ctx.fill(d.p)
       })
-      ctx.fillStyle = '#e4e4e4'; ctx.fill(C.parks)
-      if (mi == 2){ ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fillRect(0, 0, width, width) }
+      ctx.fillStyle = '#dfe9cc'; ctx.fill(C.parks)
     }
-    if (mi != 1) bgDots(ctx, mi == 2 ? 'rgba(20, 40, 10, .5)' : 'rgba(96, 112, 38, .55)', mi == 2)
+    if (mi == 0) bgDots(ctx, 'rgba(96, 112, 38, .55)')
     ctx.restore()
   })
   drawBgHi()
 }
 
-function bgDots(ctx, color, dark){
+function bgDots(ctx, color){
   var C = bgCache, proj = C.proj
   if (bgState.area == 'bk' && window.data && window.data.pts){
     var r = Math.max(0.6, C.width/700)
@@ -169,9 +179,7 @@ function bgDots(ctx, color, dark){
     window.data.pts.forEach(p => { var xy = proj(p); ctx.fillRect(xy[0] - r/2, xy[1] - r/2, r, r) })
   } else if (bgGeo.rasterImg){
     var R = bgGeo.raster, a = proj([R.lon[0], R.lat[1]]), b = proj([R.lon[1], R.lat[0]])
-    if (dark) ctx.filter = 'brightness(0.35) opacity(0.75)'
     ctx.drawImage(bgGeo.rasterImg, a[0], a[1], b[0] - a[0], b[1] - a[1])
-    ctx.filter = 'none'
   }
 }
 
@@ -192,14 +200,34 @@ function drawBgHi(){
     }
     if (bgHi.unit){ ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5; ctx.stroke(bgHi.unit.p) }
   })
+  bgMark()
 }
+
+// the hovered group (a bar, or the hovered unit's group) in all four bar panels
+function bgMark(){
+  var u = bgHi.unit, g = bgHi.group != null ? bgHi.group : u && u.u && bgCache.groups ? bgCache.groups.get(u.id) : null
+  var grid = d3.select('.bg-grid').classed('hl', g != null)
+  grid.selectAll('rect.bar').classed('hi', (v, i) => i % 10 == g)
+  grid.selectAll('text.val').classed('on', (v, i) => i % 10 == g)
+}
+
+function bgTipAt(tip, e){
+  var tw = tip.node().offsetWidth, W = document.documentElement.clientWidth
+  tip.st({left: Math.max(4, Math.min(e.pageX + 12, W - tw - 4)) + 'px', top: e.pageY + 14 + 'px'})
+}
+
+// a tap outside the maps and bars clears the highlight
+document.addEventListener('click', e => {
+  if (e.target.closest('.bg-map .cbox, .bg-grid rect.bar')) return
+  if (bgHi.unit || bgHi.group != null){ bgHi.unit = null; bgHi.group = null; drawBgHi(); d3.select('.bg-tip').classed('tooltip-hidden', true) }
+})
 
 function bgHover(){
   var C = bgCache, m = d3.mouse(this)
   var px = C.pick.getImageData(Math.round(m[0]), Math.round(m[1]), 1, 1).data
   var d = C.items[((px[0] << 16) | (px[1] << 8) | px[2]) - 1]
   if (d && !C.pick.isPointInPath(d.p, m[0], m[1])) d = null
-  if (d != bgHi.unit){ bgHi.unit = d; drawBgHi() }
+  if (d != bgHi.unit || bgHi.group != null){ bgHi.unit = d; bgHi.group = null; drawBgHi() }
   var tip = d3.select('.bg-tip').classed('tooltip-hidden', !d)
   if (!d) return
   var f0 = d3.format(',.0f'), name = {zip: 'Zip ', tract: 'Tract ', bg: 'Block group '}[bgState.level] + d.id
@@ -213,8 +241,7 @@ function bgHover(){
     f0(u[5]/u[6]) + ' per km² outside parks, ' + d3.format(',.1f')(u[5]/u[7]) + ' per km of street, ' + d3.format(',.1f')(u[5]/u[4]*1000) + ' per 1,000 residents'
   ] : [name, d.drop ? 'Dropped: ' + d3.keys(window.incBg[bgState.level].dropped)[d.drop[1]] : 'No income value']
   tip.html('').appendMany('div', lines).text(t => t)
-  var e = d3.event, tw = tip.node().offsetWidth
-  tip.st({left: Math.min(e.pageX + 12, window.innerWidth - tw - 8) + 'px', top: e.pageY + 14 + 'px'})
+  bgTipAt(tip, d3.event)
 }
 
 window.addEventListener('resize', () => { if (window.incBg) drawIncomeBg() })
