@@ -14,7 +14,19 @@ fetch('data/base.json').then(r => r.json()).then(data => {
   }), {rootMargin: '100% 0px'})
   draw(d3.select('.views.crisp'), crisp, data, io)
   draw(d3.select('.views.homage'), homage, data, io)
-  if (location.hash) setTimeout(() => { var el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView() })
+  if (location.hash) setTimeout(() => {
+    var el = document.getElementById(location.hash.slice(1))
+    if (!el) return
+    el.scrollIntoView()
+    // sections above swap their 900px placeholders for real heights as they render; keep the target pinned until the reader scrolls
+    var secs = [].slice.call(document.querySelectorAll('section.view'))
+    var ro = window.ResizeObserver && new ResizeObserver(() => el.scrollIntoView())
+    if (!ro) return
+    secs.slice(0, secs.indexOf(el)).forEach(s => ro.observe(s))
+    var stop = () => ro.disconnect()
+    ;['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(t => window.addEventListener(t, stop, {passive: true, once: true}))
+    setTimeout(stop, 15000)
+  })
 })
 
 function draw(parent, slugs, data, io){
