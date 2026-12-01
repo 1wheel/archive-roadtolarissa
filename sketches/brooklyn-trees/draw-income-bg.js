@@ -8,7 +8,7 @@ fetch('income_bg.json?v=3').then(r => r.json()).then(d => {
   window.incBg = d
   drawIncomeBg()
 })
-fetch('geo.json?v=1').then(r => r.json()).then(t => {
+fetch('geo.json?v=2').then(r => r.json()).then(t => {
   bgGeo.raster = t.raster
   ;['zip', 'tract', 'parks'].forEach(k => bgGeo[k] = topojson.feature(t, t.objects[k]).features)
   var img = new Image()
@@ -32,7 +32,7 @@ d3.selectAll('.bg-controls button').on('click', function(){
   d3.select(this.parentNode).selectAll('button').classed('on', function(){ return this.dataset.v == bgState[k] })
   if (bgState.level == 'bg' && !bgGeo.bg && !bgGeo.bgLoading){
     bgGeo.bgLoading = true
-    fetch('geo_bg.json?v=1').then(r => r.json()).then(t => {
+    fetch('geo_bg.json?v=2').then(r => r.json()).then(t => {
       bgGeo.bg = topojson.feature(t, t.objects.bg).features
       drawBgMaps()
     })
