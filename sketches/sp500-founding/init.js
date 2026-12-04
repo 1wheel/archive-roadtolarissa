@@ -3,7 +3,7 @@
 // Loads companies.json, builds the controls ONCE, then draws every chart. A control only changes the state, re-classes
 // the controls (sync) and redraws the .chart divs; the controls themselves are never rebuilt. The slider redraws at
 // most once per animation frame while it moves.
-var V = '20261127i'
+var V = '20261204a'
 // the US slider runs 10..500 on a log scale and its far end, one step past 500, is the S&P 500 stop (the
 // S&P 500 button parks it there); the world slider runs 10..100
 window.state = {mode: 'lineage', scope: 'us', n: 500, sp: true, view: 'region'}
