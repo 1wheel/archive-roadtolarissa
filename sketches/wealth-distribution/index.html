@@ -3,6 +3,7 @@
 <meta name='viewport' content='width=device-width, initial-scale=1'>
 <link rel='stylesheet' href='style.css'>
 <link rel='stylesheet' href='crosstabs.css'>
+<link rel='stylesheet' href='compare.css'>
 <style>
 /* merged page: histogram grid breaks out of the 800px column on wide screens, as on hist.html */
 .wealth .c-hist{ width: min(1080px, calc(100vw - 28px)); margin-left: calc(50% - min(540px, 50vw - 14px)); }
@@ -77,6 +78,47 @@
       <p class='sources'>Data: U.S. Census Bureau, Survey of Income and Program Participation, <a href='https://www.census.gov/data/tables/2024/demo/wealth/state-wealth-asset-ownership.html'>State-Level Wealth, Asset Ownership, &amp; Debt of Households Tables: 2024</a>, 2024 dollars. A different survey from the charts above; not comparable with the SCF figures. Census suppresses AK, DE, DC, ND, RI, SD, VT and WY (too few cases); NE’s $500K+ share also suppressed. Whiskers: 95% interval from Census standard errors; hollow marks wider than ±25%. Dashed line: United States. <a href='states.json'>states.json</a></p>
     </section>
   </div>
+
+  <section class='c-share-src' id='share-sources'>
+    <h2>Share of household net worth, by group and source</h2>
+    <div class='controls'>
+      <span class='ctl-label'>WID and RTI units</span>
+      <span class='toggle share-unit'><button data-v='adults' class='on'>equal-split adults</button><button data-v='tax'>tax units</button></span>
+      <span class='ctl-label'>years</span>
+      <span class='toggle share-from'><button data-v='1913' class='on'>1913–</button><button data-v='1976'>1976–</button><button data-v='1989'>1989–</button></span>
+    </div>
+    <div class='multiples'></div>
+  </section>
+
+  <p class='sources'>Data: Fed <a href='https://www.federalreserve.gov/releases/z1/dataviz/dfa/'>Distributional Financial Accounts</a> (DFA; households, Q4 of each year and 2026:Q2); <a href='https://www.federalreserve.gov/econres/scfindex.htm'>Survey of Consumer Finances</a> summary extract (SCF; households), alone and with the <a href='https://www.forbes.com/forbes-400/'>Forbes 400</a> total added (SCF+F400); <a href='https://wid.world/country/usa/'>WID.world</a> (Saez-Zucman; 2023–24 extrapolated); <a href='https://realtimeinequality.org/'>Realtime Inequality</a> (RTI; annual mean of months, 2026 = Jan–Sep); Saez &amp; Zucman 2016 (SZ16, tax units); <a href='https://www.ericzwick.com/wealth/'>Smith, Zidar &amp; Zwick</a> 2023 (SZZ, baseline). F400: Forbes 400 total ÷ Fed Z.1 household and nonprofit net worth. Each share is of the source’s own total. Sources split on the unit (households, tax units, or adults with couples’ wealth split in half), on survey answers versus wealth inferred from taxed income, and on how pensions and private businesses are valued. <a href='headlines.json'>headlines.json</a> · <a href='build-headlines.py'>build-headlines.py</a> · <a href='shares001.json'>shares001.json</a> · <a href='build-shares001.py'>build-shares001.py</a></p>
+
+  <section class='c-latest' id='latest'>
+    <h2>Latest share, by source</h2>
+    <div class='latest'></div>
+  </section>
+
+  <p class='sources'>Latest point in each series: DFA quarter, SCF survey year, RTI month (2025 average below it), Forbes 400 list (Sept). *WID’s 2023–24 values are extrapolations; its last estimated year is 2022. The SCF excludes the Forbes 400 by design; DFA adds them back and counts defined-benefit pensions; WID, RTI, SZ16 and SZZ infer wealth from income on tax returns. Smaller units (adults, tax units) give the top a larger share and the bottom 50% a smaller one. <a href='headlines.json'>headlines.json</a> · <a href='shares001.json'>shares001.json</a></p>
+
+  <section class='c-cut001' id='cutoff-001'>
+    <h2>Net worth needed to be in the top 0.01%</h2>
+    <div class='chart'></div>
+  </section>
+
+  <p class='sources'>Households (about 13,500 in 2025): middle and range of the top 0.01% household cutoffs in <a href='tail.json'>tail.json</a> (RTI, WID, SZZ, SZ 2016 and Pareto fits through the SCF and Forbes lists, mapped to household ranks), SCF years. <a href='https://realtimeinequality.org/'>Realtime Inequality</a> thresholds, annual mean of months: tax units (about 19,100) and equal-split adults (about 26,000), where a couple’s wealth is split in half, so the adult cutoff is per person. <a href='https://wid.world/country/usa/'>WID</a> thweal992j, equal-split adults. Follows the dollars toggle at the top; 2025 dollars use CPI-U as in tail.json. <a href='shares001.json'>shares001.json</a> · <a href='build-shares001.py'>build-shares001.py</a> · <a href='build-tail.py'>build-tail.py</a></p>
+
+  <section class='c-bil' id='billionaires'>
+    <h2>Billionaires and the bottom 50%</h2>
+    <div class='multiples'></div>
+  </section>
+
+  <p class='sources'>Forbes 400: list totals as of September (<a href='https://www.forbes.com/forbes-400/'>Forbes</a> 2010–26, Saez &amp; Zucman Table C3 before). US billionaires: US citizens on the Forbes <a href='https://www.forbes.com/billionaires/'>World’s Billionaires</a> list, values in March. Both ÷ Fed Z.1 B.101 household and nonprofit net worth (<a href='https://fred.stlouisfed.org/series/TNWBSHNO'>TNWBSHNO</a>) for the list’s quarter. Bottom 50%: DFA net worth and share of DFA household net worth, Q1 of each year. The two totals differ by about 5%. <a href='headlines.json'>headlines.json</a> · <a href='build-headlines.py'>build-headlines.py</a></p>
+
+  <section class='c-claims' id='claims'>
+    <h2>Numbers in circulation, 2025–26</h2>
+    <div class='claims'></div>
+  </section>
+
+  <p class='sources'>Quoted figures and the data each one cites. Full quotes, numbers and comparisons with the current files: <a href='headlines.json'>headlines.json</a> (claims).</p>
 </div>
 
 <div class='tooltip tooltip-hidden'></div>
@@ -95,6 +137,7 @@
 <script src='draw-states.js'></script>
 <script src='init.js'></script>
 <script src='init-crosstabs.js'></script>
+<script src='draw-compare.js'></script>
 <script>
 // tail, histograms and percentiles: each follows the global dollars toggle via a namespaced click handler
 ;(function(){
@@ -123,5 +166,20 @@
   fetch('pctiles.json?v=20261016c').then(r => r.json())
     .then(data => { pct = drawPctiles(document.querySelector('.pctiles'), data, {real: isReal()}) })
     .catch(e => { console.error(e); d3.select('.pctiles').text('could not load pctiles.json') })
+  // source comparison sections: shares by source, latest values, top 0.01% cutoff, billionaires, claims
+  var cmpSt = {real: isReal(), unit: 'adults', from: '1913'}, cmpData
+  var drawC = () => cmpData && drawCompare(cmpData, cmpSt)
+  util.toggle('.share-unit', v => { cmpSt.unit = v; drawC() })
+  util.toggle('.share-from', v => { cmpSt.from = v; drawC() })
+  dollars.on('click.compare', function(){ cmpSt.real = this.dataset.v == 'real'; drawC() })
+  Promise.all(['headlines.json?v=20261204a', 'shares001.json?v=20261204a', 'tail.json?v=20261016a']
+    .map(u => fetch(u).then(r => r.json())))
+    .then(([headlines, shares, tail]) => { cmpData = {headlines, shares, tail}; drawC() })
+    .catch(e => { console.error(e); d3.select('.c-share-src .multiples').text('could not load headlines.json / shares001.json') })
+  var rC, lastWC = window.innerWidth
+  d3.select(window).on('resize.compare', () => {
+    if (window.innerWidth == lastWC) return
+    lastWC = window.innerWidth; clearTimeout(rC); rC = setTimeout(drawC, 150)
+  })
 })()
 </script>
