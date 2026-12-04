@@ -2,7 +2,7 @@
 // (Expression of Data wall / shown before, elsewhere in the show / first time at MoMA). Each row: thumbnail, title and a
 // timeline with a tick at the year made, a diamond at acquisition, a dot per earlier MoMA showing (navy = Antonelli show,
 // #555 = other themed show, hollow = collection gallery, ring = as a loan, dashed = on the hand-built list or a label citation only)
-// and the 2026 dot. Toggles fold the 2023–26 acquisitions to hairlines and drop the dashed dots ('no hand-added evidence',
+// and the 2026 dot. Toggles fold the 2023–26 acquisitions to hairlines and drop the dashed dots ('documented only',
 // the same filter name as st-podium and s2-most-cast).
 // Data: data/s2-full-disclosure.json, built by data/build_s2-full-disclosure.py.
 window.views = window.views || {}
@@ -45,7 +45,7 @@ window.views['s2-full-disclosure'] = function(sel){
       .on('click', d => { d3.event.stopPropagation(); focus(focused == d.f ? null : d.f) })
 
     var TOGGLES = [['acq', [['hung', 'as hung'], ['without', 'without 2023–26 acquisitions']]],
-                   ['ev', [['all', 'all evidence'], ['confirmed', 'no hand-added evidence']]]]
+                   ['ev', [['all', 'all evidence'], ['confirmed', 'documented only']]]]
     controls.appendMany('div.s2fd-toggle', TOGGLES).appendMany('button', d => d[1].map(b => [d[0], b[0], b[1]]))
       .text(d => d[2]).on('click', d => { state[d[0]] = d[1]; update(true) })
 

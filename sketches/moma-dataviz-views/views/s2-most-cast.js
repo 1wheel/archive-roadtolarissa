@@ -27,7 +27,7 @@ window.views['s2-most-cast'] = function(sel){
   var update = () => {}
 
   var TOG = [['win', [['2006', '2006–2026'], ['2011', '2011–2026']]], ['mode', [['themed', 'themed shows'], ['settings', '+ rehangs & collection galleries']]],
-    ['ev', [['all', 'all evidence'], ['nodv', 'no hand-added evidence']]],
+    ['ev', [['all', 'all evidence'], ['nodv', 'documented only']]],
     ['flag', [[false, 'records only'], [true, '+ MoMA’s on-view flag']]]]
   tg.appendMany('div.s2mc-toggle', TOG).each(function(t){
     d3.select(this).appendMany('button', t[1]).text(d => d[1]).on('click', d => { S[t[0]] = d[0]; update(true) })
@@ -76,7 +76,7 @@ window.views['s2-most-cast'] = function(sel){
       r.ant = r.n_ant > r.n / 2
       return r
     }
-    // a reference row without hand-added evidence: its own blocks, days and flag spans; its own copies of the runs (lanes differ)
+    // a reference row, documented only: its own blocks, days and flag spans; its own copies of the runs (lanes differ)
     var refRow = (r, ev) => ev == 'nodv' ? (r.__nd || (r.__nd = prep(Object.assign({}, r, r.nodv, {__p: false, coll: r.coll.map(c => Object.assign({}, c))})))) : prep(r)
 
     var L, svg, labels, lastW = 0, pointerType = 'mouse'

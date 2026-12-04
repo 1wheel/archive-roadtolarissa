@@ -4,7 +4,8 @@
 // then title), and leave it only while shown; hollow ticks = collection-gallery showings. Loans drop in from the top edge.
 // A line stays up between shows when the next opens within 60 days of the last one closing (the 2013–15 Floor 3 relay).
 // Toggles: storyline | age (y = show year − year made, clipped at 40, navy dashed step = median age of each show) and
-// all evidence | confirmed only (the 6 inferred appearances, dashed, drop out).
+// all evidence | documented only (the 48 appearances known only from the hand-built show list, dashed, drop out;
+// build_s2-most-cast.py's rule, see data/build_s2-storyline.py).
 // Data: data/s2-storyline.json, built by data/build_s2-storyline.py.
 window.views = window.views || {}
 window.views['s2-storyline'] = function(sel){
@@ -35,9 +36,9 @@ window.views['s2-storyline'] = function(sel){
     var order = pieces.slice().sort((a, b) => rank(a) - rank(b) || (a.lane || 0) - (b.lane || 0))
     var fdPieces = pieces.filter(p => p.apps.length && p.apps[p.apps.length - 1].s == last)
     var windMap = pieces.find(p => p.t == 'Wind Map')
-    var shown = a => state.ev == 'all' || a.ev == 'confirmed'
+    var shown = a => state.ev == 'all' || a.ev == 'documented'
 
-    var groups = [['mode', [['story', 'storyline'], ['age', 'age']]], ['ev', [['all', 'all evidence'], ['confirmed', 'confirmed only']]]]
+    var groups = [['mode', [['story', 'storyline'], ['age', 'age']]], ['ev', [['all', 'all evidence'], ['documented', 'documented only']]]]
     bar.appendMany('div.s2sl-toggle', groups).appendMany('button', g => g[1].map(o => ({k: g[0], v: o[0], label: o[1]})))
       .text(d => d.label).on('click', d => { if (state[d.k] != d.v){ state[d.k] = d.v; update(true) } })
 
@@ -49,7 +50,7 @@ window.views['s2-storyline'] = function(sel){
       ['', swatch('<rect x="1" y="1" width="18" height="8" rx="3" fill="#fff" stroke="' + NAVY + '" stroke-width="1.25"/>'), 'show crediting Antonelli'],
       ['', swatch('<rect x="1" y="1" width="18" height="8" rx="3" fill="#fff" stroke="' + GRAYK + '" stroke-width="1.25"/>'), 'other curators'],
       ['', swatch('<circle cx="5" cy="5" r="2.6" fill="#fff" stroke="' + NAVY + '" stroke-width="1.2"/>', 10), 'collection gallery'],
-      ['s2sl-k-inf', swatch('<line x1="1" x2="19" y1="5" y2="5" stroke="' + NAVY + '" stroke-width="2" stroke-dasharray="2.4,1.8"/>'), 'inferred'],
+      ['s2sl-k-inf', swatch('<line x1="1" x2="19" y1="5" y2="5" stroke="' + NAVY + '" stroke-width="2" stroke-dasharray="2.4,1.8"/>'), 'hand-built list only'],
       ['s2sl-k-med', swatch('<line x1="1" x2="19" y1="5" y2="5" stroke="' + NAVY + '" stroke-width="1.5" stroke-dasharray="4,2.5"/>'), 'median age']
     ].map(d => '<span class="' + d[0] + '">' + d[1] + d[2] + '</span>').join(''))
 
@@ -93,12 +94,12 @@ window.views['s2-storyline'] = function(sel){
       o.age = d3.scaleLinear().domain([0, 40]).range([o.storeBottom - o.PAD, o.ageTop])
       o.yTop = -1
 
-      // slot of every appearance in each evidence mode; a dropped (inferred) one sits back in its storage lane
+      // slot of every appearance in each evidence mode; a dropped (hand-built list only) one sits back in its storage lane
       o.slots = {}
-      ;['all', 'confirmed'].forEach(ev => {
+      ;['all', 'documented'].forEach(ev => {
         var m = new Map()
         shows.forEach(s => {
-          var mem = s.apps.filter(a => ev == 'all' || a.ev == 'confirmed').sort(slotOrder)
+          var mem = s.apps.filter(a => ev == 'all' || a.ev == 'documented').sort(slotOrder)
           var base = s.row == 'main' ? o.yMain : o.yOther
           mem.forEach((a, i) => m.set(a, base - o.PAD - (mem.length - 1 - i)*G))
           s.apps.forEach(a => { if (!m.has(a)) m.set(a, o.lane(a.p.lane)) })
@@ -127,7 +128,7 @@ window.views['s2-storyline'] = function(sel){
       var e = o.phone ? 2.5 : 5
       var xs = a => x(a.s.t0), xe = a => x(a.s.t1)
       var seg = (kind, x0, x1, from, to) => segs.push({p: p, kind: kind, x0: x0, x1: x1, from: from, to: to,
-        inf: (from && from.ev == 'inferred') || (to && to.ev == 'inferred')})
+        inf: (from && from.ev == 'hand') || (to && to.ev == 'hand')})
       if (!p.owned){
         apps.forEach(a => {
           var dw = a.dw
@@ -210,6 +211,8 @@ window.views['s2-storyline'] = function(sel){
     function knotBox(s){
       var mem = s.apps.filter(shown)
       var ys = mem.map(a => state.mode == 'story' ? g.slots[state.ev].get(a) : ageY(a.age))
+      // a show with no documented piece keeps a flat knot at its row (story) or at its pieces' median age
+      if (!ys.length) ys = [state.mode == 'story' ? (s.row == 'main' ? g.yMain : g.yOther) - g.PAD : d3.median(s.apps, a => ageY(a.age))]
       var x0 = g.x(s.t0), x1 = g.x(s.t1)
       return {x: x0, y: d3.min(ys) - g.PAD, w: Math.max(2, x1 - x0), h: d3.max(ys) - d3.min(ys) + 2*g.PAD}
     }
@@ -313,7 +316,7 @@ window.views['s2-storyline'] = function(sel){
       legend.select('.s2sl-k-med').classed('off', state.mode != 'age')
       if (!svg) return
       var age = state.mode == 'age'
-      svg.classed('age', age).classed('conf', state.ev == 'confirmed')
+      svg.classed('age', age).classed('conf', state.ev == 'documented')
       var T = s => animate ? s.transition().duration(700).ease(d3.easeCubicInOut) : s
       var x = g.x
 
@@ -335,12 +338,12 @@ window.views['s2-storyline'] = function(sel){
 
       // median age of each show: a navy step through Antonelli's shows, gray dashes for the rest
       var med = new Map(shows.map(s => [s, d3.median(s.apps.filter(shown), a => a.age)]))
-      var mains = shows.filter(s => s.ant)
+      var mains = shows.filter(s => s.ant && med.get(s) != null)   // documented only: shows with no documented piece have no median
       var stepD = mains.map((s, i) => (i ? 'H' + f1(x(s.t0)) + 'V' : 'M' + f1(x(s.t0)) + ',') + f1(ageY(med.get(s))) + 'H' + f1(x(s.t1))).join('')
-      var otherD = shows.filter(s => !s.ant).map(s => 'M' + f1(x(s.t0)) + ',' + f1(ageY(med.get(s))) + 'H' + f1(x(s.t1))).join('')
+      var otherD = shows.filter(s => !s.ant && med.get(s) != null).map(s => 'M' + f1(x(s.t0)) + ',' + f1(ageY(med.get(s))) + 'H' + f1(x(s.t1))).join('')
       T(sel_.medMain).attr('d', stepD)
       T(sel_.medOther).attr('d', otherD)
-      T(sel_.medText).at({x: s => x(s.t0) + 1, y: s => ageY(med.get(s)) - 3}).text(s => med.get(s))
+      T(sel_.medText).at({x: s => x(s.t0) + 1, y: s => med.get(s) == null ? 0 : ageY(med.get(s)) - 3}).text(s => med.get(s) == null ? '' : med.get(s))
       T(sel_.clip).at({x: s => x(s.t1) + 3, y: s => ageY(40) + 3.5})
 
       if (g.wide){
@@ -389,7 +392,7 @@ window.views['s2-storyline'] = function(sel){
       sel_.ticks.classed('lit', d => d.p == p)
       if (sel_.rText) sel_.rText.classed('lit', q => q == p)
       var acq = p.owned ? 'acquired ' + p.acq : 'loan'
-      var status = a => ({debut: 'debut', rerun: 're-run', loan: 'loan', loan_rerun: 'loan, re-run'})[a.status] + (a.ev == 'inferred' ? ' (inferred)' : '')
+      var status = a => ({debut: 'debut', rerun: 're-run', loan: 'loan', loan_rerun: 'loan, re-run'})[a.status] + (a.ev == 'hand' ? ' (hand-built list only)' : '')
       var rows = p.apps.filter(shown).map(a => ({t: a.s.t0, html: '<div class="bdl-tip-show' + (a.s.ant ? ' w' : '') + '">' + a.s.y + ' ' + a.s.st
         + ' <span>' + status(a) + '</span></div>'}))
         .concat(p.galleries.map(gg => ({t: gg.t0, html: '<div class="bdl-tip-show s2sl-tip-gal">' + gg.y + ' collection gallery '

@@ -1,30 +1,33 @@
 // hl-curators: one dot per curator with 20+ collection works debuting in their themed shows through 2014 and 8+ of
 // those re-shown within 10 years. x = share of their debuts they show again within 10 years, y = of debuts re-shown
 // by anyone, share re-shown only in their own shows. Narrow rehang filter. Toggles: sources (all / installation-photo
-// tags only / without dataviz-shows.json) and documentation (as recorded / equal documentation: Antonelli's and Kinchin's
+// tags only / documented only) and documentation (as recorded / equal documentation: Antonelli's and Kinchin's
 // 1990+ record thinned to the 1960s-80s capture rate, hollow dots with 90% whiskers; curators whose shows are mostly
-// after 1990 dimmed). Data: data/hl-curators.json (data/build_hl-curators.py).
+// after 1990 dimmed; all-history window only) and window (2006–2026, the default: only shows from 2006 on / 1929–2026).
+// Data: data/hl-curators.json (data/build_hl-curators.py).
 window.views = window.views || {}
 window.views['hl-curators'] = function(sel){
   var NAVY = '#1d3557', GRAY = '#9ba1a6', A = 'Paola Antonelli', K = 'Juliet Kinchin'
   var NAMED = {'Paola Antonelli': 'Antonelli', 'Juliet Kinchin': 'Kinchin', 'William S. Lieberman': 'Lieberman',
     'John Szarkowski': 'Szarkowski', 'Alfred H. Barr, Jr.': 'Barr', 'Ann Temkin': 'Temkin',
     'Patricia Juncosa Vecchierini': 'Juncosa Vecchierini', 'Edward Steichen': 'Steichen'}
-  var SOURCES = [['all', 'all sources'], ['photo', 'install-photo tags only'], ['nodv', 'without dataviz-shows.json']]
+  var SOURCES = [['all', 'all sources'], ['photo', 'install-photo tags only'], ['nodv', 'documented only']]
   var DOCS = [['rec', 'as recorded'], ['eq', 'equal documentation']]
+  var WINS = [['2006', '2006–2026'], ['all', '1929–2026']], J = 'Patricia Juncosa Vecchierini'
   var pct = d3.format('.0%'), pct1 = d3.format('.1%')
-  var state = {src: 'all', doc: 'rec'}
+  var state = {win: '2006', src: 'all', doc: 'rec'}
 
   var root = sel.append('div.hl-cur')
   root.append('h3').text('Curators, one dot each')
   var tg = root.append('div.hl-cur-toggles')
-  var tDoc = tg.append('div.hl-cur-toggle'), tSrc = tg.append('div.hl-cur-toggle')
+  var tWin = tg.append('div.hl-cur-toggle'), tDoc = tg.append('div.hl-cur-toggle'), tSrc = tg.append('div.hl-cur-toggle')
   var chart = root.append('div.hl-cur-chart')
   var tooltip = d3.select('body').selectAppend('div.tooltip.tooltip-hidden')
 
   fetch('data/hl-curators.json').then(r => r.json()).then(data => {
+    tWin.appendMany('button', WINS).text(d => d[1]).on('click', d => { state.win = d[0]; if (d[0] == '2006') state.doc = 'rec'; update(true) })
     tDoc.appendMany('button', DOCS).text(d => d[1]).on('click', d => {
-      state.doc = d[0]; if (d[0] == 'eq') state.src = 'all'; update(true) })
+      state.doc = d[0]; if (d[0] == 'eq') { state.src = 'all'; state.win = 'all' } update(true) })
     tSrc.appendMany('button', SOURCES).text(d => d[1]).on('click', d => { if (state.doc == 'eq') return; state.src = d[0]; update(true) })
 
     var lastWidth = 0, c, x, y, R, mobile, gDot, gEq, gMed, gLab
@@ -58,9 +61,10 @@ window.views['hl-curators'] = function(sel){
     }
 
     function update(anim){
+      tWin.selectAll('button').classed('on', d => d[0] == state.win)
       tDoc.selectAll('button').classed('on', d => d[0] == state.doc)
       tSrc.selectAll('button').classed('on', d => d[0] == state.src).classed('off', state.doc == 'eq')
-      var v = state.src == 'all' ? data : data.variants[state.src], eq = state.doc == 'eq'
+      var W = state.win == '2006' ? data.w2006 : data, v = state.src == 'all' ? W : W.variants[state.src], eq = state.doc == 'eq'
       var pts = v.rows.slice().sort((a, b) => (a.name == A) - (b.name == A) || !!NAMED[a.name] - !!NAMED[b.name])
       var dur = anim ? 600 : 0
       var faded = d => eq && (d.name == A || d.name == K || (d.post1990 || 0) > .5)
@@ -108,7 +112,7 @@ window.views['hl-curators'] = function(sel){
       E.forEach(e => d3.range(0, 1.01, .05).forEach(t => circles.push(   // whiskers are obstacles too
         {x: x(e.own.lo + t*(e.own.hi - e.own.lo)), y: y(e.onlyme.med)}, {x: x(e.own.med), y: y(e.onlyme.lo + t*(e.onlyme.hi - e.onlyme.lo))})))
       var labs = [{text: 'median curator', cx: mx, cy: my, rr: S + 2, cls: 'm'}]
-        .concat(pts.filter(d => NAMED[d.name] && !(faded(d) && !E.find(e => e.name == d.name)))
+        .concat(pts.filter(d => NAMED[d.name] && (d.name == J || !(faded(d) && !E.find(e => e.name == d.name))))
           .map(d => ({text: NAMED[d.name], cx: at(d)[0], cy: at(d)[1], rr: R + 3, cls: d.name == A ? 'a' : '', d: d})))
       labs.forEach(l => {
         var t = gLab.append('text.hl-label').classed('a', l.cls == 'a').classed('m', l.cls == 'm').text(l.text)

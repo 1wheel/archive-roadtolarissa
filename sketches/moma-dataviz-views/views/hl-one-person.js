@@ -1,4 +1,4 @@
-// hl-one-person: every collection work with 5+ curator-credited themed shows (364). x = its shows, y = share of them
+// hl-one-person: every collection work with 5+ curator-credited themed shows (2006–2026 by default, 1929–2026 behind the toggle). x = its shows, y = share of them
 // crediting its most frequent curator. Works sharing an (x, y) spot are packed into a little grid there.
 // Navy = Antonelli is that curator on a majority of its shows. Data: data/hl-one-person.json (data/build_hl-one-person.py).
 window.views = window.views || {}
@@ -11,18 +11,21 @@ window.views['hl-one-person'] = function(sel){
   var pct = d3.format('.0%')
 
   var root = sel.append('div.hl-op')
-  root.append('h3').text('Works in 5+ themed shows, 1929–2026, by their top curator’s share')
+  var h3 = root.append('h3')
+  var WINS = [['2006', '2006–2026'], ['all', '1929–2026']], win = '2006'
+  var tWin = root.append('div.hl-cur-toggles').append('div.hl-cur-toggle')
   var chart = root.append('div.hl-op-chart')
   var tooltip = d3.select('body').selectAppend('div.tooltip.tooltip-hidden')
 
   fetch('data/hl-one-person.json').then(r => r.json()).then(data => {
-    var shows = data.shows, works = data.works
-    works.forEach(d => {
+    var shows, works
+    tWin.appendMany('button', WINS).text(d => d[1]).on('click', d => { if (d[0] != win){ win = d[0]; lastWidth = 0; render() } })
+    ;[data, data.w2006].forEach(D => D.works.forEach(d => {
       d.share = d.k / d.n
       d.ant = d.top == A && d.share > .5
       var l = LABELS.find(l => typeof l[0] == 'string' ? d.title == l[0] : l[0].test(d.title))
       if (l) d.label = l[1]
-    })
+    }))
 
     var lastWidth = 0
     function render(){
@@ -30,15 +33,20 @@ window.views['hl-one-person'] = function(sel){
       if (width == lastWidth) return
       lastWidth = width
       chart.html('')
+      var D = win == '2006' ? data.w2006 : data
+      shows = D.shows; works = D.works
+      h3.text('Works in 5+ themed shows, ' + (win == '2006' ? '2006–2026' : '1929–2026') + ', by their top curator’s share')
+      tWin.selectAll('button').classed('on', d => d[0] == win)
+      var maxN = d3.max(works, d => d.n)
       var mobile = width < 600
       var c = d3.conventions({sel: chart, totalWidth: width, height: mobile ? 300 : 420,
         margin: {top: 22, right: mobile ? 8 : 16, bottom: 34, left: mobile ? 32 : 40}})
-      var x = d3.scaleLinear().domain([4.3, 16.6]).range([0, c.width])
+      var x = d3.scaleLinear().domain([4.3, maxN + .6]).range([0, c.width])
       var y = d3.scaleLinear().domain([0, 1.06]).range([c.height, 0])
       var R = mobile ? 1.8 : 3, gap = 2*R + (mobile ? .6 : 1)
 
       c.svg.append('rect').at({width: c.width, height: c.height, fill: '#EAECED'})
-      var xt = d3.range(5, 17), yt = [0, .25, .5, .75, 1]
+      var xt = d3.range(5, maxN + 1), yt = [0, .25, .5, .75, 1]
       c.svg.appendMany('path', xt).at({d: d => 'M' + x(d) + ',0V' + c.height, stroke: '#fff'})
       c.svg.appendMany('path', yt).at({d: d => 'M0,' + y(d) + 'H' + c.width, stroke: '#fff'})
       c.svg.appendMany('text.hl-tick', xt.filter(d => !mobile || d % 2 == 0 || d == 5)).at({x: x, y: c.height + 14, textAnchor: 'middle'}).text(d => d)

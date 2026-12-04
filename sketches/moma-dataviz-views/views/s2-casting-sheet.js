@@ -46,7 +46,7 @@ window.views['s2-casting-sheet'] = function(sel){
     works.forEach((w, i) => { w.i = i; workByShort[w.short] = w })
     cells.forEach(c => {
       c.show = showById[c.s]; c.work = workByShort[c.w]
-      c.dropped = c.flag == 'handbuilt'   // citation cards stay: MoMA's own work pages cite a gallery label from that show
+      c.dropped = c.flag == 'handbuilt' || c.flag == 'citation'   // documented only = s2-most-cast's rule: a label citation alone doesn't count
       c.text = c.bits != null
     })
     works.forEach(w => w.cells = cells.filter(c => c.work == w))
