@@ -14,7 +14,7 @@ window.init = function(){
     parsedExtra = extra
   }
   // looked up by name, so a chart that failed to load or throws can't blank the rest
-  ;['drawPercentiles', 'drawHeatmap', 'drawMarey', 'drawCohorts', 'drawRegl', 'drawLifespan',
+  ;['drawPercentiles', 'drawHeatmap', 'drawCube', 'drawMarey', 'drawCohorts', 'drawRegl', 'drawLifespan',
     'drawExits', 'drawReturns', 'drawMcap', 'drawTop10'].forEach(function(name){
     if (typeof window[name] !== 'function') return console.error('chart not loaded:', name)
     try { window[name](parsed) } catch (e){ console.error(name, e) }

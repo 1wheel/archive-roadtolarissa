@@ -11,7 +11,7 @@ window.drawAge = function(D){
     util.groupName(st) + (st.sp ? '' : ' by market cap'))
 
   var pieces = util.pieces(D, st)
-  var c = util.chart(sec.select('.chart').node(), mob ? 400 : 520, util.margin({top: 34}), 'scs')
+  var c = util.chart(sec.select('.chart').node(), mob ? 400 : 500, util.margin({top: 24}), 'scs')
   var ctx = c.layers[1], top = c.top
   util.xAxis(c, st)
   var y0 = Math.ceil(c.x.domain()[0])
@@ -22,7 +22,7 @@ window.drawAge = function(D){
   util.ggPlot(c)
   util.hatch(c.svg, c, util.flagRuns(D, st), 'hatch-age')
   c.svg.append('text.axis-title').text(ent ? 'years since the legal entity was formed' : 'years since founding')
-    .at({x: -c.margin.left, y: -14})
+    .at({x: -c.margin.left, y: -10})
 
   // age at decimal year t of piece p; the jitter spreads companies founded in the same year over +-.4 years
   var ageAt = (p, t) => t - p.f + .5 - p.c.jit
@@ -144,4 +144,5 @@ window.drawAge = function(D){
     util.tt(h)
   }
   function hide(){ hl.html(''); guide.at({opacity: 0}); util.ttHide() }
+  util.flagNote(sec, D, st)
 }

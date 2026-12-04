@@ -6,18 +6,25 @@ body{
 }
 :root{ --navy: #1d3557; }
 
-.page{ max-width: 960px; margin: 0 auto; padding: 26px 16px 80px; }
+.page{ max-width: 960px; margin: 0 auto; padding: 22px 16px 40px; }
 .page h1{ font-size: 26px; line-height: 1.2; margin: 0 0 12px; }
-.page section{ margin: 26px 0 40px; scroll-margin-top: 52px; }
-.chart-title{ font-size: 15px; font-weight: 600; color: #333; margin: 0 0 10px; line-height: 1.3; }
+.page section{ margin: 16px 0 0; scroll-margin-top: 52px; }
+.chart-title{ font-size: 15px; font-weight: 600; color: #333; margin: 0 0 4px; line-height: 1.3; }
 .chart{ position: relative; }
 .error{ color: #c00; font-size: 13px; }
-.sources{ font-size: 12px; line-height: 1.5; color: #777; margin: 30px 0 0; max-width: 760px; }
+.sources{ font-size: 12px; line-height: 1.5; color: #777; margin: 18px 0 0; max-width: 760px; }
 .sources a{ color: #555; }
 .mode-note{ font-size: 11px; color: #888; }
+/* what the hatched years mean: one muted line under a chart, only while hatched years are shown */
+.flag-note{ font-size: 11px; color: #888; margin: 2px 0 0; line-height: 1.4; min-height: 1.4em; }
+@media (max-width: 700px){ .flag-note{ min-height: 4.2em; } }
+.flag-note .sw{
+  display: inline-block; width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px;
+  background: repeating-linear-gradient(45deg, #c3c7cc 0 1.4px, #EAECED 1.4px 3.5px);
+}
 
 /* controls: black, square, thin (after transformer-circuits.pub button-group) */
-.controls{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 0 0 10px; font-size: 11px; color: #666; }
+.controls{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 0 0 4px; font-size: 11px; color: #666; }
 .controls .ctl{ display: inline-flex; align-items: center; gap: 7px; }
 .controls.global{
   position: sticky; top: 0; z-index: 20; background: #fff;

@@ -3,11 +3,12 @@
 // Loads companies.json, builds the controls ONCE, then draws every chart. A control only changes the state, re-classes
 // the controls (sync) and redraws the .chart divs; the controls themselves are never rebuilt. The slider redraws at
 // most once per animation frame while it moves.
-var V = '20261127'
-// the S&P 500 is the stop past the top 100: choosing it parks the slider at 100
-window.state = {mode: 'lineage', scope: 'us', n: 100, sp: true, view: 'region'}
+var V = '20261127i'
+// the US slider runs 10..500 on a log scale and its far end, one step past 500, is the S&P 500 stop (the
+// S&P 500 button parks it there); the world slider runs 10..100
+window.state = {mode: 'lineage', scope: 'us', n: 500, sp: true, view: 'region'}
 
-window.CHARTS = ['drawAge', 'drawVintage', 'drawOrigin']
+window.CHARTS = ['drawHeat', 'drawAge', 'drawVintage', 'drawOrigin']
 
 function drawOne(name){
   var fn = window[name]
@@ -21,10 +22,11 @@ function redraw(){
   frame = requestAnimationFrame(() => { frame = null; drawAll() })
 }
 
-// slider position 0..1000 <-> N 10..100 on a log scale
-var LOGR = Math.log(util.N_MAX / util.N_MIN)
-var posOf = n => Math.round(1000 * Math.log(n / util.N_MIN) / LOGR)
-var nAt = p => Math.round(util.N_MIN * Math.exp(p / 1000 * LOGR))
+// slider position 0..1000 <-> N 10..nMax on a log scale; the US slider goes on to SP_POS, the S&P 500 stop
+var SP_POS = 1030
+var logR = () => Math.log(util.nMax(state.scope) / util.N_MIN)
+var posOf = n => Math.round(1000 * Math.log(n / util.N_MIN) / logR())
+var nAt = p => Math.round(util.N_MIN * Math.exp(p / 1000 * logR()))
 
 var ctl = {}
 function set(p, fromSlider){
@@ -40,28 +42,34 @@ function sync(fromSlider){
   ctl.view.classed('on', d => d.value == state.view)
   ctl.nWrap.classed('off', state.sp)
   ctl.nLabel.text('top ' + state.n)
-  if (!fromSlider) ctl.slider.property('value', posOf(state.n))
+  ctl.slider.attr('max', state.scope == 'us' ? SP_POS : 1000)
+    .attr('aria-label', state.scope == 'us' ? 'number of companies, top 10 to top 500, then the S&P 500' : 'number of companies, top 10 to top 100')
+  if (!fromSlider) ctl.slider.property('value', state.sp ? SP_POS : posOf(state.n))
 }
 function buildControls(){
   ctl.mode = util.toggle('.t-mode',
     [{label: 'company', value: 'lineage'}, {label: 'legal entity', value: 'entity'}], v => set({mode: v}))
   ctl.scope = util.toggle('.t-scope',
-    [{label: 'US', value: 'us'}, {label: 'world', value: 'world'}], v => set(v == 'world' ? {scope: v, sp: false} : {scope: v}))
-  ctl.sp = util.toggle('.t-sp', [{label: 'S&P 500', value: 'sp'}], () => set({sp: true, scope: 'us', n: util.N_MAX}))
+    [{label: 'US', value: 'us'}, {label: 'world', value: 'world'}],
+    v => set(v == 'world' ? {scope: v, sp: false, n: Math.min(state.n, util.nMax(v))} : {scope: v}))
+  ctl.sp = util.toggle('.t-sp', [{label: 'S&P 500', value: 'sp'}], () => set({sp: true, scope: 'us', n: util.nMax('us')}))
   ctl.nWrap = d3.select('.ctl-n')
   ctl.nLabel = d3.select('.n-label')
   ctl.slider = d3.select('.n-slider')
-    .on('input', function(){ set({n: nAt(+this.value), sp: false}, true) })
+    .on('input', function(){
+      var p = +this.value
+      set(p > 1000 ? {sp: true, n: util.nMax('us')} : {n: nAt(p), sp: false}, true)
+    })
     .on('keydown', function(){
-      // arrows step N by one; past 100 the US slider goes on to the S&P 500 stop
+      // arrows step N by one, PageUp/PageDown by ten; past 500 the US slider goes on to the S&P 500 stop
       var e = d3.event
       var dn = {ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10, Home: -1e3, End: 1e3}[e.key]
       if (!dn) return
       e.preventDefault()
       if (state.sp) return dn < 0 && set({sp: false})
-      var n = state.n + dn
-      if (n > util.N_MAX && state.scope == 'us') return set({n: util.N_MAX, sp: true})
-      set({n: Math.max(util.N_MIN, Math.min(util.N_MAX, n))})
+      var n = state.n + dn, max = util.nMax(state.scope)
+      if (n > max && state.scope == 'us') return set({n: max, sp: true})
+      set({n: Math.max(util.N_MIN, Math.min(max, n))})
     })
   ctl.view = util.toggle('.t-view',
     [{label: 'region', value: 'region'}, {label: 'origin', value: 'origin'}],
@@ -75,6 +83,7 @@ fetch('companies.json?v=' + V)
     window.D = util.parse(raw)
     buildControls()
     drawAll()
+    window.__setN = n => set({n, sp: false})   // for the screenshot script
   })
   .catch(e => {
     console.error(e)

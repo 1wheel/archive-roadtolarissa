@@ -5,12 +5,13 @@
 //                       earlier entity: its year comes from ehist when the data has it, otherwise it is unknown.
 //                       Unknown years are left out of every statistic and drawn dotted at the company's founding
 //                       year in the age chart.
-//   US top N          = year-end US market-cap rank <= N among every US company with a founding row, S&P member
-//                       or not (ur). A year is hatched when fewer than 90% of its top N have a value published at
-//                       year-end or derived from published figures (meta.us_rank_kind).
+//   US top N          = year-end US market-cap rank <= N among all US companies, S&P member or not (ur). The ones
+//                       without a founding row (raw.nf) count as unknown founding: a grey 'not in data' band. A year
+//                       is hatched when fewer than 90% of its top N have a value published at year-end or derived
+//                       from published figures (meta.us_rank_kind).
 //   world top N       = world market-cap rank <= N (wr), one list per year from 1999. A year is hatched when its
-//                       list is shorter than N (1999-2002 hold the top 10 only).
-// The state the charts read: {mode: lineage|entity, scope: us|world, n: 10..100, sp: S&P 500 instead of a top N}
+//                       list is shorter than N (every list is at least 100 deep, so none today).
+// The state the charts read: {mode: lineage|entity, scope: us|world, n: 10..500 (world 10..100), sp: S&P 500 instead of a top N}
 window.util = {}
 
 util.NAVY = '#1d3557'
@@ -23,8 +24,7 @@ util.YEARS = d3.range(util.Y0, util.Y1 + 1)
 util.WORLD_Y0 = 1999
 util.X_DOMAIN = [util.Y0 - .5, util.Y1 + .5]   // year Y is the cell [Y-.5, Y+.5]
 util.N_MIN = 10
-util.N_MAX = 100
-util.CELLS_MAX = 30         // up to this N the share charts draw one cell per company
+util.nMax = scope => scope == 'world' ? 100 : 500
 util.MAXW = 960
 util.isMobile = () => window.innerWidth < 600
 
@@ -62,6 +62,8 @@ util.ORIGINS = [
   {key: 'mutual', label: 'mutual or gov’t conversion', short: 'mutual or gov’t', tiny: 'conversion', color: '#6250d6'},
   {key: 'other', label: 'other', color: '#e34948'},
 ]
+// companies in a US top N without a founding row: the top band of the share charts
+util.UNK = {key: 'unk', label: 'not in data', color: '#a3a8ae'}
 util.ORIGIN_NAME = {}
 util.ORIGINS.forEach(d => util.ORIGIN_NAME[d.key] = d.label)
 ;[util.REGIONS, util.ORIGINS].forEach(cats => cats.forEach(d => {
@@ -87,7 +89,7 @@ util.unruns = function(rs){
 }
 
 util.parse = function(raw){
-  var C = raw.companies, O = raw.others
+  var C = raw.companies, O = raw.others.concat((raw.nf || []).map(o => Object.assign(o, {nf: true})))
   C.forEach(c => {
     c.member = true
     c.yset = {}
@@ -198,6 +200,33 @@ util.flagRuns = function(D, st){
   return out
 }
 
+// one muted line under a chart naming what its hatched years mean, only while hatched years are on the axis
+util.flagNote = function(sec, D, st){
+  var x0 = Math.ceil(util.xDomain(st)[0]), seen = {}
+  util.YEARS.filter(y => y >= x0).forEach(y => {
+    var f = util.flag(D, y, st)
+    if (f) (seen[f.kind] = seen[f.kind] || []).push(y)
+  })
+  var span = ys => ys[0] == ys[ys.length - 1] ? ys[0] : ys[0] + '–' + ys[ys.length - 1]
+  var txt = []
+  if (seen.short) txt.push(span(seen.short) + ': only the top ' + D.wcov[seen.short[0]][0] + ' are known')
+  if (seen.soft) txt.push(seen.soft.length + (seen.soft.length == 1 ? ' year' : ' years') + ' (' + span(seen.soft) + ') with under 90% of the top ' +
+    st.n + ' valued at year-end from a published list or filing')
+  if (seen.none) txt.push(span(seen.none) + ': no list')
+  var note = sec.selectAppend('div.flag-note')  // always present, fixed height, so the page doesn't jump as the slider moves
+  note.html(txt.length ? `<span class='sw'></span>hatched: ${txt.join('; ')}` : '')
+}
+
+// turbo colormap (not in the d3 v4 bundle), from the sp-500 sketch: t in 0..1 -> css rgb
+util.turbo = function(t){
+  t = t < 0 ? 0 : t > 1 ? 1 : t
+  var r = 0.13572138 + t*(4.61539260 + t*(-42.66032258 + t*(132.13108234 + t*(-152.94239396 + t*59.28637943))))
+  var g = 0.09140261 + t*(2.19418839 + t*(4.84296658 + t*(-14.18503333 + t*(4.27729857 + t*2.82956604))))
+  var b = 0.10667330 + t*(12.64194608 + t*(-60.58204836 + t*(110.36276771 + t*(-89.90310912 + t*27.34824973))))
+  var c = x => Math.round(255 * (x < 0 ? 0 : x > 1 ? 1 : x))
+  return 'rgb(' + c(r) + ',' + c(g) + ',' + c(b) + ')'
+}
+
 util.sortedFound = (cs, y, mode) =>
   cs.map(c => util.found(c, y, mode)).filter(v => v != null).sort(d3.ascending)
 
@@ -303,7 +332,7 @@ util.stintText = function(c){
 
 // ---------------------------------------------------------------- chart chrome
 util.margin = function(extra){
-  var m = util.isMobile() ? {top: 14, right: 80, bottom: 24, left: 34} : {top: 16, right: 116, bottom: 26, left: 42}
+  var m = util.isMobile() ? {top: 10, right: 74, bottom: 24, left: 34} : {top: 10, right: 100, bottom: 26, left: 42}
   return Object.assign(m, extra || {})
 }
 
@@ -425,6 +454,8 @@ util.entityText = c => c.ehist ? c.ehist.map(p => p[1]).join(', then ') : c.enti
 // company card shared by every chart's hover; extra = html lines placed before the notes
 util.companyHtml = function(c, y, mode, extra){
   var h = `<div class='tt-h'>${util.esc(c.name)}</div>`
+  if (c.nf) return h + `<div class='tt-line'>founding not in the data</div>` +
+    (y != null && c.ur[y] ? `<div class='tt-line'>market cap US #${c.ur[y]} in ${y}</div>` : '') + (extra || '')
   var as = c.as ? ' as ' + util.esc(c.as) : ''
   var place = c.place ? ', ' + util.esc(c.place) : ''
   h += `<div class='tt-line'>founded ${c.lineage == null ? 'unknown' : c.lineage}${as}${place}</div>`

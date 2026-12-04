@@ -1,12 +1,10 @@
 // Shared 100% stacked chart: the share of each category among the year's companies (rows from util.shareRows,
-// cats listed bottom to top). Up to util.CELLS_MAX companies a year, each company is one cell of its year's
-// column, in stack order and then by founding year, so a company that stays keeps its color and roughly its
-// place; above that, and for the S&P 500, each category is an area. Every category that appears gets a label in
-// the right margin, in stack order, beside its band in the last year (muted when the band is empty that year).
-// opts: {id, height, st, D, cats, rows, what, tipExtra}
+// cats listed bottom to top). Each company is one cell of its year's column, in stack order and then by founding
+// year, so a company that stays keeps its color and roughly its place (at 500 a year a cell is about 1px). Every
+// category that appears gets a label in the right margin, in stack order, beside its band in the last year (muted
+// when the band is empty that year). opts: {id, height, st, D, cats, rows}
 window.drawStack = function(sel, opts){
   var mob = util.isMobile(), st = opts.st, D = opts.D, cats = opts.cats, rows = opts.rows
-  var cells = !st.sp && st.n <= util.CELLS_MAX
   var c = util.chart(sel, opts.height, util.margin(), 'scs')
   var ctx = c.layers[1], top = c.top
   util.xAxis(c, st)
@@ -41,47 +39,30 @@ window.drawStack = function(sel, opts){
     })
   })
 
-  if (cells){
-    // ---- one cell per company, white gaps between cells and columns
-    var fills = {}
-    cats.forEach(k => fills[k.key] = k.color)
-    hatched.forEach(k => {
-      var t = document.createElement('canvas')
-      t.width = t.height = 6
-      var g = t.getContext('2d')
-      g.fillStyle = k.color; g.fillRect(0, 0, 6, 6)
-      g.strokeStyle = k.hatch; g.lineWidth = 1.5
-      g.beginPath(); g.moveTo(-1, 7); g.lineTo(7, -1); g.moveTo(5, 7); g.lineTo(7, 5); g.moveTo(-1, 1); g.lineTo(1, -1); g.stroke()
-      fills[k.key] = ctx.createPattern(t, 'repeat')
+  // ---- one cell per company, hairline gaps between columns, and between cells under 100
+  var fills = {}
+  cats.forEach(k => fills[k.key] = k.color)
+  hatched.forEach(k => {
+    var t = document.createElement('canvas')
+    t.width = t.height = 6
+    var g = t.getContext('2d')
+    g.fillStyle = k.color; g.fillRect(0, 0, 6, 6)
+    g.strokeStyle = k.hatch; g.lineWidth = 1.5
+    g.beginPath(); g.moveTo(-1, 7); g.lineTo(7, -1); g.moveTo(5, 7); g.lineTo(7, 5); g.moveTo(-1, 1); g.lineTo(1, -1); g.stroke()
+    fills[k.key] = ctx.createPattern(t, 'repeat')
+  })
+  vis.forEach(r => {
+    if (!r.ok) return
+    var x0 = c.x(r.y - .5), x1 = c.x(r.y + .5), h = c.height / r.n, gy = r.n < 100 ? .25 : 0  // hairline between cells under 100
+    ctx.fillStyle = '#fff'
+    ctx.fillRect(x0, 0, x1 - x0, c.height)
+    r.list.forEach((d, i) => {
+      ctx.fillStyle = fills[d.k]
+      // edges snapped to whole pixels, so 1px cells don't blur into bands
+      var yt = Math.round(c.height - (i + 1) * h), yb = Math.round(c.height - i * h)
+      ctx.fillRect(x0 + .25, yt + gy, x1 - x0 - .5, yb - yt - 2 * gy)
     })
-    vis.forEach(r => {
-      if (!r.ok) return
-      var x0 = c.x(r.y - .5), x1 = c.x(r.y + .5), h = c.height / r.n
-      ctx.fillStyle = '#fff'
-      ctx.fillRect(x0, 0, x1 - x0, c.height)
-      r.list.forEach((d, i) => {
-        ctx.fillStyle = fills[d.k]
-        ctx.fillRect(x0 + .5, c.height - (i + 1) * h + .5, x1 - x0 - 1, h - 1)
-      })
-    })
-  } else {
-    // ---- areas; each run of years stretched out to the cell edges so the bands fill the panel
-    var P = []
-    vis.forEach((r, i) => {
-      if (!r.ok){ P.push({ok: false}); return }
-      var prev = vis[i - 1], next = vis[i + 1]
-      if (!prev || !prev.ok) P.push({ok: true, x: r.y - .5, r})
-      P.push({ok: true, x: r.y, r})
-      if (!next || !next.ok) P.push({ok: true, x: r.y + .5, r})
-    })
-    var bands = c.svg.append('g.bands')
-    cats.forEach(k => {
-      var area = d3.area().defined(d => d.ok).x(d => c.x(d.x))
-        .y0(d => c.y(d.r.cum[k.key][0])).y1(d => c.y(d.r.cum[k.key][1]))
-        .curve(st.sp ? d3.curveLinear : d3.curveStep)
-      bands.append('path').at({d: area(P), fill: k.fill || k.color, stroke: '#fff', strokeWidth: .8, strokeLinejoin: 'round'})
-    })
-  }
+  })
   util.hatch(top, c, runs, opts.id + '-thin', {kinds: ['thin'], over: true})
 
   // ---- labels: every category that appears, in stack order, at its band in the last year
@@ -102,41 +83,34 @@ window.drawStack = function(sel, opts){
       if (t.text(names[n]).node().getComputedTextLength() <= c.margin.right - 19) break
   })
 
-  // ---- hover: in the cell view the company under the pointer, otherwise the year's shares
-  var guide = top.append('line.guide').at({y1: 0, y2: c.height, stroke: '#111', strokeWidth: 1, opacity: 0})
+  // ---- hover: the company under the pointer, boxed in every year of the chart
   var hl = top.append('g.hl')
   var hit = top.append('rect.hit').at({width: c.width, height: c.height, fill: 'transparent'})
-  util.hover(hit, move, () => { guide.at({opacity: 0}); hl.html(''); util.ttHide() })
+  util.hover(hit, move, () => { hl.html(''); util.ttHide() })
 
   function move(m){
     var y = util.yearAt(c, m[0]), r = rows[y - util.Y0], fl = util.flag(D, y, st)
     var flNote = fl ? `<div class='tt-note'>${util.flagText(fl, y, st)}</div>` : ''
     hl.html('')
-    if (!r.ok){
-      guide.at({x1: c.x(y), x2: c.x(y), opacity: .6})
-      return util.tt(`<div class='tt-h'>${y}</div>` + (flNote || `<div class='tt-note'>no known values</div>`))
-    }
-    if (cells){
-      guide.at({opacity: 0})
-      var i = Math.max(0, Math.min(r.n - 1, Math.floor((c.height - m[1]) / (c.height / r.n))))
-      var d = r.list[i], k = cats.find(k => k.key == d.k)
-      vis.forEach(q => {
-        if (!q.ok) return
-        var j = q.list.findIndex(e => e.c == d.c)
-        if (j < 0) return
-        var h = c.height / q.n, x0 = c.x(q.y - .5)
-        hl.append('rect').at({x: x0 + .5, y: c.height - (j + 1) * h + .5, width: c.x(q.y + .5) - x0 - 1, height: h - 1,
-          fill: 'none', stroke: '#000', strokeWidth: q == r ? 2 : 1})
-      })
-      return util.tt(util.companyHtml(d.c, y, st.mode,
-        util.ttRow(k.label, r.counts[d.k] + ' of ' + r.n + ' in ' + y, k.swatch || k.color)) + flNote)
-    }
-    guide.at({x1: c.x(y), x2: c.x(y), opacity: .6})
-    var h = `<div class='tt-h'>${y}</div>`
-    cats.slice().reverse().forEach(k => h += util.ttRow(k.label, util.pct(r.shares[k.key]), k.swatch || k.color))
-    if (opts.tipExtra) h += opts.tipExtra(r)
-    h += `<div class='tt-note'>${r.n} of ${r.total} companies with a known ${opts.what}</div>` + flNote
-    util.tt(h)
+    if (!r.ok) return util.tt(`<div class='tt-h'>${y}</div>` + (flNote || `<div class='tt-note'>no known values</div>`))
+    // the cell whose snapped pixel rows hold the pointer's row
+    var h = c.height / r.n, py = Math.floor(m[1]), i = Math.floor((c.height - py - .5) / h)
+    while (i > 0 && Math.round(c.height - i * h) <= py) i--
+    while (Math.round(c.height - (i + 1) * h) > py) i++
+    i = Math.max(0, Math.min(r.n - 1, i))
+    var d = r.list[i], k = cats.find(k => k.key == d.k)
+    vis.forEach(q => {
+      if (!q.ok) return
+      var j = q.list.findIndex(e => e.c == d.c)
+      if (j < 0) return
+      var h = c.height / q.n, bh = Math.max(h - 1, 4), x0 = c.x(q.y - .5)
+      var box = {x: x0 + .5, y: c.height - (j + .5) * h - bh / 2, width: c.x(q.y + .5) - x0 - 1, height: bh, fill: 'none'}
+      hl.append('rect').at(Object.assign({stroke: '#fff', strokeWidth: 3}, box))
+      hl.append('rect').at(Object.assign({stroke: '#000', strokeWidth: q == r ? 2 : 1}, box))
+    })
+    util.tt(util.companyHtml(d.c, y, st.mode,
+      util.ttRow(k.label, r.counts[d.k] + ' of ' + r.n + ' in ' + y, k.swatch || k.color)) + flNote)
   }
+  util.flagNote(d3.select(sel.parentNode), D, st)
   return c
 }

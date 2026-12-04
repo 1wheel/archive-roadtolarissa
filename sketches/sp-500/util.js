@@ -162,7 +162,7 @@ window.util = {
   tipHtml(s, opts){
     opts = opts || {}
     var name = s.name || s.ticker || s.id
-    var joined = s.og ? 'before 1962' : Math.floor(s.start)
+    var joined = s.og ? 'by mid-1962' : Math.floor(s.start)
     var total = (s.og ? '&ge; ' : '') + s.tenure.toFixed(1) + ' yrs'
     var html = '<div class="tt-tick">' + util.esc(name) + '</div>'
     if (s.ticker && s.ticker !== '?' && s.ticker !== name) html += '<div class="tt-row">' + util.esc(s.ticker) + '</div>'

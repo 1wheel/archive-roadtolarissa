@@ -1,15 +1,31 @@
 <!doctype html>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
-<link rel='stylesheet' href='style.css?v=20261127'>
+<link rel='stylesheet' href='style.css?v=20261130f'>
 <title>How long companies stay in the S&P 500</title>
 
 <div class='sp500'>
   <h1>How long companies stay in the S&amp;P 500</h1>
-  <p class='intro'>Every company in the index from 1963 to 2026, with the day it joined and the day it left. The list is rebuilt from the index&rsquo;s addition and deletion records, so it includes the companies that were later bought, broken up or went bankrupt.</p>
+  <p class='intro'>Every company in the index from 1963 to 2026, with the day it joined and the day it left. The list is rebuilt from the index&rsquo;s addition and deletion records, so it includes the companies that were later bought, broken up or went bankrupt. It started with Torsten Sl&oslash;k&rsquo;s <a href='https://www.apolloacademy.com/average-tenure-of-companies-in-the-sp-500-index-15-years/'>chart of average S&amp;P 500 tenure</a> at Apollo.</p>
 
   <section class='c-percentiles'><div class='chart'><p class='sp-note'>Loading&hellip;</p></div></section>
   <section class='c-heatmap'><div class='chart'><p class='sp-note'>Loading&hellip;</p></div></section>
+  <section class='c-cube'><div class='chart'><p class='sp-note'>Loading&hellip;</p></div>
+    <!-- step text for the 3D chart's caption box; draw-cube.js fills the data-v numbers -->
+    <div class='cb-steps'>
+      <div class='cb-step'><p>Time runs along this floor, from <span data-v='firstYr'>1963</span> to <span data-v='lastYr'>2026</span>. Each quarter, the companies in the S&amp;P 500 line up across it, the newest in front, each a pillar as tall as its years in the index. The first quarter&rsquo;s <span data-v='og0'>489</span> grey companies joined before the records start in <span data-v='mid'>mid-1962</span>. They are drawn ten years taller.</p></div>
+      <div class='cb-step'><p>Each quarter, the companies that left are replaced by newcomers at the front, and the rest move back. The grey block wore away fastest from <span data-v='steepA'>1964</span> to <span data-v='steepB'>1968</span>, when <span data-v='steepN'>100</span> left. Half of it was gone by <span data-v='halfYr'>1982</span> and three quarters by <span data-v='quarterYr'>2000</span>. <span data-v='ogNow'>49</span> companies remain.</p></div>
+      <div class='cb-step'><p>Follow one company, Walt Disney Productions. It came in at the front in <span data-v='c76Yr'>1976</span>, at the <span data-v='disPct0'>9th</span> percentile. Each year it stayed, newcomers joined in front of it and older companies left behind it, so it moved back and grew taller. After <span data-v='disYrs'>50</span> years it is at the <span data-v='disPctNow'>86th</span>.</p></div>
+      <div class='cb-step'><p>Seen from nearly the side, the navy line is the median company: half the index is newer, half has been in longer.</p></div>
+      <div class='cb-step'><p>With the newer half of every quarter cut away, the top edge of the face left standing is the median.</p></div>
+      <div class='cb-step'><p>Seen straight on, the median starts in <span data-v='medFirstYr'>1981</span>, once grey companies made up less than half the index, at <span data-v='medFirst'>18.6</span> years. It fell to <span data-v='medMin'>11.3</span> years in <span data-v='medMinYr'>2009</span> and is back to <span data-v='medLast'>18.1</span>.</p></div>
+      <div class='cb-step'><p>The other lines mark every tenth percentile, each starting once grey companies drop below that share. The lower lines hit bottom in <span data-v='lowYrs'>2000&ndash;02</span>, after S&amp;P added <span data-v='peakN'>53</span> companies in <span data-v='peakYr'>2000</span>. Since <span data-v='decNowYr'>2020</span> it has added about <span data-v='addsNow'>16</span> a year, the fewest of any decade, and in <span data-v='lastYr'>2026</span> the <span data-v='highs'>30th, 40th, 60th and 80th</span> percentiles reached their highs.</p></div>
+      <div class='cb-step'><p>On <span data-v='d76'>July 1, 1976</span>, S&amp;P swapped <span data-v='c76'>46</span> companies in one day. The next-biggest day swapped <span data-v='nextDay'>13</span>. Banks and insurers came in, and utilities and airlines went out, <span data-v='remOg76'>23</span> of them grey. The dark band along the front holds each quarter&rsquo;s first-year companies. The newcomers made it jump and pulled the 10th percentile from <span data-v='p10a'>3.3</span> years to <span data-v='p10b'>0.6</span>.</p></div>
+      <div class='cb-step'><p>With everyone else cut away, the class of <span data-v='c76Yr'>1976</span> sits at one height each quarter and climbs through the lines as it ages. Each dot is a member leaving, and the band thins as they go. It was the 10th percentile from <span data-v='r10'>1976 to 1980</span>, the median from <span data-v='r50'>1989 to 1994</span> and the 80th from <span data-v='r80'>2008 to 2010</span>. <span data-v='still76'>8</span> of the <span data-v='c76'>46</span> are still in.</p></div>
+      <div class='cb-step'><p><span data-v='ogNow'>49</span> of the <span data-v='og0'>489</span> grey companies are still in the index, among them IBM, Coca-Cola, Procter &amp; Gamble and ExxonMobil. Of the companies with a known start, <span data-v='oldName'>Weyerhaeuser</span> has been in longest, since <span data-v='oldJoin'>December 1963</span>.</p></div>
+      <div class='cb-step'><p>Drag to turn the chart, or set the angle with the slider or the three buttons. Hover or tap a cell to see its company.</p></div>
+    </div>
+  </section>
   <section class='c-marey'><div class='chart'><p class='sp-note'>Loading&hellip;</p></div></section>
   <section class='c-cohorts'><div class='chart'><p class='sp-note'>Loading&hellip;</p></div></section>
   <section class='c-regl'><div class='chart'><p class='sp-note'>Loading&hellip;</p></div></section>
@@ -57,15 +73,16 @@
     say('Could not load the data: ' + e.message)
   }
 </script>
-<script src='util.js?v=20261127'></script>
+<script src='util.js?v=20261128d'></script>
 <script src='draw-percentiles.js?v=20261127'></script>
 <script src='draw-heatmap.js?v=20261127'></script>
 <script src='draw-marey.js?v=20261127'></script>
 <script src='draw-cohorts.js?v=20261127'></script>
 <script src='draw-regl.js?v=20261127'></script>
+<script src='draw-cube.js?v=20261130f'></script>
 <script src='draw-lifespan.js?v=20261127'></script>
 <script src='draw-exits.js?v=20261127'></script>
 <script src='draw-returns.js?v=20261127'></script>
 <script src='draw-mcap.js?v=20261127'></script>
 <script src='draw-top10.js?v=20261127'></script>
-<script src='init.js?v=20261127'></script>
+<script src='init.js?v=20261127b'></script>

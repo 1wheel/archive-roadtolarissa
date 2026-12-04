@@ -78,6 +78,7 @@ body { margin: 0; background: #fff; }
   background: #fff; color: #111; padding: 1px 8px; margin: 0 -1px 0 0; cursor: pointer; box-shadow: none; }
 .sp500 button.on{ background: #111; color: #fff; }
 .sp500 button:disabled{ opacity: .3; cursor: default; }
+.sp500 button:focus-visible{ outline: 1px dotted #111; outline-offset: 2px; }
 
 /* html legends (wrap on phones) */
 .sp500 .sp-legend{ display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 11px; color: #666; margin: 0 0 8px; line-height: 1.4; }
@@ -134,3 +135,57 @@ body { margin: 0; background: #fff; }
 .c-mcap .mc-plot{ position: relative }
 .c-mcap .mc-plot canvas{ display: block; position: absolute; top: 0; left: 0; z-index: 1 }
 .c-mcap .mc-plot svg{ position: relative; z-index: 2; display: block }
+
+/* 3D cube (regl): heatmap from above, deciles from the side */
+.c-cube .cb-plot{ position:relative }
+.c-cube .cb-plot canvas{ display:block; position:absolute; top:0; left:0; z-index:1 }
+.c-cube .cb-plot svg{ position:relative; z-index:2; overflow:visible; display:block; pointer-events:none }
+.c-cube .cb-tick{ font-size:10.5px; fill:#888 }
+.c-cube .cb-title{ font-size:11px; fill:#888 }
+.c-cube .cb-dec{ font-size:11px; font-weight:600; paint-order:stroke; stroke:#fff; stroke-width:2.6px }
+.c-cube .cb-slider{ -webkit-appearance: none; appearance: none; width: 150px; height: 22px; margin: 0; align-self: center;
+  background: transparent; cursor: pointer; touch-action: pan-y; }
+.c-cube .cb-slider:focus{ outline: none; }
+.c-cube .cb-slider:focus-visible{ outline: 1px dotted #222; outline-offset: 3px; }
+.c-cube .cb-slider::-webkit-slider-runnable-track{ height: 2px; background: #222; border: 0; }
+.c-cube .cb-slider::-moz-range-track{ height: 2px; background: #222; border: 0; }
+.c-cube .cb-slider::-webkit-slider-thumb{ -webkit-appearance: none; appearance: none; width: 10px; height: 18px; margin-top: -8px;
+  background: #000; border: 0; border-radius: 0; box-sizing: border-box; }
+.c-cube .cb-slider::-moz-range-thumb{ width: 10px; height: 18px; background: #000; border: 0; border-radius: 0; box-sizing: border-box; }
+@media (max-width: 600px){
+  .c-cube .cb-slider{ width: 112px; height: 32px; }
+  .c-cube .cb-slider::-webkit-slider-thumb{ width: 14px; height: 26px; margin-top: -12px; }
+  .c-cube .cb-slider::-moz-range-thumb{ width: 14px; height: 26px; }
+}
+
+/* 3D cube steps: the caption box (over the chart; under it on phones) */
+.c-cube .cb-steps p{ font-size: 13px; line-height: 1.55; color: #666; max-width: 760px; margin: 0 0 10px; }
+.c-cube.cb-js .cb-steps{ display: none; }
+.c-cube .cb-cap{ z-index: 3; background: rgba(255,255,255,.92); font-size: 13px; line-height: 1.5; color: #333; margin: 8px 0 0; }
+.c-cube .cb-cap.over{ position: absolute; width: 330px; margin: 0; padding: 6px 10px; }
+.c-cube .cb-nav{ display: flex; align-items: center; margin-bottom: 5px; }
+.c-cube .cb-dots{ display: inline-flex; gap: 5px; margin: 0 10px; }
+.sp500 .c-cube .cb-dot{ width: 10px; height: 10px; padding: 0; margin: 0; }
+.c-cube .cb-txt{ display: grid; }
+.c-cube .cb-txt > div{ grid-area: 1 / 1; visibility: hidden; }
+.c-cube .cb-txt > div.on{ visibility: visible; }
+.c-cube .cb-txt p{ margin: 0; }
+/* step notes: a dot on the data, a leader and the text. They fade in once the camera has
+   settled (draw-cube.js sets .on) and out as soon as the step changes */
+.c-cube .cb-note{ opacity: 0; transition: opacity .2s; }
+.c-cube .cb-note.on{ opacity: 1; transition: opacity .45s; }
+.c-cube .cb-note line{ opacity: .75; }
+.c-cube .cb-note text{ font-size: 11.5px; stroke-width: 3px; stroke-linejoin: round; }
+.c-cube .cb-note.small text{ font-size: 10.5px; font-weight: 400; }
+.c-cube .cb-band{ opacity: 0; transition: opacity .3s; }
+.c-cube .cb-band.on{ opacity: .3; }
+.c-cube .cb-end{ opacity: 0; transition: opacity .2s; }
+.c-cube .cb-end.on{ opacity: 1; }
+@media (prefers-reduced-motion: reduce){ .c-cube .cb-end{ transition: none; } }
+@media (prefers-reduced-motion: reduce){ .c-cube .cb-note, .c-cube .cb-note.on{ transition: none; } }
+/* phones: dots and Back/Next big enough to tap (nine dots fit beside Back and Next at 360px) */
+@media (max-width: 600px){
+  .c-cube .cb-dots{ gap: 4px; margin: 0 8px; }
+  .sp500 .c-cube .cb-dot{ width: 20px; height: 20px; }
+  .c-cube .cb-nav > button{ padding: 6px 10px; }
+}
