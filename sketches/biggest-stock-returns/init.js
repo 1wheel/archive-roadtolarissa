@@ -1,7 +1,14 @@
 // shared state: data, colours, formatters, tooltip
+// one colour per company; the strongest, most separated ones go to the companies that own most of the square
 var COLORS = {
-  NVDA: '#59a14f', PLTR: '#4e79a7', MU: '#f28e2b', TSLA: '#e15759', XOM: '#499894', CVX: '#86bcb6',
-  LLY: '#b07aa1', NFLX: '#edc948', AMD: '#9c755f', INTC: '#d37295'
+  NVDA: '#2ca02c', PLTR: '#1f77b4', MU: '#ff7f0e', TSLA: '#d62728', XOM: '#17becf', LLY: '#9467bd',
+  PYPL: '#8c564b', INTC: '#e377c2', ADBE: '#bcbd22', PFE: '#98df8a', UNH: '#393b79',
+  NFLX: '#f2c200', AMD: '#ff9896', CVX: '#006d6d', META: '#aec7e8', AVGO: '#7f0000', ORCL: '#ffbb78',
+  BAC: '#c5b0d5', MRK: '#9edae5', VZ: '#dbdb8d', CRM: '#f7b6d2',
+  GOOGL: '#b8860b', AAPL: '#5a5a5a', MSFT: '#0b6e4f', AMZN: '#c51b7d', SPCX: '#2b2b6b', ANT: '#d9822b',
+  'BRK-B': '#5e3c99', WMT: '#0072b2', JPM: '#cc79a7', V: '#3f007d', JNJ: '#b2182b', MA: '#e66101',
+  ABBV: '#35978f', COST: '#a6611a', CSCO: '#80cdc1', HD: '#f46d43', PG: '#66bd63', KO: '#a50026',
+  DIS: '#313695', PEP: '#4575b4'
 }
 var OTHER = '#bdbdbd'
 var parseDate = d3.timeParse('%Y-%m-%d')
@@ -50,14 +57,29 @@ function init(raw){
     S.listeners.forEach(f => f())
   }
 
+  // companies taken out of the competition, kept in the URL hash (#off=NVDA,PLTR)
+  var hashOff = (location.hash.match(/off=([^&]*)/) || [])[1]
+  S.off = new Set(hashOff ? decodeURIComponent(hashOff).split(',') : [])
+  stocks.forEach(s => s.off = S.off.has(s.t))
+  S.toggle = function(s, val){
+    s.off = val == null ? !s.off : val
+    S.off = new Set(stocks.filter(d => d.off).map(d => d.t))
+    history.replaceState(null, '', S.off.size ? '#off=' + [...S.off].join(',') : location.pathname + location.search)
+    if (S.onToggle) S.onToggle()
+    S.listeners.forEach(f => f())
+  }
+
   var lastW = 0
   function draw(){
     var w = d3.select('.page').node().clientWidth - 32
-    if (w == lastW) return
-    lastW = w
+    // the charts break out of the text column, up to 1,800 px wide
+    var wide = Math.min(window.innerWidth - (w < 600 ? 32 : 48), 1800)
+    if (w == lastW && wide == S.wide) return
+    lastW = w; S.wide = wide
     S.listeners = []
-    drawLines(d3.select('.c-lines .chart'), w)
-    drawGrid(d3.select('.c-grid'), w)
+    d3.selectAll('.c-lines .chart, .c-grid .chart').st({width: wide + 'px', marginLeft: (w - wide)/2 + 'px'})
+    drawLines(d3.select('.c-lines .chart'), wide)
+    drawGrid(d3.select('.c-grid'), wide)
   }
   draw()
   var timer

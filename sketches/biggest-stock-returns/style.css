@@ -32,7 +32,7 @@ body{
 .c-grid svg{ pointer-events: none; }
 .c-lines .chart, .c-grid .chart{ touch-action: pan-y; -webkit-user-select: none; user-select: none; }
 
-.page .key{ font-size: 12px; color: #555; margin: 0 0 10px; line-height: 1.8; max-width: 760px; }
+.page .key{ font-size: 12px; color: #555; margin: 0 0 10px; line-height: 1.8; }
 .page .key .ki{ display: inline-block; margin-right: 12px; white-space: nowrap; cursor: default; }
 .page .key .ki.faded{ opacity: .3; }
 .page .key .sw{ display: inline-block; width: 10px; height: 10px; margin-right: 4px; vertical-align: -1px; }
@@ -48,3 +48,20 @@ body{
 .tooltip .t-head{ color: #777; margin-bottom: 2px; }
 .tooltip .sw{ display: inline-block; width: 9px; height: 9px; margin-right: 4px; vertical-align: -1px; }
 .tooltip .num{ float: right; margin-left: 14px; font-variant-numeric: tabular-nums; }
+
+.page .key > div{ margin-bottom: 2px; }
+.page .key .kl{ display: inline-block; width: 52px; font-weight: 600; color: #333; }
+.page .key .kl2{ color: #999; margin-right: 6px; }
+.page .key .sg{ margin-right: 18px; white-space: nowrap; }
+.page .key .shade .ki{ margin-right: 8px; }
+.page .half{ fill: #000; }
+.tooltip .sub{ color: #999; font-size: 11px; margin: -2px 0 2px 13px; white-space: nowrap; }
+@media (hover: none){ .desk{ display: none; } }
+@media (hover: hover){ .touch{ display: none; } }
+.readout .sw{ display: inline-block; width: 9px; height: 9px; margin: 0 3px 0 2px; vertical-align: -1px; }
+.page .key .khead{ color: #777; margin-bottom: 4px; }
+.page .key .reset{ margin-left: 10px; color: #000; }
+.page .key .kgrid{ display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); column-gap: 10px; margin-bottom: 6px; }
+.page .key .kgrid .ki{ margin: 0; cursor: pointer; overflow: hidden; text-overflow: ellipsis; }
+.page .key .kgrid .sw{ border: 1.5px solid; box-sizing: border-box; }
+.page .key .ki.off .nm{ text-decoration: line-through; color: #aaa; }
