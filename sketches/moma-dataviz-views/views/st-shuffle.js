@@ -20,7 +20,7 @@ window.views['st-shuffle'] = function(sel){
     {key: 'all', label: '+ maps & chip plots owned at the time', short: '+ maps & chips'},
     {key: 'field', label: '+ prize-list works (hypothetical)', short: '+ prize lists (hypothetical)'}]
 
-  fetch('data/st-shuffle.json?v=1796367368').then(r => r.json()).then(data => {
+  fetch('data/st-shuffle.json?v=1796370000').then(r => r.json()).then(data => {
     var shows = data.shows
     var short = t => t.split(/[:]/)[0].replace(/^Design and the /, '').replace(/ Design over Time$/, '').trim()
 

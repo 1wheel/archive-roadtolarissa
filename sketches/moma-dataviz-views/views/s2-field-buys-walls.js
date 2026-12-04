@@ -1,6 +1,6 @@
 // s2-field-buys-walls: three tiers of unit squares on one year axis (2004–2026, plus an 'earlier' column for Arntz, acq. 1999).
 // Top, growing up: one square per work given a prize by a data-vis award or best-of list (IIB, FlowingData, Malofiej, DJA, Sigma,
-// SND, Webby, Visualising Data, Datawrapper, Pudding Cup) in its first listed year; a toggle adds the shortlist-only works in
+// SND, Webby, Pulitzer, Visualising Data, Datawrapper, Pudding Cup) in its first listed year; a toggle adds the shortlist-only works in
 // light gray. Navy = MoMA owns it.
 // Middle, growing down: one square per data-vis work MoMA acquired that year, styled by credit line.
 // Bottom, growing down: one square per data-vis piece in a themed MoMA show that year; navy = the 2008 batch.
@@ -28,11 +28,11 @@ window.views['s2-field-buys-walls'] = function(sel){
   var totals = root.append('div.s2f-totals')
   var wrap = root.append('div.s2f-chart')
   var drawer = root.append('div.s2f-drawer')
-  root.append('div.s2f-source').text('Award years: IIB Awards 2012–19, 2022–24 · FlowingData best-of 2008–25, none for 2012 · Malofiej 2005–21 · Data Journalism Awards 2012–19 · Sigma Awards 2020–26 · SND digital 2011–25 · Webby data-vis 2018–26 · Visualising Data top 10s 2011–19 · Datawrapper favorites 2023–25 · Pudding Cup 2017–25 · shortlists: Malofiej silver and bronze, IIB, DJA and Sigma shortlists, SND Awards of Excellence, Webby honorees and nominees, projects Visualising Data only names · loans not itemized for 2013–15, 2019 and 2022')
+  root.append('div.s2f-source').text('Award years: IIB Awards 2012–19, 2022–24 · FlowingData best-of 2008–25, none for 2012 · Malofiej 2005–21 · Data Journalism Awards 2012–19 · Sigma Awards 2020–26 · SND digital 2011–25 · Webby data-vis 2018–26 · Pulitzer winners and finalists whose citation names graphics, maps, interactives or databases 2007–25 · Visualising Data top 10s 2011–19 · Datawrapper favorites 2023–25 · Pudding Cup 2017–25 · shortlists: Malofiej silver and bronze, IIB, DJA and Sigma shortlists, SND Awards of Excellence, Webby honorees and nominees, Pulitzer finalists, projects Visualising Data only names · loans not itemized for 2013–15, 2019 and 2022')
   var tooltip = d3.select('body').selectAppend('div.tooltip.tooltip-hidden')
   var state = {short: false, news: true, links: true, open: null}
 
-  fetch('data/s2-field-buys-walls.json?v=1796367368').then(r => r.json()).then(data => {
+  fetch('data/s2-field-buys-walls.json?v=1796370000').then(r => r.json()).then(data => {
     Object.assign(LIST, data.lab || {})
     var OWN = {}
     data.owned.forEach(d => { OWN[d.unit] = d; d.walls = [] })
