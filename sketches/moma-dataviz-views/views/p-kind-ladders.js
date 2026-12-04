@@ -260,6 +260,7 @@ window.views['p-kind-ladders'] = function(sel){
     }
     function place(){
       var e = d3.event; if (!e || e.pageX == null) return
+      tip.st({left: 0})   // measure unsqueezed: near the right edge the old left shrinks the box to fit
       var tw = tip.node().offsetWidth, th = tip.node().offsetHeight
       var left = Math.max(4 + window.scrollX, Math.min(e.pageX + 14, window.innerWidth - tw - 8 + window.scrollX))
       var tp = e.pageY + 16

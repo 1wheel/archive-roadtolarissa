@@ -122,6 +122,17 @@ window.views['p-called-what'] = function(sel){
           var t = d3.event.target
           if (t.closest && t.closest('.pcw-x')) return
           var mx = d3.event.clientX, my = d3.event.clientY, best = null, bd = 1e9
+          // in the phrase line, the gaps between phrases ('…') show the nearest phrase
+          var lxEl = t.closest && t.closest('.pcw-lx')
+          if (lxEl){
+            d3.select(lxEl).selectAll('.pcw-x').each(function(d){
+              Array.from(this.getClientRects()).forEach(b => {
+                var dx = mx < b.left ? b.left - mx : mx > b.right ? mx - b.right : 0, dy = my < b.top ? b.top - my : my > b.bottom ? my - b.bottom : 0
+                if (dx + 4*dy < bd){ bd = dx + 4*dy; best = d }
+              })
+            })
+            return best ? phraseTip(best) : hide()
+          }
           rows.each(function(d){
             var b = this.getBoundingClientRect()
             if (mx < b.left - 64 || mx > b.right + 64) return
@@ -340,6 +351,7 @@ window.views['p-called-what'] = function(sel){
     function place(){
       // a tooltip image that loads late re-places the tooltip from the last pointer event
       var e = d3.event && d3.event.pageX != null ? (lastE = d3.event) : lastE; if (!e) return
+      tip.st({left: 0})   // measure unsqueezed: near the right edge the old left shrinks the box to fit
       var tw = tip.node().offsetWidth, th = tip.node().offsetHeight
       var left = Math.max(4 + window.scrollX, Math.min(e.pageX + 14, window.innerWidth - tw - 8 + window.scrollX))
       var top = e.pageY + 16

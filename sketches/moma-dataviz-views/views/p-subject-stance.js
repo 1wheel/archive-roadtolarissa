@@ -7,7 +7,7 @@
 // pieces on a show's website but not its checklist (I_evidence) say so in their tooltip and in the footer count.
 // Click a subject row for a shelf of up to 12 field prize works in it, most lists first; click the row again, the ×, or
 // press Esc to close it.
-// Toggles: the MoMA set (Full Disclosure 22 / owned 33 / shown 80) and the field baseline (prize works 1,371 / not by or for
+// Toggles: the MoMA set (Full Disclosure 22 / owned 32 / shown 80) and the field baseline (prize works 1,371 / not by or for
 // newsrooms 567); both re-flow bars and thumbnails over 600ms. Hover: one handler over the chart picks the nearest bar or
 // thumbnail in the row under the pointer, and the shelf strip its nearest tile, so gaps never drop the tooltip.
 // Data: data/p-subject-stance.json, built by data/build_p-subject-stance.py from story/M_topics.json + M_topics_sheet.csv.
@@ -51,7 +51,7 @@ window.views['p-subject-stance'] = function(sel){
   var foot = root.append('div.pss-foot')
   var tip = d3.select('body').selectAppend('div.tooltip.tooltip-hidden')
 
-  fetch('data/p-subject-stance.json?v=1796378661').then(r => r.json()).then(data => {
+  fetch('data/p-subject-stance.json?v=1796383051').then(r => r.json()).then(data => {
     var G = data.groups
     var ROWS = STANCE.map((s, i) => ({id: 's' + i, block: 'does', i: i, label: s[0], code: s[1], def: 'code: ' + s[2]}))
       .concat(G.map((g, i) => ({id: 'g' + i, block: 'about', i: i, label: g, def: 'codes: ' + data.codes[i].map(c => SUBJ[c] || c).join(', ')})))
@@ -413,6 +413,7 @@ window.views['p-subject-stance'] = function(sel){
     function place(){
       var e = d3.event && d3.event.pageX != null ? (lastEv = d3.event) : lastEv
       if (!e) return
+      tip.st({left: 0})   // measure unsqueezed: near the right edge the old left shrinks the box to fit
       var tw = tip.node().offsetWidth, th = tip.node().offsetHeight
       var left = Math.max(4, Math.min(e.pageX + 14, window.innerWidth - tw - 8 + window.scrollX))
       var top = e.pageY + 16

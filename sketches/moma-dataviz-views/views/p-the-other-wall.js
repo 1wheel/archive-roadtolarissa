@@ -2,7 +2,7 @@
 // works of that year (top 3 by prize lists, then top prizes, then all listings; ties to 6): the #1 full size, the rest half size
 // beneath it; a navy frame = MoMA owns it; a typographic card under each image shows while it loads or if it fails. 'before 2008' and
 // '2026' are MoMA-only and hatched (6 and 0 prize works); a faint hatch marks years with under 20 prize works. Under each bay: year,
-// #1 title, and one square per showing, in the 21 MoMA themed shows of 2008–2026 that hung data vis, of a piece made that year
+// #1 title, and one square per showing, in the 17 MoMA themed shows of 2008–2026 that hung data vis, of a piece made that year
 // (filled = owned, outlined = loan, dashed + 0 = none).
 // Toggles cross-fade the frames: all prize lists / open lists / journalism awards. Hover picks the nearest frame or square in the bay
 // under the pointer; click opens the frame's link. Below 600px: a 3-column grid of the #1 frames; a tap opens that year's picks
@@ -27,7 +27,7 @@ window.views['p-the-other-wall'] = function(sel){
   var source = root.append('div.pow-src')
   var tip = d3.select('body').selectAppend('div.tooltip.tooltip-hidden')
 
-  fetch('data/p-the-other-wall.json?v=1796378656').then(r => r.json()).then(data => {
+  fetch('data/p-the-other-wall.json?v=1796383051').then(r => r.json()).then(data => {
     var bays = data.years
     var NAME = {}, LIST = data.lab
     data.src.forEach(s => NAME[s.key] = s.name)
@@ -62,7 +62,7 @@ window.views['p-the-other-wall'] = function(sel){
     var grp = g => data.src.filter(s => s.group == g).map(s => s.name + ' ' + s.first + '–' + s.last).join(' · ')
     source.text('Lists by year made. Open lists: ' + grp('open') + '. Journalism awards: ' + grp('journalism') + '. All prize lists adds '
       + grp('all') + '. Rank within a year: prize lists, then top prizes (gold, winner, Best of Show), then all listings incl. shortlists. '
-      + 'Squares: data-vis pieces shown in 21 MoMA themed shows, 2008–2026, by year made.')
+      + 'Squares: data-vis pieces shown in 17 MoMA themed shows, 2008–2026, by year made.')
 
     var G = null, lastW = 0, rows, rowSel, baySel, picked = null, lastTap = null, openB = null
 
@@ -175,7 +175,7 @@ window.views['p-the-other-wall'] = function(sel){
         .select('span:last-child').text('lists thin (' + thin.map(b => b.n_prize[state]).join(', ') + ' prize works)')
       bays.forEach(b => hang(b, animate))
       baySel.select('.pow-thin').classed('on', b => b.n_prize[state] < THIN)
-      baySel.select('.pow-hl span').text(b => 'prize lists: ' + b.n_prize[state])
+      baySel.select('.pow-hl span').text(b => b.n_prize[state] + ' prize works')
       baySel.select('.pow-t').each(function(b){
         var el = d3.select(this), t = b.picks[state].length ? b.picks[state][0].t : ''
         if (el.text() == t) return el.interrupt().style('opacity', null)
@@ -296,6 +296,7 @@ window.views['p-the-other-wall'] = function(sel){
     function place(){
       var e = d3.event && d3.event.pageX != null ? (lastE = d3.event) : lastE
       if (!e) return
+      tip.st({left: 0})   // measure unsqueezed: near the right edge the old left shrinks the box to fit
       var tw = tip.node().offsetWidth, th = tip.node().offsetHeight
       var left = Math.max(4, Math.min(e.pageX + 14, window.innerWidth - tw - 8 + window.scrollX))
       var top = e.pageY + 16
