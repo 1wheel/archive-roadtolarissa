@@ -82,7 +82,7 @@
     return {years: YEARS, cos: cos, byId: byId, rows: rows, byYear: byYear, agg: agg, cpi: d.cpi, meta: d.meta}
   }
 
-  fetch('data.json?v=20261127').then(function(r){
+  fetch('data.json?v=20261204b').then(function(r){
     if (!r.ok) throw new Error('data.json ' + r.status)
     return r.json()
   }).then(function(d){
