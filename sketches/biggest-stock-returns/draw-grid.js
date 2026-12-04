@@ -9,60 +9,91 @@ var METRICS = [
 ]
 // ?shade=log shades by the total multiple instead of the per-year rate (kept for comparison stills)
 var SHADE = /shade=log/.test(location.search) ? 'log' : 'ann'
-var MAXS = 48   // most companies the shader loops over
 
+// Two passes. The compute pass finds each pixel's best (or worst) stock and writes (stock, value, half, log return)
+// into a float texture; it reads four stocks per texel and skips texels with no stock that can be bought that day.
+// A pan by whole pixels copies the previous result and computes only the newly exposed strips. The shade pass
+// colours that texture, so hover, highlight and the shading never rerun the stock loop.
 var VS = `#version 300 es
 in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`
-var FS = `#version 300 es
+var FS_COMMON = `#version 300 es
 precision highp float; precision highp int;
-uniform highp sampler2D uS;   // rows j: log index, ns+j: prefix sum of r_j, 2ns+j: prefix sum of r_j*r_m
 uniform highp sampler2D uM;   // rows: log S&P index, prefix r_m, prefix r_m^2, day number
-uniform vec2 uSize; uniform float uVx, uVy, uVs; uniform int uN, uNs, uMetric, uHl, uMode, uAnn;
-uniform vec2 uSt[${MAXS}];    // x: on, y: first listed day
-uniform vec3 uCol[${MAXS}];
-uniform float uLmax, uMinYr, uTmin;
-out vec4 o;
-float S(int d, int r){ return texelFetch(uS, ivec2(d, r), 0).r; }
+uniform vec2 uSize; uniform float uVx, uVy, uVs; uniform int uN;
 float M(int d, int r){ return texelFetch(uM, ivec2(d, r), 0).r; }
+ivec2 cellXY(){ return ivec2(int(floor(uVx + gl_FragCoord.x/uSize.x*uVs)), int(floor(uVy + gl_FragCoord.y/uSize.y*uVs))); }
+`
+var FS_COMPUTE = FS_COMMON + `
+uniform highp sampler2D uS, uP, uQ;   // texel (day, k): stocks 4k..4k+3: log index, prefix r, prefix r*r_m
+uniform highp sampler2D uE;           // texel (day, k): 1 where that stock can be bought that day
+uniform highp sampler2D uOld;
+uniform int uK, uMetric, uMode, uHaveOld; uniform ivec2 uShift;
+out vec4 o;
 void main(){
-  int X = int(floor(uVx + gl_FragCoord.x/uSize.x*uVs)), Y = int(floor(uVy + gl_FragCoord.y/uSize.y*uVs));
-  if (X < 0 || Y < 0 || X >= uN || Y >= uN){ o = uMode == 0 ? vec4(.96, .96, .96, 1.) : vec4(0.); return; }
-  if (X == Y){ o = uMode == 0 ? vec4(1.) : vec4(0.); return; }
+  if (uHaveOld == 1){
+    ivec2 q = ivec2(gl_FragCoord.xy) + uShift;
+    if (q.x >= 0 && q.y >= 0 && float(q.x) < uSize.x && float(q.y) < uSize.y){ o = texelFetch(uOld, q, 0); return; }
+  }
+  ivec2 XY = cellXY(); int X = XY.x, Y = XY.y;
+  if (X < 0 || Y < 0 || X >= uN || Y >= uN){ o = uMode == 1 ? vec4(0.) : vec4(-2., 0., 0., 0.); return; }
+  if (X == Y){ o = uMode == 1 ? vec4(0.) : vec4(-3., 0., 0., 0.); return; }
   bool best = Y > X;
   int a = best ? X : Y, b = best ? Y : X;
+  float sg = best ? 1. : -1.;
   float lm = M(b, 0) - M(a, 0), Rm = exp(lm) - 1., d = float(b - a);
   float Sx = M(b, 1) - M(a, 1), varx = M(b, 2) - M(a, 2) - Sx*Sx/d;
-  float yrs = (M(b, 3) - M(a, 3))/365.25;
-  float bv = best ? -1e30 : 1e30, bg = 0.; int bj = -1;
-  for (int j = 0; j < ${MAXS}; j++){
-    if (j >= uNs) break;
-    if (uSt[j].x < .5 || uSt[j].y > float(a)) continue;
-    float g = S(b, j) - S(a, j), R = exp(g) - 1., v = g;
+  float bv = -1e30, bg = 0.; int bj = -1;
+  for (int k = 0; k < uK; k++){
+    vec4 e = texelFetch(uE, ivec2(a, k), 0);
+    if (e.x + e.y + e.z + e.w < .5) continue;
+    vec4 g = texelFetch(uS, ivec2(b, k), 0) - texelFetch(uS, ivec2(a, k), 0), v = g;
     if (uMetric == 2){
-      float Sy = S(b, uNs + j) - S(a, uNs + j), Sxy = S(b, 2*uNs + j) - S(a, 2*uNs + j);
-      float beta = varx > 1e-5*d ? (Sxy - Sx*Sy/d)/varx : 1.;
-      v = R - beta*Rm;
+      vec4 Sy = texelFetch(uP, ivec2(b, k), 0) - texelFetch(uP, ivec2(a, k), 0);
+      vec4 Sxy = texelFetch(uQ, ivec2(b, k), 0) - texelFetch(uQ, ivec2(a, k), 0);
+      vec4 beta = varx > 1e-5*d ? (Sxy - Sx*Sy/d)/varx : vec4(1.);
+      v = exp(g) - 1. - beta*Rm;
     }
-    if (best ? v > bv : v < bv){ bv = v; bj = j; bg = g; }
+    v = sg*v + (e - 1.)*1e30;
+    if (v.x > bv){ bv = v.x; bj = 4*k; bg = g.x; }
+    if (v.y > bv){ bv = v.y; bj = 4*k + 1; bg = g.y; }
+    if (v.z > bv){ bv = v.z; bj = 4*k + 2; bg = g.z; }
+    if (v.w > bv){ bv = v.w; bj = 4*k + 3; bg = g.w; }
   }
-  if (bj < 0){ o = uMode == 0 ? vec4(1.) : vec4(0.); return; }
-  if (uMode == 1){ o = vec4(float(bj + 1)/255., best ? 1. : .5, 0., 1.); return; }
-  if (uMode == 2){ o = vec4(float(bj), bv, best ? 1. : 0., 1.); return; }
+  if (uMode == 1){ int id = bj + 1; o = vec4(float(id % 256)/255., float(id / 256)/255., best ? 1. : .5, 1.); return; }
+  o = vec4(float(bj), sg*bv, best ? 1. : 0., bg);
+}`
+var FS_SHADE = FS_COMMON + `
+uniform highp sampler2D uR;   // the compute pass's result
+uniform highp sampler2D uC;   // colour per stock
+uniform int uMetric, uHl, uAnn; uniform float uLmax, uMinYr, uTmin;
+out vec4 o;
+void main(){
+  vec4 r = texelFetch(uR, ivec2(gl_FragCoord.xy), 0);
+  if (r.x == -2.){ o = vec4(.96, .96, .96, 1.); return; }
+  if (r.x < 0.){ o = vec4(1.); return; }
+  int bj = int(r.x + .5); bool best = r.z > .5; float bg = r.w;
+  ivec2 XY = cellXY(); int a = min(XY.x, XY.y), b = max(XY.x, XY.y);
   float t = 1.;
   if (uMetric != 2){
-    float g = bg - (uMetric == 1 ? lm : 0.);
+    float g = bg - (uMetric == 1 ? M(b, 0) - M(a, 0) : 0.);
     if (!best) g = -g;
-    if (uAnn == 1) g /= max(yrs, uMinYr);
+    if (uAnn == 1) g /= max((M(b, 3) - M(a, 3))/365.25, uMinYr);
     t = uTmin + (1. - uTmin)*clamp(g/uLmax, 0., 1.);
   }
   if (uHl >= 0) t = bj == uHl ? 1. : t*.35;
-  o = vec4(mix(vec3(1.), uCol[bj], t), 1.);
+  o = vec4(mix(vec3(1.), texelFetch(uC, ivec2(bj, 0), 0).rgb, t), 1.);
 }`
+
+var SET_NOTES = {
+  '41': 'The 25 largest US companies by market value today and 16 others that were among the largest at some point since 2020. Each counts from its first trading day.',
+  '100': 'The 100 largest members of the S&P 500 by market value on the buy date. A company counts in a window only if it was among them the day the window was bought; one bought out later is held at the deal price as cash.',
+  '500': 'Every member of the S&P 500 on the buy date, including the ones later bought out (held at the deal price as cash) or failed (SVB, Signature, First Republic: held at their first over-the-counter price, down more than 99%). A company counts in a window only if it was in the index the day the window was bought.'
+}
 
 function drawGrid(sec, w){
   var n = S.n, dates = S.dates, stocks = S.stocks, sp = S.sp, ns = stocks.length, isPhone = w < 600
 
-  var ctl = sec.select('.controls')
+  var ctl = sec.select('.metrics')
   if (S.metric != 'tr' && !ctl.selectAll('button').size()){
     ctl.appendMany('button', METRICS).text(d => d.label).classed('on', d => d.key == S.metric)
       .on('click', d => {
@@ -80,19 +111,13 @@ function drawGrid(sec, w){
 
   var sel = sec.select('.chart').html('')
   var mg = {left: isPhone ? 40 : 66, right: 10, top: 22, bottom: 36}
-  // wide screens put the notes and legend in a column beside the square. The square fits in the
-  // window under the sticky line strip, so the strip, the square and its axes are all on screen at once
-  var sideW = w >= 1100 ? 380 : 0, cw = w - sideW
-  sec.select('.gwrap').classed('side', !!sideW)
-  sec.select('.gside').st({width: sideW ? sideW + 'px' : ''})
-  var stripH = d3.select('.c-lines').node().offsetHeight + sec.select('h3').node().offsetHeight + 22
-  var side = Math.floor(Math.min(cw - mg.left - mg.right, 1700, Math.max(isPhone ? 240 : 420, window.innerHeight - stripH - mg.top - mg.bottom - 8)))
-  var ox = sideW ? 0 : Math.max(0, Math.floor((cw - mg.left - mg.right - side)/2))
+  var side = S.side
+  var ox = S.left ? 0 : Math.max(0, Math.floor((w - mg.left - mg.right - side)/2))
   var dpr = window.devicePixelRatio || 1, W = Math.round(side*dpr)
-  sel.st({height: side + mg.top + mg.bottom + 'px'})
+  sel.st({height: side + mg.top + mg.bottom + 'px', width: w + 'px'})
   var canvas = sel.append('canvas').at({width: W, height: W})
     .st({left: mg.left + ox + 'px', top: mg.top + 'px', width: side + 'px', height: side + 'px'})
-  var svg = sel.append('svg').at({width: cw, height: side + mg.top + mg.bottom})
+  var svg = sel.append('svg').at({width: w, height: side + mg.top + mg.bottom})
     .st({position: 'relative'}).append('g').translate([mg.left + ox, mg.top])
   var axG = svg.append('g.axis')
   var xTitle = svg.append('text.axis-label').at({x: side, y: side + 30, textAnchor: 'end'})
@@ -120,47 +145,89 @@ function drawGrid(sec, w){
 
   var LMAX = SHADE == 'ann' ? Math.log(3) : Math.log(20), MINYR = 28/365.25, TMIN = .35
 
-  // ---- WebGL setup: textures uploaded once per page, programs per canvas ----
-  var gl = canvas.node().getContext('webgl2', {antialias: false, preserveDrawingBuffer: true})
+  // ---- WebGL setup: textures per canvas (a resize or a new set makes a new canvas) ----
+  if (S.oldGl){ var lc = S.oldGl.getExtension('WEBGL_lose_context'); if (lc) lc.loseContext() }
+  var gl = S.oldGl = canvas.node().getContext('webgl2', {antialias: false, preserveDrawingBuffer: true})
   if (!gl){ sel.append('p').st({color: '#c00'}).text('This chart needs WebGL2.'); return }
   var hasFloatFB = !!gl.getExtension('EXT_color_buffer_float')
+  if (!hasFloatFB){ sel.append('p').st({color: '#c00'}).text('This chart needs float render targets (EXT_color_buffer_float).'); return }
   function sh(type, src){ var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(s); return s }
-  var prog = gl.createProgram()
-  gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog)
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw gl.getProgramInfoLog(prog)
-  gl.useProgram(prog)
+  function program(fs, names){
+    var pr = gl.createProgram()
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr)
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw gl.getProgramInfoLog(pr)
+    var u = {}; names.forEach(k => u[k] = gl.getUniformLocation(pr, k))
+    return {pr, u}
+  }
+  var common = ['uM', 'uSize', 'uVx', 'uVy', 'uVs', 'uN', 'uMetric']
+  var PC = program(FS_COMPUTE, common.concat(['uS', 'uP', 'uQ', 'uE', 'uOld', 'uK', 'uMode', 'uHaveOld', 'uShift']))
+  var PS = program(FS_SHADE, common.concat(['uR', 'uC', 'uHl', 'uAnn', 'uLmax', 'uMinYr', 'uTmin']))
   var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf)
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
-  var loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
-  function tex(unit, data, w, h){
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
+  gl.bindAttribLocation(PC.pr, 0, 'p'); gl.bindAttribLocation(PS.pr, 0, 'p')
+  function tex(unit, ifmt, fmt, type, data, w, h){
     var t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, w, h, 0, gl.RED, gl.FLOAT, data)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    gl.texImage2D(gl.TEXTURE_2D, 0, ifmt, w, h, 0, fmt, type, data)
+    return t
   }
-  // log index (not raw ratios) so float32 keeps precision; prefix sums rebased per row to start near 0
-  var sData = new Float32Array(n*ns*3), mData = new Float32Array(n*4)
-  for (var j = 0; j < ns; j++) for (var i = 0; i < n; i++){
-    var v = stocks[j].v[i]
-    sData[j*n + i] = isNaN(v) ? 0 : Math.log(v)
-    sData[(ns + j)*n + i] = P.Py[i*ns + j]
-    sData[(2*ns + j)*n + i] = P.Pxy[i*ns + j]
+  // four stocks per texel, in the data's order (the 41 first, then those ever in the top 100), so the smaller sets
+  // loop over the first rows only. Log index (not raw ratios) so float32 keeps precision
+  var K4 = Math.ceil(ns/4), sData = new Float32Array(n*K4*4), pData = new Float32Array(n*K4*4), qData = new Float32Array(n*K4*4), mData = new Float32Array(n*4)
+  for (var j = 0; j < ns; j++){
+    var base = (j >> 2)*n*4 + (j & 3)
+    for (var i = 0; i < n; i++){
+      var v = stocks[j].v[i]
+      sData[base + i*4] = isNaN(v) ? 0 : Math.log(v)
+      pData[base + i*4] = P.Py[i*ns + j]
+      qData[base + i*4] = P.Pxy[i*ns + j]
+    }
   }
   for (var i = 0; i < n; i++){ mData[i] = Math.log(sp.v[i]); mData[n + i] = P.Px[i]; mData[2*n + i] = P.Pxx[i]; mData[3*n + i] = days[i] - days[0] }
-  tex(0, sData, n, ns*3); tex(1, mData, n, 4)
-  var U = {}
-  ;['uS', 'uM', 'uSize', 'uVx', 'uVy', 'uVs', 'uN', 'uNs', 'uMetric', 'uHl', 'uMode', 'uAnn', 'uSt', 'uCol', 'uLmax', 'uMinYr', 'uTmin'].forEach(k => U[k] = gl.getUniformLocation(prog, k))
-  gl.uniform1i(U.uS, 0); gl.uniform1i(U.uM, 1); gl.uniform1i(U.uNs, ns); gl.uniform1i(U.uN, n)
-  gl.uniform1f(U.uLmax, LMAX); gl.uniform1f(U.uMinYr, MINYR); gl.uniform1f(U.uTmin, TMIN); gl.uniform1i(U.uAnn, SHADE == 'ann' ? 1 : 0)
-  var col = new Float32Array(MAXS*3)
-  stocks.forEach((s, j) => { var c = d3.rgb(s.color); col.set([c.r/255, c.g/255, c.b/255], j*3) })
-  gl.uniform3fv(U.uCol, col)
+  tex(0, gl.RGBA32F, gl.RGBA, gl.FLOAT, sData, n, K4)
+  tex(1, gl.R32F, gl.RED, gl.FLOAT, mData, n, 4)
+  tex(2, gl.RGBA32F, gl.RGBA, gl.FLOAT, pData, n, K4)
+  tex(3, gl.RGBA32F, gl.RGBA, gl.FLOAT, qData, n, K4)
+  var eData = new Uint8Array(n*K4*4), eTex = tex(4, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, eData, n, K4)
+  var cData = new Uint8Array(ns*4), cTex = tex(6, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, cData, ns, 1)
+  // which stock can be bought on which day (the set, minus the companies taken out), and the colours
+  function upload(){
+    eData.fill(0)
+    for (var j = 0; j < ns; j++){
+      if (stocks[j].off) continue
+      var base = (j >> 2)*n*4 + (j & 3)
+      for (var i = 0; i < n; i++) if (S.E[i*ns + j]) eData[base + i*4] = 255
+    }
+    gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, eTex)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, n, K4, 0, gl.RGBA, gl.UNSIGNED_BYTE, eData)
+    stocks.forEach((s, j) => { var c = d3.rgb(s.color); cData.set([c.r, c.g, c.b, 255], j*4) })
+    gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, cTex)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, ns, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, cData)
+  }
+  upload()
+  S.onToggle = upload
+  gl.useProgram(PC.pr)
+  gl.uniform1i(PC.u.uS, 0); gl.uniform1i(PC.u.uM, 1); gl.uniform1i(PC.u.uP, 2); gl.uniform1i(PC.u.uQ, 3); gl.uniform1i(PC.u.uE, 4); gl.uniform1i(PC.u.uOld, 5)
+  gl.uniform1i(PC.u.uN, n)
+  gl.useProgram(PS.pr)
+  gl.uniform1i(PS.u.uM, 1); gl.uniform1i(PS.u.uR, 5); gl.uniform1i(PS.u.uC, 6); gl.uniform1i(PS.u.uN, n)
+  gl.uniform1f(PS.u.uLmax, LMAX); gl.uniform1f(PS.u.uMinYr, MINYR); gl.uniform1f(PS.u.uTmin, TMIN); gl.uniform1i(PS.u.uAnn, SHADE == 'ann' ? 1 : 0)
 
-  // offscreen target for the id pass (legend shares, finding a highlighted company's cells)
-  var ID = 512, idFb = gl.createFramebuffer(), idTex = gl.createTexture()
-  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, idTex)
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, ID, ID, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
-  gl.bindFramebuffer(gl.FRAMEBUFFER, idFb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, idTex, 0)
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+  // the result: two float textures, the current one and the one the next compute writes (with the old copied in)
+  function target(size, ifmt, fmt, type){
+    var t = gl.createTexture(); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, t)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
+    gl.texImage2D(gl.TEXTURE_2D, 0, ifmt, size, size, 0, fmt, type, null)
+    var fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, null)
+    return {t, fb}
+  }
+  var res = [target(W, gl.RGBA32F, gl.RGBA, gl.FLOAT), target(W, gl.RGBA32F, gl.RGBA, gl.FLOAT)], cur = 0, last = null
+
+  // offscreen target for the id pass (labels, finding a highlighted company's cells)
+  var ID = 512, idT = target(ID, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE)
   var idPx = new Uint8Array(ID*ID*4)
 
   // the view, like a map: the day at the left edge (vx), at the bottom edge (vy) and the number of days
@@ -190,22 +257,51 @@ function drawGrid(sec, w){
     draw(); sync()
   }
 
-  function render(mode, size, fb){
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fb || null)
+  function setView(u, size, x0, y0){
+    gl.uniform2f(u.uSize, size, size); gl.uniform1f(u.uVx, x0); gl.uniform1f(u.uVy, y0); gl.uniform1f(u.uVs, vs)
+    gl.uniform1i(u.uMetric, ['tr', 'ex', 'al'].indexOf(S.metric))
+  }
+  // compute pass into a texture (or the id target). The square's origin is snapped to whole pixels, so a pan
+  // reuses the last result shifted by whole pixels and computes only what came into view
+  function compute(mode, size, fb, force){
+    var step = vs/size, qx = Math.round(vx/step)*step, qy = Math.round(vy/step)*step
+    var key = [vs, size, S.mode, S.metric, [...S.off].join()].join('|'), sx = 0, sy = 0, old = false
+    if (mode == 0 && !force && last && last.key == key){
+      sx = Math.round((qx - last.qx)/step); sy = Math.round((qy - last.qy)/step)
+      if (!sx && !sy) return false
+      old = Math.abs(sx) < size && Math.abs(sy) < size
+    }
+    gl.useProgram(PC.pr)
+    var out = mode == 0 ? res[1 - cur] : null
+    gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, mode == 0 ? res[cur].t : null)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, out ? out.fb : fb)
     gl.viewport(0, 0, size, size)
-    gl.uniform2f(U.uSize, size, size); gl.uniform1f(U.uVx, vx); gl.uniform1f(U.uVy, vy); gl.uniform1f(U.uVs, vs)
-    gl.uniform1i(U.uMetric, ['tr', 'ex', 'al'].indexOf(S.metric)); gl.uniform1i(U.uMode, mode)
-    gl.uniform1i(U.uHl, S.hl && !S.hl.isSp ? S.hl.idx : -1)
-    var st = new Float32Array(MAXS*2)
-    stocks.forEach((s, j) => st.set([s.off ? 0 : 1, s.first], j*2))
-    gl.uniform2fv(U.uSt, st)
+    setView(PC.u, size, qx, qy)
+    gl.uniform1i(PC.u.uK, Math.ceil(S.nLoop/4)); gl.uniform1i(PC.u.uMode, mode == 1 ? 1 : 0)
+    gl.uniform1i(PC.u.uHaveOld, old ? 1 : 0); gl.uniform2i(PC.u.uShift, sx, sy)
+    gl.drawArrays(gl.TRIANGLES, 0, 3)
+    if (mode == 0){ cur = 1 - cur; last = {key, qx, qy} }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+    return true
+  }
+  function shade(){
+    gl.useProgram(PS.pr)
+    gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, res[cur].t)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, W)
+    setView(PS.u, W, last.qx, last.qy)
+    gl.uniform1i(PS.u.uHl, S.hl && !S.hl.isSp && !S.hl.off ? S.hl.idx : -1)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
   }
 
+  // all three set notes sit in one grid cell, so switching sets never changes the height
+  var sn = d3.select('.notes .set-note')
+  if (!sn.selectAll('span').size()) sn.appendMany('span', Object.keys(SET_NOTES)).text(k => SET_NOTES[k])
+  sn.selectAll('span').st({visibility: k => k == S.mode ? 'visible' : 'hidden'})
   var keyTimer
   function draw(){
     var t0 = performance.now()
-    render(0, W)
+    compute(0, W)
+    shade()
     S.lastDrawMs = performance.now() - t0
     drawAxes()
     diag.at({d: 'M' + dayX(0) + ',' + dayY(0) + 'L' + dayX(n) + ',' + dayY(n)})
@@ -220,30 +316,25 @@ function drawGrid(sec, w){
     // region labels fade while the view or the set of companies is changing, then come back placed afresh
     if (viewKey() != labeledKey) regionG.st({opacity: 0})
     // all notes sit in one grid cell, so switching metric never changes the height
-    var mn = sec.select('.metric-note')
+    var mn = d3.select('.notes .metric-note')
     if (!mn.selectAll('span').size()) mn.appendMany('span', METRICS).html(d => d.note +
       (d.key == 'al' ? '' : SHADE == 'ann' ? ' Darker cells gained or lost faster per year.' : ' Darker cells gained or lost more in total.'))
     mn.selectAll('span').st({visibility: d => d.key == S.metric ? 'visible' : 'hidden'})
   }
 
-  // id pass: who owns each cell, sampled on a 512 grid, for the legend shares and for finding rare companies
+  // id pass: who owns each cell, sampled on a 512 grid, for the labels and for finding rare companies
   function idPass(){
     if ((press && press.moved) || pinch){ keyTimer = setTimeout(idPass, 200); return }
-    render(1, ID, idFb)
+    compute(1, ID, idT.fb)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, idT.fb)
     gl.readPixels(0, 0, ID, ID, gl.RGBA, gl.UNSIGNED_BYTE, idPx)
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
-    var cb = new Float64Array(ns), cw = new Float64Array(ns), tb = 0, tw = 0
-    for (var k = 0; k < ID*ID; k++){
-      var j = idPx[k*4] - 1
-      if (j < 0) continue
-      if (idPx[k*4 + 1] > 200){ cb[j]++; tb++ } else { cw[j]++; tw++ }
-    }
-    drawKey(cb, cw, tb, tw)
     drawFind()
     var k = viewKey()
     if (k != labeledKey){ labeledKey = k; drawRegions() }
     regionG.st({opacity: 1})
   }
+  var idAt = k => idPx[k] + 256*idPx[k + 1] - 1
 
   // company names written inside their regions. The id pass is grouped into connected regions (per
   // company and half); each name goes at the region's deepest point (a chamfer distance transform),
@@ -251,7 +342,7 @@ function drawGrid(sec, w){
   // Positions are kept in day units, and a name stays where it was while its region still holds it.
   var labeledKey = null, prevLabels = new Map()
   var measure = document.createElement('canvas').getContext('2d')
-  function viewKey(){ return [vx, vy, vs, S.metric, stocks.filter(s => s.off).map(s => s.t)].join() }
+  function viewKey(){ return [vx, vy, vs, S.metric, S.mode, stocks.filter(s => s.off).map(s => s.t)].join() }
   // the corner 'Best stock' and 'Worst stock' labels, so company names keep clear of them
   function halfBoxes(){
     return [bestLabel, worstLabel].filter(l => l.style('visibility') != 'hidden').map(l => {
@@ -261,8 +352,8 @@ function drawGrid(sec, w){
   function drawRegions(){
     var G = 256, cp = side/G, N = G*G, key = new Int32Array(N), dist = new Float32Array(N), comp = new Int32Array(N).fill(-1)
     for (var r = 0; r < G; r++) for (var c = 0; c < G; c++){
-      var k = ((r*2 + 1)*ID + c*2 + 1)*4, j = idPx[k] - 1
-      key[r*G + c] = j < 0 ? 0 : (j + 1)*2 + (idPx[k + 1] > 200 ? 1 : 0)
+      var k = ((r*2 + 1)*ID + c*2 + 1)*4, j = idAt(k)
+      key[r*G + c] = j < 0 ? 0 : (j + 1)*2 + (idPx[k + 2] > 200 ? 1 : 0)
     }
     // chamfer distance (in cells) to the nearest cell of another region or the edge
     var D = (r, c) => r < 0 || c < 0 || r >= G || c >= G ? 0 : dist[r*G + c]
@@ -345,7 +436,7 @@ function drawGrid(sec, w){
     var cs = side/ID, pts = [], seen = new Set()
     for (var r = 0; r < ID; r++) for (var c = 0; c < ID; c++){
       var k = (r*ID + c)*4
-      if (idPx[k] - 1 != hl.idx) continue
+      if (idAt(k) != hl.idx) continue
       var key = Math.floor(c/12) + ',' + Math.floor(r/12)   // one ring per 12-sample block
       if (seen.has(key)) continue
       seen.add(key); pts.push([(c + .5)*cs, side - (r + .5)*cs])
@@ -392,22 +483,9 @@ function drawGrid(sec, w){
     yTitle.text('↑ Sold (best) · bought (worst)' + yrs(vy))
   }
 
-  function drawKey(cb, cw, tb, tw){
-    var met = S.metric, keyEl = sec.select('.key').html('')
-    var head = keyEl.append('div.khead')
-    head.append('span').text('Share of the square in view, best / worst. Hover a company to find it, click to take it out.')
-    var short = {JNJ: 'J&J', PG: 'P&G', BAC: 'BofA'}
-    head.append('a.reset').at({href: '#'}).text('reset').st({visibility: S.off.size ? 'visible' : 'hidden'}).on('click', () => {
-      d3.event.preventDefault(); stocks.forEach(s => s.off = false); S.toggle(stocks[0], false)
-    })
-    var ki = keyEl.append('div.kgrid').appendMany('span.ki', stocks)
-      .classed('faded', d => S.hl && S.hl != d).classed('off', d => d.off)
-      .on('pointerenter', d => { if (!d3.event.shiftKey && d3.event.pointerType != 'touch') S.highlight(d) })
-      .on('pointerleave', () => { if (!d3.event.shiftKey) S.highlight(null) })
-      .on('click', d => S.toggle(d))
-    ki.append('span.sw').st({background: d => d.off ? '#fff' : d.color, borderColor: d => d.color})
-    ki.append('span.nm').text(d => short[d.t] || d.name)
-    ki.append('span.pct').text(d => d.off ? 'off' : fmtShare(cb[d.idx]/tb) + ' / ' + fmtShare(cw[d.idx]/tw))
+  // the shade key (the names are written in the square; the search box finds the rest)
+  function drawShadeKey(){
+    var met = S.metric, keyEl = d3.select('.notes .key').html('')
     var ticks = SHADE == 'ann' ? [[0, '0', '0'], [Math.log(1.5), '+50%', '−33%'], [Math.log(2), '+100%', '−50%'], [Math.log(3), '+200% a year', '−67% a year']]
       : [[0, '0', '0'], [Math.log(2), '+100%', '−50%'], [Math.log(5), '+400%', '−80%'], [Math.log(20), '20x', '−95%']]
     var grey = d3.interpolateRgb('#fff', '#444')
@@ -421,7 +499,8 @@ function drawGrid(sec, w){
       t.append('span').text(d => d[c])
     })
   }
-  function fmtShare(p){ return !p ? '0' : p < .005 ? '<1%' : d3.format('.0%')(p) }
+  drawShadeKey()
+  ctl.selectAll('button').on('click.key', drawShadeKey)
 
   S.gridMark = function(buy, sell){
     if (buy == null){ buyCol.at({d: ''}); cellB.at({width: 0, height: 0}); cellW.at({width: 0, height: 0}); return }
@@ -438,15 +517,13 @@ function drawGrid(sec, w){
   S.checkGrid = function(N){
     if (!hasFloatFB) return 'no float framebuffer'
     N = N || 1000
-    var fb = gl.createFramebuffer(), t = gl.createTexture(), size = 1024
-    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, t)
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, size, size, 0, gl.RGBA, gl.FLOAT, null)
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0)
+    var size = 1024, tg = target(size, gl.RGBA32F, gl.RGBA, gl.FLOAT), fb = tg.fb, t = tg.t
     var keep = [vx, vy, vs]; setFull()
     var out = {}, px = new Float32Array(4)
     ;['tr', 'al'].forEach(met => {
       var keepM = S.metric; S.metric = met
-      render(2, size, fb)
+      compute(2, size, fb)
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fb)
       var worst, mism = 0, maxErr = 0, maxRel = 0, n2 = 0, mismList = []
       for (var q = 0; q < N; q++){
         var c = Math.floor(Math.random()*size), r = Math.floor(Math.random()*size)
@@ -455,7 +532,7 @@ function drawGrid(sec, w){
         gl.readPixels(c, r, 1, 1, gl.RGBA, gl.FLOAT, px)
         var best = Y > X, a = best ? X : Y, b = best ? Y : X
         var st = []
-        for (var j = 0; j < ns; j++) if (stocks[j].first <= a && !stocks[j].off){ var s2 = cellStats(P, a, b, j); s2.j = j; s2.v = met == 'al' ? s2.al : Math.log(1 + s2.R); st.push(s2) }
+        for (var j = 0; j < ns; j++) if (S.elig(stocks[j], a)){ var s2 = cellStats(P, a, b, j); s2.j = j; s2.v = met == 'al' ? s2.al : Math.log(1 + s2.R); st.push(s2) }
         st.sort((u, v) => best ? v.v - u.v : u.v - v.v)
         n2++
         if (st[0].j != px[0]){
@@ -467,13 +544,30 @@ function drawGrid(sec, w){
       S.metric = keepM
     })
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); gl.deleteTexture(t)
-    vx = keep[0]; vy = keep[1]; vs = keep[2]; draw()
+    vx = keep[0]; vy = keep[1]; vs = keep[2]; last = null; draw()
+    return out
+  }
+
+  // frame times (GPU synced by a one-pixel read): full recompute, pans of a few pixels, zoom steps
+  S.bench = function(frames){
+    frames = frames || 30
+    var keep = [vx, vy, vs], px = new Uint8Array(4)
+    var sync1 = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px)
+    function time(f){ var ts = []; for (var i = 0; i < frames; i++){ var t0 = performance.now(); f(i); sync1(); ts.push(performance.now() - t0) } ts.sort((a, b) => a - b); return {median: +ts[ts.length >> 1].toFixed(1), p90: +ts[Math.floor(ts.length*.9)].toFixed(1)} }
+    sync1()
+    setFull(); draw(); sync1()
+    var out = {W, set: S.mode, stocks: S.nLoop}
+    out.full = time(() => { last = null; compute(0, W); shade() })
+    vs = n/3; vx = vy = n/3; clampView(); last = null; draw()
+    out.pan = time(i => { vx += (i % 2 ? -1 : 1)*vs/W*6; vy = vx; clampView(); compute(0, W); shade() })
+    out.zoom = time(i => { vs *= i % 2 ? 1/.97 : .97; clampView(); compute(0, W); shade() })
+    out.hover = time(() => shade())
+    vx = keep[0]; vy = keep[1]; vs = keep[2]; last = null; draw()
     return out
   }
 
   S.redrawGrid = draw
   S.listeners.push(draw)
-  S.onToggle = null
   draw()
 
   // hover / touch a cell: the same math on the CPU for that one cell. Shift freezes hover.
@@ -488,7 +582,7 @@ function drawGrid(sec, w){
   }
   function rank(c){
     var met = S.metric, st = []
-    for (var j = 0; j < ns; j++) if (stocks[j].first <= c.a && !stocks[j].off){ var s2 = cellStats(P, c.a, c.b, j); s2.s = stocks[j]; st.push(s2) }
+    for (var j = 0; j < ns; j++) if (S.elig(stocks[j], c.a)){ var s2 = cellStats(P, c.a, c.b, j); s2.s = stocks[j]; st.push(s2) }
     var keyf = met == 'al' ? (s2 => s2.al) : (s2 => s2.R)
     st.sort((u, v) => c.best ? keyf(v) - keyf(u) : keyf(u) - keyf(v))
     return st

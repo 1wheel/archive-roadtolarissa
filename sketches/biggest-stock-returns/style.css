@@ -66,7 +66,7 @@ body{
 .page .key .kgrid .sw{ border: 1.5px solid; box-sizing: border-box; }
 .page .key .ki.off .nm{ text-decoration: line-through; color: #aaa; }
 /* nothing reflows on interaction: fixed-height text slots, tabular numbers */
-.page .metric-note{ display: grid; }
+.page .metric-note, .page .set-note{ display: grid; }
 .page .metric-note span{ grid-area: 1 / 1; }
 .page .readout{ min-height: 2.9em; font-variant-numeric: tabular-nums; }
 .c-lines h3{ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -74,7 +74,7 @@ body{
 .page .key .kgrid .ki{ white-space: nowrap; }
 /* the line chart is a sticky strip that navigates the square below */
 .page .how{ max-width: 680px; margin-top: 18px; }
-.c-lines{ position: sticky; top: 0; z-index: 5; background: #fff; padding: 4px 0 0; box-shadow: 0 6px 6px -6px rgba(0,0,0,.15); }
+.c-lines{ padding: 4px 0 0; }
 .c-lines h3{ margin: 0 0 2px; font-size: 13px; }
 .c-lines .readout{ margin: 0; min-height: 0; height: 1.5em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: none; font-size: 12px; }
 .c-lines .readout .rd, .c-lines .readout .rn, .c-lines .readout .rp{ display: inline-block; vertical-align: top; }
@@ -82,17 +82,9 @@ body{
 .c-lines .readout .rn{ min-width: 9.5em; }
 .c-lines .readout .rp{ min-width: 4.8em; text-align: right; }
 .c-grid h3{ margin-top: 18px; }
-.gwrap.side{ display: flex; align-items: flex-start; }
-.gwrap.side .gside{ flex: 0 0 auto; padding-right: 16px; box-sizing: border-box; }
-.gwrap.side .key{ font-size: 11px; line-height: 1.65; }
-.gwrap.side .key .kgrid{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.gwrap.side .metric-note{ font-size: 12px; }
-.gwrap .chart{ flex: 1 1 auto; }
 /* the scrollbar never comes and goes, and nothing can widen the page */
 html{ overflow-y: scroll; scrollbar-gutter: stable; }
 body{ overflow-x: clip; }
-.gwrap:not(.side){ display: flex; flex-direction: column; }
-.gwrap:not(.side) .chart{ order: -1; margin-bottom: 8px; }
 .c-grid canvas{ touch-action: pan-y; cursor: grab; }
 .page .sq-reset{ position: absolute; z-index: 2; transform: translateX(-100%); font: inherit; font-size: 12px; color: #fff; background: #000; border: 0; border-radius: 0; padding: 3px 9px; cursor: pointer; white-space: nowrap; }
 .page .sq-undo{ transform: none; }
@@ -101,3 +93,40 @@ body{ overflow-x: clip; }
 .page .wheel-hint.on{ opacity: .85; }
 .c-grid .regions{ transition: opacity .15s; }
 .c-grid .rlabel{ font-weight: 600; fill: #111; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; stroke-opacity: .85; }
+
+/* layout: the strip, set buttons and search in a column left of the square on wide or short screens, above it on
+   tall or narrow ones (init.js layout(), decided on load and resize only) */
+.main{ display: flex; position: relative; }
+.main.left{ flex-direction: row; align-items: flex-start; gap: 16px; }
+.main.above{ flex-direction: column; }
+.panel{ position: sticky; top: 0; z-index: 5; background: #fff; flex: 0 0 auto; }
+.main.above .panel{ box-shadow: 0 6px 6px -6px rgba(0,0,0,.15); padding-bottom: 4px; }
+.main.left .panel{ padding-top: 8px; }
+.c-grid{ flex: 0 0 auto; }
+.c-grid h3{ margin: 8px 0 0; }
+.main.above .c-grid h3{ margin-top: 14px; }
+.notes{ max-width: 680px; }
+.main.left .notes{ margin-top: 14px; }
+.main.left .notes .caption{ font-size: 12px; }
+.main.above .notes{ margin-top: 4px; }
+.notes .set-note{ display: grid; }
+.notes .set-note span{ grid-area: 1 / 1; }
+
+.tools{ font-size: 12px; margin-top: 6px; }
+.tools .sets{ margin: 0 0 6px; white-space: nowrap; }
+.tools .sbox{ position: relative; display: flex; gap: 6px; height: 26px; }
+.tools input.search{ font: inherit; font-size: 12px; flex: 1 1 auto; min-width: 0; border: 1px solid #000; border-radius: 0; padding: 3px 7px; outline: none; }
+.tools input.search:focus{ box-shadow: 0 0 0 1px #000 inset; }
+.tools .sact{ font: inherit; font-size: 12px; flex: 0 0 auto; width: 72px; background: #000; color: #fff; border: 0; border-radius: 0; cursor: pointer; }
+.tools .slist{ position: absolute; z-index: 20; top: 26px; left: 0; right: 78px; background: #fff; border: 1px solid #000; border-top: 0; max-height: 240px; overflow-y: auto; }
+.tools .sitem{ padding: 3px 7px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tools .sitem.cur, .tools .sitem:hover{ background: #eee; }
+.tools .sitem b{ margin-right: 4px; }
+.tools .sw{ display: inline-block; width: 9px; height: 9px; margin-right: 5px; vertical-align: -1px; }
+.tools .chips{ height: 24px; margin-top: 5px; white-space: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.tools .chips::-webkit-scrollbar{ display: none; }
+.tools .clabel{ color: #888; margin-right: 4px; }
+.tools .chip{ font: inherit; font-size: 11px; border: 1px solid #000; background: #fff; border-radius: 0; padding: 1px 6px; margin-right: 4px; cursor: pointer; }
+.tools .chip.all{ background: #000; color: #fff; }
+/* the left column is narrow: the readout takes two fixed lines there */
+.main.left .c-lines .readout{ white-space: normal; height: 3em; line-height: 1.5; }

@@ -28,11 +28,16 @@ function drawLines(sel, w){
     }
     s.d = d
   })
-  if (!S.yDom){
+  // the strip draws the S&P 500 and the set's coloured companies (all 41, or the 20 that own most of the square);
+  // any other company gets a line while it is highlighted
+  var shown = S.all.filter(s => s.isSp || S.bright.has(s.t))
+  S.yDoms = S.yDoms || {}
+  if (!S.yDoms[S.mode]){
     var lo = 0, hi = 0
-    S.all.forEach(s => { for (var i = s.first; i < n; i++){ lo = Math.min(lo, s.sufMin[i] - s.L[i]); hi = Math.max(hi, s.sufMax[i] - s.L[i]) } })
-    S.yDom = [Math.pow(10, lo - .05), Math.pow(10, hi + .05)]
+    shown.forEach(s => { for (var i = Math.max(0, s.first); i < n; i++){ lo = Math.min(lo, s.sufMin[i] - s.L[i]); hi = Math.max(hi, s.sufMax[i] - s.L[i]) } })
+    S.yDoms[S.mode] = [Math.max(.01, Math.pow(10, lo - .05)), Math.pow(10, hi + .05)]
   }
+  S.yDom = S.yDoms[S.mode]
   var K = .25, g = L => Math.asinh(L/K), g0 = g(Math.log10(S.yDom[0])), g1 = g(Math.log10(S.yDom[1]))
   var yL = L => height*(g1 - g(L))/(g1 - g0), y = v => yL(Math.log10(v))
   var xsS = xs.map(v => v.toFixed(1))
@@ -55,10 +60,11 @@ function drawLines(sel, w){
 
   svg.append('clipPath#lines-clip').append('rect').at({width, height})
   var lineG = svg.append('g').at({'clip-path': 'url(#lines-clip)'})
-  var order = S.all.slice().sort((a, b) => a.isSp - b.isSp)
+  var order = shown.slice().sort((a, b) => a.isSp - b.isSp)
   var paths = lineG.appendMany('path', order).at({
     fill: 'none', stroke: d => d.color
   })
+  var extraG = lineG.append('g')
   var preShade = svg.append('rect').at({height, fill: '#fff', opacity: .45, 'pointer-events': 'none'})
   var postShade = svg.append('rect').at({height, fill: '#fff', opacity: .45, 'pointer-events': 'none'})
   var baseLine = svg.append('path').at({stroke: '#000', strokeWidth: 1, 'pointer-events': 'none'})
@@ -97,10 +103,16 @@ function drawLines(sel, w){
   // y range when it differs. grid: the window of the hovered cell, with the stocks its tooltip names
   var startView = S.zoomView
   var state = {base: 0, sel: startView ? startView.x.slice() : null, selY: startView && startView.y ? startView.y.slice() : null, grid: null, gridHl: null}
-  var lbs, lastB = -1
+  var lbs, lastB = -1, hlDrawn = null
+  function pathD(s){
+    var L = s.L, lb = lbs[s.isSp ? S.all.length - 1 : s.idx], d = ''
+    for (var i = Math.max(0, s.first); i < n; i++) d += (d ? 'L' : 'M') + xsS[i] + ',' + yL(L[i] - lb).toFixed(1)
+    return d
+  }
   var sw = s => '<span class="sw" style="background:' + s.color + '"></span>'
   function windowText(a, b){
-    var r = S.all.filter(s => !s.isSp && !s.off && s.first <= a).map(s => ({s, R: s.v[b]/s.v[a] - 1}))
+    var r = S.stocks.filter(s => S.elig(s, a)).map(s => ({s, R: s.v[b]/s.v[a] - 1}))
+    if (!r.length) return ''
     r.sort((u, v) => v.R - u.R)
     var spR = S.sp.v[b]/S.sp.v[a] - 1
     // fixed-width slots (dates, names, numbers) so nothing in the line slides as the window changes
@@ -120,11 +132,15 @@ function drawLines(sel, w){
     if (b != lastB){
       lastB = b
       lbs = S.all.map(s => s.L[Math.max(b, s.first)])
-      paths.attr('d', s => {
-        var L = s.L, lb = lbs[s.isSp ? S.all.length - 1 : s.idx], d = ''
-        for (var i = s.first; i < n; i++) d += (d ? 'L' : 'M') + xsS[i] + ',' + yL(L[i] - lb).toFixed(1)
-        return d
-      })
+      paths.attr('d', pathD)
+      hlDrawn = null
+    }
+    var extra = [...new Set([S.hl].concat(state.grid && state.gridHl || []))].filter(s => s && !s.isSp && !shown.includes(s))
+    var ek = extra.map(s => s.idx).join()
+    if (ek != hlDrawn){
+      hlDrawn = ek
+      extraG.selectAll('*').remove()
+      extraG.appendMany('path', extra).at({d: pathD, fill: 'none', stroke: d => d.color, strokeWidth: 2.5})
     }
 
     // the shading always means the zoom band (or, with no band, the days before the 0% day);
