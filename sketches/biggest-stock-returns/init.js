@@ -40,7 +40,7 @@ function init(raw){
 
   var tt = d3.select('.tooltip')
   S.showTip = function(html, ev){
-    tt.html(html).classed('tooltip-hidden', false)
+    tt.html(html).classed('tooltip-hidden', false).classed('tip-fixed', false)
     var w = tt.node().offsetWidth, h = tt.node().offsetHeight
     var x = ev.pageX + 14, y = ev.pageY + 14
     if (x + w > window.scrollX + window.innerWidth - 8) x = ev.pageX - w - 14
@@ -50,9 +50,15 @@ function init(raw){
   }
   // a tooltip pinned to a fixed spot (page coordinates of its corner; ax/ay 0 = left/top, 1 = right/bottom)
   S.showTipAt = function(html, x, y, ax, ay){
-    tt.html(html).classed('tooltip-hidden', false)
+    tt.html(html).classed('tooltip-hidden', false).classed('tip-fixed', true)
     var w = tt.node().offsetWidth, h = tt.node().offsetHeight
     tt.st({left: x - ax*w, top: y - ay*h})
+  }
+  // a one-line hint over a chart that fades out on its own (absolutely placed, so nothing moves)
+  S.flashHint = function(el){
+    el.classed('on', true)
+    clearTimeout(el.node().timer)
+    el.node().timer = setTimeout(() => el.classed('on', false), 1400)
   }
   S.hideTip = () => tt.classed('tooltip-hidden', true)
 

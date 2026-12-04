@@ -95,18 +95,24 @@ function drawGrid(sec, w){
   var svg = sel.append('svg').at({width: cw, height: side + mg.top + mg.bottom})
     .st({position: 'relative'}).append('g').translate([mg.left + ox, mg.top])
   var axG = svg.append('g.axis')
-  svg.append('text.axis-label').at({x: side, y: side + 30, textAnchor: 'end'}).text('Bought (best) · sold (worst) →')
-  svg.append('text.axis-label').at({x: -6, y: -10, textAnchor: 'start'}).text('↑ Sold (best) · bought (worst)')
+  var xTitle = svg.append('text.axis-label').at({x: side, y: side + 30, textAnchor: 'end'})
+  var yTitle = svg.append('text.axis-label').at({x: -6, y: -10, textAnchor: 'start'})
   svg.append('clipPath#sq-clip').append('rect').at({width: side, height: side})
   var clipG = svg.append('g').at({'clip-path': 'url(#sq-clip)'})
   var diag = clipG.append('path').at({stroke: '#fff', strokeWidth: 1.5})
-  svg.append('text.label.half').at({x: 10, y: 22}).st({fontSize: isPhone ? 13 : 16, fontWeight: 700}).text('Best stock')
-  svg.append('text.label.half').at({x: side - 10, y: side - 12, textAnchor: 'end'}).st({fontSize: isPhone ? 13 : 16, fontWeight: 700}).text('Worst stock')
+  var bestLabel = svg.append('text.label.half').at({x: 10, y: 22}).st({fontSize: isPhone ? 13 : 16, fontWeight: 700}).text('Best stock')
+  var worstLabel = svg.append('text.label.half').at({x: side - 10, y: side - 12, textAnchor: 'end'}).st({fontSize: isPhone ? 13 : 16, fontWeight: 700}).text('Worst stock')
   var findG = clipG.append('g').at({'pointer-events': 'none'})
   var markG = clipG.append('g').at({'pointer-events': 'none'})
   // back to the full square (also Esc); sits over the square's corner so it never moves anything
   var resetBtn = sel.append('button.sq-reset').text('Reset zoom').st({left: mg.left + ox + side - 4 + 'px', top: mg.top + 4 + 'px', visibility: 'hidden'})
     .on('click', () => { setFull(); sync(); draw() })
+  // a click on the square takes the best company out; this puts it back
+  var undoStock = null
+  var undoBtn = sel.append('button.sq-reset.sq-undo').st({left: mg.left + ox + 4 + 'px', top: mg.top + side - 25 + 'px', visibility: 'hidden'})
+    .on('click', () => { var s = undoStock; undoStock = null; if (s) S.toggle(s, false) })
+  // the wheel only zooms with ctrl or cmd, or after a press on the square; otherwise it scrolls the page
+  var hint = sel.append('div.wheel-hint').text(isPhone ? 'Pinch to zoom' : 'Pinch or ctrl + scroll to zoom').st({left: mg.left + ox + side/2 + 'px', top: mg.top + side/2 + 'px'})
   var buyCol = markG.append('path').at({stroke: '#000', strokeWidth: 1, fill: 'none'})
   var cellB = markG.append('rect').at({fill: 'none', stroke: '#000', strokeWidth: 1.5})
   var cellW = markG.append('rect').at({fill: 'none', stroke: '#000', strokeWidth: 1.5})
@@ -163,23 +169,24 @@ function drawGrid(sec, w){
   function clampView(){
     vs = Math.max(MINVS, Math.min(n, vs))
     vx = Math.max(0, Math.min(n - vs, vx)); vy = Math.max(0, Math.min(n - vs, vy))
+    // within 12 px of the diagonal the view snaps onto it, so the strip shows one range
+    if (Math.abs(vy - vx)*side/vs < 12) vx = vy = (vx + vy)/2
   }
   function setFull(){ vx = vy = 0; vs = n }
-  function viewFromSel(z){ if (z){ vx = vy = z[0]; vs = z[1] - z[0] + 1; clampView() } else setFull() }
-  viewFromSel(S.zoomSel)
-  // the top strip's band shows every day in view, buy or sell
+  if (S.zoomView){ vx = S.zoomView.vx; vy = S.zoomView.vy; vs = S.zoomView.vs; clampView() }
+  // the strip gets the days on each axis: one band on the diagonal, a second (y) range when panned off it
   function sync(){
-    var a = Math.max(0, Math.floor(Math.min(vx, vy))), b = Math.min(n - 1, Math.ceil(Math.max(vx, vy) + vs) - 1)
-    var z = vs >= n - .5 ? null : [a, b]
-    S.zoomSel = z
-    if (S.linesSel) S.linesSel(z)
+    var r = v0 => [Math.max(0, Math.floor(v0)), Math.min(n - 1, Math.ceil(v0 + vs) - 1)]
+    S.zoomView = vs >= n - .5 ? null : {vx, vy, vs, x: r(vx), y: vx == vy ? null : r(vy)}
+    if (S.linesSel) S.linesSel(S.zoomView)
   }
-  S.gridZoom = function(z){
-    var same = (!z && !S.zoomSel) || (z && S.zoomSel && z[0] == S.zoomSel[0] && z[1] == S.zoomSel[1])
-    if (same) return
-    S.zoomSel = z && z.slice()
-    viewFromSel(z)
-    draw()
+  // the strip's range sets the x axis; keepOff keeps the square's distance from the diagonal
+  S.gridZoom = function(z, keepOff){
+    var V = S.zoomView
+    if (!z && !V) return
+    if (z && V && z[0] == V.x[0] && z[1] == V.x[1] && keepOff == !!V.y) return
+    if (z){ var off = keepOff && V ? vy - vx : 0; vs = z[1] - z[0] + 1; vx = z[0]; vy = z[0] + off; clampView() } else setFull()
+    draw(); sync()
   }
 
   function render(mode, size, fb){
@@ -202,8 +209,13 @@ function drawGrid(sec, w){
     drawAxes()
     diag.at({d: 'M' + dayX(0) + ',' + dayY(0) + 'L' + dayX(n) + ',' + dayY(n)})
     resetBtn.st({visibility: vs < n - .5 ? 'visible' : 'hidden'})
-    // the id pass reads pixels back, so it waits until the pointer settles
-    clearTimeout(keyTimer); keyTimer = setTimeout(idPass, 60)
+    if (undoStock && !undoStock.off) undoStock = null
+    undoBtn.text(undoStock ? undoStock.name + ' off · undo' : '').st({visibility: undoStock ? 'visible' : 'hidden'})
+    // each half's label only while some of that half is in view
+    bestLabel.st({visibility: vy + vs > vx + 1 ? 'visible' : 'hidden'})
+    worstLabel.st({visibility: vx + vs > vy + 1 ? 'visible' : 'hidden'})
+    // the id pass reads pixels back, so it waits until drawing has been idle for 200 ms
+    clearTimeout(keyTimer); keyTimer = setTimeout(idPass, 200)
     // all notes sit in one grid cell, so switching metric never changes the height
     var mn = sec.select('.metric-note')
     if (!mn.selectAll('span').size()) mn.appendMany('span', METRICS).html(d => d.note +
@@ -213,6 +225,7 @@ function drawGrid(sec, w){
 
   // id pass: who owns each cell, sampled on a 512 grid, for the legend shares and for finding rare companies
   function idPass(){
+    if ((press && press.moved) || pinch){ keyTimer = setTimeout(idPass, 200); return }
     render(1, ID, idFb)
     gl.readPixels(0, 0, ID, ID, gl.RGBA, gl.UNSIGNED_BYTE, idPx)
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
@@ -243,33 +256,49 @@ function drawGrid(sec, w){
     findG.appendMany('circle', pts).at({cx: d => d[0], cy: d => d[1], r: 6, fill: 'none', stroke: '#000', strokeWidth: 1.2})
   }
 
-  // both axes share one tick step, picked from the days in view, and are thinned to a fixed gap
+  // both axes share one tick step, picked from the days in view. Thinning keeps every step-th tick
+  // counted from a fixed calendar origin, so panning never swaps which dates are labelled
   function drawAxes(){
     var span = vs*365.25/252
-    var tick = span > 900 ? d3.timeYear : span > 300 ? d3.timeMonth.every(3) : span > 90 ? d3.timeMonth : span > 25 ? d3.timeWeek : d3.timeDay
-    var fmt = span > 900 ? (isPhone ? d3.timeFormat('\u2019%y') : d3.timeFormat('%Y')) : span > 90 ? d3.timeFormat(isPhone ? '%b' : '%b %Y') : d3.timeFormat('%b %-d')
-    var minGap = isPhone ? 30 : 58
+    var kind = span > 900 ? 'y' : span > 300 ? 'q' : span > 90 ? 'm' : span > 25 ? 'w' : 'd'
+    var tick = {y: d3.timeYear, q: d3.timeMonth.every(3), m: d3.timeMonth, w: d3.timeWeek, d: d3.timeDay}[kind]
+    var fmt = kind == 'y' ? d3.timeFormat(isPhone ? '\u2019%y' : '%Y') : kind == 'q' || kind == 'm' ? d3.timeFormat(isPhone ? '%b \u2019%y' : '%b %Y') : d3.timeFormat('%b %-d')
+    var minGap = kind == 'y' && isPhone ? 30 : isPhone ? 50 : 62
+    var unit = {y: 250, q: 61, m: 19, w: 4, d: 1}[kind]   // fewest trading days between two ticks
+    var step = Math.max(1, Math.ceil(minGap/(unit*side/vs)))
+    var ord = d => kind == 'd' ? d.i : kind == 'w' ? d3.timeWeek.count(dates[0], d.t) : kind == 'y' ? d.t.getFullYear()
+      : (d.t.getFullYear()*12 + d.t.getMonth())/(kind == 'q' ? 3 : 1)
     function ticks(v0, pos){
       var i0 = Math.max(0, Math.ceil(v0)), i1 = Math.min(n - 1, Math.floor(v0 + vs))
       if (i1 <= i0) return []
       var ts = tick.range(dates[i0], +dates[i1] + 1).map(t => ({t, i: d3.bisectLeft(dates, t)})).filter(d => d.i >= i0 && d.i <= i1)
-      if (i0 == 0 && span > 900) ts.unshift({t: dates[0], i: 0})
-      var kept = []
-      ts.forEach(d => { d.p = pos(d.i); if (!kept.length || Math.abs(d.p - kept[kept.length - 1].p) >= minGap) kept.push(d) })
-      return kept
+      if (i0 == 0 && kind == 'y') ts.unshift({t: dates[0], i: 0})
+      ts = ts.filter(d => Math.round(ord(d)) % step == 0)
+      ts.forEach(d => d.p = pos(d.i))
+      return ts
     }
     var tx = ticks(vx, dayX), ty = ticks(vy, dayY)
     axG.selectAll('*').remove()
+    // x labels start at their tick; one that would run past the margin is left out, not moved
     axG.appendMany('text', tx).at({x: d => d.p, y: side + 14, textAnchor: 'start'}).text(d => fmt(d.t))
+      .st({visibility: function(d){ return d.p + this.getComputedTextLength() > side + mg.right ? 'hidden' : 'visible' }})
     axG.appendMany('path', tx).at({d: d => 'M' + d.p + ',' + side + 'v4', stroke: '#aaa'})
-    axG.appendMany('text', ty).at({x: -6, y: d => d.p, textAnchor: 'end'}).text(d => fmt(d.t))
+    axG.appendMany('text', ty.filter(d => d.p > 7)).at({x: -6, y: d => d.p, dy: '.33em', textAnchor: 'end'}).text(d => fmt(d.t))
     axG.appendMany('path', ty).at({d: d => 'M-4,' + d.p + 'h4', stroke: '#aaa'})
+    // day and week labels have no year, so the axis titles carry it
+    function yrs(v0){
+      var a = dates[Math.max(0, Math.ceil(v0))].getFullYear(), b = dates[Math.min(n - 1, Math.floor(v0 + vs))].getFullYear()
+      return kind == 'w' || kind == 'd' ? ', ' + (a == b ? a : a + '–' + b) : ''
+    }
+    xTitle.text('Bought (best) · sold (worst)' + yrs(vx) + ' →')
+    yTitle.text('↑ Sold (best) · bought (worst)' + yrs(vy))
   }
 
   function drawKey(cb, cw, tb, tw){
     var met = S.metric, keyEl = sec.select('.key').html('')
     var head = keyEl.append('div.khead')
     head.append('span').text('Share of the square in view, best / worst. Hover a company to find it, click to take it out.')
+    var short = {JNJ: 'J&J', PG: 'P&G', BAC: 'BofA'}
     head.append('a.reset').at({href: '#'}).text('reset').st({visibility: S.off.size ? 'visible' : 'hidden'}).on('click', () => {
       d3.event.preventDefault(); stocks.forEach(s => s.off = false); S.toggle(stocks[0], false)
     })
@@ -279,7 +308,7 @@ function drawGrid(sec, w){
       .on('pointerleave', () => { if (!d3.event.shiftKey) S.highlight(null) })
       .on('click', d => S.toggle(d))
     ki.append('span.sw').st({background: d => d.off ? '#fff' : d.color, borderColor: d => d.color})
-    ki.append('span.nm').text(d => d.name)
+    ki.append('span.nm').text(d => short[d.t] || d.name)
     ki.append('span.pct').text(d => d.off ? 'off' : fmtShare(cb[d.idx]/tb) + ' / ' + fmtShare(cw[d.idx]/tw))
     var ticks = SHADE == 'ann' ? [[0, '0', '0'], [Math.log(1.5), '+50%', '−33%'], [Math.log(2), '+100%', '−50%'], [Math.log(3), '+200% a year', '−67% a year']]
       : [[0, '0', '0'], [Math.log(2), '+100%', '−50%'], [Math.log(5), '+400%', '−80%'], [Math.log(20), '20x', '−95%']]
@@ -351,8 +380,8 @@ function drawGrid(sec, w){
 
   // hover / touch a cell: the same math on the CPU for that one cell. Shift freezes hover.
   var row = (s, v, extra) => '<div><span class="sw" style="background:' + s.color + '"></span>' + s.name + '<span class="num">' + v + (extra || '') + '</span></div>'
-  var perYr = (R, yrs) => yrs >= .25 ? ', ' + fmtPct(Math.pow(1 + R, 1/yrs) - 1) + '/yr' : ''
-  var raf = 0, lastEv
+  var perYr = (R, yrs) => yrs >= 1 ? ', ' + fmtPct(Math.pow(1 + R, 1/yrs) - 1) + '/yr' : ''
+  var raf = 0, lastEv, shown = null, tipR = null, tipB = null
   function cellAt(p){
     var X = Math.floor(vx + p[0]/side*vs), Y = Math.floor(vy + (side - p[1])/side*vs)
     if (X < 0 || X >= n || Y < 0 || Y >= n || X == Y) return null
@@ -373,23 +402,33 @@ function drawGrid(sec, w){
     var st = rank(c)
     if (!st.length){ leave(); return }
     var Rm = st[0].Rm
+    var nd = Math.round(yrs*365.25)
     var html = '<div class="t-head"><b style="color:#000">' + (c.best ? 'Best' : 'Worst') + ' stock</b><br>bought ' + fmtDay(dates[ia]) + '<br>sold ' + fmtDay(dates[ib]) + ' (' +
-      (yrs < 1 ? Math.round(yrs*365.25) + ' days' : d3.format('.1f')(yrs) + ' years') + ')</div>'
+      (yrs < 1 ? nd + (nd == 1 ? ' day' : ' days') : d3.format('.1f')(yrs) + ' years') + ')</div>'
     st.slice(0, 2).forEach(s2 => {
       if (met == 'tr') html += row(s2.s, fmtPct(s2.R), perYr(s2.R, yrs))
       else if (met == 'ex') html += row(s2.s, fmtPct(s2.R - Rm), ' vs S&amp;P')
       else html += row(s2.s, fmtPct(s2.al), ' alpha') + '<div class="sub">return ' + fmtPct(s2.R) + ', beta ' + d3.format('.2f')(s2.beta) + '</div>'
     })
     html += row(sp, fmtPct(Rm), met == 'tr' ? perYr(Rm, yrs) : '')
-    // the panel snaps to the far corner of the other half, so it never chases the pointer
-    var r = canvas.node().getBoundingClientRect(), px = r.left + scrollX, py = r.top + scrollY
-    if (c.best) S.showTipAt(html, px + r.width - 10, py + r.height - 34, 1, 1)
-    else S.showTipAt(html, px + 10, py + 34, 0, 0)
+    // the panel never chases the pointer: beside the square when there is room, in the half away from
+    // the tap on phones, otherwise in the corner away from the pointer, moving only once the pointer crosses into the far third
+    var r = canvas.node().getBoundingClientRect(), px = r.left + scrollX, py = r.top + scrollY, TW = 230
+    if (document.documentElement.clientWidth - r.right >= TW + 28) S.showTipAt(html, px + side + 16, py, 0, 0)
+    else if (isPhone) S.showTipAt(html, px + side/2, ev.p[1] < side/2 ? py + side - 34 : py + 34, .5, ev.p[1] < side/2 ? 1 : 0)
+    else {
+      var p = ev.p
+      if (tipR == null){ tipR = p[0] < side/2; tipB = p[1] < side/2 }
+      if (p[0] < side/3) tipR = true; else if (p[0] > side*2/3) tipR = false
+      if (p[1] < side/3) tipB = true; else if (p[1] > side*2/3) tipB = false
+      S.showTipAt(html, tipR ? px + side - 10 : px + 10, tipB ? py + side - 34 : py + 34, tipR ? 1 : 0, tipB ? 1 : 0)
+    }
+    shown = c
     S.gridMark(ia, ib)
-    S.setWindow(ia, ib)
+    S.setWindow(ia, ib, st.slice(0, 2).map(s2 => s2.s))
   }
   function leave(){
-    S.hideTip(); S.gridMark(null)
+    S.hideTip(); S.gridMark(null); shown = null
     if (S.setWindow) S.setWindow(null)
   }
   // map-style navigation: drag pans, wheel or pinch zooms around the pointer, double-click zooms in.
@@ -403,13 +442,15 @@ function drawGrid(sec, w){
     vx = dx - p[0]/side*vs; vy = dy - (side - p[1])/side*vs
     clampView(); redraw()
   }
+  var engaged = false
   cn.addEventListener('pointerdown', ev => {
     ptrs.set(ev.pointerId, local(ev))
+    if (ev.pointerType != 'touch') engaged = true
     try { cn.setPointerCapture(ev.pointerId) } catch (e){}
     if (ptrs.size == 2){
       var q = [...ptrs.values()]
       pinch = {d: Math.hypot(q[0][0] - q[1][0], q[0][1] - q[1][1]) || 1, vs: vs, mid: [(q[0][0] + q[1][0])/2, (q[0][1] + q[1][1])/2], vx: vx, vy: vy}
-      press = null; return
+      press = null; leave(); return
     }
     press = {p: local(ev), vx: vx, vy: vy, moved: false, touch: ev.pointerType == 'touch', shift: ev.shiftKey}
   })
@@ -426,7 +467,8 @@ function drawGrid(sec, w){
     if (press){
       var p = local(ev), ddx = p[0] - press.p[0], ddy = p[1] - press.p[1]
       if (!press.moved && Math.hypot(ddx, ddy) >= 4){ press.moved = true; leave(); cn.style.cursor = 'grabbing' }
-      if (press.moved){
+      // one finger never pans (the page scrolls instead); two fingers pinch and pan
+      if (press.moved && !press.touch){
         vx = press.vx - ddx/side*vs; vy = press.vy + ddy/side*vs
         clampView(); redraw(); return
       }
@@ -439,20 +481,30 @@ function drawGrid(sec, w){
     var pr = press; press = null; cn.style.cursor = ''
     if (!pr || pr.moved || ev.type == 'pointercancel') return
     lastEv = {pageX: ev.pageX, pageY: ev.pageY, pointerType: ev.pointerType, p: local(ev)}
-    if (pr.touch){ show(lastEv); return }
+    if (pr.touch){
+      // a second tap on the same cell closes it
+      var c0 = cellAt(lastEv.p)
+      if (shown && c0 && c0.a == shown.a && c0.b == shown.b) leave(); else show(lastEv)
+      return
+    }
     if (pr.shift) return
     // wait out a possible double-click before taking the company out
     clearTimeout(clickTimer)
     var c = cellAt(lastEv.p)
-    clickTimer = setTimeout(() => { if (!c) return; var st = rank(c); if (st.length){ S.toggle(st[0].s); show(lastEv) } }, 250)
+    clickTimer = setTimeout(() => { if (!c) return; var st = rank(c); if (st.length){ undoStock = st[0].s; S.toggle(st[0].s); show(lastEv) } }, 250)
   }
   cn.addEventListener('pointerup', up); cn.addEventListener('pointercancel', up)
   cn.addEventListener('dblclick', ev => { clearTimeout(clickTimer); zoomAt(local(ev), .5) })
   cn.addEventListener('wheel', ev => {
+    if (!ev.ctrlKey && !ev.metaKey && !engaged){ S.flashHint(hint); return }
     ev.preventDefault()
     zoomAt(local(ev), Math.exp(Math.max(-.5, Math.min(.5, ev.deltaY*(ev.ctrlKey ? .01 : .002)))))
   }, {passive: false})
-  cn.addEventListener('pointerleave', ev => { if (ev.pointerType != 'touch' && !ev.shiftKey && !press){ cancelAnimationFrame(raf); raf = 0; leave() } })
+  cn.addEventListener('pointerleave', ev => { engaged = false; if (ev.pointerType != 'touch' && !ev.shiftKey && !press){ cancelAnimationFrame(raf); raf = 0; leave() } })
+  // a tap anywhere off the square closes a tapped cell
+  if (S.docDown) document.removeEventListener('pointerdown', S.docDown, true)
+  S.docDown = ev => { if (shown && ev.pointerType == 'touch' && ev.target != cn) leave() }
+  document.addEventListener('pointerdown', S.docDown, true)
   if (S.escKey) window.removeEventListener('keydown', S.escKey)
   S.escKey = ev => { if (ev.key == 'Escape' && vs < n - .5){ setFull(); sync(); draw() } }
   window.addEventListener('keydown', S.escKey)

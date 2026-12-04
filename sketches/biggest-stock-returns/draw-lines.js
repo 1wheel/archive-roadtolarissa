@@ -4,6 +4,7 @@
 // Drag to pick a window (buy at the drag start, sell at the end); click to clear it; shift freezes hover.
 function drawLines(sel, w){
   sel.html('')
+  S.gridZoom = null   // the old square is about to be replaced; it must not reset the zoom kept in S.zoomView
   var n = S.n, dates = S.dates, isPhone = w < 600
   var fs = isPhone ? 9 : 10
   var m = {left: 44, right: 8, top: 14, bottom: 20}
@@ -69,33 +70,78 @@ function drawLines(sel, w){
   var handles = handleG.appendMany('g', ['a', 'b'])
   handles.append('path').at({d: 'M-5,' + (height + 2) + 'h10l-5,-6z', fill: '#000'})
   handles.append('text.label').at({y: height + 15, textAnchor: 'middle'}).st({fontWeight: 700, fontSize: '11px'})
+  // the square's other axis, when it is panned off the diagonal: marked along the top edge
+  var handleYG = svg.append('g').st({display: 'none'})
+  var handlesY = handleYG.appendMany('g', ['a', 'b'])
+  handlesY.append('path').at({d: 'M-5,-2h10l-5,6z', fill: '#000'})
+  handlesY.append('text.label').at({y: -5, textAnchor: 'middle'}).st({fontWeight: 700, fontSize: '11px'})
   var readout = d3.select(sel.node().parentNode).select('.readout')
 
-  // base: the 0% day. sel: a dragged window. grid: a window driven by hovering the square
-  var state = {base: 0, sel: null, grid: null}
-  var lbs
+  // two date labels centred on their handles; when they would touch, both slide apart from the gap
+  // between the handles, and both shift inward at the plot ends. A pure function of the two days.
+  function placePair(texts, ia, ib){
+    var t = texts.nodes()
+    t[0].textContent = fmtDay(dates[ia]); t[1].textContent = fmtDay(dates[ib])
+    var wa = t[0].getComputedTextLength(), wb = t[1].getComputedTextLength()
+    var ca = xs[ia], cb = xs[ib], need = (wa + wb)/2 + 6, o = need - (cb - ca)
+    if (o > 0){ ca -= o*wa/(wa + wb); cb += o*wb/(wa + wb) }
+    var lo = -m.left + 2, hi = width + m.right - 2, sh = 0
+    if (ca - wa/2 < lo) sh = lo - (ca - wa/2)
+    if (cb + wb/2 + sh > hi) sh = hi - (cb + wb/2)
+    ca += sh; cb += sh
+    t[0].setAttribute('x', ca - xs[ia]); t[1].setAttribute('x', cb - xs[ib])
+    return [[ca - wa/2, ca + wa/2], [cb - wb/2, cb + wb/2]]
+  }
+
+  // base: the 0% day. sel: the square's x range (also a dragged buy/sell window). selY: the square's
+  // y range when it differs. grid: the window of the hovered cell, with the stocks its tooltip names
+  var startView = S.zoomView
+  var state = {base: 0, sel: startView ? startView.x.slice() : null, selY: startView && startView.y ? startView.y.slice() : null, grid: null, gridHl: null}
+  var lbs, lastB = -1
+  var sw = s => '<span class="sw" style="background:' + s.color + '"></span>'
+  function windowText(a, b){
+    var r = S.all.filter(s => !s.isSp && !s.off && s.first <= a).map(s => ({s, R: s.v[b]/s.v[a] - 1}))
+    r.sort((u, v) => v.R - u.R)
+    var spR = S.sp.v[b]/S.sp.v[a] - 1
+    return 'Bought ' + fmtDay(dates[a]) + ', sold ' + fmtDay(dates[b]) + ': best ' + sw(r[0].s) + r[0].s.name + ' ' + fmtPct(r[0].R) +
+      ', worst ' + sw(r[r.length - 1].s) + r[r.length - 1].s.name + ' ' + fmtPct(r[r.length - 1].R) + ', S&amp;P 500 ' + fmtPct(spR) + '.'
+  }
+  // the year labels' boxes, for stepping aside from the handle dates
+  var yearBoxes = null
 
   function update(){
-    var win = state.grid || state.sel, b = win ? win[0] : state.base, end = win ? win[1] : n - 1
-    lbs = S.all.map(s => s.L[Math.max(b, s.first)])
-    // rebuilt each frame (about 70k points, a few ms) since the scale isn't a plain shift
-    paths.attr('d', s => {
-      var L = s.L, lb = lbs[s.isSp ? S.all.length - 1 : s.idx], d = ''
-      for (var i = s.first; i < n; i++) d += (d ? 'L' : 'M') + xsS[i] + ',' + yL(L[i] - lb).toFixed(1)
-      return d
-    })
+    var zs = state.sel, zy = state.selY
+    // the zoom band: every day on either of the square's axes
+    var band = zs ? [Math.min(zs[0], zy ? zy[0] : zs[0]), Math.max(zs[1], zy ? zy[1] : zs[1])] : null
+    var win = state.grid || band, b = win ? win[0] : state.base, end = win ? win[1] : n - 1
+    // the paths depend only on the 0% day, so they are rebuilt only when it changes
+    if (b != lastB){
+      lastB = b
+      lbs = S.all.map(s => s.L[Math.max(b, s.first)])
+      paths.attr('d', s => {
+        var L = s.L, lb = lbs[s.isSp ? S.all.length - 1 : s.idx], d = ''
+        for (var i = s.first; i < n; i++) d += (d ? 'L' : 'M') + xsS[i] + ',' + yL(L[i] - lb).toFixed(1)
+        return d
+      })
+    }
 
-    var bx = xs[b]
-    preShade.at({width: bx})
-    postShade.at({x: win ? xs[end] : 0, width: win ? width - xs[end] : 0})
-    baseLine.at({d: 'M' + bx + ',0V' + height})
-    baseText.at({x: Math.max(30, Math.min(width - 30, bx))}).text(win ? '' : fmtDay(dates[b]))
+    // the shading always means the zoom band (or, with no band, the days before the 0% day);
+    // a hovered cell's window gets only the two thin lines
+    preShade.at({width: band ? xs[band[0]] : state.grid ? 0 : xs[b]})
+    postShade.at({x: band ? xs[band[1]] : 0, width: band ? width - xs[band[1]] : 0})
+    baseLine.at({d: 'M' + xs[b] + ',0V' + height})
+    baseText.at({x: Math.max(30, Math.min(width - 30, xs[b]))}).text(win ? '' : fmtDay(dates[b]))
     sellLine.at({d: win ? 'M' + xs[end] + ',0V' + height : ''})
-    handleG.st({display: state.sel ? null : 'none'})
-    if (S.gridZoom) S.gridZoom(state.sel)
-    if (state.sel) handles.translate((d, i) => [xs[state.sel[i]], 0]).select('text').text((d, i) => fmtDay(dates[state.sel[i]]))
-    // year ticks step aside for the handle dates
-    xAxisG.selectAll('.tick text').st({opacity: d => state.sel && state.sel.some(i => Math.abs(x(d) - xs[i]) < 50) ? 0 : 1})
+    handleG.st({display: zs ? null : 'none'})
+    handleYG.st({display: zy ? null : 'none'})
+    // a new range or a cleared one puts the square back on the diagonal; edits of the range keep its offset
+    if (S.gridZoom) S.gridZoom(zs, !!zy)
+    var boxes = []
+    if (zs){ handles.translate((d, i) => [xs[zs[i]], 0]); boxes = boxes.concat(placePair(handles.select('text'), zs[0], zs[1])) }
+    if (zy){ handlesY.translate((d, i) => [xs[zy[i]], 0]); placePair(handlesY.select('text'), zy[0], zy[1]) }
+    // year ticks step aside for the handle dates (measured boxes, 4 px apart)
+    if (!yearBoxes) yearBoxes = xAxisG.selectAll('.tick text').nodes().map(t => { var r = t.getBBox(), px = x(t.__data__); return [px + r.x, px + r.x + r.width] })
+    xAxisG.selectAll('.tick text').st({opacity: (d, i) => boxes.some(q => q[0] - 4 < yearBoxes[i][1] && q[1] + 4 > yearBoxes[i][0]) ? 0 : 1})
     d3.select('.c-lines h3').text(win ? 'Return from ' + fmtDay(dates[b]) + ' to ' + fmtDay(dates[end]) : 'Return since ' + fmtDay(dates[b]))
 
     // only the hovered company gets a label, always in the same corner of the plot
@@ -104,22 +150,27 @@ function drawLines(sel, w){
     labelG.selectAll('*').remove()
     labelG.appendMany('text.label', lab).at({x: 6, y: 12, fill: d => d.s.color})
       .st({fontWeight: 700, strokeWidth: 3, fontSize: (fs + 2) + 'px'})
-      .text(d => d.s.name + ' ' + fmtPct(Math.pow(10, d.r) - 1))
+      .text(d => d.s.name + ' ' + fmtPct(Math.pow(10, d.r) - 1) + (d.s.first > b ? ' since its ' + fmtDay(dates[d.s.first]) + ' IPO' : ''))
 
-    // readout of a dragged window: best, worst and the S&P
-    if (state.sel && !state.grid){
-      var r = S.all.filter(s => !s.isSp && !s.off && s.first <= state.sel[0]).map(s => ({s, R: s.v[state.sel[1]]/s.v[state.sel[0]] - 1}))
-      r.sort((a, b) => b.R - a.R)
-      var spR = S.sp.v[state.sel[1]]/S.sp.v[state.sel[0]] - 1
-      var sw = s => '<span class="sw" style="background:' + s.color + '"></span>'
-      readout.html('Bought ' + fmtDay(dates[state.sel[0]]) + ', sold ' + fmtDay(dates[state.sel[1]]) + ': best ' + sw(r[0].s) + r[0].s.name + ' ' + fmtPct(r[0].R) +
-        ', worst ' + sw(r[r.length - 1].s) + r[r.length - 1].s.name + ' ' + fmtPct(r[r.length - 1].R) + ', S&amp;P 500 ' + fmtPct(spR) + '.')
-    } else if (!state.grid) readout.html('')
+    // the readout always describes the window on show: a hovered cell, the picked window,
+    // or the two ranges of a square panned off the diagonal
+    if (state.grid) readout.html(windowText(state.grid[0], state.grid[1]))
+    else if (zs && !zy) readout.html(windowText(zs[0], zs[1]))
+    else if (zs){
+      var f = d => fmtDay(dates[d[0]]) + ' to ' + fmtDay(dates[d[1]]), buyFirst = zy[0] >= zs[0]
+      readout.html('Square in view: bought ' + f(buyFirst ? zs : zy) + ' (' + (buyFirst ? 'bottom' : 'top') + '), sold ' + f(buyFirst ? zy : zs) + ' (' + (buyFirst ? 'top' : 'bottom') + ').')
+    } else readout.html('')
     styleHl()
   }
 
   function styleHl(){
-    var hl = S.hl
+    var hl = S.hl, gh = state.grid && state.gridHl
+    // while a cell is hovered, its tooltip's stocks stand out
+    if (gh && !hl){
+      paths.at({opacity: d => d.off ? .07 : gh.includes(d) || d.isSp ? 1 : .3, strokeWidth: d => gh.includes(d) ? 2.5 : d.isSp ? 2 : 1.2})
+      paths.filter(d => gh.includes(d)).raise()
+      return
+    }
     paths.at({opacity: d => d.off ? .07 : !hl || d == hl ? 1 : .4, strokeWidth: d => d == hl ? 3 : d.isSp ? 2 : 1.2})
     if (hl) paths.filter(d => d == hl).raise()
   }
@@ -132,8 +183,12 @@ function drawLines(sel, w){
   var overlay = svg.append('rect').at({width, height: height + 22, fill: 'rgba(0,0,0,0)'})
   labelG.raise()
   function idxAt(px){ return Math.max(0, Math.min(n - 1, d3.bisectLeft(xs, px))) }
-  var drag = null, raf = 0
-  function later(){ if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); mark() }) }
+  var drag = null, raf = 0, wantMark = false
+  // one update per frame; mark: false leaves the square's marks alone (the square is driving)
+  function later(mk){
+    if (mk !== false) wantMark = true
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); if (wantMark){ wantMark = false; mark() } })
+  }
   // what a press at x would grab: a window edge, the window itself, or nothing (a new drag)
   function grabAt(px, touch){
     if (!state.sel) return null
@@ -164,7 +219,7 @@ function drawLines(sel, w){
         else if (drag.grab == 'move'){
           var len = s0[1] - s0[0], a = Math.max(0, Math.min(n - 1 - len, s0[0] + i - drag.start))
           state.sel = [a, a + len]
-        } else if (i != drag.start) state.sel = [Math.min(i, drag.start), Math.max(i, drag.start)]
+        } else if (i != drag.start){ state.sel = [Math.min(i, drag.start), Math.max(i, drag.start)]; state.selY = null }
         later(); return
       }
       var g = grabAt(px, false)
@@ -175,7 +230,7 @@ function drawLines(sel, w){
     })
     .on('pointerup', function(){
       if (!drag) return
-      if (!drag.moved && !drag.grab){ state.sel = null; state.base = idxAt(d3.mouse(this)[0]) }
+      if (!drag.moved && !drag.grab){ state.sel = state.selY = null; state.base = idxAt(d3.mouse(this)[0]) }
       drag = null; later()
     })
     .on('pointerleave', () => {
@@ -188,13 +243,21 @@ function drawLines(sel, w){
   // wheel over the plot widens or narrows the picked range around the pointer's day; pinch does the same
   function zoomAround(i, f){
     var cur = state.sel || [0, n - 1]
+    state.grid = null
     var a = Math.round(i - (i - cur[0])*f), b = Math.round(i + (cur[1] - i)*f)
     a = Math.max(0, a); b = Math.min(n - 1, b)
     if (b - a < 5){ a = Math.max(0, Math.min(i - 2, n - 6)); b = a + 5 }
     state.sel = a == 0 && b == n - 1 ? null : [a, b]
+    if (!state.sel) state.selY = null
     later()
   }
+  // the wheel scrolls the page unless ctrl or cmd is held (a trackpad pinch sends ctrl) or the strip
+  // has been pressed since the pointer came in
+  var engaged = false, hint = sel.append('div.wheel-hint').text('Pinch or ctrl + scroll to zoom').st({left: m.left + width/2 + 'px', top: m.top + height/2 + 'px'})
+  overlay.node().addEventListener('pointerdown', () => engaged = true)
+  overlay.node().addEventListener('pointerleave', () => engaged = false)
   overlay.node().addEventListener('wheel', ev => {
+    if (!ev.ctrlKey && !ev.metaKey && !engaged){ S.flashHint(hint); return }
     ev.preventDefault()
     zoomAround(idxAt(ev.clientX - overlay.node().getBoundingClientRect().left), Math.exp(Math.max(-1, Math.min(1, ev.deltaY*.003))))
   }, {passive: false})
@@ -219,12 +282,13 @@ function drawLines(sel, w){
   overlay.node().addEventListener('pointerup', endTouch)
   overlay.node().addEventListener('pointercancel', endTouch)
 
-  // the square's pan and zoom set the picked range (S.zoomSel is already equal, so it doesn't bounce back)
-  S.linesSel = function(z){ state.sel = z && z.slice(); later() }
-  // the square drives this chart while a cell is hovered
-  S.setWindow = function(buy, sell){
+  // the square's pan and zoom set both ranges (S.zoomView already matches, so it doesn't bounce back)
+  S.linesSel = function(v){ state.sel = v && v.x.slice(); state.selY = v && v.y && v.y.slice(); later(false) }
+  // the square drives this chart while a cell is hovered (hl: the stocks its tooltip names)
+  S.setWindow = function(buy, sell, hl){
     state.grid = buy == null ? null : [buy, sell]
-    update()
+    state.gridHl = hl || null
+    later(false)
     if (buy == null && state.sel && S.gridMark) S.gridMark(state.sel[0], state.sel[1])
   }
   update()
