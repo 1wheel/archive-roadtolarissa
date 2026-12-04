@@ -4,7 +4,7 @@
 // then title), and leave it only while shown; hollow ticks = collection-gallery showings. Loans drop in from the top edge.
 // A line stays up between shows when the next opens within 60 days of the last one closing (the 2013–15 Floor 3 relay).
 // Toggles: storyline | age (y = show year − year made, clipped at 40, navy dashed step = median age of each show) and
-// all evidence | documented only (the 48 appearances known only from the hand-built show list, dashed, drop out;
+// all evidence | documented only (the 46 appearances known only from the hand-built show list, dashed, drop out;
 // build_s2-most-cast.py's rule, see data/build_s2-storyline.py).
 // Data: data/s2-storyline.json, built by data/build_s2-storyline.py.
 window.views = window.views || {}
@@ -36,6 +36,7 @@ window.views['s2-storyline'] = function(sel){
     var order = pieces.slice().sort((a, b) => rank(a) - rank(b) || (a.lane || 0) - (b.lane || 0))
     var fdPieces = pieces.filter(p => p.apps.length && p.apps[p.apps.length - 1].s == last)
     var windMap = pieces.find(p => p.t == 'Wind Map')
+    var TH = 13, thumbed = p => p.img && p.apps.length >= 4   // the most-repeated pieces get a thumbnail at their right-edge name
     var shown = a => state.ev == 'all' || a.ev == 'documented'
 
     var groups = [['mode', [['story', 'storyline'], ['age', 'age']]], ['ev', [['all', 'all evidence'], ['documented', 'documented only']]]]
@@ -296,8 +297,12 @@ window.views['s2-storyline'] = function(sel){
       if (g.wide){
         sel_.rLead = sel_.right.appendMany('path.s2sl-rlead', fdPieces).attr('class', p => 's2sl-rlead ' + p.cls)
         sel_.rText = sel_.right.appendMany('text.s2sl-rtext', fdPieces).attr('class', p => 's2sl-rtext ' + p.cls).text(p => p.short)
-          .at({x: x(T1) + 14, dy: '.33em'})
+          .at({x: p => x(T1) + 14 + (thumbed(p) ? TH + 3 : 0), dy: '.33em'})
         sel_.wind = sel_.right.append('text.s2sl-wind').text('Wind Map').at({'text-anchor': 'end', dy: '.33em'})
+        var thumb = s => s.append('img').at({src: p => p.img, referrerpolicy: 'no-referrer', loading: 'lazy', alt: ''}).on('error', function(){ this.remove() })
+        sel_.rThumb = wrap.appendMany('span.s2sl-thumb', fdPieces.filter(thumbed)).st({left: x(T1) + 14, width: TH, height: TH}).call(thumb)
+        sel_.windThumb = wrap.appendMany('span.s2sl-thumb', windMap.img ? [windMap] : []).st({width: TH, height: TH}).call(thumb)
+        sel_.windW = sel_.wind.node().getComputedTextLength()
       }
 
       // hit paths: one wide invisible stroke per piece
@@ -349,15 +354,20 @@ window.views['s2-storyline'] = function(sel){
       if (g.wide){
         // right-edge names, piled so they never overlap
         var LH = 10.5, lo = 4, hi = g.H - 6
-        var items = fdPieces.map(p => ({p: p, t: lineEndY(p)})).sort((a, b) => a.t - b.t || a.p.lane - b.p.lane)
-        items.forEach((d, i) => d.y = Math.max(d.t, i ? items[i - 1].y + LH : lo))
-        for (var i = items.length - 1; i >= 0; i--) items[i].y = Math.min(items[i].y, i < items.length - 1 ? items[i + 1].y - LH : hi)
+        var items = fdPieces.map(p => ({p: p, t: lineEndY(p), h: thumbed(p) ? TH + 1.5 : LH})).sort((a, b) => a.t - b.t || a.p.lane - b.p.lane)
+        var gap = (a, b) => (a.h + b.h)/2
+        items.forEach((d, i) => d.y = Math.max(d.t, i ? items[i - 1].y + gap(items[i - 1], d) : lo))
+        for (var i = items.length - 1; i >= 0; i--) items[i].y = Math.min(items[i].y, i < items.length - 1 ? items[i + 1].y - gap(items[i], items[i + 1]) : hi)
         var ry = new Map(items.map(d => [d.p, d]))
         var xr = x(T1)
         T(sel_.rText).attr('y', p => f1(ry.get(p).y))
         T(sel_.rLead).attr('d', p => { var d = ry.get(p); return 'M' + xr + ',' + f1(d.t) + 'L' + (xr + 4) + ',' + f1(d.t) + 'L' + (xr + 10) + ',' + f1(d.y) + 'L' + (xr + 12) + ',' + f1(d.y) })
         var pir = windMap.apps[windMap.apps.length - 1], wx = x(pir.s.t0) - g.riseW[pir.s.id] - 3
-        T(sel_.wind).at({x: wx, y: age ? ageY(ageAt(windMap, wx)) - 6 : g.lane(windMap.lane)})
+        var wy = age ? ageY(ageAt(windMap, wx)) - 6 : g.lane(windMap.lane)
+        T(sel_.wind).at({x: wx, y: wy})
+        // html thumbs sit in .s2sl-wrap; the svg starts 4px down
+        T(sel_.rThumb).style('top', p => f1(ry.get(p).y + 4 - TH/2) + 'px')
+        T(sel_.windThumb).style('left', f1(wx - sel_.windW - TH - 3) + 'px').style('top', f1(wy + 4 - TH/2) + 'px')
       }
     }
 

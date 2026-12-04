@@ -1,4 +1,7 @@
 .hl-op{max-width: 900px;}
+.hl-op-chart{position: relative;}
+.hl-op-thumb{position: absolute; background: #c9cdd1; outline: 1px solid #fff; pointer-events: none; overflow: hidden;}
+.hl-op-thumb img{display: block; width: 100%; height: 100%; object-fit: cover;}
 .hl-op-chart svg, .hl-pack-chart svg, .hl-cur-chart svg{overflow: visible; display: block;}
 .hl-op-chart text, .hl-cur-chart text{font-size: 11px; fill: #333;}
 .moma .hl-tick{fill: #666;}

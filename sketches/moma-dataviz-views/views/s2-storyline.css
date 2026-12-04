@@ -13,6 +13,8 @@
 .s2sl-legend svg{vertical-align: -1px; margin-right: 4px;}
 .s2sl-legend span.off{display: none;}
 .s2sl-wrap{position: relative; width: 100%;}
+.s2sl-thumb{position: absolute; background: #c9cdd1; overflow: hidden; pointer-events: none;}
+.s2sl-thumb img{display: block; width: 100%; height: 100%; object-fit: cover;}
 .s2sl-svg{display: block; overflow: visible; margin-top: 4px;}
 
 .s2sl-panel rect{fill: #EAECED;}

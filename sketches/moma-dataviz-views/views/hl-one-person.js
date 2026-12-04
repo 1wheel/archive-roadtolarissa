@@ -77,7 +77,9 @@ window.views['hl-one-person'] = function(sel){
       var crosses = (s, b) => d3.range(1, 10).some(k => { var sx = s[0] + (s[2] - s[0])*k/10, sy = s[1] + (s[3] - s[1])*k/10; return sx > b.x0 && sx < b.x1 && sy > b.y0 && sy < b.y1 })
       lab.forEach(d => {
         var t = lg.append('text.hl-label').classed('a', d.ant).text(d.label)
-        var w = t.node().getComputedTextLength(), h = 11, best = null
+        // labelled works with an image get a small square thumbnail at the left of the label box
+        var T = d.img ? (mobile ? 14 : 22) : 0, tw = t.node().getComputedTextLength()
+        var w = tw + (T ? T + 3 : 0), h = Math.max(11, T), best = null
         var ds = [14, 26, 40, 56, 72], ang = d3.range(0, 360, 22.5)
         ds.forEach((r, ri) => ang.forEach(a => {
           var px = d.px + r*Math.cos(a*Math.PI/180), py = d.py + r*Math.sin(a*Math.PI/180)
@@ -95,7 +97,9 @@ window.views['hl-one-person'] = function(sel){
           leads.forEach(s => { if (crosses(s, b)) cost += 20 })
           if (!best || cost < best.cost) best = {cost: cost, px: px, py: py, anchor: anchor, b: b, lead: lead}
         }))
-        t.at({x: best.px, y: best.py, dy: '.35em', textAnchor: best.anchor})
+        t.at({x: best.b.x1 - 2, y: best.py, dy: '.35em', textAnchor: 'end'})
+        if (T) chart.append('span.hl-op-thumb').st({left: c.margin.left + best.b.x0 + 2, top: c.margin.top + best.py - T/2, width: T, height: T})
+          .append('img').at({src: d.img, referrerpolicy: 'no-referrer', loading: 'lazy', alt: ''}).on('error', function(){ this.remove() })
         boxes.push(best.b); leads.push(best.lead)
         lg.insert('path', ':first-child').at({d: 'M' + best.lead.slice(0, 2) + 'L' + best.lead.slice(2), stroke: d.ant ? NAVY : '#666', strokeWidth: .8})
       })

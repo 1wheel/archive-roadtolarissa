@@ -176,7 +176,7 @@ window.views['s2-casting-sheet'] = function(sel){
         .on('click', function(w){ d3.event.stopPropagation(); colOver.call(this, w) })
       heads.append('div.s2c-name').text(w => w.short)
       heads.append('img').at({src: w => w.img, alt: '', referrerpolicy: 'no-referrer', loading: 'lazy'})
-        .on('error', function(){ this.style.visibility = 'hidden' })
+        .on('error', function(){ this.onerror = null; this.src = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==' })   // keeps the gray tile, no broken icon
 
       function colOver(w){
         colHL.classed('on', d => d == w)

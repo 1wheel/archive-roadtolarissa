@@ -365,7 +365,7 @@ window.views['s2-field-buys-walls'] = function(sel){
     }
 
     // ---- drawer: a year's acquisitions and wall pieces as thumbnails
-    function openDrawer(c){
+    function openDrawer(c, quiet){
       state.open = state.open === c ? null : c
       hit.classed('on', d => d === state.open)
       yearT.classed('on', d => d === state.open)
@@ -384,7 +384,7 @@ window.views['s2-field-buys-walls'] = function(sel){
         })
       })
       var r = drawer.node().getBoundingClientRect()
-      if (r.bottom > window.innerHeight){
+      if (!quiet && r.bottom > window.innerHeight){
         out()
         window.scrollBy({top: Math.min(r.top - 60, r.bottom - window.innerHeight + 16), behavior: 'smooth'})
       }
@@ -403,6 +403,7 @@ window.views['s2-field-buys-walls'] = function(sel){
     }
 
     render()
+    openDrawer(2008, true)   // the 2008 batch's thumbnails show without a click
     d3.select(window).on('resize.s2f', render)
   })
 }
