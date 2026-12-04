@@ -26,7 +26,7 @@ function drawCount(sec){
   S.listeners.push({hover(){
     var d = S.cur()
     c.cursor.at({d: S.hover == null ? '' : 'M' + (x(d.date) + mw/2) + ',0V' + c.height})
-    readout.html('<b>' + fmtMonth(d.date) + '</b> &nbsp; ' + L.map(l => '<span class="sw" style="background:' + l.color + '"></span>' +
+    readout.html('<b class="mo">' + fmtMonth(d.date) + '</b>' + L.map(l => '<span class="sw" style="background:' + l.color + '"></span>' +
       '<span class="num">' + d[l.k] + '</span> companies make up ' + l.label).join(' &nbsp; ') + (isPhone ? '' : ' of the index'))
   }})
 }

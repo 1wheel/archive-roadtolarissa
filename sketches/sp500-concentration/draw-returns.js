@@ -15,7 +15,7 @@ function drawReturns(sec){
   var svg = c.svg, x = c.x
   var bw = d => Math.max(1, x(new Date(d.y + 1, 0, 1)) - x(d.date) - (isPhone ? .6 : 1.5))
   var barG = svg.append('g'), totG = svg.append('g')
-  svg.append('text.label.small').at({x: x(new Date(1951, 0, 1)), y: 12}).text(isPhone ? 'points of return' : 'points of the index’s total return')
+  svg.append('text.label.small').at({x: x(new Date(1951, 0, 1)), y: -4}).text(isPhone ? 'points of return' : 'points of the index’s total return')
   var hlYear = null
 
   function render(){
@@ -48,9 +48,9 @@ function drawReturns(sec){
     hover(){
       var d = yearOf()
       hlRect.at({x: d ? x(d.date) - 1 : 0, width: d ? bw(d) + 2 : 0, display: d && S.hover != null ? null : 'none'})
-      if (!d){ readout.html('<div class="rhead"><b>Before 1958</b> &nbsp; <span class="muted">no full year in the index</span></div>'); return }
-      var share = Math.abs(d.R) > .03 ? ' (' + d3.format('.0f')(d.bigSum/d.R*100) + '% of the return)' : ''
-      readout.html('<div class="rhead"><b>' + d.y + (d.y == 2026 ? ' to Nov 30' : '') + '</b> &nbsp;S&amp;P 500 <span class="num">' + fmtPP(d.R) + '%</span> &nbsp; ten biggest <span class="num">' + fmtPP(d.bigSum) + '</span> points' + share +
+      if (!d){ readout.html('<div class="rhead"><b class="mo yr">Before 1958</b><span class="muted">no full year in the index</span></div>'); return }
+      var share = '<span class="shr">' + (Math.abs(d.R) > .03 ? '&nbsp;(' + d3.format('.0f')(d.bigSum/d.R*100) + '% of the return)' : '') + '</span>'
+      readout.html('<div class="rhead"><b class="mo yr">' + d.y + (d.y == 2026 ? ' to Nov 30' : '') + '</b>S&amp;P 500 <span class="num pc">' + fmtPP(d.R) + '%</span> &nbsp; ten biggest <span class="num">' + fmtPP(d.bigSum) + '</span> points' + share +
         ', the rest <span class="num">' + fmtPP(d.rest) + '</span></div><div class="rgrid">' +
         d.big.map(([id, v], r) => {
           var co = S.co(id)

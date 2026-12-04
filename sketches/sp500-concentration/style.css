@@ -47,6 +47,17 @@ body{
 .readout .ri.hl .nm{ font-weight: 700; }
 .readout .ri.off{ opacity: .35; }
 .readout .rhead{ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* fixed slots: the bold month (or year) label and the numbers keep one width, so nothing after them slides */
+.page .readout b.mo{ display: inline-block; min-width: 6.6em; font-variant-numeric: tabular-nums; }
+.page .readout b.mo.yr{ min-width: 8.2em; }
+.c-share .readout .num, .c-count .readout .num, .readout .rhead .num{ display: inline-block; min-width: 3.3em; text-align: right; }
+.readout .rhead .num.pc{ min-width: 4em; }
+.readout .ri .num{ min-width: 3.3em; text-align: right; }
+.readout .ri .sw{ flex: none; }
+.c-share .readout .li{ white-space: nowrap; }
+.c-share .readout .nm1{ display: inline-block; min-width: 10.4em; }
+.c-count .readout .num{ min-width: 1.8em; }
+.readout .rhead .shr{ display: inline-block; min-width: 10.5em; }
 
 .flag-note{ font-size: 11px; color: #888; margin: 4px 0 0; line-height: 1.4; min-height: 1.4em; }
 .flag-note .sw{ width: 10px; height: 10px; background: repeating-linear-gradient(45deg, #c3c7cc 0 1.4px, #EAECED 1.4px 3.5px); }

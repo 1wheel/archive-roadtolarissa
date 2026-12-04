@@ -103,8 +103,10 @@ function drawLines(sel, w){
     var r = S.all.filter(s => !s.isSp && !s.off && s.first <= a).map(s => ({s, R: s.v[b]/s.v[a] - 1}))
     r.sort((u, v) => v.R - u.R)
     var spR = S.sp.v[b]/S.sp.v[a] - 1
-    return 'Bought ' + fmtDay(dates[a]) + ', sold ' + fmtDay(dates[b]) + ': best ' + sw(r[0].s) + r[0].s.name + ' ' + fmtPct(r[0].R) +
-      ', worst ' + sw(r[r.length - 1].s) + r[r.length - 1].s.name + ' ' + fmtPct(r[r.length - 1].R) + ', S&amp;P 500 ' + fmtPct(spR) + '.'
+    // fixed-width slots (dates, names, numbers) so nothing in the line slides as the window changes
+    var w = r[r.length - 1], dt = (i, p) => '<span class="rd">' + fmtDay(dates[i]) + p + '</span>', pc = (v, p) => '<span class="rp">' + fmtPct(v) + p + '</span>'
+    return 'Bought ' + dt(a, ',') + ' sold ' + dt(b, ':') + ' best ' + sw(r[0].s) + '<span class="rn">' + r[0].s.name + '</span>' + pc(r[0].R, ',') +
+      ' worst ' + sw(w.s) + '<span class="rn">' + w.s.name + '</span>' + pc(w.R, ',') + ' S&amp;P 500 ' + pc(spR, '.')
   }
   // the year labels' boxes, for stepping aside from the handle dates
   var yearBoxes = null

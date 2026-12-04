@@ -94,7 +94,7 @@ function drawStack(sec){
   var readout = sec.select('.readout')
   function readoutFill(){
     var d = S.cur()
-    readout.html('<div class="rhead"><b>' + fmtMonth(d.date) + '</b> &nbsp;the ten biggest held <span class="num">' + fmtP(d.t10) + '</span></div><div class="rgrid">' +
+    readout.html('<div class="rhead"><b class="mo">' + fmtMonth(d.date) + '</b>the ten biggest held <span class="num">' + fmtP(d.t10) + '</span></div><div class="rgrid">' +
       d.top.map(([id, v], r) => {
         var co = S.co(id)
         return '<div class="ri' + (hl == id ? ' hl' : '') + (co.off ? ' off' : '') + '"><span class="rk">' + (r + 1) + '</span><span class="sw" style="background:' + co.color + '"></span><span class="nm">' + co.name + '</span><span class="num">' + fmtP(v) + '</span></div>'

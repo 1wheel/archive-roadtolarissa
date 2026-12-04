@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
-<link rel='stylesheet' href='style.css?v=20261204b'>
+<link rel='stylesheet' href='style.css?v=20261204c'>
 <link rel='icon' href='data:,'>
 <title>How much of the S&amp;P 500 the biggest companies hold</title>
 
@@ -38,19 +38,19 @@
     <div class='chart'></div>
   </section>
 
-  <p class='sources'>Data: the open-equity-history monthly file of every S&amp;P 500 member: CRSP&rsquo;s monthly stock file (via public copies) to December 2025, SEC share counts times Yahoo closes for 2026, Yahoo closes for November 30, 2026 for the last month. Membership from the rebuilt S&amp;P 500 addition and deletion records. Shares are of full market value (every listed share class of a company summed, Google&rsquo;s A and C shares together), not S&amp;P&rsquo;s float-adjusted weights, which run about a point lower for the top ten today (38.7% against 39.7% here at the end of September 2025). 1950&ndash;57, before the index, traces the March 1957 members back through CRSP&rsquo;s NYSE file, so companies that disappeared before 1957 are missing; the 500 biggest NYSE stocks of those years give a top-ten share about three points lower. Hatched months have members whose value is estimated (more than 3% of the index) or members missing from the records (1957&ndash;58); the two at the end of 1983 are the AT&amp;T breakup, when the new Bell companies traded before their shares were issued. Returns are monthly, weighted by the previous month&rsquo;s value and chained over the year; they match S&amp;P&rsquo;s own total return within 0.2 points a year on average (0.9 at most).</p>
+  <p class='sources'>Data: the open-equity-history monthly file of every S&amp;P 500 member: CRSP&rsquo;s monthly stock file (via public copies) to December 2025, SEC share counts times Yahoo closes for 2026, Yahoo closes for November 30, 2026 for the last month. Membership from the rebuilt S&amp;P 500 addition and deletion records. Shares are of full market value (every listed share class of a company summed, Google&rsquo;s A and C shares together), not S&amp;P&rsquo;s float-adjusted weights, which run about a point lower for the top ten today (38.7% against 39.7% here at the end of September 2025). 1950&ndash;57, before the index, traces the March 1957 members back through CRSP&rsquo;s NYSE file, so companies that disappeared before 1957 are missing; the 500 biggest NYSE stocks of those years give a top-ten share about three points lower. Hatched months have members whose value is estimated (more than 3% of the index) or members missing from the records (1957&ndash;58); the two at the end of 1983 are the AT&amp;T breakup, when the new Bell companies traded before their shares were issued. Returns are monthly, weighted by the previous month&rsquo;s value and chained over the year; they match S&amp;P&rsquo;s own total return within 0.2 points a year on average (0.9 at most). SpaceX and Anthropic listed in 2026 and aren&rsquo;t in the index yet, so they aren&rsquo;t counted.</p>
 </div>
 
 <div class='tooltip tooltip-hidden'></div>
 
 <script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
-<script src='init.js?v=20261204b'></script>
-<script src='draw-share.js?v=20261204b'></script>
-<script src='draw-stack.js?v=20261204b'></script>
-<script src='draw-count.js?v=20261204b'></script>
-<script src='draw-returns.js?v=20261204b'></script>
+<script src='init.js?v=20261204c'></script>
+<script src='draw-share.js?v=20261204c'></script>
+<script src='draw-stack.js?v=20261204c'></script>
+<script src='draw-count.js?v=20261204c'></script>
+<script src='draw-returns.js?v=20261204c'></script>
 <script>
-fetch('data.json?v=20261204b').then(r => r.json()).then(init).catch(e => {
+fetch('data.json?v=20261204c').then(r => r.json()).then(init).catch(e => {
   console.error(e)
   document.querySelector('.c-share .chart').innerHTML = '<p style="color:#c00">Could not load data.json</p>'
 })

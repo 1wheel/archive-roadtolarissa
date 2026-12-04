@@ -77,6 +77,10 @@ body{
 .c-lines{ position: sticky; top: 0; z-index: 5; background: #fff; padding: 4px 0 0; box-shadow: 0 6px 6px -6px rgba(0,0,0,.15); }
 .c-lines h3{ margin: 0 0 2px; font-size: 13px; }
 .c-lines .readout{ margin: 0; min-height: 0; height: 1.5em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: none; font-size: 12px; }
+.c-lines .readout .rd, .c-lines .readout .rn, .c-lines .readout .rp{ display: inline-block; vertical-align: top; }
+.c-lines .readout .rd{ min-width: 8.1em; }
+.c-lines .readout .rn{ min-width: 9.5em; }
+.c-lines .readout .rp{ min-width: 4.8em; text-align: right; }
 .c-grid h3{ margin-top: 18px; }
 .gwrap.side{ display: flex; align-items: flex-start; }
 .gwrap.side .gside{ flex: 0 0 auto; padding-right: 16px; box-sizing: border-box; }

@@ -98,9 +98,9 @@ function drawShare(sec){
     c.cursor.at({d: hx == null ? '' : 'M' + hx + ',0V' + c.height})
     stripCursor.at({d: hx == null ? '' : 'M' + hx + ',' + (sy - 2) + 'V' + (sy + stripH + 2)})
     var n1 = S.co(d.top[0][0])
-    readout.html('<b>' + fmtMonth(d.date) + '</b>' + (d.kind == 'pre' ? ' <i>before the index</i>' : '') + ' &nbsp; ' +
-      LINES.slice().reverse().map(l => '<span class="sw" style="background:' + l.color + '"></span>' + l.label + ' <span class="num">' + fmtP(d[l.k]) + '</span>').join(' &nbsp; ') +
-      '<br>Largest: <span class="sw" style="background:' + n1.color + '"></span>' + n1.name +
+    readout.html('<b class="mo">' + fmtMonth(d.date) + '</b>' +
+      LINES.slice().reverse().map(l => '<span class="li"><span class="sw" style="background:' + l.color + '"></span>' + l.label + ' <span class="num">' + fmtP(d[l.k]) + '</span></span>').join(' &nbsp; ') +
+      '<br>Largest: <span class="sw" style="background:' + n1.color + '"></span><span class="nm1">' + n1.name + '</span>' + (d.kind == 'pre' ? ' &nbsp; <i>before the index</i>' : '') +
       (d.kind == 'thin' ? ' &nbsp; <span class="muted">' + (d.cov < .97 ? 'some members estimated (' + fmtP(1 - d.cov) + ' of the index)' : 'only ' + d.n + ' members in the records') + '</span>' : ''))
   }})
 }
