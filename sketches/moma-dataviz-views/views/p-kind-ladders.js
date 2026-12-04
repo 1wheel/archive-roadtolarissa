@@ -11,7 +11,7 @@ window.views['p-kind-ladders'] = function(sel){
   var NAVY = '#1d3557', DARK = '#5b636b', MID = '#9aa1a8', REF = '#4a5057'
   var state = {scope: 'all'}
   var root = sel.append('div.pkl')
-  root.append('h3').text('Data vis and seven other kinds in MoMA’s themed shows, 2006–2026')
+  root.append('h3').text('Data vis and seven other kinds in MoMA’s themed shows, 2006–2026: showings of owned works')
   var controls = root.append('div.pkl-controls')
   var legend = root.append('div.pkl-legend')
   var chart = root.append('div.pkl-chart')
@@ -20,10 +20,10 @@ window.views['p-kind-ladders'] = function(sel){
   var num = v => v == null ? '–' : (+v).toFixed(v % 1 ? 1 : 0)
   var esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
 
-  fetch('data/p-kind-ladders.json?v=1796379635').then(r => r.json()).then(data => {
+  fetch('data/p-kind-ladders.json?v=1796390000').then(r => r.json()).then(data => {
     var K = data.kinds
     K.forEach((k, i) => { k.i = i; k.col = k.k == 'data vis' ? NAVY : k.group == 'digital' ? DARK : k.group == 'trad' ? MID : REF })
-    var SCOPES = [['all', 'all themed shows'], ['same', data.dv_shows + ' shows that hung data vis'], ['ant', 'Antonelli’s shows'],
+    var SCOPES = [['all', 'all themed shows'], ['same', data.dv_shows + ' shows that hung owned data vis'], ['ant', 'Antonelli’s shows'],
                   ['nofd', 'without Full Disclosure'], ['kb', 'kind-blind sources']]
     var scopeName = () => SCOPES.find(s => s[0] == state.scope)[1]
     var PANELS = [
@@ -209,7 +209,7 @@ window.views['p-kind-ladders'] = function(sel){
       light(best.k)
       var s = best, d = s.d, k = s.k, html = '<div class="pkl-tip-k">' + scopeName() + '</div>'
         + '<div class="pkl-tip-title" style="color:' + (k.k == 'data vis' ? NAVY : '#222') + '">' + k.label + '</div>'
-      var nn = '<div class="pkl-tip-n">' + d.n + ' showings in ' + d.shows + ' show' + (d.shows == 1 ? '' : 's') + '</div>'
+      var nn = '<div class="pkl-tip-n">' + d.n + ' showings of owned works in ' + d.shows + ' show' + (d.shows == 1 ? '' : 's') + '</div>'
       var ci = c => c ? '<div class="pkl-tip-sub">95% CI ' + c.join('–') + '</div>' : ''
       if (p.key == 'age') html += '<div class="pkl-tip-v">median age when shown: <b>' + num(s.v) + ' yrs</b></div>' + ci(s.ci) + nn
       if (p.key == 'vint'){
@@ -244,7 +244,7 @@ window.views['p-kind-ladders'] = function(sel){
         + k.thumbs.map(w => '<div class="pkl-tip-w"><div class="pkl-tip-img"><img src="' + esc(w.img) + '" referrerpolicy="no-referrer" onerror="this.remove()"></div>'
           + '<div><div class="pkl-tip-wt">' + esc(w.t) + '</div><div class="pkl-tip-sub">' + esc(w.a) + (w.made ? ', ' + w.made : '') + '</div>'
           + '<div class="pkl-tip-sub">' + w.n + ' show' + (w.n == 1 ? '' : 's') + '</div></div></div>').join('')
-        + '<div class="pkl-tip-n">' + scopeName() + ': ' + d.n + ' showings in ' + d.shows + ' show' + (d.shows == 1 ? '' : 's') + '</div>', k.k + state.scope)
+        + '<div class="pkl-tip-n">' + scopeName() + ': ' + d.n + ' showings of owned works in ' + d.shows + ' show' + (d.shows == 1 ? '' : 's') + '</div>', k.k + state.scope)
     }
 
     function light(k){

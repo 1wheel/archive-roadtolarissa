@@ -7,7 +7,7 @@
 // pieces on a show's website but not its checklist (I_evidence) say so in their tooltip and in the footer count.
 // Click a subject row for a shelf of up to 12 field prize works in it, most lists first; click the row again, the ×, or
 // press Esc to close it.
-// Toggles: the MoMA set (Full Disclosure 22 / owned 32 / shown 80) and the field baseline (prize works 1,371 / not by or for
+// Toggles: the MoMA set (Full Disclosure 22 / owned 32 / shown 62) and the field baseline (prize works 1,371 / not by or for
 // newsrooms 567); both re-flow bars and thumbnails over 600ms. Hover: one handler over the chart picks the nearest bar or
 // thumbnail in the row under the pointer, and the shelf strip its nearest tile, so gaps never drop the tooltip.
 // Data: data/p-subject-stance.json, built by data/build_p-subject-stance.py from story/M_topics.json + M_topics_sheet.csv.
@@ -21,7 +21,7 @@ window.views['p-subject-stance'] = function(sel){
   var hoverable = !window.matchMedia || window.matchMedia('(hover: hover)').matches
   var SETS = {fd: {btn: 'Full Disclosure', name: 'Full Disclosure (2026)', noun: 'Full Disclosure pieces'},
     owned: {btn: 'MoMA owns', name: 'MoMA owns', noun: 'owned units'},
-    shown: {btn: 'MoMA has shown', name: 'MoMA has shown (themed shows, owned and loans)', noun: 'shown pieces'}}
+    shown: {btn: 'MoMA has shown', name: 'MoMA has shown (17 data-vis themed shows, owned and loans)', noun: 'shown pieces'}}
   var BASES = {prize: {btn: 'prize works', name: 'Prize works', noun: 'prize works'},
     nonnews: {btn: 'not by or for newsrooms', name: 'Prize works not by or for newsrooms', noun: 'prize works not by or for newsrooms'}}
   var STANCE = [['explain', 'e', 'explain or inform'], ['critique', 'c', 'critique or expose: a named actor or system did harm'],
@@ -51,7 +51,7 @@ window.views['p-subject-stance'] = function(sel){
   var foot = root.append('div.pss-foot')
   var tip = d3.select('body').selectAppend('div.tooltip.tooltip-hidden')
 
-  fetch('data/p-subject-stance.json?v=1796383051').then(r => r.json()).then(data => {
+  fetch('data/p-subject-stance.json?v=1796390000').then(r => r.json()).then(data => {
     var G = data.groups
     var ROWS = STANCE.map((s, i) => ({id: 's' + i, block: 'does', i: i, label: s[0], code: s[1], def: 'code: ' + s[2]}))
       .concat(G.map((g, i) => ({id: 'g' + i, block: 'about', i: i, label: g, def: 'codes: ' + data.codes[i].map(c => SUBJ[c] || c).join(', ')})))

@@ -19,7 +19,7 @@ window.views['p-newsroom-share'] = function(sel){
   var chart = root.append('div.pns-chart')
   var tip = d3.select('body').selectAppend('div.tooltip.tooltip-hidden')
 
-  fetch('data/p-newsroom-share.json?v=1796377962').then(r => r.json()).then(data => {
+  fetch('data/p-newsroom-share.json?v=1796390000').then(r => r.json()).then(data => {
     var rows = data.rows.filter(d => !d.hidden)
     var BLOCKS = [{key: 'field', title: 'Prize and best-of lists'}, {key: 'moma', title: 'MoMA'}]
     BLOCKS.forEach(b => b.rows = rows.filter(d => d.block == b.key))
