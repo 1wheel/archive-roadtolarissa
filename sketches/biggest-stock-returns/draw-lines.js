@@ -1,6 +1,6 @@
 // chart 1: every stock's total return, rebased to 0% on the hovered day. Both axes are fixed:
-// x spans the whole period and y is one log domain covering every rebased value any baseline produces,
-// so rebasing a line is only a vertical shift of a path built once in (x px, log10 value) units.
+// x spans the whole period and y covers every rebased value any baseline produces. y is asinh of the
+// log multiple, a log scale that gives the -50%..+100% middle about twice the room of a plain log axis.
 // Drag to pick a window (buy at the drag start, sell at the end); click to clear it; shift freezes hover.
 function drawLines(sel, w){
   sel.html('')
@@ -19,7 +19,6 @@ function drawLines(sel, w){
     var d = ''
     for (var i = 0; i < n; i++){
       L[i] = Math.log10(s.v[i])
-      if (!isNaN(L[i])) d += (d ? 'L' : 'M') + xs[i].toFixed(1) + ',' + L[i].toFixed(5)
     }
     var lo = Infinity, hi = -Infinity
     for (var i = n - 1; i >= 0; i--){
@@ -33,13 +32,18 @@ function drawLines(sel, w){
     S.all.forEach(s => { for (var i = s.first; i < n; i++){ lo = Math.min(lo, s.sufMin[i] - s.L[i]); hi = Math.max(hi, s.sufMax[i] - s.L[i]) } })
     S.yDom = [Math.pow(10, lo - .05), Math.pow(10, hi + .05)]
   }
-  var y = d3.scaleLog().domain(S.yDom).range([height, 0])
-  var y0 = y(1), sy = y(10) - y(1)
+  var K = .25, g = L => Math.asinh(L/K), g0 = g(Math.log10(S.yDom[0])), g1 = g(Math.log10(S.yDom[1]))
+  var yL = L => height*(g1 - g(L))/(g1 - g0), y = v => yL(Math.log10(v))
+  var xsS = xs.map(v => v.toFixed(1))
+  var colOf = new Map()
+  S.all.slice().sort((u, v) => u.isSp ? -1 : v.isSp ? 1 : v.L[n - 1] - u.L[n - 1]).forEach((s, i) => colOf.set(s, i % ncol))
 
   svg.append('rect').at({width, height, fill: '#EAECED'})
   var fmtMult = v => v < 1.5 ? fmtPct(v - 1) : v < 4 ? '+' + Math.round((v - 1)*100) + '%' : v + 'x'
-  var ticks = [.1, .2, .5, 1, 2, 5, 10, 20, 50, 100].filter(t => t >= S.yDom[0] && t <= S.yDom[1])
-  if (isPhone) ticks = ticks.filter(t => [.2, .5, 1, 2, 10, 50].indexOf(t) >= 0)
+  var ticks = [], minGap = isPhone ? 16 : 20
+  ;[1, .75, 1.5, .5, 2, 3, .3, 5, .2, 10, .1, 20, 50, 100].forEach(t => {
+    if (t >= S.yDom[0] && t <= S.yDom[1] && ticks.every(u => Math.abs(y(u) - y(t)) >= minGap)) ticks.push(t)
+  })
   svg.append('g.axis').appendMany('g', ticks).translate(d => [0, y(d)]).each(function(d){
     var g = d3.select(this)
     g.append('path').at({d: 'M0,0H' + width, stroke: '#fff', strokeWidth: d == 1 ? 2 : 1})
@@ -54,7 +58,7 @@ function drawLines(sel, w){
   var lineG = svg.append('g').at({'clip-path': 'url(#lines-clip)'})
   var order = S.all.slice().sort((a, b) => a.isSp - b.isSp)
   var paths = lineG.appendMany('path', order).at({
-    d: d => d.d, fill: 'none', stroke: d => d.color, 'vector-effect': 'non-scaling-stroke'
+    fill: 'none', stroke: d => d.color
   })
   var preShade = svg.append('rect').at({height, fill: '#fff', opacity: .45, 'pointer-events': 'none'})
   var postShade = svg.append('rect').at({height, fill: '#fff', opacity: .45, 'pointer-events': 'none'})
@@ -76,7 +80,12 @@ function drawLines(sel, w){
   function update(){
     var win = state.grid || state.sel, b = win ? win[0] : state.base, end = win ? win[1] : n - 1
     lbs = S.all.map(s => s.L[Math.max(b, s.first)])
-    paths.at({transform: s => 'translate(0,' + (y0 - sy*lbs[s.isSp ? S.all.length - 1 : s.idx]) + ') scale(1,' + sy + ')'})
+    // rebuilt each frame (about 70k points, a few ms) since the scale isn't a plain shift
+    paths.attr('d', s => {
+      var L = s.L, lb = lbs[s.isSp ? S.all.length - 1 : s.idx], d = ''
+      for (var i = s.first; i < n; i++) d += (d ? 'L' : 'M') + xsS[i] + ',' + yL(L[i] - lb).toFixed(1)
+      return d
+    })
 
     var bx = xs[b]
     preShade.at({width: bx})
@@ -89,20 +98,26 @@ function drawLines(sel, w){
     if (state.sel) handles.translate((d, i) => [xs[state.sel[i]], 0]).select('text').text((d, i) => fmtDay(dates[state.sel[i]]))
     d3.select('.c-lines h3').text(win ? 'Return from ' + fmtDay(dates[b]) + ' to ' + fmtDay(dates[end]) : 'Return since ' + fmtDay(dates[b]))
 
-    // a label for every line, read at the window's end, packed into columns at each line's own height
+    // a label for every line, read at the window's end. Each company keeps one column for good
+    // (round-robin by its full-period return, so neighbours land in different columns); within a column
+    // labels sit at their line's height and are pushed apart in a fixed order, so they slide, never reshuffle
     var hl = S.hl
-    var items = S.all.filter(s => !s.off && !isNaN(s.L[end])).map(s => {
-      var r = s.L[end] - lbs[s.isSp ? S.all.length - 1 : s.idx]
-      return {s, r, y: Math.max(0, Math.min(height, y(Math.pow(10, r))))}
-    })
-    items.sort((a, b) => (b.s == hl) - (a.s == hl) || b.s.isSp - a.s.isSp || Math.abs(b.r) - Math.abs(a.r))
-    var cols = d3.range(ncol).map(() => [])
     var placed = []
-    items.forEach(d => {
-      for (var c = 0; c < ncol; c++) for (var dy of [0, -3, 3, -6, 6, -10, 10, -15, 15, -22, 22, -30, 30, -40, 40]){
-        var yy = d.y + dy
-        if (cols[c].every(p => Math.abs(p - yy) >= lh)){ cols[c].push(yy); d.ly = yy; d.c = c; placed.push(d); return }
+    var cols = d3.range(ncol).map(() => [])
+    S.all.forEach(s => {
+      if (s.off || isNaN(s.L[end])) return
+      var r = s.L[end] - lbs[s.isSp ? S.all.length - 1 : s.idx]
+      cols[colOf.get(s)].push({s, r, y: Math.max(0, Math.min(height, yL(r)))})
+    })
+    cols.forEach((col, c) => {
+      col.sort((u, v) => u.y - v.y || u.s.idx - v.s.idx)
+      col.forEach((d, i) => { d.c = c; d.ly = i ? Math.max(d.y, col[i - 1].ly + lh) : Math.max(-m.top + 6, d.y) })
+      var over = col.length ? col[col.length - 1].ly - (height + m.bottom - 8) : 0
+      for (var i = col.length - 1; i >= 0 && over > 0; i--){
+        col[i].ly -= over
+        over = i ? col[i - 1].ly - (col[i].ly - lh) : 0
       }
+      placed.push(...col)
     })
     labelG.selectAll('*').remove()
     labelG.appendMany('text.label', placed).at({x: d => width + 4 + d.c*colW, y: d => d.ly, dy: '.33em', fill: d => d.s.color})

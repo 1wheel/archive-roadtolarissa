@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
-<link rel='stylesheet' href='style.css?v=20261204c'>
+<link rel='stylesheet' href='style.css?v=20261204d'>
 <title>The biggest US stocks since COVID</title>
 
 <div class='page'>
@@ -29,12 +29,12 @@
 <div class='tooltip tooltip-hidden'></div>
 
 <script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
-<script src='init.js?v=20261204c'></script>
-<script src='draw-lines.js?v=20261204c'></script>
-<script src='grid-compute.js?v=20261204c'></script>
-<script src='draw-grid.js?v=20261204c'></script>
+<script src='init.js?v=20261204d'></script>
+<script src='draw-lines.js?v=20261204d'></script>
+<script src='grid-compute.js?v=20261204d'></script>
+<script src='draw-grid.js?v=20261204d'></script>
 <script>
-fetch('data.json?v=20261204c').then(r => r.json()).then(init).catch(e => {
+fetch('data.json?v=20261204d').then(r => r.json()).then(init).catch(e => {
   console.error(e)
   document.querySelector('.c-lines .chart').innerHTML = '<p style="color:#c00">Could not load data.json</p>'
 })

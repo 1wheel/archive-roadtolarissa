@@ -65,3 +65,10 @@ body{
 .page .key .kgrid .ki{ margin: 0; cursor: pointer; overflow: hidden; text-overflow: ellipsis; }
 .page .key .kgrid .sw{ border: 1.5px solid; box-sizing: border-box; }
 .page .key .ki.off .nm{ text-decoration: line-through; color: #aaa; }
+/* nothing reflows on interaction: fixed-height text slots, tabular numbers */
+.page .metric-note{ display: grid; }
+.page .metric-note span{ grid-area: 1 / 1; }
+.page .readout{ min-height: 2.9em; font-variant-numeric: tabular-nums; }
+.c-lines h3{ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.page .key .pct, .page text{ font-variant-numeric: tabular-nums; }
+.page .key .kgrid .ki{ white-space: nowrap; }

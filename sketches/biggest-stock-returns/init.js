@@ -48,6 +48,12 @@ function init(raw){
     if (ev.pointerType == 'touch') y = ev.pageY - h - 28
     tt.st({left: x, top: y})
   }
+  // a tooltip pinned to a fixed spot (page coordinates of its corner; ax/ay 0 = left/top, 1 = right/bottom)
+  S.showTipAt = function(html, x, y, ax, ay){
+    tt.html(html).classed('tooltip-hidden', false)
+    var w = tt.node().offsetWidth, h = tt.node().offsetHeight
+    tt.st({left: x - ax*w, top: y - ay*h})
+  }
   S.hideTip = () => tt.classed('tooltip-hidden', true)
 
   // highlight one company across both charts
