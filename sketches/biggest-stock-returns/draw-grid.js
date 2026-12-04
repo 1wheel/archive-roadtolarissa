@@ -296,7 +296,7 @@ function drawGrid(sec, w){
       regions.push({id, key: key[i0], size, best})
     }
     regions.sort((a, b) => b.size - a.size)
-    var sizes = isPhone ? [15, 12, 10, 9] : [20, 16, 13, 11, 10], count = {}, placed = halfBoxes(), labels = [], next = new Map()
+    var maxFs = isPhone ? 16 : 24, count = {}, placed = halfBoxes(), labels = [], next = new Map()
     var fits = (cell, id, w, h) => {
       var r = (cell/G) | 0, c = cell % G, bw = Math.ceil(w/2/cp), bh = Math.ceil(h/2/cp)
       if (r - bh < 0 || r + bh >= G || c - bw < 0 || c + bw >= G) return false
@@ -304,8 +304,8 @@ function drawGrid(sec, w){
       return true
     }
     regions.forEach(rg => {
-      if (rg.size*cp*cp < 300) return
-      var s = stocks[(rg.key >> 1) - 1], name = s.name, lk = s.t + (rg.key & 1 ? 'B' : 'W')
+      if (rg.size*cp*cp < 150) return
+      var s = stocks[(rg.key >> 1) - 1], name = s.t, lk = s.t + (rg.key & 1 ? 'B' : 'W')
       // at most two names per company and half, so a patchy company isn't written everywhere
       if ((count[lk] = (count[lk] || 0)) >= 2) return
       // the cell holding this name's previous spot, if it is still inside this region
@@ -314,11 +314,13 @@ function drawGrid(sec, w){
         var pc = Math.floor((prev.dx - vx)/vs*G), pr = Math.floor((prev.dy - vy)/vs*G)
         if (pc >= 0 && pr >= 0 && pc < G && pr < G && comp[pr*G + pc] == rg.id) prevCell = pr*G + pc
       }
-      for (var fs of sizes){
+      // size follows the region: about a third of its inscribed height, 9 to 24 px, stepping down until it fits
+      var fs0 = Math.round(Math.max(9, Math.min(maxFs, .35*2*dist[rg.best]*cp)))
+      for (var fs = fs0; fs >= 9; fs--){
         measure.font = '600 ' + fs + 'px -apple-system, Helvetica, Arial, sans-serif'
         var w = measure.measureText(name).width + 6, h = fs*1.15
         if (2*dist[rg.best]*cp < h) continue
-        var cell = prevCell >= 0 && prev.fs == fs && fits(prevCell, rg.id, w, h) ? prevCell : fits(rg.best, rg.id, w, h) ? rg.best : -1
+        var cell = prevCell >= 0 && fits(prevCell, rg.id, w, h) ? prevCell : fits(rg.best, rg.id, w, h) ? rg.best : -1
         if (cell < 0) continue
         var x = (cell % G + .5)*cp, y = side - (((cell/G) | 0) + .5)*cp
         var box = [x - w/2, y - h/2, x + w/2, y + h/2]
