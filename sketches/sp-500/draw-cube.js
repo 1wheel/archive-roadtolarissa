@@ -209,7 +209,7 @@ window.drawCube = function(data){
       'uniform vec2 uWin, uHid, uHiw, uHik;',
       'uniform vec4 uLv;',
       'uniform vec3 uOgPale, uOgDark;',
-      'uniform float uRowH, uDz, uHov, uPick, uCap, uFade, uTx, uRampX, uKC, uLy, uYz, uOgTone, uSlideY, uInX, uCut, uCutC, uLf;',
+      'uniform float uRowH, uDz, uHov, uPick, uCap, uFade, uTx, uRampX, uK1, uClsA, uLy, uYz, uOgTone, uSlideY, uInX, uCut, uCutC, uLf;',
       'varying vec3 vColor;',
       'void main(){',
       // the sweep: each column is born from the one before it as the front uTx comes within
@@ -263,8 +263,11 @@ window.drawCube = function(data){
       '      wf = max(wf, smoothstep(0.0, 0.6, u)); Z *= 1.0 - smoothstep(0.4, 1.0, u);',
       '    }',
       '  }',
-      // the lit class (only up to its own front uKC) and the traced companies (up to theirs)
-      '  float litC = step(uWin.x, aEnt) * step(aEnt, uWin.y) * step(xc, uKC);',
+      // the lit class: its first year at the level lvC; the rest of its years too, faded in by
+      // uClsA (the class's own step), so its colour comes and goes smoothly. And the traced
+      // companies (up to their fronts)
+      '  float inCls = step(uWin.x, aEnt) * step(aEnt, uWin.y);',
+      '  float cLv = mix(max(uLv.w, 1.0 - uClsA), uLv.w, step(xc, uK1));',
       '  float h0 = step(0.0, uHid.x) * step(abs(aCo - uHid.x), 0.5) * step(xc, uHik.x);',
       '  float h1 = step(0.0, uHid.y) * step(abs(aCo - uHid.y), 0.5) * step(xc, uHik.y);',
       '  float hov = (uHov >= 0.0 && abs(aCo - uHov) < 0.5) ? 1.0 : 0.0;',
@@ -278,13 +281,13 @@ window.drawCube = function(data){
       '  float grp = 1.0;',
       '  grp = min(grp, mix(1.0, uLv.y, aOg));',
       '  grp = min(grp, mix(1.0, uLv.z, aOg * aStill));',
-      '  grp = min(grp, mix(1.0, uLv.w, litC));',
+      '  grp = min(grp, mix(1.0, cLv, inCls));',
       '  grp = min(grp, mix(1.0, uLy, (1.0 - aOg) * step(aZ, uYz)));',
       '  grp = min(grp, mix(1.0, uLf, face));',
       '  grp = min(grp, 1.0 - mag);',
       '  float dm = min(uLv.x, grp);',
       // the cap pass draws only the magenta company and the lit class
-      '  if (uCap > 0.5 && mag < 0.01 && (litC < 0.5 || uLv.w > 0.99)){ gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }',
+      '  if (uCap > 0.5 && mag < 0.01 && (inCls < 0.5 || cLv > 0.99)){ gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }',
       // a pillar from the floor to its tenure (fades never change it); a cap is a uDz-thick slab around the top
       '  float zt = Z;',
       '  float z0 = uCap > 0.5 ? zt - 0.5 * uDz : 0.0, z1 = uCap > 0.5 ? zt + 0.5 * uDz : zt;',
@@ -319,7 +322,7 @@ window.drawCube = function(data){
       uCap: regl.prop('cap'), uFade: regl.prop('fade'), uRowH: rowH, uWin: C76, uHid: HID, uYz: zS(1) - 1e-3,
       uOgPale: util.hexRgb(CUBE_OG), uOgDark: util.hexRgb(OG_DARK),
       uTx: function(){ return x(cur.T) }, uRampX: function(){ return Math.max(1e-3, cur.ramp * pxYr) },
-      uKC: function(){ return x(cur.KC) }, uHik: function(){ return [x(cur.KH0), x(cur.KH1)] },
+      uK1: function(){ return x(K76 + 1) }, uClsA: function(){ return cur.clsA }, uHik: function(){ return [x(cur.KH0), x(cur.KH1)] },
       uHiw: function(){ return [cur.hiW0, cur.hiW1] },
       uLv: function(){ return [cur.lvR, cur.lvOg, cur.lvSv, cur.lvC] }, uLy: function(){ return cur.lvY },
       uCut: function(){ return cur.cut }, uCutC: function(){ return cur.cutC }, uLf: function(){ return cur.lvF },
@@ -654,7 +657,7 @@ window.drawCube = function(data){
   var END = tEnd + 2, PRE = t0 - colYrs - 0.01, K76 = c76Pts.length ? c76Pts[0][3] + 0.05 : C76[1]
   var DIS0 = disSpan ? disSpan.start - 0.1 : END
   var BASE = {view: 'tilt', T: END, ramp: 1, KC: K76, KH0: DIS0, KH1: END,
-    lvR: 0, lvOg: 1, lvSv: 1, lvC: 1, lvY: 1, lvF: 1, sf: 1, cut: 0, cutC: 0, ogTone: 0, floorA: 0, legA: 1, hiW0: 0, hiW1: 0,
+    lvR: 0, lvOg: 1, lvSv: 1, lvC: 1, lvY: 1, lvF: 1, sf: 1, cut: 0, cutC: 0, clsA: 0, ogTone: 0, floorA: 0, legA: 1, hiW0: 0, hiW1: 0,
     L: END, dec: 1, navy: []}
   var lastPt = function(key){ return decAt(key, tEnd) }
   // the grey block's front top edge in the column at year t
@@ -704,11 +707,11 @@ window.drawCube = function(data){
       notes: [lows.length && {pt: decAt('p20', lows[0].t), text: ['20th to 40th', 'bottom out, ' + nums.lowYrs], at: 'end', dx: -46, dy: 40, pdx: -14, pdy: 64, gate: ['L_p20', lows[0].t + 0.3], phone: true},
               highs.length && {pt: lastPt(highs[highs.length - 1]), text: ['highs, ' + nums.lastYr], at: 'above', dx: -18, dy: -18, gate: ['L_' + highs[highs.length - 1], tEnd]}]},
     // 8. July 1, 1976
-    {view: 'front', lvR: 0.92, lvC: 0, lvY: 0, KC: K76 + 1, dur: {KC: 0}, dec: {p10: 1, p20: 1, _: 0.15}, navy: ['p10', 'p20'],
+    {view: 'front', lvR: 0.92, lvC: 0, lvY: 0, KC: END, dur: {KC: 0}, dec: {p10: 1, p20: 1, _: 0.15}, navy: ['p10', 'p20'],
       notes: [c76Pts.length && {pt: c76Pts[0].slice(0, 3), text: [c76.length + ' in on ' + nums.d76], at: 'start', dx: 50, dy: -78, phone: true},
               {pt: decAt('p10', ps[j76].t), text: ['10th: ' + nums.p10a + ' → ' + nums.p10b + ' yrs'], at: 'end', dx: -14, dy: -52}]},
     // 9. the class, cut out of the rest
-    {view: 'cls', lvR: 1, lvC: 0, cutC: 1, KC: END, dec: {p10: 1, p50: 1, p80: 1, _: 0}, navy: ['p10', 'p50', 'p80'], dur: {KC: 0},
+    {view: 'cls', lvR: 1, lvC: 0, cutC: 1, clsA: 1, KC: END, dec: {p10: 1, p50: 1, p80: 1, _: 0}, navy: ['p10', 'p50', 'p80'], dur: {KC: 0},
       notes: [runs.r10.length && {pt: c76At(midRun(runs.r10)).slice(0, 3), text: ['the 10th, ' + runYY(runs.r10)], at: 'above', dx: -14, dy: -40, gate: ['KC', runs.r10[runs.r10.length - 1]]},
               runs.r50.length && {pt: c76At(midRun(runs.r50)).slice(0, 3), text: ['the median, ' + runYY(runs.r50)], at: 'below', dx: 0, dy: 18, gate: ['KC', runs.r50[runs.r50.length - 1]]},
               runs.r80.length && {pt: c76At(midRun(runs.r80)).slice(0, 3), text: ['the 80th, ' + runYY(runs.r80)], at: 'above', dx: 0, dy: -18, gate: ['KC', runs.r80[runs.r80.length - 1]]},
@@ -732,11 +735,11 @@ window.drawCube = function(data){
     return st
   })
   var CLS = STEPS.map(function(st){ return st.view }).indexOf('cls')
-  var FADEK = ['ramp', 'cut', 'cutC', 'lvR', 'lvOg', 'lvSv', 'lvC', 'lvY', 'lvF', 'sf', 'ogTone', 'floorA', 'legA', 'hiW0', 'hiW1']
+  var FADEK = ['ramp', 'cut', 'cutC', 'clsA', 'lvR', 'lvOg', 'lvSv', 'lvC', 'lvY', 'lvF', 'sf', 'ogTone', 'floorA', 'legA', 'hiW0', 'hiW1']
     .concat(decKeys.map(function(k){ return 'dec_' + k }), decKeys.map(function(k){ return 'nv_' + k }))
   var SWEEPK = ['T', 'KC', 'KH0', 'KH1'].concat(decKeys.map(function(k){ return 'L_' + k }))
   // which way a fade brings something forward: these come forward as they rise, the levels as they fall
-  var UP_IN = {cut: 1, cutC: 1, ogTone: 1, floorA: 1, legA: 1, hiW0: 1, hiW1: 1}
+  var UP_IN = {cut: 1, cutC: 1, clsA: 1, ogTone: 1, floorA: 1, legA: 1, hiW0: 1, hiW1: 1}
   decKeys.forEach(function(k){ UP_IN['dec_' + k] = 1; UP_IN['nv_' + k] = 1 })
   function per(v, key){ return typeof v === 'number' ? v : v[key] != null ? v[key] : v._ }
   // the flat target state of a step
@@ -771,8 +774,8 @@ window.drawCube = function(data){
     // the years follow the front edge of what stands: the cut face while the newer half is away
     xTicks.each(function(t){ var p = project(x(t), 0.5 * H * cur.cut, 0); d3.select(this).at({x: p[0], y: p[1] + 16}) })
     // the tenure ticks and the axis titles sit on the left edge, which only lines up with the
-    // data while the camera looks square on (yaw near 0)
-    var sq = Math.max(0, 1 - Math.abs(yawNow()) / (8 * deg))
+    // data while the camera looks square on (yaw near 0); hidden in the near-side view (yaw -6)
+    var sq = Math.max(0, 1 - Math.abs(yawNow()) / (3 * deg))
     zTicks.each(function(t){ var p = project(0, 0, zS(t)); d3.select(this).at({x: p[0] - 6, y: p[1] + 4}) }).st({opacity: ramp(70, 85) * sq})
     // one axis title at a time: they share a spot, left of the data's left edge
     var e0 = project(0, 0, 0), eR = project(0, H, 0), eT = project(0, 0, zS(40))
@@ -785,11 +788,11 @@ window.drawCube = function(data){
     var f = sideFade()
     deciles.forEach(function(d){
       var Lk = Math.min(cur['L_' + d.key], cur.T), pts = []
-      for (var j = 0; j < d.pts.length && d.pts[j].t <= Lk; j++){ var q = d.pts[j], p = project(q.X, q.Y, q.Z); p.meas = q.meas; pts.push(p) }
+      for (var j = 0; j < d.pts.length && d.pts[j].t <= Lk; j++){ var q = d.pts[j], p = project(q.X, q.Y, q.Z); p.meas = q.meas; p.X = q.X; pts.push(p) }
       var nx = d.pts[j]
       if (pts.length && nx && nx.meas && d.pts[j - 1].meas){
         var a = d.pts[j - 1], u = (Lk - a.t) / (nx.t - a.t), e = project(a.X + (nx.X - a.X) * u, a.Y + (nx.Y - a.Y) * u, a.Z + (nx.Z - a.Z) * u)
-        e.meas = true; pts.push(e)
+        e.meas = true; e.X = a.X + (nx.X - a.X) * u; pts.push(e)
       }
       var tip = null
       for (var i = pts.length - 1; i >= 0 && !tip; i--) if (pts[i].meas) tip = pts[i]
@@ -798,11 +801,14 @@ window.drawCube = function(data){
       var col = d.toNavy(nv), dl = tip ? line(pts) : null
       d.halo.at({d: dl, strokeWidth: w + 2.4}).st({opacity: 0.9 * (1 - f) * k})
       d.path.at({d: dl, strokeWidth: w + (Math.max(w, 2.4) - w) * nv, stroke: col}).st({opacity: (d.m.op + (1 - d.m.op) * Math.max(f, nv)) * k})
-      d.label.at({x: tip ? tip[0] + 6 : -99, y: tip ? tip[1] + 4 : -99, fill: col}).st({opacity: tip ? k : 0})
+      // near the side the label clears the data's side face: right of the column's back corner
+      var lx = tip ? tip[0] + Math.max(0, project(tip.X + pxYr * colYrs / 2, H, 0)[0] - tip[0]) * ramp(70, 78) : 0
+      d.label.at({x: tip ? lx + 6 : -99, y: tip ? tip[1] + 4 : -99, fill: col}).st({opacity: tip ? k : 0})
     })
     // notes: the current step's, once the camera has settled and (for a gated one) its sweep has passed
     var stepI = window.__cubeStep, still = !camBusy(), faded = !fadeBusy()
-    var bandOn = story && stepI === CLS, bp = []
+    // the class's band, dots and notes fade with the class's colour (clsA)
+    var clsA = cur.clsA, bandOn = story && clsA > 0.003, bp = []
     if (bandOn){
       var cp = c76Pts.filter(function(q){ return q[3] <= cur.KC }).map(function(q){ var p = project(q[0], q[1], q[2]); p.n = q[4]; return p })
       var wk = isMobile ? 0.2 : 0.3
@@ -812,16 +818,18 @@ window.drawCube = function(data){
         bp.push([p[0] - dy / l * w, p[1] + dx / l * w]); bp.unshift([p[0] + dy / l * w, p[1] - dx / l * w])
       })
     }
-    bandSel.at({d: bp.length > 2 ? 'M' + bp.join('L') + 'Z' : null}).classed('on', bandOn)
+    bandSel.at({d: bp.length > 2 ? 'M' + bp.join('L') + 'Z' : null}).st({opacity: 0.3 * clsA})
     endSel.each(function(e){
-      var on = story && stepI === CLS && cur.KC >= e.t + 0.01, g = d3.select(this)
-      if (on !== !!e.on){ e.on = on; g.classed('on', on) }
-      if (on || stepI === CLS){ var p = project(e.pt[0], e.pt[1], e.pt[2]); g.at({cx: p[0], cy: p[1]}) }
+      var on = bandOn && cur.KC >= e.t + 0.01, g = d3.select(this)
+      g.st({opacity: on ? clsA : 0})
+      if (on){ var p = project(e.pt[0], e.pt[1], e.pt[2]); g.at({cx: p[0], cy: p[1]}) }
     })
     noteSel.each(function(n){
-      var on = story && n.step === stepI && still && (n.gate ? cur[n.gate[0]] >= n.gate[1] - 1e-6 : faded)
+      var gate = n.gate ? cur[n.gate[0]] >= n.gate[1] - 1e-6 : faded
+      var on = n.step === CLS ? bandOn && gate : story && n.step === stepI && still && gate
       var g = d3.select(this)
       if (on !== !!n.on){ n.on = on; g.classed('on', on) }
+      if (n.step === CLS) g.st({opacity: on ? clsA : 0, transition: 'none'})
       if (!on && n.step !== stepI && n.step !== prevStep) return
       var p = project(n.pt[0], n.pt[1], n.pt[2]), q = [p[0] + n.dx, p[1] + n.dy], nl = n.text.length
       g.select('line').at({x1: p[0], y1: p[1], x2: q[0], y2: q[1]})

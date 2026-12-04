@@ -177,11 +177,8 @@ body { margin: 0; background: #fff; }
 .c-cube .cb-note line{ opacity: .75; }
 .c-cube .cb-note text{ font-size: 11.5px; stroke-width: 3px; stroke-linejoin: round; }
 .c-cube .cb-note.small text{ font-size: 10.5px; font-weight: 400; }
-.c-cube .cb-band{ opacity: 0; transition: opacity .3s; }
-.c-cube .cb-band.on{ opacity: .3; }
-.c-cube .cb-end{ opacity: 0; transition: opacity .2s; }
-.c-cube .cb-end.on{ opacity: 1; }
-@media (prefers-reduced-motion: reduce){ .c-cube .cb-end{ transition: none; } }
+/* the 1976 class's band and dots: opacity set per frame by draw-cube.js */
+.c-cube .cb-band, .c-cube .cb-end{ opacity: 0; }
 @media (prefers-reduced-motion: reduce){ .c-cube .cb-note, .c-cube .cb-note.on{ transition: none; } }
 /* phones: dots and Back/Next big enough to tap (nine dots fit beside Back and Next at 360px) */
 @media (max-width: 600px){
