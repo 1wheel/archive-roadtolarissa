@@ -24,7 +24,7 @@ window.views['hl-curators'] = function(sel){
   var chart = root.append('div.hl-cur-chart')
   var tooltip = d3.select('body').selectAppend('div.tooltip.tooltip-hidden')
 
-  fetch('data/hl-curators.json').then(r => r.json()).then(data => {
+  fetch('data/hl-curators.json?v=1796366956').then(r => r.json()).then(data => {
     tWin.appendMany('button', WINS).text(d => d[1]).on('click', d => { state.win = d[0]; if (d[0] == '2006') state.doc = 'rec'; update(true) })
     tDoc.appendMany('button', DOCS).text(d => d[1]).on('click', d => {
       state.doc = d[0]; if (d[0] == 'eq') { state.src = 'all'; state.win = 'all' } update(true) })

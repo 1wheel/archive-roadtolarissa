@@ -16,7 +16,7 @@ window.views['hl-pack'] = function(sel){
   var hoverable = !window.matchMedia || window.matchMedia('(hover: hover)').matches
   var tooltip = d3.select('body').selectAppend('div.tooltip.tooltip-hidden')
 
-  fetch('data/hl-pack.json').then(r => r.json()).then(data => {
+  fetch('data/hl-pack.json?v=1796366956').then(r => r.json()).then(data => {
     var shows = data.shows
     var panels = [
       {title: 'Antonelli’s two packs', works: data.works.filter(d => d.g !== 'ps'), color: NAVY},

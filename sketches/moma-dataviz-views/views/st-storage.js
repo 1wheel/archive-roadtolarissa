@@ -16,7 +16,7 @@ window.views['st-storage'] = function(sel){
   var fmt = d3.format(',')
   var active = null
 
-  fetch('data/st-storage.json').then(r => r.json()).then(data => {
+  fetch('data/st-storage.json?v=1796366956').then(r => r.json()).then(data => {
     var all = d3.merge(ROOMS.map(r => data.rooms[r[0]]))
     var n = all.length
 

@@ -21,7 +21,7 @@ window.views['packs'] = function(sel){
   var bot = root.append('div').attr('class', 'packs-chart')
   var tooltip = d3.select('body').selectAppend('div.tooltip.tooltip-hidden')
 
-  fetch('data/one-curator.json').then(r => r.json()).then(data => {
+  fetch('data/one-curator.json?v=1796366956').then(r => r.json()).then(data => {
     var shows = data.shows, st = data.stats, pct = d3.format('.0%')
     note.text('Median overlap of two works\' show lists: ' + pct(st.j_ant) + ' for Antonelli\'s ' + st.n_ant + ' loop works, '
       + pct(st.j_ps) + ' for the ' + st.n_ps + ' P&S works with 5+ shows · columns: shows holding 2+ of the rows, oldest first · number: other shows')

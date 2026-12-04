@@ -48,7 +48,7 @@ window.views['s2-most-cast'] = function(sel){
     [sw(12, 10, '<rect width="12" height="10" fill="' + PANEL + '"/><rect x="3" width="6" height="10" fill="#fafbfb"/>'), 'museum closed'],
   ].map(d => '<span' + (d[2] ? ' class="' + d[2] + '"' : '') + '>' + d[0] + d[1] + '</span>').join(''))
 
-  fetch('data/s2-most-cast-2006.json').then(r => r.json()).then(data => {
+  fetch('data/s2-most-cast-2006.json?v=1796366956').then(r => r.json()).then(data => {
     var Y0 = 2006, D0 = parse(data.window[0]), D1 = d3.timeDay.offset(parse(data.window[1]), 1)
     var CLOSED = data.closures.map(c => [parse(c[0]), d3.timeDay.offset(parse(c[1]), 1)])
     title.html('Most themed MoMA shows, <span style="white-space: nowrap">' + Y0 + '–2026</span>')

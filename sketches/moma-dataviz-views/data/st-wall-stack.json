@@ -39,15 +39,15 @@
 "antonelli": true,
 "works": [
 "aSC515.2008",
-"a464.2008",
 "a466.2008",
 "a469.2008",
 "aSC541.2008",
 "aSC529.2008",
+"a464.2008",
 "a470.2008",
 "a465.2008",
-"a467.2008",
 "o110422",
+"a467.2008",
 "aSC534.2008",
 "o110269",
 "aSC516.2008"
@@ -200,11 +200,11 @@
 "a519.1990",
 "aSC515.2008",
 "a1751.2012",
-"a464.2008",
 "a466.2008",
 "a469.2008",
 "aSC541.2008",
 "aSC529.2008",
+"a464.2008",
 "a465.2008",
 "a467.2008",
 "aSC534.2008"
@@ -225,10 +225,7 @@
 "a519.1990",
 "aSC515.2008",
 "a1751.2012",
-"a464.2008",
-"a466.2008",
-"a465.2008",
-"a467.2008"
+"a466.2008"
 ]
 },
 {
@@ -355,13 +352,13 @@
 "antonelli": true,
 "works": [
 "aSC515.2008",
-"a464.2008",
 "a466.2008",
 "a469.2008",
 "aSC541.2008",
 "aSC529.2008",
-"a465.2008",
+"a464.2008",
 "a1078.2015",
+"a465.2008",
 "o110422",
 "a169.2012",
 "a178.2024",
@@ -615,22 +612,6 @@
 ]
 },
 {
-"unit": "a464.2008",
-"tier": "dv",
-"title": "Genomic Cartography: Chromosome 18",
-"artist": "Ben Fry, Aesthetics + Computation Group, MIT Media Laboratory",
-"made": "2001",
-"acq": "2008",
-"img": "https://www.moma.org/media/W1siZiIsIjEyMjIwNCJdLFsicCIsImNvbnZlcnQiLCItcmVzaXplIDEwMjR4MTAyNFx1MDAzZSJdXQ.jpg?sha=c709bfc530915464",
-"shows": [
-"58",
-"1421",
-"1501",
-"5756",
-"5926"
-]
-},
-{
 "unit": "a466.2008",
 "tier": "dv",
 "title": "Distellamap (Pac-Man)",
@@ -695,6 +676,21 @@
 ]
 },
 {
+"unit": "a464.2008",
+"tier": "dv",
+"title": "Genomic Cartography: Chromosome 18",
+"artist": "Ben Fry, Aesthetics + Computation Group, MIT Media Laboratory",
+"made": "2001",
+"acq": "2008",
+"img": "https://www.moma.org/media/W1siZiIsIjEyMjIwNCJdLFsicCIsImNvbnZlcnQiLCItcmVzaXplIDEwMjR4MTAyNFx1MDAzZSJdXQ.jpg?sha=c709bfc530915464",
+"shows": [
+"58",
+"1421",
+"5756",
+"5926"
+]
+},
+{
 "unit": "a470.2008",
 "tier": "dv",
 "title": "Mapping the Internet",
@@ -707,21 +703,6 @@
 "1036",
 "1245",
 "1328"
-]
-},
-{
-"unit": "a465.2008",
-"tier": "dv",
-"title": "isometricblocks",
-"artist": "Ben Fry, MIT Media Laboratory, Aesthetics + Computation Group",
-"made": "2002",
-"acq": "2008",
-"img": "https://www.moma.org/media/W1siZiIsIjEyMjM4MyJdLFsicCIsImNvbnZlcnQiLCItcmVzaXplIDEwMjR4MTAyNFx1MDAzZSJdXQ.jpg?sha=370c280512d11eed",
-"shows": [
-"58",
-"1421",
-"1501",
-"5926"
 ]
 },
 {
@@ -740,17 +721,17 @@
 ]
 },
 {
-"unit": "a467.2008",
+"unit": "a465.2008",
 "tier": "dv",
-"title": "Humans vs. Chimps",
-"artist": "Ben Fry",
-"made": "2005",
+"title": "isometricblocks",
+"artist": "Ben Fry, MIT Media Laboratory, Aesthetics + Computation Group",
+"made": "2002",
 "acq": "2008",
-"img": "https://www.moma.org/media/W1siZiIsIjEyMjM4NCJdLFsicCIsImNvbnZlcnQiLCItcmVzaXplIDEwMjR4MTAyNFx1MDAzZSJdXQ.jpg?sha=18fac0d99bf7a7a2",
+"img": "https://www.moma.org/media/W1siZiIsIjEyMjM4MyJdLFsicCIsImNvbnZlcnQiLCItcmVzaXplIDEwMjR4MTAyNFx1MDAzZSJdXQ.jpg?sha=370c280512d11eed",
 "shows": [
 "58",
 "1421",
-"1501"
+"5926"
 ]
 },
 {
@@ -765,6 +746,19 @@
 "58",
 "1036",
 "5926"
+]
+},
+{
+"unit": "a467.2008",
+"tier": "dv",
+"title": "Humans vs. Chimps",
+"artist": "Ben Fry",
+"made": "2005",
+"acq": "2008",
+"img": "https://www.moma.org/media/W1siZiIsIjEyMjM4NCJdLFsicCIsImNvbnZlcnQiLCItcmVzaXplIDEwMjR4MTAyNFx1MDAzZSJdXQ.jpg?sha=18fac0d99bf7a7a2",
+"shows": [
+"58",
+"1421"
 ]
 },
 {

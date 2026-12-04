@@ -21,7 +21,7 @@ window.views['s2-storyline'] = function(sel){
   var state = {mode: 'story', ev: 'all'}
   var f1 = v => Math.round(v*10)/10
 
-  fetch('data/s2-storyline.json').then(r => r.json()).then(data => {
+  fetch('data/s2-storyline.json?v=1796366956').then(r => r.json()).then(data => {
     var shows = data.shows, byId = {}
     shows.forEach(s => { s.t0 = parse(s.start); s.t1 = parse(s.end); s.apps = []; byId[s.id] = s })
     var last = shows[shows.length - 1]   // Full Disclosure: its lines run on to the right edge

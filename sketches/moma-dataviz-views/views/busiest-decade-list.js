@@ -28,7 +28,7 @@ window.views['busiest-decade-list'] = function(sel){
   var tooltip = d3.select('body').selectAppend('div.tooltip.tooltip-hidden')
   var shows = []
 
-  fetch('data/busiest-decade-list.json').then(r => r.json()).then(data => {
+  fetch('data/busiest-decade-list.json?v=1796366956').then(r => r.json()).then(data => {
     shows = data.shows
     var works
     data.works.forEach(d => d.ys = d.s.map(i => shows[i].y))

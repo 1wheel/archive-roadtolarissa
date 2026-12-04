@@ -27,7 +27,7 @@ window.views['st-podium'] = function(sel){
   var chart = root.append('div.stp-chart')
   var tooltip = d3.select('body').selectAppend('div.tooltip.tooltip-hidden')
 
-  fetch('data/st-podium.json').then(r => r.json()).then(data => {
+  fetch('data/st-podium.json?v=1796366956').then(r => r.json()).then(data => {
     tWin.appendMany('button', ['2011', '2012', '2016']).text(d => d + '–2026')
       .on('click', d => { y0 = d; render(true) })
     tEv.appendMany('button', [['all', 'all evidence'], ['nodv', 'no hand-added evidence']]).text(d => d[1])

@@ -14,7 +14,7 @@ window.views['st-wall-stack'] = function(sel){
   var short = t => t.split(/: | \(/)[0].replace(/^Design and the /, '').replace(/^Architecture and Justice.*/, 'Million Dollar Blocks')
   var surname = n => n.split(' ').slice(-1)[0]
 
-  fetch('data/st-wall-stack.json').then(r => r.json()).then(data => {
+  fetch('data/st-wall-stack.json?v=1796366956').then(r => r.json()).then(data => {
     toggle.appendMany('button', [['dv', 'data vis'], ['all', '+ maps & chip plots']]).text(d => d[1])
       .on('click', d => { state.tiers = d[0]; lastW = 0; render() })
     var lastW = 0

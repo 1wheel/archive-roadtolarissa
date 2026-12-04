@@ -15,7 +15,7 @@ window.views['busiest-decade'] = function(sel){
   var fmt = d3.format(',')
   var pct = v => v >= .1 ? d3.format('.0%')(v) : v >= .01 ? d3.format('.1%')(v) : d3.format('.2%')(v)
 
-  fetch('data/busiest-decade.json').then(r => r.json()).then(data => {
+  fetch('data/busiest-decade.json?v=1796366956').then(r => r.json()).then(data => {
     var all = data, rows
     toggle.appendMany('button', [10, 15, 20]).text(d => d + ' years')
       .on('click', d => { L = d; lastWidth = 0; render() })

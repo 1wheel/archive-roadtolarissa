@@ -17,7 +17,7 @@ window.views['hl-one-person'] = function(sel){
   var chart = root.append('div.hl-op-chart')
   var tooltip = d3.select('body').selectAppend('div.tooltip.tooltip-hidden')
 
-  fetch('data/hl-one-person.json').then(r => r.json()).then(data => {
+  fetch('data/hl-one-person.json?v=1796366956').then(r => r.json()).then(data => {
     var shows, works
     tWin.appendMany('button', WINS).text(d => d[1]).on('click', d => { if (d[0] != win){ win = d[0]; lastWidth = 0; render() } })
     ;[data, data.w2006].forEach(D => D.works.forEach(d => {

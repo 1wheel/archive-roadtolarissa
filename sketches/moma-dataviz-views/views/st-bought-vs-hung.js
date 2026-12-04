@@ -17,7 +17,7 @@ window.views['st-bought-vs-hung'] = function(sel){
   var wrap = root.append('div.sbh-chart')
   var tooltip = d3.select('body').selectAppend('div.tooltip.tooltip-hidden')
 
-  fetch('data/st-bought-vs-hung.json').then(r => r.json()).then(data => {
+  fetch('data/st-bought-vs-hung.json?v=1796366956').then(r => r.json()).then(data => {
     var cur = 'dv', lastWidth = 0
     btns.on('click', d => { cur = d.key; lastWidth = 0; render() })
 

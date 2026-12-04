@@ -36,7 +36,7 @@ window.views['s2-casting-sheet'] = function(sel){
   var chart = root.append('div.s2c-chart')
   var tooltip = d3.select('body').selectAppend('div.tooltip.tooltip-hidden')
 
-  fetch('data/s2-casting-sheet.json').then(r => r.json()).then(data => {
+  fetch('data/s2-casting-sheet.json?v=1796366956').then(r => r.json()).then(data => {
     var shows = data.shows, works = data.works, cells = data.cells
     // shows counted with the narrow rehang filter: the two collection-gallery rows are not shows
     h3.text('Ten works in ' + data.stats.shows + ' shows and ' + data.stats.galleries + ' collection galleries, '

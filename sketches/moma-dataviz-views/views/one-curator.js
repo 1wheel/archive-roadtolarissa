@@ -22,7 +22,7 @@ window.views['one-curator'] = function(sel){
   var chart = root.append('div').attr('class', 'onec-chart')
   var tooltip = d3.select('body').selectAppend('div.tooltip.tooltip-hidden')
 
-  fetch('data/one-curator.json').then(r => r.json()).then(data => {
+  fetch('data/one-curator.json?v=1796366956').then(r => r.json()).then(data => {
     var shows = data.shows, st = data.stats
     note.text(st.n + ' works with 5+ curator-credited shows: the median work\'s most frequent curator is on ' + d3.format('.0%')(st.median)
       + ' of them, ' + st.n80 + ' works have one curator on 80%+ · each square is a show, in time order, colored by curator')

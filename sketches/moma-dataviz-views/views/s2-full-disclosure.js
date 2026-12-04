@@ -22,7 +22,7 @@ window.views['s2-full-disclosure'] = function(sel){
   var surname = n => n.split(' ').slice(1).join(' ')   // Millar Fisher, Juncosa Vecchierini
   var gal = m => 'collection gallery' + (m.cur.length ? ' · ' + m.cur.join(', ') : '')
 
-  fetch('data/s2-full-disclosure.json').then(r => r.json()).then(data => {
+  fetch('data/s2-full-disclosure.json?v=1796366956').then(r => r.json()).then(data => {
     var units = data.units, fd = data.fd
     var nIn = {}
     units.forEach(u => {
