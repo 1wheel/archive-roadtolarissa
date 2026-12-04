@@ -322,7 +322,7 @@ window.recordModel = function(db, extra){
 }
 
 function boot(){
-  var V = '20261204b'
+  var V = '20261204c'
   Promise.all([
     hv.load(),
     fetch('v2data.json?v=' + V).then(function(r){ return r.json() })
