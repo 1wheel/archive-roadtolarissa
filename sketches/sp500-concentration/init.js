@@ -39,7 +39,7 @@ var COLORS = {
   pc22518: '#fdd0a2', // Shell Oil
   pc21795: '#525252', // U.S. Steel
   pc21211: '#3182bd', // Mobil
-  pc21205: '#e6550d', // 3M
+  pc21205: '#a6d854', // 3M
   pc20331: '#9c9ede', // Bristol-Myers
   pc21102: '#7b4fa0', // Eli Lilly
   pc53196: '#7f0000', // Broadcom
@@ -51,7 +51,7 @@ var COLORS = {
   pc7267: '#253494',  // UnitedHealth
   pc7065: '#f2c200',  // Micron
 }
-var OTHERS = ['#b5b5b5', '#cfcfcf', '#a3a3a3', '#c2c2c2']
+var OTHERS = ['#8c8c8c', '#a6a6a6', '#737373']
 var GREY = '#cfd2d6'
 var parseMonth = d3.timeParse('%Y-%m')
 var fmtMonth = d3.timeFormat('%b %Y')

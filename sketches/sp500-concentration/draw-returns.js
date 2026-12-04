@@ -50,7 +50,7 @@ function drawReturns(sec){
       hlRect.at({x: d ? x(d.date) - 1 : 0, width: d ? bw(d) + 2 : 0, display: d && S.hover != null ? null : 'none'})
       if (!d){ readout.html('<div class="rhead"><b>Before 1958</b> &nbsp; <span class="muted">no full year in the index</span></div>'); return }
       var share = Math.abs(d.R) > .03 ? ' (' + d3.format('.0f')(d.bigSum/d.R*100) + '% of the return)' : ''
-      readout.html('<div class="rhead"><b>' + d.y + (d.y == 2026 ? ' to Nov 20' : '') + '</b> &nbsp;S&amp;P 500 <span class="num">' + fmtPP(d.R) + '%</span> &nbsp; ten biggest <span class="num">' + fmtPP(d.bigSum) + '</span> points' + share +
+      readout.html('<div class="rhead"><b>' + d.y + (d.y == 2026 ? ' to Nov 30' : '') + '</b> &nbsp;S&amp;P 500 <span class="num">' + fmtPP(d.R) + '%</span> &nbsp; ten biggest <span class="num">' + fmtPP(d.bigSum) + '</span> points' + share +
         ', the rest <span class="num">' + fmtPP(d.rest) + '</span></div><div class="rgrid">' +
         d.big.map(([id, v], r) => {
           var co = S.co(id)

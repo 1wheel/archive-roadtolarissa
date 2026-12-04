@@ -58,7 +58,9 @@ function drawStack(sec){
       var mid = Math.round((a + b)/2)
       cx = Math.max(x(M[a].date) + w/2, Math.min(x(M[b].date) - w/2, x(M[mid].date)))
       var p = co.pts[mid]
-      labels.push({id, x: cx, y: y((p.y0 + p.y1)/2), name: co.name})
+      var ly = y((p.y0 + p.y1)/2)
+      if (labels.some(l => Math.abs(l.x - cx) < (l.w + w)/2 && Math.abs(l.y - ly) < 11)) return
+      labels.push({id, x: cx, y: ly, w, name: co.name})
     })
     var lsel = labelG.selectAll('text').data(labels, d => d.id)
     lsel.exit().remove()

@@ -9,7 +9,7 @@ var LINES = [
 
 function drawShare(sec){
   var isPhone = S.isPhone, M = S.M
-  var height = isPhone ? 230 : 330, stripH = 14, stripGap = 26
+  var height = isPhone ? 230 : 330, stripH = 14, stripGap = 36
   var y = d3.scaleLinear().domain([0, .7]).range([height, 0])
   var c = frame(sec.select('.chart'), height, y, [0, .1, .2, .3, .4, .5, .6, .7], d => d*100 + '%')
   c.svgEl.at({height: +c.svgEl.attr('height') + stripGap + stripH + 16})
@@ -17,7 +17,7 @@ function drawShare(sec){
 
   // pre-index label
   var preEnd = x(parseMonth('1957-03'))
-  svg.append('text.label.small').at({x: preEnd/2, y: 12, textAnchor: 'middle'}).text(isPhone ? 'pre-index' : 'before the index')
+  svg.append('text.label.small').at({x: preEnd/2, y: height - 6, textAnchor: 'middle'}).text(isPhone ? 'pre-index' : 'before the index')
 
   var lineG = svg.append('g')
   LINES.forEach(l => {
@@ -92,7 +92,7 @@ function drawShare(sec){
 
   var readout = sec.select('.readout'), flag = sec.select('.flag-note')
   var hasThin = c.runs.length > 0
-  flag.html(hasThin ? '<span class="sw"></span>Hatched: before the index (1950–57, the 1957 members traced back) and months with estimated or missing members.' : '')
+  flag.html(hasThin ? '<span class="sw"></span>Hatched: before the index (1950–57, the 1957 members traced back) and months with estimated or missing members. The thin line at 1984 is the AT&amp;T breakup.' : '')
   S.listeners.push({hover(){
     var d = S.cur(), hx = S.hover == null ? null : x(d.date) + mw/2
     c.cursor.at({d: hx == null ? '' : 'M' + hx + ',0V' + c.height})
@@ -101,6 +101,6 @@ function drawShare(sec){
     readout.html('<b>' + fmtMonth(d.date) + '</b>' + (d.kind == 'pre' ? ' <i>before the index</i>' : '') + ' &nbsp; ' +
       LINES.slice().reverse().map(l => '<span class="sw" style="background:' + l.color + '"></span>' + l.label + ' <span class="num">' + fmtP(d[l.k]) + '</span>').join(' &nbsp; ') +
       '<br>Largest: <span class="sw" style="background:' + n1.color + '"></span>' + n1.name +
-      (d.cov != null ? ' &nbsp; <span class="muted">Members valued from data: <span class="num">' + fmtP(d.cov) + '</span> of the index</span>' : ''))
+      (d.kind == 'thin' ? ' &nbsp; <span class="muted">' + (d.cov < .97 ? 'some members estimated (' + fmtP(1 - d.cov) + ' of the index)' : 'only ' + d.n + ' members in the records') + '</span>' : ''))
   }})
 }
