@@ -103,6 +103,7 @@ function drawGrid(sec, w){
   var bestLabel = svg.append('text.label.half').at({x: 10, y: 22}).st({fontSize: isPhone ? 13 : 16, fontWeight: 700}).text('Best stock')
   var worstLabel = svg.append('text.label.half').at({x: side - 10, y: side - 12, textAnchor: 'end'}).st({fontSize: isPhone ? 13 : 16, fontWeight: 700}).text('Worst stock')
   var findG = clipG.append('g').at({'pointer-events': 'none'})
+  var regionG = clipG.append('g.regions').at({'pointer-events': 'none'})
   var markG = clipG.append('g').at({'pointer-events': 'none'})
   // back to the full square (also Esc); sits over the square's corner so it never moves anything
   var resetBtn = sel.append('button.sq-reset').text('Reset zoom').st({left: mg.left + ox + side - 4 + 'px', top: mg.top + 4 + 'px', visibility: 'hidden'})
@@ -216,6 +217,8 @@ function drawGrid(sec, w){
     worstLabel.st({visibility: vx + vs > vy + 1 ? 'visible' : 'hidden'})
     // the id pass reads pixels back, so it waits until drawing has been idle for 200 ms
     clearTimeout(keyTimer); keyTimer = setTimeout(idPass, 200)
+    // region labels fade while the view or the set of companies is changing, then come back placed afresh
+    if (viewKey() != labeledKey) regionG.st({opacity: 0})
     // all notes sit in one grid cell, so switching metric never changes the height
     var mn = sec.select('.metric-note')
     if (!mn.selectAll('span').size()) mn.appendMany('span', METRICS).html(d => d.note +
@@ -237,6 +240,99 @@ function drawGrid(sec, w){
     }
     drawKey(cb, cw, tb, tw)
     drawFind()
+    var k = viewKey()
+    if (k != labeledKey){ labeledKey = k; drawRegions() }
+    regionG.st({opacity: 1})
+  }
+
+  // company names written inside their regions. The id pass is grouped into connected regions (per
+  // company and half); each name goes at the region's deepest point (a chamfer distance transform),
+  // in the biggest size whose box stays inside the region, biggest regions first, never overlapping.
+  // Positions are kept in day units, and a name stays where it was while its region still holds it.
+  var labeledKey = null, prevLabels = new Map()
+  var measure = document.createElement('canvas').getContext('2d')
+  function viewKey(){ return [vx, vy, vs, S.metric, stocks.filter(s => s.off).map(s => s.t)].join() }
+  // the corner 'Best stock' and 'Worst stock' labels, so company names keep clear of them
+  function halfBoxes(){
+    return [bestLabel, worstLabel].filter(l => l.style('visibility') != 'hidden').map(l => {
+      var b = l.node().getBBox(); return [b.x - 4, b.y - 4, b.x + b.width + 4, b.y + b.height + 4]
+    })
+  }
+  function drawRegions(){
+    var G = 256, cp = side/G, N = G*G, key = new Int32Array(N), dist = new Float32Array(N), comp = new Int32Array(N).fill(-1)
+    for (var r = 0; r < G; r++) for (var c = 0; c < G; c++){
+      var k = ((r*2 + 1)*ID + c*2 + 1)*4, j = idPx[k] - 1
+      key[r*G + c] = j < 0 ? 0 : (j + 1)*2 + (idPx[k + 1] > 200 ? 1 : 0)
+    }
+    // chamfer distance (in cells) to the nearest cell of another region or the edge
+    var D = (r, c) => r < 0 || c < 0 || r >= G || c >= G ? 0 : dist[r*G + c]
+    for (var r = 0; r < G; r++) for (var c = 0; c < G; c++){
+      var i = r*G + c
+      dist[i] = !key[i] ? 0 : Math.min(D(r - 1, c) + 1, D(r, c - 1) + 1, D(r - 1, c - 1) + 1.4, D(r - 1, c + 1) + 1.4)
+      if (key[i] && (r && key[i - G] != key[i] || c && key[i - 1] != key[i])) dist[i] = Math.min(dist[i], 1)
+    }
+    for (var r = G - 1; r >= 0; r--) for (var c = G - 1; c >= 0; c--){
+      var i = r*G + c
+      if (!key[i]) continue
+      dist[i] = Math.min(dist[i], D(r + 1, c) + 1, D(r, c + 1) + 1, D(r + 1, c + 1) + 1.4, D(r + 1, c - 1) + 1.4)
+      if (r < G - 1 && key[i + G] != key[i] || c < G - 1 && key[i + 1] != key[i]) dist[i] = Math.min(dist[i], 1)
+    }
+    // connected regions and their deepest cell
+    var regions = [], q = new Int32Array(N)
+    for (var i0 = 0; i0 < N; i0++){
+      if (!key[i0] || comp[i0] >= 0) continue
+      var id = regions.length, qh = 0, qt = 0, best = i0, size = 0
+      comp[i0] = id; q[qt++] = i0
+      while (qh < qt){
+        var i = q[qh++]; size++
+        if (dist[i] > dist[best]) best = i
+        var r = (i/G) | 0, c = i % G
+        ;[[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].forEach(([rr, cc]) => {
+          if (rr < 0 || cc < 0 || rr >= G || cc >= G) return
+          var ii = rr*G + cc
+          if (comp[ii] < 0 && key[ii] == key[i0]){ comp[ii] = id; q[qt++] = ii }
+        })
+      }
+      regions.push({id, key: key[i0], size, best})
+    }
+    regions.sort((a, b) => b.size - a.size)
+    var sizes = isPhone ? [15, 12, 10, 9] : [20, 16, 13, 11, 10], count = {}, placed = halfBoxes(), labels = [], next = new Map()
+    var fits = (cell, id, w, h) => {
+      var r = (cell/G) | 0, c = cell % G, bw = Math.ceil(w/2/cp), bh = Math.ceil(h/2/cp)
+      if (r - bh < 0 || r + bh >= G || c - bw < 0 || c + bw >= G) return false
+      for (var rr = r - bh; rr <= r + bh; rr++) for (var cc = c - bw; cc <= c + bw; cc++) if (comp[rr*G + cc] != id) return false
+      return true
+    }
+    regions.forEach(rg => {
+      if (rg.size*cp*cp < 300) return
+      var s = stocks[(rg.key >> 1) - 1], name = s.name, lk = s.t + (rg.key & 1 ? 'B' : 'W')
+      // at most two names per company and half, so a patchy company isn't written everywhere
+      if ((count[lk] = (count[lk] || 0)) >= 2) return
+      // the cell holding this name's previous spot, if it is still inside this region
+      var prev = prevLabels.get(lk), prevCell = -1
+      if (prev){
+        var pc = Math.floor((prev.dx - vx)/vs*G), pr = Math.floor((prev.dy - vy)/vs*G)
+        if (pc >= 0 && pr >= 0 && pc < G && pr < G && comp[pr*G + pc] == rg.id) prevCell = pr*G + pc
+      }
+      for (var fs of sizes){
+        measure.font = '600 ' + fs + 'px -apple-system, Helvetica, Arial, sans-serif'
+        var w = measure.measureText(name).width + 6, h = fs*1.15
+        if (2*dist[rg.best]*cp < h) continue
+        var cell = prevCell >= 0 && prev.fs == fs && fits(prevCell, rg.id, w, h) ? prevCell : fits(rg.best, rg.id, w, h) ? rg.best : -1
+        if (cell < 0) continue
+        var x = (cell % G + .5)*cp, y = side - (((cell/G) | 0) + .5)*cp
+        var box = [x - w/2, y - h/2, x + w/2, y + h/2]
+        if (placed.some(b => b[0] < box[2] && box[0] < b[2] && b[1] < box[3] && box[1] < b[3])) return
+        placed.push(box); count[lk]++
+        labels.push({name, x, y, fs})
+        if (!next.has(lk)) next.set(lk, {dx: vx + x/side*vs, dy: vy + (side - y)/side*vs, fs})
+        return
+      }
+    })
+    prevLabels = next
+    regionG.selectAll('*').remove()
+    regionG.appendMany('text.rlabel', labels).at({x: d => d.x, y: d => d.y, dy: '.35em', textAnchor: 'middle'})
+      .st({fontSize: d => d.fs + 'px'}).text(d => d.name)
   }
 
   // a highlighted company's cells get small rings so a few days near the diagonal can still be found

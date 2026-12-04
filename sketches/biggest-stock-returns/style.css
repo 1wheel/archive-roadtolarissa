@@ -99,3 +99,5 @@ body{ overflow-x: clip; }
 .tooltip.tip-fixed{ width: 230px; max-width: none; box-sizing: border-box; }
 .page .wheel-hint{ position: absolute; z-index: 3; transform: translate(-50%, -50%); background: #000; color: #fff; font-size: 12px; padding: 4px 10px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .2s; }
 .page .wheel-hint.on{ opacity: .85; }
+.c-grid .regions{ transition: opacity .15s; }
+.c-grid .rlabel{ font-weight: 600; fill: #111; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; stroke-opacity: .85; }
