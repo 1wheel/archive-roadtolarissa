@@ -8,6 +8,8 @@
   min-height: 22px; white-space: nowrap;
 }
 .s2mc-toggle button:hover{background: #f2f2f2;}
+.s2mc-group{margin: 0 0 6px; align-items: center; row-gap: 4px;}
+.s2mc-tlab{font-size: 11px; color: #777; margin-right: 6px;}
 .s2mc-toggle button.on{background: #000; color: #fff; border-color: #000; position: relative;}
 .s2mc-legend{display: flex; flex-wrap: wrap; gap: 3px 14px; font-size: 11px; color: #555; margin: 0 0 14px;}
 .s2mc-legend span{white-space: nowrap; transition: opacity .3s;}
@@ -21,6 +23,7 @@
 .moma .s2mc-seglab{fill: #555; font-size: 11px; font-variant-numeric: tabular-nums;}
 .moma .s2mc-seglab .b{font-weight: 700; fill: #222;}
 .moma .s2mc-seglab.top .b{fill: #000;}
+.moma .s2mc-glabel{fill: #777; font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .6px;}
 .moma .s2mc-year, .moma .s2mc-nlab{fill: #666; font-size: 10.5px; font-variant-numeric: tabular-nums;}
 .s2mc-block{transition: opacity .25s;}
 .s2mc-block.hand{fill-opacity: .3; stroke-width: 1; stroke-dasharray: 2 1.5;}
@@ -48,6 +51,7 @@
   .s2mc-head{font-size: 12px;}
   .s2mc-chart text, .moma .s2mc-seglab{font-size: 9.5px;}
   .moma .s2mc-year{font-size: 9.5px;}
+  .moma .s2mc-glabel{font-size: 9.5px; letter-spacing: .4px;}
   .s2mc-label.ant .s2mc-title{font-weight: 500;}
   .s2mc-label{padding-right: 15px;}
   .s2mc-thumb{margin-right: 4px;}
