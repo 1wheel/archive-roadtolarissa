@@ -81,7 +81,7 @@ window.views['s2-most-cast'] = function(sel){
       lastW = width
       chart.html('')
       var m = width < 600
-      L = {m: m, W: width, rowH: m ? 26 : 40, blockH: m ? 14 : 22, lineH: m ? 3 : 5, thumb: m ? 22 : 36, labelW: m ? 118 : 250}
+      L = {m: m, W: width, rowH: m ? 16 : 22, blockH: m ? 10 : 13, lineH: m ? 3 : 4, thumb: m ? 14 : 20, labelW: m ? 98 : 206}
       L.sx0 = L.labelW + (m ? 4 : 10)
       L.sx1 = width - 1
       L.barY = m ? 17 : 20

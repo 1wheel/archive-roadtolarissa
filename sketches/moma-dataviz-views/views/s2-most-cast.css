@@ -35,7 +35,7 @@
 .s2mc-label{position: absolute; left: 0; display: flex; align-items: center; cursor: pointer; box-sizing: border-box; padding-right: 22px;}
 .s2mc-thumb{flex: none; display: block; overflow: hidden; background: #e4e6e8; margin-right: 6px;}
 .s2mc-thumb img{display: block; width: 100%; height: 100%; object-fit: cover;}
-.s2mc-title{flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; color: #333;}
+.s2mc-title{flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; color: #333;}
 .s2mc-label.ant .s2mc-title{color: #1d3557; font-weight: 600;}
 .s2mc-label:hover .s2mc-title{text-decoration: underline;}
 .s2mc-badge{position: absolute; right: 0; top: 50%; transform: translateY(-50%); min-width: 16px; height: 16px; line-height: 16px; box-sizing: border-box; padding: 0 3px;
