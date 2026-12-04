@@ -31,7 +31,7 @@
 
   readHash()
 
-  V5Model.load('v5.json?v=20261204c').then(function(m){
+  V5Model.load('v5.json?v=20261204d').then(function(m){
     model = m
     state.picks = state.picks.filter(function(p){ return m.byId[p.id] && (p.year || CAST.indexOf(p.id) < 0) })
     chart = new History(document.querySelector('.hist'), {
@@ -62,7 +62,7 @@
     build(false)
     window.__v5 = {state: state, model: m, chart: chart, blocks: blocks, setYear: setYear, build: build, choose: choose}
     setTimeout(function(){
-      fetch('v5-src.json?v=20261204c').then(function(r){ return r.json() }).then(function(d){ srcData = d }).catch(function(){})
+      fetch('v5-src.json?v=20261204d').then(function(r){ return r.json() }).then(function(d){ srcData = d }).catch(function(){})
     }, 400)
   })
 
