@@ -1,0 +1,50 @@
+html, body{ margin: 0; background: #fff; }
+body{
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  color: #2a2a2a; -webkit-font-smoothing: antialiased;
+}
+.page{ max-width: 860px; margin: 0 auto; padding: 28px 16px 60px; }
+.page h1{ font-size: 26px; margin: 0 0 10px; }
+.page h3{ font-size: 15px; font-weight: 600; margin: 36px 0 4px; }
+.page .intro{ font-size: 15px; line-height: 1.5; max-width: 680px; margin: 0 0 10px; }
+.page .caption{ font-size: 13px; line-height: 1.45; color: #666; margin: 0 0 8px; max-width: 640px; min-height: 19px; }
+.page a{ color: #1d3557; }
+.page .sources{ font-size: 11px; line-height: 1.5; color: #999; margin: 40px 0 0; max-width: 680px; }
+
+.page .controls{ margin: 4px 0 8px; }
+.page .controls button{
+  font: inherit; font-size: 12px; color: #000; background: #fff; cursor: pointer;
+  border: 1px solid #000; border-radius: 0; padding: 3px 9px; margin: 0 -1px 0 0;
+}
+.page .controls button.on{ background: #000; color: #fff; }
+
+.page svg{ overflow: visible; display: block; }
+.page text{ font-size: 11px; fill: #555; }
+.page .axis text{ fill: #8a8a8a; }
+.page .domain{ display: none; }
+.page .label{
+  font-size: 11px; fill: #333; cursor: default;
+  paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round;
+}
+.page .axis-label{ font-size: 11px; fill: #888; }
+.page .chart{ position: relative; }
+.page .chart canvas{ position: absolute; top: 0; left: 0; }
+.c-grid svg{ pointer-events: none; }
+.c-lines .chart, .c-grid .chart{ touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+
+.page .key{ font-size: 12px; color: #555; margin: 0 0 10px; line-height: 1.8; max-width: 760px; }
+.page .key .ki{ display: inline-block; margin-right: 12px; white-space: nowrap; cursor: default; }
+.page .key .ki.faded{ opacity: .3; }
+.page .key .sw{ display: inline-block; width: 10px; height: 10px; margin-right: 4px; vertical-align: -1px; }
+.page .key .pct{ color: #999; margin-left: 3px; }
+
+.tooltip{
+  position: absolute; z-index: 10; pointer-events: none;
+  background: #fff; border: 1px solid #ccc; padding: 6px 8px;
+  font-size: 12px; line-height: 1.45; max-width: 260px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.12);
+}
+.tooltip-hidden{ display: none; }
+.tooltip .t-head{ color: #777; margin-bottom: 2px; }
+.tooltip .sw{ display: inline-block; width: 9px; height: 9px; margin-right: 4px; vertical-align: -1px; }
+.tooltip .num{ float: right; margin-left: 14px; font-variant-numeric: tabular-nums; }
