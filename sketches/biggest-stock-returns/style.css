@@ -72,3 +72,20 @@ body{
 .c-lines h3{ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .page .key .pct, .page text{ font-variant-numeric: tabular-nums; }
 .page .key .kgrid .ki{ white-space: nowrap; }
+/* the line chart is a sticky strip that navigates the square below */
+.page .how{ max-width: 680px; margin-top: 18px; }
+.c-lines{ position: sticky; top: 0; z-index: 5; background: #fff; padding: 4px 0 0; box-shadow: 0 6px 6px -6px rgba(0,0,0,.15); }
+.c-lines h3{ margin: 0 0 2px; font-size: 13px; }
+.c-lines .readout{ margin: 0; min-height: 0; height: 1.5em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: none; font-size: 12px; }
+.c-grid h3{ margin-top: 18px; }
+.gwrap.side{ display: flex; align-items: flex-start; }
+.gwrap.side .gside{ flex: 0 0 auto; padding-right: 16px; box-sizing: border-box; }
+.gwrap.side .key{ font-size: 11px; line-height: 1.65; }
+.gwrap.side .key .kgrid{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.gwrap.side .metric-note{ font-size: 12px; }
+.gwrap .chart{ flex: 1 1 auto; }
+/* the scrollbar never comes and goes, and nothing can widen the page */
+html{ overflow-y: scroll; scrollbar-gutter: stable; }
+body{ overflow-x: clip; }
+.gwrap:not(.side){ display: flex; flex-direction: column; }
+.gwrap:not(.side) .chart{ order: -1; margin-bottom: 8px; }

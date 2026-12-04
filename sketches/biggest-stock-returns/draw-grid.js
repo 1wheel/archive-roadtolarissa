@@ -3,7 +3,7 @@
 // to its own (buy, sell) day pair in the current view and loops over the companies, so any redraw
 // (zoom, toggle, metric, highlight) is new uniforms and one draw call.
 var METRICS = [
-  {key: 'tr', label: 'Total return', note: 'Above the diagonal, each cell is a window bought on the date along the bottom and sold on the date up the side, coloured by the stock with the highest total return. Below it the axes swap and each window is coloured by the stock with the lowest.'},
+  {key: 'tr', label: 'Total return', note: 'Above the diagonal, each cell is a window bought on the date along the bottom and sold on the date up the side, coloured by the stock with the highest total return. Below it the axes swap and each window shows the worst stock, the best one to have shorted.'},
   {key: 'ex', label: 'Minus the S&P 500', note: 'Subtracting the S&P 500’s return doesn’t change which stock is best or worst, so here the shade is how far the best stock beat the index, or how far the worst one trailed it.'},
   {key: 'al', label: 'Alpha', note: 'Alpha is a stock’s return minus beta times the S&P 500’s return. Beta is how much the stock moved with the index day to day during that window, so a stock that swung twice as hard as the market has to beat double the market’s return. Above the diagonal is the highest alpha, below it the lowest.'}
 ]
@@ -62,7 +62,7 @@ function drawGrid(sec, w){
   var n = S.n, dates = S.dates, stocks = S.stocks, sp = S.sp, ns = stocks.length, isPhone = w < 600
 
   var ctl = sec.select('.controls')
-  if (!ctl.selectAll('button').size()){
+  if (S.metric != 'tr' && !ctl.selectAll('button').size()){
     ctl.appendMany('button', METRICS).text(d => d.label).classed('on', d => d.key == S.metric)
       .on('click', d => {
         S.metric = d.key
@@ -79,14 +79,19 @@ function drawGrid(sec, w){
 
   var sel = sec.select('.chart').html('')
   var mg = {left: isPhone ? 40 : 66, right: 10, top: 22, bottom: 36}
-  // as big as the window allows: full width, but short enough that the whole square fits on screen
-  var side = Math.floor(Math.min(w - mg.left - mg.right, 1700, isPhone ? 1e9 : Math.max(560, window.innerHeight - mg.top - mg.bottom - 12)))
-  var ox = Math.max(0, Math.floor((w - mg.left - mg.right - side)/2))
+  // wide screens put the notes and legend in a column beside the square. The square fits in the
+  // window under the sticky line strip, so the strip, the square and its axes are all on screen at once
+  var sideW = w >= 1100 ? 380 : 0, cw = w - sideW
+  sec.select('.gwrap').classed('side', !!sideW)
+  sec.select('.gside').st({width: sideW ? sideW + 'px' : ''})
+  var stripH = d3.select('.c-lines').node().offsetHeight + sec.select('h3').node().offsetHeight + 22
+  var side = Math.floor(Math.min(cw - mg.left - mg.right, 1700, Math.max(isPhone ? 240 : 420, window.innerHeight - stripH - mg.top - mg.bottom - 8)))
+  var ox = sideW ? 0 : Math.max(0, Math.floor((cw - mg.left - mg.right - side)/2))
   var dpr = window.devicePixelRatio || 1, W = Math.round(side*dpr)
   sel.st({height: side + mg.top + mg.bottom + 'px'})
   var canvas = sel.append('canvas').at({width: W, height: W})
     .st({left: mg.left + ox + 'px', top: mg.top + 'px', width: side + 'px', height: side + 'px'})
-  var svg = sel.append('svg').at({width: w, height: side + mg.top + mg.bottom})
+  var svg = sel.append('svg').at({width: cw, height: side + mg.top + mg.bottom})
     .st({position: 'relative'}).append('g').translate([mg.left + ox, mg.top])
   var axG = svg.append('g.axis')
   svg.append('text.axis-label').at({x: side, y: side + 30, textAnchor: 'end'}).text('Bought (best) · sold (worst) →')
@@ -183,7 +188,7 @@ function drawGrid(sec, w){
     clearTimeout(keyTimer); keyTimer = setTimeout(idPass, 60)
     // all notes sit in one grid cell, so switching metric never changes the height
     var mn = sec.select('.metric-note')
-    if (!mn.selectAll('span').size()) mn.appendMany('span', METRICS).html(d => d.note + ' Below the diagonal is the worst stock, the best one to have shorted.' +
+    if (!mn.selectAll('span').size()) mn.appendMany('span', METRICS).html(d => d.note +
       (d.key == 'al' ? '' : SHADE == 'ann' ? ' Darker cells gained or lost faster per year.' : ' Darker cells gained or lost more in total.'))
     mn.selectAll('span').st({visibility: d => d.key == S.metric ? 'visible' : 'hidden'})
   }

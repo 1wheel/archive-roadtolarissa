@@ -35,7 +35,7 @@ function init(raw){
   var sp = prep('SP', 'S&P 500', raw.sp, false)
   sp.color = '#000'
 
-  window.S = {dates, n, stocks, sp, all: stocks.concat([sp]), hl: null, listeners: [], metric: 'tr'}
+  window.S = {dates, n, stocks, sp, all: stocks.concat([sp]), hl: null, listeners: [], metric: (location.search.match(/metric=(ex|al)/) || [0, 'tr'])[1]}  // ?metric=ex or al: the other two shadings
   d3.select('.last-date').text(fmtLong(dates[n - 1]))
 
   var tt = d3.select('.tooltip')
@@ -75,15 +75,18 @@ function init(raw){
     S.listeners.forEach(f => f())
   }
 
-  var lastW = 0
+  var lastW = 0, lastH = 0
   function draw(){
     var w = d3.select('.page').node().clientWidth - 32
     // the charts break out of the text column, up to 1,800 px wide
     var wide = Math.min(window.innerWidth - (w < 600 ? 32 : 48), 1800)
-    if (w == lastW && wide == S.wide) return
-    lastW = w; S.wide = wide
+    // desktop also refits to the window height; phones only on width, since their height
+    // changes as the address bar hides while scrolling
+    var h = w < 600 ? 0 : window.innerHeight
+    if (w == lastW && wide == S.wide && h == lastH) return
+    lastW = w; lastH = h; S.wide = wide
     S.listeners = []
-    d3.selectAll('.c-lines .chart, .c-grid .chart').st({width: wide + 'px', marginLeft: (w - wide)/2 + 'px'})
+    d3.selectAll('.c-lines, .c-grid .gwrap').st({width: wide + 'px', marginLeft: (w - wide)/2 + 'px'})
     drawLines(d3.select('.c-lines .chart'), wide)
     drawGrid(d3.select('.c-grid'), wide)
   }

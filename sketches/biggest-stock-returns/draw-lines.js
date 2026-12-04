@@ -5,9 +5,9 @@
 function drawLines(sel, w){
   sel.html('')
   var n = S.n, dates = S.dates, isPhone = w < 600
-  var fs = isPhone ? 9 : 10, lh = fs + 1.5, colW = isPhone ? 68 : 138, ncol = isPhone ? 2 : 4
-  var m = {left: 44, right: 6 + colW*ncol, top: 16, bottom: 24}
-  var width = w - m.left - m.right, height = isPhone ? 220 : 330
+  var fs = isPhone ? 9 : 10
+  var m = {left: 44, right: 8, top: 14, bottom: 20}
+  var width = w - m.left - m.right, height = isPhone ? 90 : 120
   var svg = sel.append('svg').at({width: w, height: height + m.top + m.bottom})
     .append('g').translate([m.left, m.top])
 
@@ -35,8 +35,6 @@ function drawLines(sel, w){
   var K = .25, g = L => Math.asinh(L/K), g0 = g(Math.log10(S.yDom[0])), g1 = g(Math.log10(S.yDom[1]))
   var yL = L => height*(g1 - g(L))/(g1 - g0), y = v => yL(Math.log10(v))
   var xsS = xs.map(v => v.toFixed(1))
-  var colOf = new Map()
-  S.all.slice().sort((u, v) => u.isSp ? -1 : v.isSp ? 1 : v.L[n - 1] - u.L[n - 1]).forEach((s, i) => colOf.set(s, i % ncol))
 
   svg.append('rect').at({width, height, fill: '#EAECED'})
   var fmtMult = v => v < 1.5 ? fmtPct(v - 1) : v < 4 ? '+' + Math.round((v - 1)*100) + '%' : v + 'x'
@@ -98,34 +96,13 @@ function drawLines(sel, w){
     if (state.sel) handles.translate((d, i) => [xs[state.sel[i]], 0]).select('text').text((d, i) => fmtDay(dates[state.sel[i]]))
     d3.select('.c-lines h3').text(win ? 'Return from ' + fmtDay(dates[b]) + ' to ' + fmtDay(dates[end]) : 'Return since ' + fmtDay(dates[b]))
 
-    // a label for every line, read at the window's end. Each company keeps one column for good
-    // (round-robin by its full-period return, so neighbours land in different columns); within a column
-    // labels sit at their line's height and are pushed apart in a fixed order, so they slide, never reshuffle
-    var hl = S.hl
-    var placed = []
-    var cols = d3.range(ncol).map(() => [])
-    S.all.forEach(s => {
-      if (s.off || isNaN(s.L[end])) return
-      var r = s.L[end] - lbs[s.isSp ? S.all.length - 1 : s.idx]
-      cols[colOf.get(s)].push({s, r, y: Math.max(0, Math.min(height, yL(r)))})
-    })
-    cols.forEach((col, c) => {
-      col.sort((u, v) => u.y - v.y || u.s.idx - v.s.idx)
-      col.forEach((d, i) => { d.c = c; d.ly = i ? Math.max(d.y, col[i - 1].ly + lh) : Math.max(-m.top + 6, d.y) })
-      var over = col.length ? col[col.length - 1].ly - (height + m.bottom - 8) : 0
-      for (var i = col.length - 1; i >= 0 && over > 0; i--){
-        col[i].ly -= over
-        over = i ? col[i - 1].ly - (col[i].ly - lh) : 0
-      }
-      placed.push(...col)
-    })
+    // only the hovered company gets a label, always in the same corner of the plot
+    var hl = S.hl, lab = []
+    if (hl && !hl.off && !isNaN(hl.L[end])) lab.push({s: hl, r: hl.L[end] - lbs[hl.isSp ? S.all.length - 1 : hl.idx]})
     labelG.selectAll('*').remove()
-    labelG.appendMany('text.label', placed).at({x: d => width + 4 + d.c*colW, y: d => d.ly, dy: '.33em', fill: d => d.s.color})
-      .st({fontWeight: d => d.s.isSp || d.s == hl ? 700 : 400, cursor: 'pointer', strokeWidth: 2.5, fontSize: fs + 'px'})
-      .text(d => (isPhone ? (d.s.isSp ? 'S&P' : d.s.t) : d.s.name) + ' ' + fmtPct(Math.pow(10, d.r) - 1))
-      .on('pointerenter', d => { if (!d3.event.shiftKey && d3.event.pointerType != 'touch') S.highlight(d.s) })
-      .on('pointerleave', () => { if (!d3.event.shiftKey) S.highlight(null) })
-      .on('click', d => { if (!d.s.isSp) S.toggle(d.s) })
+    labelG.appendMany('text.label', lab).at({x: 6, y: 12, fill: d => d.s.color})
+      .st({fontWeight: 700, strokeWidth: 3, fontSize: (fs + 2) + 'px'})
+      .text(d => d.s.name + ' ' + fmtPct(Math.pow(10, d.r) - 1))
 
     // readout of a dragged window: best, worst and the S&P
     if (state.sel && !state.grid){

@@ -1,26 +1,31 @@
 <!doctype html>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
-<link rel='stylesheet' href='style.css?v=20261204d'>
+<link rel='stylesheet' href='style.css?v=20261204e'>
 <title>The biggest US stocks since COVID</title>
 
 <div class='page'>
   <h1>The biggest US stocks since COVID</h1>
   <p class='intro'>Total returns, with dividends reinvested, of the 25 largest US companies by market value and 16 others that were among the largest at some point since 2020, from January 2, 2020, before the COVID crash, to <span class='last-date'>December 3, 2026</span>. The grid of every buy and sell date follows the New York Times&rsquo; 2011 graphic <a href='https://archive.nytimes.com/www.nytimes.com/interactive/2011/01/02/business/20110102-metrics-graphic.html'>&ldquo;In Investing, It&rsquo;s When You Start and When You Finish&rdquo;</a> (Amanda Cox) and Ben Schmidt&rsquo;s <a href='https://web.archive.org/web/20250911125037/https://benschmidt.org/mvp/'>Baseline Cherrypicker</a> for baseball stats, and the 2018 roadtolarissa post <a href='https://roadtolarissa.com/sell-strat/'>&ldquo;Buying High and Selling Low Can Beat the Market&rdquo;</a>.</p>
 
+  <p class='caption how'><span class='desk'>Hover to start every line at 0% on another day; hold shift to freeze. Drag or scroll to pick a range of dates, which zooms the square below. Click to clear it. Click a label to take that company out.</span><span class='touch'>Tap or drag to start every line at 0% on another day. Pinch to pick a range of dates.</span></p>
+
   <section class='c-lines'>
     <h3>Return since <span class='base-date'>Jan 2, 2020</span></h3>
-    <p class='caption'><span class='desk'>Hover to start every line at 0% on another day; hold shift to freeze. Drag or scroll to pick a range of dates, which zooms the square below. Click to clear it. Click a label to take that company out.</span><span class='touch'>Tap or drag to start every line at 0% on another day. Pinch to pick a range of dates.</span></p>
     <div class='chart'></div>
     <p class='caption readout'></p>
   </section>
 
   <section class='c-grid'>
     <h3>Best and worst stock for every buy and sell date</h3>
-    <div class='controls'></div>
-    <p class='caption metric-note'></p>
-    <div class='key'></div>
-    <div class='chart'></div>
+    <div class='gwrap'>
+      <div class='gside'>
+        <div class='controls'></div>
+        <p class='caption metric-note'></p>
+        <div class='key'></div>
+      </div>
+      <div class='chart'></div>
+    </div>
   </section>
 
   <p class='sources'>Data: Yahoo Finance daily closes adjusted for splits and dividends; S&amp;P 500 total return index (^SP500TR). Spin-offs (Pfizer&rsquo;s Viatris, Merck&rsquo;s Organon) are folded in as price adjustments. Market values from companiesmarketcap.com, December 4, 2026. SpaceX, Anthropic and Palantir start on their first trading day and only count in windows bought after it. Checked against Nasdaq&rsquo;s price and dividend history for ten stocks.</p>
@@ -29,12 +34,12 @@
 <div class='tooltip tooltip-hidden'></div>
 
 <script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
-<script src='init.js?v=20261204d'></script>
-<script src='draw-lines.js?v=20261204d'></script>
-<script src='grid-compute.js?v=20261204d'></script>
-<script src='draw-grid.js?v=20261204d'></script>
+<script src='init.js?v=20261204e'></script>
+<script src='draw-lines.js?v=20261204e'></script>
+<script src='grid-compute.js?v=20261204e'></script>
+<script src='draw-grid.js?v=20261204e'></script>
 <script>
-fetch('data.json?v=20261204d').then(r => r.json()).then(init).catch(e => {
+fetch('data.json?v=20261204e').then(r => r.json()).then(init).catch(e => {
   console.error(e)
   document.querySelector('.c-lines .chart').innerHTML = '<p style="color:#c00">Could not load data.json</p>'
 })
