@@ -89,3 +89,5 @@ html{ overflow-y: scroll; scrollbar-gutter: stable; }
 body{ overflow-x: clip; }
 .gwrap:not(.side){ display: flex; flex-direction: column; }
 .gwrap:not(.side) .chart{ order: -1; margin-bottom: 8px; }
+.c-grid canvas{ touch-action: none; cursor: grab; }
+.page .sq-reset{ position: absolute; z-index: 2; transform: translateX(-100%); font: inherit; font-size: 12px; color: #fff; background: #000; border: 0; border-radius: 0; padding: 3px 9px; cursor: pointer; }

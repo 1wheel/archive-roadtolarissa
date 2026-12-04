@@ -94,6 +94,8 @@ function drawLines(sel, w){
     handleG.st({display: state.sel ? null : 'none'})
     if (S.gridZoom) S.gridZoom(state.sel)
     if (state.sel) handles.translate((d, i) => [xs[state.sel[i]], 0]).select('text').text((d, i) => fmtDay(dates[state.sel[i]]))
+    // year ticks step aside for the handle dates
+    xAxisG.selectAll('.tick text').st({opacity: d => state.sel && state.sel.some(i => Math.abs(x(d) - xs[i]) < 50) ? 0 : 1})
     d3.select('.c-lines h3').text(win ? 'Return from ' + fmtDay(dates[b]) + ' to ' + fmtDay(dates[end]) : 'Return since ' + fmtDay(dates[b]))
 
     // only the hovered company gets a label, always in the same corner of the plot
@@ -217,6 +219,8 @@ function drawLines(sel, w){
   overlay.node().addEventListener('pointerup', endTouch)
   overlay.node().addEventListener('pointercancel', endTouch)
 
+  // the square's pan and zoom set the picked range (S.zoomSel is already equal, so it doesn't bounce back)
+  S.linesSel = function(z){ state.sel = z && z.slice(); later() }
   // the square drives this chart while a cell is hovered
   S.setWindow = function(buy, sell){
     state.grid = buy == null ? null : [buy, sell]
