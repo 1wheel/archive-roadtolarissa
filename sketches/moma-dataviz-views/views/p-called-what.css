@@ -1,0 +1,131 @@
+.pcw{max-width: 1008px;}
+.pcw-controls{display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 16px;}
+.pcw-toggle{display: flex;}
+.pcw-toggle button{
+  font: inherit; font-size: 11px; line-height: 1.4; color: #222;
+  background: #fff; border: 1px solid #222; border-radius: 0;
+  padding: 2px 8px; margin: 0 -1px 0 0; cursor: pointer; box-shadow: none;
+  min-height: 22px; white-space: nowrap;
+}
+.pcw-toggle button:hover{background: #f2f2f2;}
+.pcw-toggle button.on{background: #000; color: #fff; border-color: #000; position: relative;}
+@media (max-width: 600px){ .pcw-toggle button{min-height: 32px; padding: 4px 9px;} }
+.pcw-stage{position: relative;}
+
+/* state 1: card pairs */
+.pcw-pair{margin: 0 0 28px;}
+.pcw-ph{display: flex; align-items: center; gap: 12px; margin: 0 0 10px;}
+.pcw-thumb, .pcw-othumb{flex: none; box-sizing: border-box; overflow: hidden; background: #d6d9db; border: 1px solid #d0d3d6;}
+.pcw-thumb{width: 72px; height: 72px;}
+.pcw-thumb img, .pcw-othumb img{display: block; width: 100%; height: 100%; object-fit: cover;}
+.pcw-thumb.none, .pcw-othumb.none{background: #d6d9db;}
+.pcw-pt{min-width: 0;}
+.pcw a.pcw-hl{display: block; font-size: 16px; line-height: 1.25; font-weight: 700; color: #222; text-decoration: none;}
+.pcw a.pcw-hl:hover{text-decoration: underline;}
+.pcw-sub{font-size: 12px; color: #777; margin-top: 2px;}
+
+.pcw-cards{position: relative; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); column-gap: 52px; align-items: start; user-select: none; -webkit-user-select: none;}
+.pcw-card{border: 1px solid #d6d9db; padding: 7px 10px 9px; background: #fff; min-width: 0; position: relative; z-index: 1;}
+.pcw-ck{height: 20px; display: flex; justify-content: space-between; align-items: center; gap: 8px; white-space: nowrap;
+  font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: #777;}
+.pcw-lg{text-transform: none; letter-spacing: 0;}
+.pcw-org, .pcw-r{height: 22px; display: flex; align-items: center; gap: 8px; font-size: 13px; white-space: nowrap; cursor: default;}
+.pcw-org{font-weight: 700; color: #222;}
+.pcw-org-by{font-weight: 400; color: #8a8a8a; font-size: 12px;}
+.pcw-r{margin: 0 -10px; padding: 0 10px;}
+.pcw-nm{flex: none; width: 172px; overflow: hidden; text-overflow: ellipsis;}
+.pcw-moma .pcw-nm{width: auto; flex: 0 1 auto;}
+.pcw-num{display: none;}
+.pcw-chip{min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 11px; line-height: 17px; padding: 0 6px; background: #e1e4e7; color: #333;}
+.pcw-chip.blank{background: #f2f3f4; color: #9ba1a6;}
+/* a staff-page line too long for its row wraps; JS gives the MoMA row the same height so the join lines stay level */
+.pcw-by .pcw-r{height: auto; min-height: 22px;}
+.pcw-by .pcw-chip{white-space: normal; text-overflow: clip; margin: 2px 0;}
+.pcw-chip-lg{display: inline-block; line-height: 16px; font-size: 10.5px;}
+.pcw-two{display: inline-block; box-sizing: border-box; width: 13px; height: 13px; margin-left: 5px; border: 1px solid #8a9199; border-radius: 50%;
+  font-size: 8.5px; line-height: 11px; text-align: center; color: #555; vertical-align: 1px; font-weight: 400;}
+.pcw-s1.lit .pcw-r.on{background: #eef0f2;}
+.pcw-s1.lit .pcw-r.on .pcw-nm{font-weight: 700; color: #1d3557;}
+.pcw-links{position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 0;}
+.pcw-links path{fill: none; stroke: #b9c0c6; stroke-width: 1;}
+.pcw-links path.on{stroke: #1d3557; stroke-width: 2;}
+
+.pcw-lt{margin-top: 9px; font-size: 13px; color: #222;}
+.pcw-lm{font-size: 11.5px; line-height: 1.4; color: #777;}
+.pcw-lx{margin-top: 9px; font-size: 13px; line-height: 1.75; color: #555;}
+.pcw-x{cursor: default;}
+.pcw-box{background: #1d3557; color: #fff; padding: 2px 5px; -webkit-box-decoration-break: clone; box-decoration-break: clone;}
+.pcw-u{white-space: nowrap; color: #222; text-decoration: underline; text-decoration-color: #9ba1a6; text-decoration-thickness: 2px; text-underline-offset: 3px;}
+.pcw-desk{margin: 6px -10px 0; padding: 6px 10px 0; border-top: 1px solid #e3e5e7; font-size: 12px; color: #555;}
+.pcw-desk b{color: #222;}
+
+.pcw-mobile .pcw-cards{grid-template-columns: minmax(0, 1fr); row-gap: 10px;}
+.pcw-mobile .pcw-links{display: none;}
+.pcw-mobile .pcw-num{display: inline-block; flex: none; width: 13px; text-align: right; font-size: 10.5px; color: #9ba1a6; font-variant-numeric: tabular-nums;}
+.pcw-mobile .pcw-r{height: auto; min-height: 22px; padding-top: 2px; padding-bottom: 2px; align-items: flex-start; white-space: normal;}
+.pcw-mobile .pcw-nm{width: 116px; font-size: 12.5px; line-height: 17px; white-space: normal;}
+.pcw-mobile .pcw-num{line-height: 17px;}
+.pcw-mobile .pcw-chip{white-space: normal; font-size: 10.5px; line-height: 15px; padding: 1px 5px; margin: 0;}
+.pcw-mobile .pcw-moma .pcw-nm{width: auto;}
+.pcw-mobile .pcw-org{padding-left: 21px;}
+.pcw-mobile .pcw-hl{font-size: 15px;}
+
+/* the other 20 pieces */
+.pcw-others{margin-top: 4px; padding-top: 14px; border-top: 1px solid #e3e3e3;}
+.pcw-ot{display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin: 0 0 10px;}
+.pcw-ot .t{font-size: 13px; font-weight: 700;}
+.pcw-olg{display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 11px; color: #666;}
+.pcw-olg b{font-weight: 600; color: #222; margin-right: 3px;}
+.pcw-olg b.cr{color: #9ba1a6;}
+.pcw-orow{display: flex; flex-wrap: wrap; user-select: none; -webkit-user-select: none;}
+.pcw-o{box-sizing: border-box; padding: 0 2px 10px; display: flex; flex-direction: column; align-items: center; cursor: default;}
+.pcw-othumb{width: 40px; height: 40px;}
+.pcw-o.on .pcw-othumb{outline: 2px solid #000;}
+.pcw-ow{margin-top: 4px; width: 100%; font-size: 10.5px; line-height: 1.2; text-align: center; color: #222; overflow-wrap: break-word; hyphens: manual;}
+.pcw-ow span{display: block;}
+.pcw-ow span + span{margin-top: 2px;}
+.pcw-ow .cr{color: #9ba1a6;}
+
+/* state 2: dot matrix */
+.pcw-leg2{display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin: 0 0 6px;}
+.pcw-leg2 svg{display: block; overflow: visible;}
+.pcw-leg2b{display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 11px; color: #555;}
+.pcw-leg2b span{display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;}
+.pcw-lt2{font-size: 11px; fill: #555;}
+.pcw-mx{display: block; overflow: visible; user-select: none; -webkit-user-select: none;}
+.pcw-panel{fill: #EAECED;}
+.pcw-grid{stroke: #fff; stroke-width: 1;}
+.pcw-dot{fill: #7d848b;}
+.pcw-dot.fd{fill: #1d3557;}
+.pcw-dot.hollow{fill: none; stroke: #7d848b; stroke-width: 1.6;}
+.pcw-dot.hollow.fd{stroke: #1d3557; stroke-width: 2.2;}
+.pcw-zero{font-size: 9px; fill: #a3aab1; text-anchor: middle;}
+.pcw-ring{fill: none; stroke: #000; stroke-width: 1.4; pointer-events: none;}
+.pcw-hit{fill: transparent; pointer-events: all;}
+.pcw-cl text{font-size: 11px; fill: #444;}
+.pcw-cl.hollow text{font-style: italic;}
+.pcw-cl.on text{fill: #000; font-weight: 700;}
+.pcw-rl text{font-size: 12.5px; fill: #222;}
+.pcw-rl .t{font-weight: 600;}
+.pcw-rl .y, .pcw-rl .w{fill: #888; font-weight: 400;}
+.pcw-rl .w{font-size: 10.5px;}
+.pcw-rl.fd .t{fill: #1d3557; font-weight: 700;}
+.pcw-rl.hollow text{font-style: italic;}
+.pcw-rl.on .t, .pcw-mobile .pcw-rl.on text{text-decoration: underline;}
+.pcw-mobile .pcw-cl text{font-size: 10px;}
+.pcw-mobile .pcw-cl .w{fill: #999;}
+.pcw-mobile .pcw-cl.fd .t{fill: #1d3557; font-weight: 700;}
+.pcw-mobile .pcw-rl text{font-size: 10.5px;}
+
+/* tooltip */
+.tooltip.pcw-tip{max-width: min(360px, calc(100vw - 16px)); box-sizing: border-box; background: #fff;}
+.tooltip .pcw-tip-img{display: block; max-height: 110px; max-width: 190px; margin: 0 0 6px; background: #eee;}
+.tooltip .pcw-tip-title{font-weight: 700;}
+.tooltip .pcw-tip-sub{color: #555; font-size: 12px;}
+.tooltip .pcw-tip-sub b{color: #1d3557;}
+.tooltip .pcw-tip-k{color: #888; font-size: 11px; margin-top: 3px;}
+.tooltip .pcw-tip-row{font-size: 12px; margin-top: 4px;}
+.tooltip .pcw-tip-row span{color: #888;}
+.tooltip .pcw-tip-row.cr b{color: #777;}
+.tooltip .pcw-tip-sn{font-size: 11.5px; line-height: 1.4; color: #333; margin-top: 5px; padding-left: 7px; border-left: 2px solid #d6d9db;}
+.tooltip .pcw-tip-sn span{color: #999; font-size: 10.5px; white-space: nowrap;}

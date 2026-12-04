@@ -1,0 +1,80 @@
+.pkl{max-width: 1008px;}
+.pkl-controls{display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 9px;}
+.pkl-toggle{display: flex; flex-wrap: wrap; padding: 0 1px 1px 0;}
+.pkl-toggle button{
+  font: inherit; font-size: 11px; line-height: 1.4; color: #222;
+  background: #fff; border: 1px solid #222; border-radius: 0;
+  padding: 2px 8px; margin: 0 -1px -1px 0; cursor: pointer; box-shadow: none;
+  min-height: 22px; white-space: nowrap;
+}
+.pkl-toggle button:hover{background: #f2f2f2;}
+.pkl-toggle button.on{background: #000; color: #fff; border-color: #000; position: relative;}
+
+.pkl-legend{display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 11px; color: #555; margin: 0 0 8px;}
+.pkl-legend > span{display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;}
+.pkl-legend svg{display: block; overflow: visible;}
+
+.pkl-chart{position: relative; user-select: none; -webkit-user-select: none;}
+.pkl-row{display: flex; align-items: flex-start;}
+.pkl-panel, .pkl-labs{flex: none;}
+.pkl-ph{font-size: 11px; line-height: 1.2; color: #222; display: flex; align-items: flex-end; box-sizing: border-box; padding: 0 0 5px;}
+.pkl-svg{display: block; overflow: visible;}
+
+.pkl-lhead{display: flex; align-items: flex-end; justify-content: flex-end; box-sizing: border-box; padding: 0 0 5px; font-size: 10px; color: #888;}
+.pkl-lrows{position: relative;}
+.pkl-band{position: absolute; left: 0; right: 0; background: rgba(29,53,87,.07);}
+.pkl-hair{position: absolute; left: 0; right: 0; border-top: 1px solid #b4bac0;}
+.pkl-lab{position: absolute; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  box-sizing: border-box; padding: 0 0 0 4px; font-size: 12px; line-height: 1; color: #333; cursor: default; white-space: nowrap;}
+.pkl-lab .t{overflow: hidden; text-overflow: ellipsis; border-bottom: 1px dotted #b4bac0;}
+.pkl-lab .n{font-size: 10.5px; color: #888; font-variant-numeric: tabular-nums;}
+.pkl-lab.dv .t{color: #1d3557; font-weight: 700;}
+.pkl-lab.on .t{border-bottom: 1px solid #222;}
+.pkl-chart:not(.pkl-mobile) .pkl-lab{right: -14px; padding-right: 14px;}   /* reach over the gap to the first panel */
+
+.pkl-pband{fill: #1d3557; fill-opacity: .07;}
+.pkl-grid{stroke: #fff; stroke-width: 1;}
+.pkl-grid.minor{stroke-opacity: .55;}
+.pkl-phair{stroke: #b4bac0; stroke-width: 1;}
+.pkl-hl{fill: #000; fill-opacity: 0; pointer-events: none;}
+.pkl-hl.on{fill-opacity: .06;}
+.pkl-tick{font-size: 10px; fill: #666; font-variant-numeric: tabular-nums;}
+
+.pkl-m{pointer-events: none;}
+.pkl-dot{fill: var(--c); stroke: #fff; stroke-width: 1;}
+.pkl-m.ref .pkl-dot, .pkl-m.low .pkl-dot, .pkl-dot.low{fill: #fff; stroke: var(--c); stroke-width: 1.5;}
+.pkl-m.low .pkl-dot, .pkl-dot.low{stroke-dasharray: 2 1.6;}
+.pkl-ci{stroke: var(--c); stroke-width: 1.6;}
+.pkl-clip{fill: none; stroke: var(--c); stroke-width: 1.4;}
+.pkl-conn{stroke: var(--c); stroke-width: 1.6;}
+.pkl-first{fill: #fff; stroke: var(--c); stroke-width: 1.4;}
+.pkl-ghost{stroke: var(--c); stroke-width: 1.2; stroke-opacity: .7;}
+.pkl-nband{fill: #1f2328; fill-opacity: .14;}
+.pkl-diam{fill: none; stroke: #111; stroke-width: 1.2;}
+.pkl-note{font-size: 10.5px; fill: #777; opacity: 0; pointer-events: none;}
+.pkl-val{font-size: 10px; font-weight: 700; fill: #1d3557; paint-order: stroke; stroke: #EAECED; stroke-width: 3px; font-variant-numeric: tabular-nums;}
+
+.pkl-mobile .pkl-block + .pkl-block{margin-top: 12px;}
+.pkl-mobile .pkl-ph{padding: 0 0 4px; font-weight: 600;}
+.pkl-mobile .pkl-lab{font-size: 10.5px; padding-left: 2px;}
+.pkl-mobile .pkl-lab .t{border-bottom-color: transparent;}
+.pkl-mobile .pkl-note{font-size: 10.5px; fill: #777; opacity: 0; pointer-events: none;}
+.pkl-val{font-size: 9.5px;}
+@media (max-width: 600px){
+  .pkl-toggle button{min-height: 32px; padding: 4px 9px;}
+}
+
+.tooltip.pkl-tip{max-width: min(320px, calc(100vw - 16px)); box-sizing: border-box; background: #fff;}
+.tooltip .pkl-tip-k{font-size: 11px; color: #888;}
+.tooltip .pkl-tip-title{font-weight: 700;}
+.tooltip .pkl-tip-v{margin-top: 2px;}
+.tooltip .pkl-tip-v b{color: #1d3557;}
+.tooltip .pkl-tip-sub{color: #666; font-size: 11.5px;}
+.tooltip .pkl-tip-sub b{color: #222;}
+.tooltip .pkl-tip-n{font-size: 11px; color: #444; margin-top: 4px;}
+.tooltip .pkl-tip-w{display: flex; gap: 8px; align-items: flex-start; margin-top: 6px;}
+.tooltip .pkl-tip-w > div:last-child{min-width: 0; flex: 1;}
+.tooltip .pkl-tip-w .pkl-tip-sub{white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+.tooltip .pkl-tip-img{width: 60px; height: 60px; flex: none; background: #e4e6e8;}
+.tooltip .pkl-tip-img img{display: block; width: 60px; height: 60px; object-fit: contain; background: #f3f3f3;}
+.tooltip .pkl-tip-wt{font-weight: 600; font-size: 12px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;}

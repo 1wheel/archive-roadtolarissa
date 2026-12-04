@@ -1,0 +1,63 @@
+.pns{max-width: 1008px;}
+.pns-controls{display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 8px;}
+.pns-toggle{display: flex;}
+.pns-toggle button{
+  font: inherit; font-size: 11px; line-height: 1.4; color: #222;
+  background: #fff; border: 1px solid #222; border-radius: 0;
+  padding: 2px 8px; margin: 0 -1px 0 0; cursor: pointer; box-shadow: none;
+  min-height: 22px; white-space: nowrap;
+}
+.pns-toggle button:hover{background: #f2f2f2;}
+.pns-toggle button.on{background: #000; color: #fff; border-color: #000; position: relative;}
+@media (max-width: 600px){ .pns-toggle button{min-height: 32px; padding: 4px 9px;} }
+
+.pns-legend{display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 11px; color: #555; margin: 0 0 4px;}
+.pns-legend > span{display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;}
+.pns-legend svg{display: block; overflow: visible;}
+
+.pns-chart{position: relative; user-select: none; -webkit-user-select: none;}
+.pns-chart svg{display: block; overflow: visible;}
+.pns-btitle{font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; fill: #5f6368;}
+.pns-btitle.moma{fill: #1d3557;}
+.pns-panel{fill: #EAECED;}
+.pns-grid{stroke: #fff; stroke-width: 1;}
+.pns-axis text{font-size: 10.5px; fill: #666;}
+.pns-lab{font-size: 12px; fill: #222; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round;}
+.pns-row.agg .pns-lab{font-weight: 600;}
+.pns-row.sub .pns-lab{fill: #444;}
+.pns-lab .n, .pns-row .pns-lab.pns-n{fill: #8a8a8a; font-weight: 400; font-variant-numeric: tabular-nums;}
+.pns-whisk{stroke-width: 1.5; fill: none;}
+.pns-pubtick{fill: #fff; stroke-width: 1.2;}
+.pns-dot{stroke: #fff; stroke-width: 1;}
+.pns-val{font-size: 10.5px; fill: #444; paint-order: stroke; stroke: #EAECED; stroke-width: 3px; stroke-linejoin: round; font-variant-numeric: tabular-nums;}
+.pns-row.moma .pns-val{fill: #1d3557; font-weight: 700;}
+.pns-hl{fill: #1d3557; fill-opacity: 0;}
+.pns-row.on .pns-hl{fill-opacity: .07;}
+.pns-row.on .pns-lab tspan:first-child, .pns-mobile .pns-row.on .pns-lab:not(.pns-n){text-decoration: underline;}
+.pns-ov{fill: transparent;}
+.pns-mobile .pns-lab{font-size: 11px;}
+.pns-mobile .pns-axis text{font-size: 10px;}
+
+.tooltip.pns-tip{width: 340px; max-width: calc(100vw - 16px); box-sizing: border-box; background: #fff;}
+.tooltip .pns-tip-title{font-weight: 700;}
+.tooltip .pns-tip-sub{color: #666; font-size: 11.5px;}
+.tooltip .pns-tip-big{margin: 4px 0 1px; font-size: 12.5px;}
+.tooltip .pns-tip-big b{color: #1d3557;}
+.tooltip .pns-tip-alt{font-size: 11.5px; color: #444; margin-top: 3px; padding-left: 6px; border-left: 3px solid #c3c8cd;}
+.tooltip .pns-tip-list{font-size: 11px; line-height: 1.35; color: #333; margin-top: 4px;}
+.tooltip .pns-tip-list i{font-style: normal; color: #888; margin-right: 3px;}
+.tooltip .pns-tip-list span{color: #888;}
+.tooltip .pns-mosaic{display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; margin-top: 7px;}
+/* marks are the cell's border, outside the image; dashed gaps show the tooltip's white */
+.tooltip .pns-cell{position: relative; aspect-ratio: 4 / 3; box-sizing: border-box; background: #e4e7ea; background-clip: padding-box; overflow: hidden;}
+.tooltip .pns-cell.news{border: 2px solid #1d3557;}
+.tooltip .pns-cell.pub{border: 1.5px dashed #1d3557;}
+.tooltip .pns-cell img{position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; display: block; background: #e4e7ea;}
+.tooltip .pns-cell span{position: absolute; left: 3px; right: 2px; top: 2px; font-size: 7.5px; line-height: 1.15; color: #6b7178;
+  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; word-break: break-word;}
+.tooltip .pns-tip-key{font-size: 10.5px; color: #555; margin-top: 6px;}
+.tooltip .pns-tip-key span{color: #888;}
+.tooltip .pns-tip-key i{display: inline-block; box-sizing: border-box; width: 12px; height: 9px; vertical-align: -1px; margin: 0 4px 0 0; background: #e4e7ea; background-clip: padding-box;}
+.tooltip .pns-tip-key i.pub{margin-left: 6px;}
+.tooltip .pns-tip-key i.news{border: 2px solid #1d3557;}
+.tooltip .pns-tip-key i.pub{border: 1.5px dashed #1d3557;}

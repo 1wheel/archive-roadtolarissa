@@ -1,0 +1,109 @@
+.pow{max-width: 1008px;}
+.pow-ctl{display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 8px;}
+/* toggles: .s2fd-toggle (s2-full-disclosure.css) */
+.pow-toggle{display: flex;}
+.pow-toggle button{
+  font: inherit; font-size: 11px; line-height: 1.4; color: #222;
+  background: #fff; border: 1px solid #222; border-radius: 0;
+  padding: 2px 8px; margin: 0 -1px 0 0; cursor: pointer; box-shadow: none;
+  min-height: 22px; white-space: nowrap;
+}
+.pow-toggle button:hover{background: #f2f2f2;}
+.pow-toggle button.on{background: #000; color: #fff; border-color: #000; position: relative;}
+.pow-read{font-size: 12px; color: #444; font-variant-numeric: tabular-nums; margin: 0 0 6px;}
+
+.pow-leg{display: flex; flex-wrap: wrap; gap: 2px 13px; font-size: 11px; color: #555; margin: 0 0 10px;}
+.pow-li{display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;}
+.pow-li svg{display: block; overflow: visible;}
+.pow-sw-thin{display: inline-block; width: 16px; height: 11px; background-color: #EAECED;
+  background-image: repeating-linear-gradient(135deg, rgba(95,99,104,.26) 0 1px, transparent 1px 5px);}
+
+/* the wall: bays touch, so the panel and the floor band run on; white joints between bays */
+.pow-wall{position: relative; user-select: none; -webkit-user-select: none;}
+.pow-row{display: flex;}
+.pow-row + .pow-row{margin-top: 4px;}
+.pow-bay{flex: none; position: relative; min-width: 0;}
+.pow-w{position: relative; background: #EAECED; border-bottom: 6px solid #c3c8ce;}
+.pow-bay + .pow-bay .pow-w::after{content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: #fff; z-index: 1; pointer-events: none;}
+.pow-hatch, .pow-thin{position: absolute; left: 0; right: 0; top: 0; bottom: 0; pointer-events: none;
+  background-image: repeating-linear-gradient(135deg, rgba(95,99,104,.26) 0 1px, transparent 1px 6px);}
+.pow-thin{opacity: 0; transition: opacity .3s; background-image: repeating-linear-gradient(135deg, rgba(95,99,104,.13) 0 1px, transparent 1px 6px);}
+.pow-thin.on{opacity: 1;}
+.pow-hl{position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; font-size: 10px; color: #444;}
+.pow-hl span{background: #EAECED; padding: 1px 4px; white-space: nowrap;}
+.pow-fl{position: absolute; left: 0; right: 0; top: 0; bottom: 0;}
+
+/* frames: white mat inside a thin gray edge; MoMA's own get a navy frame and tag */
+.pow-fr{position: absolute; display: block; box-sizing: border-box; border: 1px solid #9aa0a6; padding: 3px; background: #fff;
+  box-shadow: 0 1px 2px rgba(0,0,0,.16); text-decoration: none; color: #222; cursor: pointer;}
+.pow-fr.small{padding: 2px;}
+.pow-fr.moma{border: 3px solid #1d3557;}
+.pow-fr.gone{pointer-events: none;}
+.pow-fr.on{outline: 2px solid #000; outline-offset: 1px; z-index: 2;}
+/* the image covers the card once it has loaded (fill() sets opacity 1); until then, or if it fails, the card shows */
+.pow-fr img{position: absolute; left: 3px; top: 3px; width: calc(100% - 6px); height: calc(100% - 6px); object-fit: cover; background: #fff;
+  opacity: 0; transition: opacity .2s;}
+.pow-fr.small img{left: 2px; top: 2px; width: calc(100% - 4px); height: calc(100% - 4px);}
+.pow-card{width: 100%; height: 100%; overflow: hidden; box-sizing: border-box; padding: 1px 2px;}
+.pow-ct{font-size: 11px; line-height: 12px; font-weight: 600; color: #222; word-break: break-word; -webkit-hyphens: auto; hyphens: auto;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;}
+.pow-cm{font-size: 9px; line-height: 10px; color: #777; margin-top: 2px; word-break: break-word;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;}
+.pow-fr.small .pow-card{padding: 0 1px;}
+.pow-fr.small .pow-ct{font-size: 7.5px; line-height: 8.5px; font-weight: 600; -webkit-line-clamp: 3;}
+.pow-tag{position: absolute; left: 2px; bottom: -7px; background: #1d3557; color: #fff; font-size: 8px; font-weight: 700; line-height: 10px;
+  padding: 0 3px; letter-spacing: .03em;}
+.pow-fr.small .pow-tag{font-size: 7px; line-height: 9px; padding: 0 2px; bottom: -6px; left: 1px;}
+
+/* under each bay: year, #1 title, MoMA's squares */
+.pow-l{padding: 5px 4px 12px;}
+.pow-y{font-size: 13px; line-height: 16px; font-weight: 700; color: #222; font-variant-numeric: tabular-nums; white-space: nowrap;}
+.pow-only .pow-y{color: #555;}
+.pow-t{font-size: 11px; line-height: 13px; height: 26px; margin-top: 1px; color: #444; word-break: break-word;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;}
+.pow-m{margin-top: 5px;}
+.pow-m svg{display: block; overflow: visible;}
+.pow-sq{fill: #1d3557; cursor: default;}
+.pow-sq.loan{fill: #fff; stroke: #1d3557; stroke-width: 1px;}
+.pow-sq.on{stroke: #000; stroke-width: 2px;}
+.pow-sq.same{stroke: #000; stroke-width: 1px;}
+.pow-sq0{fill: #fff; stroke: #9aa0a6; stroke-width: 1px; stroke-dasharray: 2 1.5;}
+.pow-sq0t{font-size: 10px; fill: #777;}
+.pow-bay.hov .pow-y{text-decoration: underline;}
+
+/* phones: a 3-column grid of the #1 frames; the drawer opens under a row */
+.pow-mobile .pow-row + .pow-row{margin-top: 2px;}
+.pow-mobile .pow-l{padding: 4px 4px 9px;}
+.pow-mobile .pow-y{font-size: 12px;}
+.pow-mobile .pow-hl{font-size: 9.5px;}
+.pow-bay.open .pow-fr.big{outline: 2px solid #000; outline-offset: 1px;}
+.pow-drawer{margin: 0 0 8px; padding: 8px 0 4px; border-top: 1px solid #222; border-bottom: 1px solid #ddd; user-select: text; -webkit-user-select: text;}
+.pow-dh{display: flex; align-items: baseline; gap: 8px; margin: 0 0 8px; font-size: 12px;}
+.pow-dh b{font-size: 15px;}
+.pow-dh span{color: #666; font-size: 11px;}
+.pow-dh button{margin-left: auto; font: inherit; font-size: 14px; line-height: 1; background: #fff; border: 1px solid #222; border-radius: 0;
+  width: 28px; height: 28px; cursor: pointer; color: #222;}
+.pow-di{display: flex; gap: 8px; align-items: flex-start; margin: 0 0 9px;}
+.pow-fr.pow-dthumb{position: relative; flex: none; width: 56px; height: 42px;}
+.pow-dt{min-width: 0; font-size: 11px; line-height: 1.35; color: #444;}
+.pow-dtt{display: block; font-size: 12px; font-weight: 600; color: #222; text-decoration: none;}
+.pow-dtm{color: #777;}
+.pow-dtl{color: #555; font-size: 10.5px;}
+.pow-dto{color: #1d3557; font-weight: 600; font-size: 10.5px;}
+
+.pow-src{font-size: 10px; line-height: 1.4; color: #888; margin: 8px 0 0;}
+
+.tooltip.pow-tip{max-width: min(260px, calc(100vw - 16px)); box-sizing: border-box; background: #fff;}
+.tooltip .pow-tip-img{display: block; width: 220px; max-width: 100%; max-height: 165px; object-fit: cover; margin: 0 0 6px; background: #eee;}
+.tooltip .pow-tt{font-weight: 700; line-height: 1.3;}
+.tooltip .pow-ts{color: #666; font-size: 11px;}
+.tooltip .pow-tr{font-size: 11px; margin-top: 3px;}
+.tooltip .pow-tsh{color: #888;}
+.tooltip .pow-trk{color: #555;}
+.tooltip .pow-town{color: #1d3557; font-weight: 600;}
+
+@media (max-width: 600px){
+  .pow-toggle button{min-height: 32px; padding: 4px 9px;}
+  .pow-read{font-size: 11px;}
+  .pow-leg{font-size: 10.5px; gap: 2px 10px;}
+}

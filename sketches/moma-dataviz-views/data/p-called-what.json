@@ -1,0 +1,1821 @@
+{
+"cards": [
+{
+"unit": "a353.2025",
+"headline": "Why Notre-Dame Was a Tinderbox",
+"date": "2019-04-17",
+"url": "https://www.nytimes.com/interactive/2019/04/17/world/europe/notre-dame-cathedral-fire-spread.html",
+"capture": "http://web.archive.org/web/20250830094847/https://www.nytimes.com/interactive/2019/04/17/world/europe/notre-dame-cathedral-fire-spread.html",
+"img": "https://www.moma.org/media/W1siZiIsIjYxNDMxNyJdLFsicCIsImNvbnZlcnQiLCItcmVzaXplIDEwMjR4MTAyNFx1MDAzZSJdXQ.jpg?sha=47644642131e910b",
+"byline": [
+{
+"name": "Larry Buchanan",
+"key": "Larry Buchanan",
+"title": "reports stories that use a variety of visual forms",
+"blank": false,
+"page": true,
+"desk": "graphics",
+"inferred": false,
+"both": false
+},
+{
+"name": "James Glanz",
+"key": "James Glanz",
+"title": "international and investigative reporter",
+"blank": false,
+"page": true,
+"desk": "reporter",
+"inferred": false,
+"both": false
+},
+{
+"name": "Evan Grothjan",
+"key": "Evan Grothjan",
+"title": "filmed virtual reality projects for The Times",
+"blank": false,
+"page": true,
+"desk": "graphics",
+"inferred": false,
+"both": false
+},
+{
+"name": "K.K. Rebecca Lai",
+"key": "K.K.Rebecca Lai",
+"title": "no title on staff page",
+"blank": true,
+"page": true,
+"desk": "graphics",
+"inferred": true,
+"both": false
+},
+{
+"name": "Allison McCann",
+"key": "Allison McCann",
+"title": "reporter and graphics editor",
+"blank": false,
+"page": true,
+"desk": "graphics",
+"inferred": false,
+"both": false
+},
+{
+"name": "Karthik Patanjali",
+"key": "Karthik Patanjali",
+"title": "no title on staff page",
+"blank": true,
+"page": true,
+"desk": "graphics",
+"inferred": true,
+"both": false
+},
+{
+"name": "Yuliya Parshina-Kottas",
+"key": "Yuliya Parshina-Kottas",
+"title": "no title on staff page",
+"blank": true,
+"page": true,
+"desk": "graphics",
+"inferred": true,
+"both": true
+},
+{
+"name": "Jeremy White",
+"key": "Jeremy White",
+"title": "graphics editor",
+"blank": false,
+"page": true,
+"desk": "graphics",
+"inferred": false,
+"both": true
+},
+{
+"name": "Graham Roberts",
+"key": "Graham Roberts",
+"title": "director of immersive platforms storytelling",
+"blank": false,
+"page": true,
+"desk": "graphics",
+"inferred": false,
+"both": false
+}
+],
+"record": [
+"Larry Buchanan",
+"James Glanz",
+"Evan Grothjan",
+"K.K. Rebecca Lai",
+"Allison McCann",
+"Karthik Patanjali",
+"Yuliya Parshina-Kottas",
+"Jeremy White",
+"Graham Roberts"
+],
+"org": "The New York Times",
+"moma_title": "Why Notre Dame Was a Tinderbox",
+"moma_year": "2019",
+"medium": "Interactive software",
+"credit": "Committee on Architecture and Design Funds",
+"people_phrase": "Designers and researchers at The New York Times",
+"work_phrases": [
+"in their reporting",
+"rigorous journalism"
+],
+"doc": "extended labels",
+"desks": {
+"graphics": 8,
+"reporter": 1
+}
+},
+{
+"unit": "a354.2025",
+"headline": "What the 1921 Tulsa Race Massacre Destroyed",
+"date": "2021-05-24",
+"url": "https://www.nytimes.com/interactive/2021/05/24/us/tulsa-race-massacre.html",
+"capture": "http://web.archive.org/web/20260726193347/https://www.nytimes.com/interactive/2021/05/24/us/tulsa-race-massacre.html",
+"img": "https://www.moma.org/media/W1siZiIsIjYxNDMxNSJdLFsicCIsImNvbnZlcnQiLCItcmVzaXplIDEwMjR4MTAyNFx1MDAzZSJdXQ.jpg?sha=8ff4479281862a4c",
+"byline": [
+{
+"name": "Yuliya Parshina-Kottas",
+"key": "Yuliya Parshina-Kottas",
+"title": "no title on staff page",
+"blank": true,
+"page": true,
+"desk": "graphics",
+"inferred": true,
+"both": true
+},
+{
+"name": "Anjali Singhvi",
+"key": "Anjali Singhvi",
+"title": "reporter and graphics editor",
+"blank": false,
+"page": true,
+"desk": "graphics",
+"inferred": false,
+"both": false
+},
+{
+"name": "Audra D. S. Burch",
+"key": "Audra D.S.Burch",
+"title": "national reporter",
+"blank": false,
+"page": true,
+"desk": "reporter",
+"inferred": false,
+"both": false
+},
+{
+"name": "Troy Griggs",
+"key": "Troy Griggs",
+"title": "deputy editor, director of visuals for the Graphics department",
+"blank": false,
+"page": true,
+"desk": "graphics",
+"inferred": false,
+"both": false
+},
+{
+"name": "Mika Gröndahl",
+"key": "Mika Gröndahl",
+"title": "no title on staff page",
+"blank": true,
+"page": true,
+"desk": "graphics",
+"inferred": true,
+"both": false
+},
+{
+"name": "Lingdong Huang",
+"key": "Lingdong Huang",
+"title": "no title on staff page",
+"blank": true,
+"page": false,
+"desk": "graphics",
+"inferred": true,
+"both": false
+},
+{
+"name": "Tim Wallace",
+"key": "Tim Wallace",
+"title": "senior editor, geographical and cartographic journalism",
+"blank": false,
+"page": true,
+"desk": "graphics",
+"inferred": false,
+"both": false
+},
+{
+"name": "Jeremy White",
+"key": "Jeremy White",
+"title": "graphics editor",
+"blank": false,
+"page": true,
+"desk": "graphics",
+"inferred": false,
+"both": true
+},
+{
+"name": "Josh Williams",
+"key": "Josh Williams",
+"title": "graphics editor who designs and codes interactive stories",
+"blank": false,
+"page": true,
+"desk": "graphics",
+"inferred": false,
+"both": false
+}
+],
+"record": [
+"Yuliya Parshina-Kottas",
+"Anjali Singhvi",
+"Audra D.S. Burch",
+"Troy Griggs",
+"Mika Gröndahl",
+"Lingdong Huang",
+"Tim Wallace",
+"Jeremy White",
+"Josh Williams"
+],
+"org": "The New York Times",
+"moma_title": "What the Tulsa Race Massacre Destroyed",
+"moma_year": "2021",
+"medium": "Interactive software",
+"credit": "Committee on Architecture and Design Funds",
+"people_phrase": "Researchers used archival maps and business directories",
+"work_phrases": [],
+"doc": "extended labels",
+"desks": {
+"graphics": 8,
+"reporter": 1
+}
+}
+],
+"others": [
+{
+"u": "a469.2008",
+"t": "Architecture and Justice from the Million Dollar Blocks project",
+"short": "Million Dollar Blocks",
+"img": "https://www.moma.org/media/W1siZiIsIjIzNTAyNiJdLFsicCIsImNvbnZlcnQiLCItcmVzaXplIDEwMjR4MTAyNFx1MDAzZSJdXQ.jpg?sha=ca4e0b61fc86aa1e",
+"makers": "Laura Kurgan, Eric Cadora, David Reinfurt, Spatial Information Design Lab, Graduate School of Architecture, Planning and Preservation, Columbia University, Sarah Williams",
+"made": 2006,
+"kind": "owned",
+"words": [
+"designers"
+],
+"credit": [
+{
+"w": "Gift of the designers",
+"docs": [
+"checklist"
+]
+}
+],
+"where": "extended label: \"the designers mapped\""
+},
+{
+"u": "a962.2016",
+"t": "Dear Data",
+"short": "Dear Data",
+"img": "https://www.moma.org/media/W1siZiIsIjQwMzM1MyJdLFsicCIsImNvbnZlcnQiLCItcmVzaXplIDEwMjR4MTAyNFx1MDAzZSJdXQ.jpg?sha=46293c9ea594b756",
+"makers": "Giorgia Lupi, Stefanie Posavec",
+"made": 2014,
+"kind": "owned",
+"words": [
+"information designer"
+],
+"credit": [],
+"where": "Personal Data wall"
+},
+{
+"u": "a169.2012",
+"t": "Feltron Annual Reports",
+"short": "Feltron Annual Reports",
+"img": "https://www.moma.org/media/W1siZiIsIjI0MzkwMyJdLFsicCIsImNvbnZlcnQiLCItcmVzaXplIDEwMjR4MTAyNFx1MDAzZSJdXQ.jpg?sha=ca0c661d151bded0",
+"makers": "Nicholas Felton",
+"made": 2006,
+"kind": "owned",
+"words": [
+"graphic designer"
+],
+"credit": [
+{
+"w": "Gift of the designer",
+"docs": [
+"checklist"
+]
+}
+],
+"where": "extended label"
+},
+{
+"u": "aSC541.2008",
+"t": "Thinking Machine 4",
+"short": "Thinking Machine 4",
+"img": "https://www.bewitched.com/chess/chess-intro.jpg",
+"makers": "Martin Wattenberg, Marek Walczak, MW2MW",
+"made": 2003,
+"kind": "owned",
+"words": [
+"designers"
+],
+"credit": [
+{
+"w": "Gift of the designers",
+"docs": [
+"checklist",
+"handout"
+]
+}
+],
+"where": "handout: \"its designers explain\""
+},
+{
+"u": "a351.2025",
+"t": "The Seizure of the Iuventa",
+"short": "The Seizure of the Iuventa",
+"img": "https://i.vimeocdn.com/video/778949076-b3628c1a878018aa05ccc139a526ae64950b033c576975fa39450950fbd8a718-d_640x360",
+"makers": "Forensic Architecture",
+"made": 2018,
+"kind": "owned",
+"words": [
+"researchers",
+"designers"
+],
+"credit": [],
+"where": "extended label"
+},
+{
+"u": "a178.2024",
+"t": "Global Temperature Spiral",
+"short": "Global Temperature Spiral",
+"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/20171231_Climate_spiral_%28HadCRUT4.6_1850-_%29_2017_SCREENSHOT_-_Ed_Hawkins.png/500px-20171231_Climate_spiral_%28HadCRUT4.6_1850-_%29_2017_SCREENSHOT_-_Ed_Hawkins.png",
+"makers": "Ed Hawkins",
+"made": 2016,
+"kind": "owned",
+"words": [
+"climate scientist"
+],
+"credit": [
+{
+"w": "Gift of the designer",
+"docs": [
+"checklist",
+"extended labels"
+]
+}
+],
+"where": "extended labels"
+},
+{
+"u": "L:stripes",
+"t": "Warming Stripes",
+"short": "Warming Stripes",
+"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/20181204_Warming_stripes_%28global%2C_WMO%2C_1850-2018%29_-_Climate_Lab_Book_%28Ed_Hawkins%29.svg/500px-20181204_Warming_stripes_%28global%2C_WMO%2C_1850-2018%29_-_Climate_Lab_Book_%28Ed_Hawkins%29.svg.png",
+"makers": "Ed Hawkins",
+"made": 2018,
+"kind": "loan",
+"words": [
+"climate scientist"
+],
+"credit": [
+{
+"w": "Courtesy the designer",
+"docs": [
+"extended labels"
+]
+}
+],
+"where": "extended labels"
+},
+{
+"u": "a94.2023",
+"t": "The Poverty Line",
+"short": "The Poverty Line",
+"img": "https://www.moma.org/media/W1siZiIsIjU5NDY2NSJdLFsicCIsImNvbnZlcnQiLCItcmVzaXplIDEwMjR4MTAyNFx1MDAzZSJdXQ.jpg?sha=e61da1f81d26d40f",
+"makers": "Chow and Lin, Stefen Chow, Huiyi Lin",
+"made": 2010,
+"kind": "owned",
+"words": [
+"artist duo"
+],
+"credit": [],
+"where": "extended label"
+},
+{
+"u": "a349.2025",
+"t": "Calculating Empires",
+"short": "Calculating Empires",
+"img": "https://calculatingempires.net/content/calculating-empires-og.png",
+"makers": "Kate Crawford, Vladan Joler",
+"made": 2023,
+"kind": "owned",
+"words": [
+"artists"
+],
+"credit": [],
+"where": "Calculating Empires wall"
+},
+{
+"u": "xPBA2026",
+"t": "Printing Black America: Du Bois's Data Portraits in the 21st Century",
+"short": "Printing Black America",
+"img": "https://www.moma.org/media/W1siZiIsIjYzNjYzMSJdLFsicCIsImNvbnZlcnQiLCItcmVzaXplIDEwMjR4MTAyNFx1MDAzZSJdXQ.jpg?sha=33f917f84c321f71",
+"makers": "William Villalongo, Shraddha Ramani",
+"made": 2026,
+"kind": "owned",
+"words": [
+"urbanist"
+],
+"credit": [],
+"where": "checklist"
+},
+{
+"u": "a466.2008",
+"t": "Distellamap (Pac-Man)",
+"short": "Distellamap (Pac-Man)",
+"img": "https://www.moma.org/media/W1siZiIsIjEyMjM4MiJdLFsicCIsImNvbnZlcnQiLCItcmVzaXplIDEwMjR4MTAyNFx1MDAzZSJdXQ.jpg?sha=d9a52c4c221e02a5",
+"makers": "Ben Fry",
+"made": 2004,
+"kind": "owned",
+"words": [],
+"credit": [
+{
+"w": "Gift of the designer",
+"docs": [
+"checklist",
+"handout"
+]
+}
+],
+"where": ""
+},
+{
+"u": "aSC529.2008",
+"t": "Flight Patterns",
+"short": "Flight Patterns",
+"img": "https://www.aaronkoblin.com/work/flightpatterns/1.png",
+"makers": "Aaron Koblin, UCLA Design|Media Arts",
+"made": 2005,
+"kind": "owned",
+"words": [],
+"credit": [
+{
+"w": "Gift of the designer",
+"docs": [
+"checklist",
+"handout"
+]
+}
+],
+"where": ""
+},
+{
+"u": "a464.2008",
+"t": "Genomic Cartography: Chromosome 18",
+"short": "Genomic Cartography",
+"img": "https://www.moma.org/media/W1siZiIsIjEyMjIwNCJdLFsicCIsImNvbnZlcnQiLCItcmVzaXplIDEwMjR4MTAyNFx1MDAzZSJdXQ.jpg?sha=c709bfc530915464",
+"makers": "Ben Fry, Aesthetics + Computation Group, MIT Media Laboratory",
+"made": 2001,
+"kind": "owned",
+"words": [],
+"credit": [
+{
+"w": "Gift of the designer",
+"docs": [
+"checklist",
+"handout"
+]
+}
+],
+"where": ""
+},
+{
+"u": "aSC515.2008",
+"t": "History Flow",
+"short": "History Flow",
+"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/English_Wikipedia_Treaty_of_Trianon_History_Flow.png/500px-English_Wikipedia_Treaty_of_Trianon_History_Flow.png",
+"makers": "Fernanda Bertini Viégas, Martin Wattenberg, IBM Thomas J. Watson Research Center",
+"made": 2003,
+"kind": "owned",
+"words": [],
+"credit": [
+{
+"w": "Gift of the designers",
+"docs": [
+"checklist",
+"handout"
+]
+}
+],
+"where": ""
+},
+{
+"u": "a465.2008",
+"t": "isometricblocks",
+"short": "isometricblocks",
+"img": "https://www.moma.org/media/W1siZiIsIjEyMjM4MyJdLFsicCIsImNvbnZlcnQiLCItcmVzaXplIDEwMjR4MTAyNFx1MDAzZSJdXQ.jpg?sha=370c280512d11eed",
+"makers": "Ben Fry, MIT Media Laboratory, Aesthetics + Computation Group",
+"made": 2002,
+"kind": "owned",
+"words": [],
+"credit": [
+{
+"w": "Gift of the designer",
+"docs": [
+"checklist",
+"handout"
+]
+}
+],
+"where": ""
+},
+{
+"u": "L:theyrule",
+"t": "They Rule",
+"short": "They Rule",
+"img": "https://www.moma.org/interactives/exhibitions/2011/talktome/assets/TTM_199-large.jpg",
+"makers": "Josh On, Futurefarmers",
+"made": 2004,
+"kind": "loan",
+"words": [],
+"credit": [
+{
+"w": "Courtesy the designer",
+"docs": [
+"checklist",
+"handout"
+]
+}
+],
+"where": ""
+},
+{
+"u": "a352.2025",
+"t": "Two Sides of the Same Coin",
+"short": "Two Sides of the Same Coin",
+"img": "https://www.moma.org/media/W1siZiIsIjYyMzc2MiJdLFsicCIsImNvbnZlcnQiLCItcmVzaXplIDEwMjR4MTAyNFx1MDAzZSJdXQ.jpg?sha=26b31066387474e9",
+"makers": "Laura Kurgan, Dan Miller, Adam Vosburgh",
+"made": 2025,
+"kind": "owned",
+"words": [],
+"credit": [
+{
+"w": "Gift of the designer",
+"docs": [
+"checklist"
+]
+}
+],
+"where": ""
+},
+{
+"u": "o110422",
+"t": "Cabspotting",
+"short": "Cabspotting",
+"img": "https://stamen.com/wp-content/uploads/2015/09/stamen-cabspotting-1-1024x682.jpg",
+"makers": "Scott Snibbe and Amy Balkin; Eric Rodenbeck, Michal Migurski, Shawn Allen, Tomas Apodaca and Gabriel Dunne; Stamen Design",
+"made": 2004,
+"kind": "owned",
+"words": [],
+"credit": [],
+"where": ""
+},
+{
+"u": "a1078.2015",
+"t": "Information Landscapes",
+"short": "Information Landscapes",
+"img": "https://www.moma.org/media/W1siZiIsIjM3NTIzMCJdLFsicCIsImNvbnZlcnQiLCItcmVzaXplIDEwMjR4MTAyNFx1MDAzZSJdXQ.jpg?sha=4dc1e66254634929",
+"makers": "David Small, Suguru Ishizaki, Yin Yin Wong, Muriel Cooper, Robert Silvers, Earl Rennison, Lisa Strausfeld, Jeffrey Ventrella",
+"made": 1994,
+"kind": "owned",
+"words": [],
+"credit": [],
+"where": ""
+},
+{
+"u": "L:missingdata",
+"t": "The Library of Missing Data Sets",
+"short": "The Library of Missing Data Sets",
+"img": "https://images.squarespace-cdn.com/content/v1/692f1808f9a01f48c2fa30ac/94ae8920-0367-440f-b24e-5794636edf6f/00small_LibraryofMissingDatasets_propertyofartist_creditBrandonSchulman.jpg?format=750w",
+"makers": "Mimi Onuoha",
+"made": 2016,
+"kind": "loan",
+"words": [],
+"credit": [],
+"where": ""
+}
+],
+"nouns": [
+{
+"k": "designer",
+"label": "designer",
+"hollow": false
+},
+{
+"k": "architect",
+"label": "architect",
+"hollow": false
+},
+{
+"k": "artist",
+"label": "artist",
+"hollow": false
+},
+{
+"k": "engineer",
+"label": "engineer",
+"hollow": false
+},
+{
+"k": "developer",
+"label": "developer/programmer",
+"hollow": false
+},
+{
+"k": "researcher",
+"label": "researcher",
+"hollow": false
+},
+{
+"k": "scientist",
+"label": "scientist",
+"hollow": false
+},
+{
+"k": "journalist",
+"label": "journalist/reporter",
+"hollow": false
+},
+{
+"k": "studio",
+"label": "studio",
+"hollow": false
+},
+{
+"k": "journalism",
+"label": "journalism (the practice)",
+"hollow": true
+}
+],
+"shows": [
+{
+"id": "5926",
+"slug": "full-disclosure",
+"label": "Full Disclosure",
+"short": "Full Disclosure",
+"title": "Full Disclosure: The Edge of Information Design",
+"year": 2026,
+"dept": "Architecture and Design",
+"note": "",
+"words": 11196,
+"docs": 11,
+"cells": {
+"designer": {
+"k": 15,
+"rate": 13.4,
+"snips": [
+{
+"s": "tools, the field has grown rapidly. Designers have also gained awareness of",
+"doc": "Expression of Data wall",
+"i": 36,
+"n": "Designers"
+},
+{
+"s": "video shows the many approaches the designers took to re-create rescue operations",
+"doc": "extended labels",
+"i": 36,
+"n": "designers"
+},
+{
+"s": "plays a game of chess, its designers explain, its “evolving thought process",
+"doc": "gallery handout",
+"i": 27,
+"n": "designers"
+},
+{
+"s": "cave maps and cosmological charts. Contemporary designers thus build upon a rich",
+"doc": "intro wall",
+"i": 48,
+"n": "designers"
+}
+]
+},
+"architect": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"artist": {
+"k": 3,
+"rate": 2.68,
+"snips": [
+{
+"s": "that were seeded centuries ago. The artists' strategy is to help viewers",
+"doc": "Calculating Empires wall",
+"i": 36,
+"n": "artists"
+},
+{
+"s": "Husband-and-wife artist duo Chow and Lin traveled",
+"doc": "extended labels",
+"i": 17,
+"n": "artist"
+},
+{
+"s": "graphics that Fry launched with digital artist Casey Reas in 2001. 4.",
+"doc": "gallery handout",
+"i": 40,
+"n": "artist"
+}
+]
+},
+"engineer": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"developer": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"researcher": {
+"k": 3,
+"rate": 2.68,
+"snips": [
+{
+"s": "of people at risk of drowning. Researchers from Forensic Oceanography and Forensic",
+"doc": "extended labels",
+"i": 31,
+"n": "Researchers"
+},
+{
+"s": "with some estimates in the hundreds. Researchers used archival maps and business",
+"doc": "extended labels",
+"i": 37,
+"n": "Researchers"
+},
+{
+"s": "the flames under control. Designers and researchers at The New York Times",
+"doc": "extended labels",
+"i": 40,
+"n": "researchers"
+}
+]
+},
+"scientist": {
+"k": 1,
+"rate": 0.89,
+"snips": [
+{
+"s": "Connects digital guide. Hawkins, a climate scientist, turned 175 years of temperature",
+"doc": "extended labels",
+"i": 43,
+"n": "scientist"
+}
+]
+},
+"journalist": {
+"k": 2,
+"rate": 1.79,
+"snips": [
+{
+"s": "Information design is never neutral. Like journalists, designers can influence our understanding",
+"doc": "Expression of Data wall",
+"i": 42,
+"n": "journalists"
+},
+{
+"s": "networked, data-driven society, information designers are reporters and translators, offering us not",
+"doc": "press release, Sept 2026",
+"i": 58,
+"n": "reporters"
+}
+]
+},
+"studio": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"journalism": {
+"k": 3,
+"rate": 2.68,
+"snips": [
+{
+"s": "By connecting data visualization with rigorous journalism, their reconstruction delineates the chain",
+"doc": "extended labels",
+"i": 47,
+"n": "journalism"
+},
+{
+"s": "cartography, investigative visualization, infographic autobiography, and journalistic storytelling. Among the new acquisitions",
+"doc": "press release, Sept 2026",
+"i": 73,
+"n": "journalistic"
+},
+{
+"s": "the highest level of data-driven visual journalism, blending immediacy and historical depth",
+"doc": "press release, Sept 2026",
+"i": 40,
+"n": "journalism"
+}
+]
+}
+}
+},
+{
+"id": "5453",
+"slug": "never-alone",
+"label": "Never Alone",
+"short": "Never Alone",
+"title": "Never Alone: Video Games and Other Interactive Design",
+"year": 2022,
+"dept": "Architecture and Design",
+"note": "",
+"words": 4706,
+"docs": 4,
+"cells": {
+"designer": {
+"k": 13,
+"rate": 27.62,
+"snips": [
+{
+"s": "ALLAN ALCORN (American, born 1948) UNIDENTIFIED DESIGNER (Nationality unknown) Home Pong video",
+"doc": "checklist",
+"i": 48,
+"n": "DESIGNER"
+},
+{
+"s": "of gaming interaction––a game’s input, its designer, and the players who bring",
+"doc": "intro text",
+"i": 43,
+"n": "designer"
+},
+{
+"s": "and shape our surroundings. For millennia, designers have been hard at work",
+"doc": "section texts",
+"i": 43,
+"n": "designers"
+},
+{
+"s": "into three sections: the Input, the Designer, and the Player. The first",
+"doc": "press release",
+"i": 36,
+"n": "Designer"
+}
+]
+},
+"architect": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"artist": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"engineer": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"developer": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"researcher": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"scientist": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"journalist": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"studio": {
+"k": 4,
+"rate": 8.5,
+"snips": [
+{
+"s": "- July 16, 2023 11 BIT STUDIOS (Poland, est. 2010) This War",
+"doc": "checklist",
+"i": 23,
+"n": "STUDIOS"
+},
+{
+"s": "game software Gift of 11 bit studios 180.2021 TARN ADAMS (American, born",
+"doc": "checklist",
+"i": 29,
+"n": "studios"
+},
+{
+"s": "MARK DANKS (American, born 1972) KODAMA STUDIOS (est. 2011) TOUCH PRESS, LONDON",
+"doc": "checklist",
+"i": 40,
+"n": "STUDIOS"
+},
+{
+"s": "One Little Indian 348.2014 INTERACTION RESEARCH STUDIO (UK) GOLDSMITHS (est. 1891) UNIVERSITY",
+"doc": "checklist",
+"i": 48,
+"n": "STUDIO"
+}
+]
+},
+"journalism": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+}
+}
+},
+{
+"id": "5756",
+"slug": "pirouette",
+"label": "Pirouette",
+"short": "Pirouette",
+"title": "Pirouette: Turning Points in Design",
+"year": 2025,
+"dept": "Architecture and Design",
+"note": "",
+"words": 14535,
+"docs": 3,
+"cells": {
+"designer": {
+"k": 26,
+"rate": 17.89,
+"snips": [
+{
+"s": "by Baker, a political activist and designer, thirty volunteers hand-dyed and stitched",
+"doc": "object labels",
+"i": 35,
+"n": "designer"
+},
+{
+"s": "included in Pirouette will demonstrate how designers have utilized experimentation, imagination, rigorous",
+"doc": "press release",
+"i": 43,
+"n": "designers"
+},
+{
+"s": "the best-selling pen in history, is designer and inventor Marcel Bich’s improved",
+"doc": "object labels",
+"i": 36,
+"n": "designer"
+},
+{
+"s": "had a strong influence on other designers. Others, like the Apple Macintosh",
+"doc": "press release",
+"i": 32,
+"n": "designers"
+}
+]
+},
+"architect": {
+"k": 3,
+"rate": 2.06,
+"snips": [
+{
+"s": "of twenty-four chairs designed by Italian architect Carlo Mollino for the Lutrario",
+"doc": "object labels",
+"i": 42,
+"n": "architect"
+},
+{
+"s": "“Form ever follows function, ” American architect Louis Sullivan famously wrote in",
+"doc": "object labels",
+"i": 40,
+"n": "architect"
+},
+{
+"s": "Under the direction of chief city architect Ernst May, Frankfurt became a",
+"doc": "object labels",
+"i": 34,
+"n": "architect"
+}
+]
+},
+"artist": {
+"k": 3,
+"rate": 2.06,
+"snips": [
+{
+"s": "trend proliferated, a few celebrated nail artists rose to fame, New York–",
+"doc": "object labels",
+"i": 42,
+"n": "artists"
+},
+{
+"s": "Gift of Ted Chung Malone, an artist and fashion designer based in",
+"doc": "object labels",
+"i": 29,
+"n": "artist"
+},
+{
+"s": "In collaboration with Pioneer DJ, Abloh—an artist, fashion mogul, and entrepreneur—designed transparent",
+"doc": "object labels",
+"i": 43,
+"n": "artist"
+}
+]
+},
+"engineer": {
+"k": 2,
+"rate": 1.38,
+"snips": [
+{
+"s": "and aluminum Gifts of the designers Engineers and designers have worked for",
+"doc": "object labels",
+"i": 36,
+"n": "Engineers"
+},
+{
+"s": "an international committee of scientists and engineers recommended that this combined symbol",
+"doc": "object labels",
+"i": 45,
+"n": "engineers"
+}
+]
+},
+"developer": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"researcher": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"scientist": {
+"k": 4,
+"rate": 2.75,
+"snips": [
+{
+"s": "for aerospace applications, Silver, a research scientist for 3M, inadvertently concocted a",
+"doc": "object labels",
+"i": 47,
+"n": "scientist"
+},
+{
+"s": "was designed by Hawkins, a climate scientist at the University of Reading,",
+"doc": "object labels",
+"i": 35,
+"n": "scientist"
+},
+{
+"s": "went viral when Hawkins—a British climate scientist—posted it on Twitter in 2016.",
+"doc": "object labels",
+"i": 42,
+"n": "scientist"
+},
+{
+"s": "years later, an international committee of scientists and engineers recommended that this",
+"doc": "object labels",
+"i": 43,
+"n": "scientists"
+}
+]
+},
+"journalist": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"studio": {
+"k": 3,
+"rate": 2.06,
+"snips": [
+{
+"s": "design. Gabriel Fontana French, born 1992 Studio Fontana France, est. 2018 Multiform",
+"doc": "object labels",
+"i": 42,
+"n": "Studio"
+},
+{
+"s": "supplied by a factory near their studio in London, which they steamed,",
+"doc": "object labels",
+"i": 33,
+"n": "studio"
+},
+{
+"s": "(on view nearby). While visiting Glaser’s studio, also in the East Village,",
+"doc": "object labels",
+"i": 42,
+"n": "studio"
+}
+]
+},
+"journalism": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+}
+}
+},
+{
+"id": "5616",
+"slug": "life-cycles",
+"label": "Life Cycles",
+"short": "Life Cycles",
+"title": "Life Cycles: The Materials of Contemporary Design",
+"year": 2023,
+"dept": "Architecture and Design",
+"note": "",
+"words": 4183,
+"docs": 2,
+"cells": {
+"designer": {
+"k": 7,
+"rate": 16.73,
+"snips": [
+{
+"s": "OF CONTEMPORARY DESIGN, AN EXHIBITION EXPLORING DESIGNERS’ INNOVATIVE, SUSTAINABLE, AND RESPONSIBLE USE",
+"doc": "press release",
+"i": 48,
+"n": "DESIGNERS"
+},
+{
+"s": "collection looks at how some 40 designers are considering the full life-cycles",
+"doc": "press release",
+"i": 32,
+"n": "designers"
+},
+{
+"s": "showcases the unconventional ways in which designers have rethought and deployed materials",
+"doc": "press release",
+"i": 43,
+"n": "designers"
+},
+{
+"s": "and our cultural attitudes toward them—as designers and as citizens— lead this",
+"doc": "press release",
+"i": 42,
+"n": "designers"
+}
+]
+},
+"architect": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"artist": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"engineer": {
+"k": 1,
+"rate": 2.39,
+"snips": [
+{
+"s": "the need to rely on chemical engineers or companies, expanding the boundaries",
+"doc": "press release",
+"i": 29,
+"n": "engineers"
+}
+]
+},
+"developer": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"researcher": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"scientist": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"journalist": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"studio": {
+"k": 2,
+"rate": 4.78,
+"snips": [
+{
+"s": "Dimensions variable Gift of Miyake Design Studio 841.2005.1-4 nendo (Japanese, established 2002)",
+"doc": "checklist",
+"i": 42,
+"n": "Studio"
+},
+{
+"s": "on Architecture and Design Funds 171.2019 Studio Swine, U.K. (est. 2011) \"Palm",
+"doc": "checklist",
+"i": 42,
+"n": "Studio"
+}
+]
+},
+"journalism": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+}
+}
+},
+{
+"id": "5032",
+"slug": "value-of-good-design",
+"label": "The Value of Good Design",
+"short": "Good Design",
+"title": "The Value of Good Design",
+"year": 2019,
+"dept": "Architecture and Design",
+"note": "",
+"words": 22710,
+"docs": 5,
+"cells": {
+"designer": {
+"k": 37,
+"rate": 16.29,
+"snips": [
+{
+"s": "Art, New York. Purchase 137.1952.1-4 UNKNOWN DESIGNER (Mexican) Glasses 1940s Glass .1:",
+"doc": "checklist",
+"i": 45,
+"n": "DESIGNER"
+},
+{
+"s": "reveals the growing influence of Western designers and furniture typologies on Japanese",
+"doc": "extended labels",
+"i": 41,
+"n": "designers"
+},
+{
+"s": "included a section for Latin American designers. Examples of the winning designs",
+"doc": "section texts",
+"i": 38,
+"n": "designers"
+},
+{
+"s": "of Lewis & Conger 160.1948.a-b UNKNOWN DESIGNER (Nationality unknown) Bath Mitts 1930s",
+"doc": "checklist",
+"i": 39,
+"n": "DESIGNER"
+}
+]
+},
+"architect": {
+"k": 6,
+"rate": 2.64,
+"snips": [
+{
+"s": "in the Museum Garden, Marcel Breuer, Architect 1949 Lithograph 10 7/8 x",
+"doc": "checklist",
+"i": 37,
+"n": "Architect"
+},
+{
+"s": "The installation was designed by the architect Ludwig Mies van der Rohe—the",
+"doc": "extended labels",
+"i": 37,
+"n": "architect"
+},
+{
+"s": "joined the impressive roster of international architects, artists, and textile designers brought",
+"doc": "extended labels",
+"i": 46,
+"n": "architects"
+},
+{
+"s": "Gift of the manufacturer Girard, an architect, designer, and director of the",
+"doc": "extended labels",
+"i": 36,
+"n": "architect"
+}
+]
+},
+"artist": {
+"k": 3,
+"rate": 1.32,
+"snips": [
+{
+"s": "Modernes (Useful Forms, Association of Modern Artists) 1949 Lithograph 15 3/4 x",
+"doc": "checklist",
+"i": 46,
+"n": "Artists"
+},
+{
+"s": "Reclining Nude and nicknamed after the artist. It did not receive a",
+"doc": "extended labels",
+"i": 39,
+"n": "artist"
+},
+{
+"s": "the impressive roster of international architects, artists, and textile designers brought together",
+"doc": "extended labels",
+"i": 51,
+"n": "artists"
+}
+]
+},
+"engineer": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"developer": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"researcher": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"scientist": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"journalist": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"studio": {
+"k": 3,
+"rate": 1.32,
+"snips": [
+{
+"s": "well as the establishment of a studio with Day’s future wife Lucienne.",
+"doc": "extended labels",
+"i": 31,
+"n": "studio"
+},
+{
+"s": "head of Nordiska Kompaniet’s textile design studio she also commissioned work from",
+"doc": "extended labels",
+"i": 44,
+"n": "studio"
+},
+{
+"s": "first products of the industrial design studio established by Yanagi in Tokyo.",
+"doc": "extended labels",
+"i": 40,
+"n": "studio"
+}
+]
+},
+"journalism": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+}
+}
+},
+{
+"id": "5609",
+"slug": "emerging-ecologies",
+"label": "Emerging Ecologies",
+"short": "Em. Ecologies",
+"title": "Emerging Ecologies: Architecture and the Rise of Environmentalism",
+"year": 2023,
+"dept": "Architecture and Design",
+"note": "",
+"words": 9692,
+"docs": 3,
+"cells": {
+"designer": {
+"k": 3,
+"rate": 3.1,
+"snips": [
+{
+"s": "architectural field took note, and many designers began to rethink their practices",
+"doc": "intro text",
+"i": 40,
+"n": "designers"
+},
+{
+"s": "solar orientation and composting toilets, other designers focused on the aesthetic dimensions",
+"doc": "press release",
+"i": 48,
+"n": "designers"
+},
+{
+"s": "panel-discussion series inviting artists, curators, exhibition designers, and other museum practitioners from",
+"doc": "press release",
+"i": 63,
+"n": "designers"
+}
+]
+},
+"architect": {
+"k": 17,
+"rate": 17.54,
+"snips": [
+{
+"s": "to in the words of landscape architect with concerns over pollution and",
+"doc": "intro text",
+"i": 29,
+"n": "architect"
+},
+{
+"s": "States, est. 1962) FULLER & SADAO ARCHITECTS (United States, 1965 – mid",
+"doc": "checklist",
+"i": 34,
+"n": "ARCHITECTS"
+},
+{
+"s": "address ecological and environmental concerns by architects who practiced in the United",
+"doc": "press release",
+"i": 49,
+"n": "architects"
+},
+{
+"s": "– 2001) BARGE, CHRISTIANSEN, AND FULLAGAR ARCHITECTS Dolphin Point Laboratory, Saint Thomas,",
+"doc": "checklist",
+"i": 42,
+"n": "ARCHITECTS"
+}
+]
+},
+"artist": {
+"k": 3,
+"rate": 3.1,
+"snips": [
+{
+"s": "Furnace in Your Attic\" March 1949 Artist: Ray Pioch Cover: 9 7/16",
+"doc": "checklist",
+"i": 34,
+"n": "Artist"
+},
+{
+"s": "Museum, a virtual panel-discussion series inviting artists, curators, exhibition designers, and other",
+"doc": "press release",
+"i": 51,
+"n": "artists"
+},
+{
+"s": "the World Game facility c. 1967 Artist unknown Digital reproduction printed on",
+"doc": "checklist",
+"i": 32,
+"n": "Artist"
+}
+]
+},
+"engineer": {
+"k": 1,
+"rate": 1.03,
+"snips": [
+{
+"s": "through a collaborative effort between physicists, engineers, social scientists, architects, urban planners,",
+"doc": "press release",
+"i": 51,
+"n": "engineers"
+}
+]
+},
+"developer": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"researcher": {
+"k": 1,
+"rate": 1.03,
+"snips": [
+{
+"s": "inspired by the work of dolphin researchers John C. Lilly and Margaret",
+"doc": "press release",
+"i": 32,
+"n": "researchers"
+}
+]
+},
+"scientist": {
+"k": 1,
+"rate": 1.03,
+"snips": [
+{
+"s": "collaborative effort between physicists, engineers, social scientists, architects, urban planners, and illustrators,",
+"doc": "press release",
+"i": 59,
+"n": "scientists"
+}
+]
+},
+"journalist": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"studio": {
+"k": 1,
+"rate": 1.03,
+"snips": [
+{
+"s": "Delaware Upper Estuary design and research studio. Delaware Upper Estuary, Vegetation &",
+"doc": "checklist",
+"i": 43,
+"n": "studio"
+}
+]
+},
+"journalism": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+}
+}
+},
+{
+"id": "5090",
+"slug": "neri-oxman-material-ecology",
+"label": "Neri Oxman: Material Ecology",
+"short": "Neri Oxman",
+"title": "Neri Oxman: Material Ecology",
+"year": 2020,
+"dept": "Architecture and Design",
+"note": "",
+"words": 12201,
+"docs": 4,
+"cells": {
+"designer": {
+"k": 6,
+"rate": 4.92,
+"snips": [
+{
+"s": "MoMA ANNOUNCES MONOGRAPHIC EXHIBITION OF ARCHITECT, DESIGNER, AND INVENTOR NERI OXMAN IN",
+"doc": "press release",
+"i": 52,
+"n": "DESIGNER"
+},
+{
+"s": "for interdisciplinary—and even interspecies— collaborations. A designer, architect, and founding director of",
+"doc": "intro text",
+"i": 63,
+"n": "designer"
+},
+{
+"s": "the first iteration. Aguahoja 2018–19 Many designers and architects have been trained",
+"doc": "section texts",
+"i": 43,
+"n": "designers"
+},
+{
+"s": "exhibition featuring the work of architect, designer, and inventor Neri Oxman, on",
+"doc": "press release",
+"i": 44,
+"n": "designer"
+}
+]
+},
+"architect": {
+"k": 7,
+"rate": 5.74,
+"snips": [
+{
+"s": "MoMA ANNOUNCES MONOGRAPHIC EXHIBITION OF ARCHITECT, DESIGNER, AND INVENTOR NERI OXMAN",
+"doc": "press release",
+"i": 41,
+"n": "ARCHITECT"
+},
+{
+"s": "interdisciplinary—and even interspecies— collaborations. A designer, architect, and founding director of The",
+"doc": "intro text",
+"i": 69,
+"n": "architect"
+},
+{
+"s": "iteration. Aguahoja 2018–19 Many designers and architects have been trained to think",
+"doc": "section texts",
+"i": 47,
+"n": "architects"
+},
+{
+"s": "an exhibition featuring the work of architect, designer, and inventor Neri Oxman,",
+"doc": "press release",
+"i": 36,
+"n": "architect"
+}
+]
+},
+"artist": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"engineer": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"developer": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"researcher": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"scientist": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"journalist": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"studio": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"journalism": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+}
+}
+},
+{
+"id": "3863",
+"slug": "thinking-machines",
+"label": "Thinking Machines",
+"short": "Thinking Mach.",
+"title": "Thinking Machines: Art and Design in the Computer Age, 1959–1989",
+"year": 2017,
+"dept": "Architecture and Design with Media and Performance Art",
+"note": "co-organized with Media and Performance Art",
+"words": 9971,
+"docs": 5,
+"cells": {
+"designer": {
+"k": 6,
+"rate": 6.02,
+"snips": [
+{
+"s": "features the pioneering developments of artists, designers, and architects who engaged with",
+"doc": "title wall",
+"i": 49,
+"n": "designers"
+},
+{
+"s": "embedded among everyday necessities. Artists and designers, who had long responded to",
+"doc": "section texts",
+"i": 49,
+"n": "designers"
+},
+{
+"s": "or Hollerith cards, named after a designer who innovated a mechanism for",
+"doc": "extended labels",
+"i": 34,
+"n": "designer"
+},
+{
+"s": "with universities and corporations, artists and designers explored how computational logic reframed",
+"doc": "title wall",
+"i": 48,
+"n": "designers"
+}
+]
+},
+"architect": {
+"k": 5,
+"rate": 5.01,
+"snips": [
+{
+"s": "UCLA. He has practiced as an architect and taught in Afghanistan, Australia,",
+"doc": "curator bios",
+"i": 29,
+"n": "architect"
+},
+{
+"s": "pioneering developments of artists, designers, and architects who engaged with computational thinking",
+"doc": "title wall",
+"i": 51,
+"n": "architects"
+},
+{
+"s": "time, systems thinking catalyzed artists and architects to approach drafting, weaving, and",
+"doc": "section texts",
+"i": 45,
+"n": "architects"
+},
+{
+"s": "cement gray Generator Project, Cedric Price Architect Cedric Price was commissioned by",
+"doc": "extended labels",
+"i": 44,
+"n": "Architect"
+}
+]
+},
+"artist": {
+"k": 27,
+"rate": 27.08,
+"snips": [
+{
+"s": "in the Computer Age, 1959-1989 VARIOUS ARTISTS (Various) JOHN CAGE (American, 1912–1992)",
+"doc": "checklist",
+"i": 39,
+"n": "ARTISTS"
+},
+{
+"s": "exhibition features the pioneering developments of artists, designers, and architects who engaged",
+"doc": "title wall",
+"i": 51,
+"n": "artists"
+},
+{
+"s": "had become embedded among everyday necessities. Artists and designers, who had long",
+"doc": "section texts",
+"i": 48,
+"n": "Artists"
+},
+{
+"s": "earliest computer- animated films by the artist and programmer Charles Csuri. To",
+"doc": "extended labels",
+"i": 41,
+"n": "artist"
+}
+]
+},
+"engineer": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"developer": {
+"k": 2,
+"rate": 2.01,
+"snips": [
+{
+"s": "Large mainframe computers, alongside their human programmers, previously used by the military",
+"doc": "title wall",
+"i": 49,
+"n": "programmers"
+},
+{
+"s": "animated films by the artist and programmer Charles Csuri. To produce Hummingbird,",
+"doc": "extended labels",
+"i": 33,
+"n": "programmer"
+}
+]
+},
+"researcher": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"scientist": {
+"k": 2,
+"rate": 2.01,
+"snips": [
+{
+"s": "large mainframe computers by cooperating with scientists at institutions and corporations. The",
+"doc": "section texts",
+"i": 46,
+"n": "scientists"
+},
+{
+"s": "the audience. ” Trained as a scientist, Hiller had experimented since the",
+"doc": "extended labels",
+"i": 29,
+"n": "scientist"
+}
+]
+},
+"journalist": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"studio": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+},
+"journalism": {
+"k": 0,
+"rate": 0.0,
+"snips": []
+}
+}
+}
+]
+}

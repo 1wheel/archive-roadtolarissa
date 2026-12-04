@@ -1,0 +1,90 @@
+.pss{max-width: 1008px;}
+.pss-controls{display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 0 0 8px;}
+.pss-sw{width: 11px; height: 11px; flex: none; margin-right: 6px;}
+.pss-sw.set{background: #1d3557;}
+.pss-sw.base{background: #9aa0a6;}
+
+/* toggles: s2-full-disclosure.css .s2fd-toggle */
+.pss-toggle{display: flex; align-items: center;}
+.pss-toggle button{
+  font: inherit; font-size: 11px; line-height: 1.4; color: #222;
+  background: #fff; border: 1px solid #222; border-radius: 0;
+  padding: 2px 8px; margin: 0 -1px 0 0; cursor: pointer; box-shadow: none;
+  min-height: 22px; white-space: nowrap;
+}
+.pss-toggle button:hover{background: #f2f2f2;}
+.pss-toggle button.on{background: #000; color: #fff; border-color: #000; position: relative;}
+
+.pss-legend{display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 11px; color: #555; margin: 0 0 6px;}
+.pss-legend > span{display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;}
+.pss-legend svg{display: block; overflow: visible;}
+.pss-defs{position: absolute; width: 0; height: 0; overflow: hidden;}
+
+.pss-chart{position: relative; user-select: none; -webkit-user-select: none; cursor: default;}
+.pss-svg{position: absolute; top: 0; left: 0; display: block; overflow: visible;}
+.pss-svg text{font-size: 11px; fill: #555;}
+.pss-svg .pss-btitle{font-size: 11px; font-weight: 700; fill: #222; text-transform: uppercase; letter-spacing: .05em;}
+.pss-svg .pss-tick{font-size: 10.5px; fill: #777; font-variant-numeric: tabular-nums;}
+.pss-svg .pss-lab{font-size: 12px; fill: #222;}
+.pss-row.about{cursor: pointer;}
+.pss-row.open .pss-lab{font-weight: 700;}
+.pss-grid{stroke: #fff; stroke-width: 1;}
+.pss-fill.base{fill: #9aa0a6;}
+.pss-fill.set{fill: #1d3557;}
+.pss-hatch.base{fill: url(#pss-hg);}
+.pss-hatch.set{fill: url(#pss-hn);}
+.pss-wo{stroke-width: 1;}
+.pss-wo.base{stroke: #6b7075;}
+.pss-wo.set{stroke: #4a5a70;}
+.pss-wi{stroke: #fff; stroke-width: 1; stroke-opacity: .9;}
+.pss-bounds{fill: none; stroke-width: 1; stroke-dasharray: 2 2;}
+.pss-bounds.base{stroke: #5f6368;}
+.pss-bounds.set{stroke: #1d3557;}
+.pss-b.hl .pss-fill, .pss-b.hl .pss-hatch{stroke: #000; stroke-width: 1.5px;}
+.pss-svg .pss-val{font-size: 11px; font-variant-numeric: tabular-nums; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round;}
+.pss-svg .pss-val.base{fill: #555;}
+.pss-svg .pss-val.set{fill: #1d3557; font-weight: 700;}
+
+.pss-layer{position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none;}
+.pss-th{position: absolute; top: 0; left: 0; width: 24px; height: 24px; box-sizing: border-box; overflow: hidden; background: #d6d9db; border: 1px solid #fff;}
+.pss-th img{display: block; width: 100%; height: 100%; object-fit: cover;}
+.pss-th.unc{border: 1.5px dashed #000;}
+.pss-th.on{outline: 2px solid #000; outline-offset: 1px; z-index: 1;}
+
+.pss-shelf{position: absolute; left: 0; right: 0; box-sizing: border-box; pointer-events: auto; background: #fff;
+  border-top: 1px solid #222; border-bottom: 1px solid #d6d9db; padding: 6px 0 0;}
+.pss-shead{display: flex; align-items: baseline; gap: 10px; font-size: 12px; margin: 0 0 6px; white-space: nowrap; min-width: 0;}
+.pss-shead b{font-size: 13px; color: #222;}
+.pss-shead span{color: #666; font-size: 11px; overflow: hidden; text-overflow: ellipsis;}
+.pss-shead button{margin-left: auto; flex: none; font: inherit; font-size: 14px; line-height: 1; color: #222; background: #fff; border: 1px solid #222;
+  border-radius: 0; width: 24px; height: 24px; padding: 0; cursor: pointer;}
+.pss-shead button:hover{background: #000; color: #fff;}
+.pss-strip{display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden; padding: 0 2px 8px 1px; -webkit-overflow-scrolling: touch;}
+.pss-tile{flex: 0 0 auto; position: relative; display: block; box-sizing: border-box; overflow: hidden; background: #d6d9db; border: 1px solid #c3c8cd;}
+.pss-tile img{position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; display: block;}
+.pss-tile:hover, .pss-tile.on{outline: 2px solid #000; outline-offset: -2px;}
+
+.pss-foot{font-size: 11px; color: #888; margin: 10px 0 0; line-height: 1.4;}
+
+@media (max-width: 600px){
+  .pss-toggle button{min-height: 32px; padding: 4px 9px;}
+  .pss-controls{gap: 6px 12px;}
+  .pss-svg .pss-lab{font-size: 11.5px;}
+  .pss-svg .pss-tick{font-size: 10px;}
+  .pss-svg .pss-btitle{font-size: 10.5px;}
+  .pss-svg .pss-val{font-size: 10.5px;}
+  .pss-foot{font-size: 10px;}
+  .pss-shead{flex-wrap: wrap; row-gap: 2px;}
+  .pss-shead span{order: 3; flex-basis: 100%; white-space: normal;}
+}
+
+.tooltip.pss-tip{max-width: min(340px, calc(100vw - 16px)); box-sizing: border-box; background: #fff;}
+.tooltip .pss-tip-img{display: block; max-height: 120px; max-width: 200px; margin: 0 0 6px; background: #eee;}
+@media (max-width: 600px){ .tooltip .pss-tip-img{max-height: 84px; max-width: 150px;} }
+.tooltip .pss-tip-k{font-size: 11px; color: #888;}
+.tooltip .pss-tip-t{font-weight: 700;}
+.tooltip .pss-tip-t span{font-weight: 400; color: #555;}
+.tooltip .pss-tip-s{color: #444; font-size: 12px;}
+.tooltip .pss-tip-r{font-size: 11px; color: #444; margin-top: 2px;}
+.tooltip .pss-tip-d{font-size: 11px; color: #888; margin-top: 4px;}
+.tooltip .pss-tip-flag{font-size: 11px; color: #000; margin-top: 3px; padding-left: 5px; border-left: 2px dashed #000;}
