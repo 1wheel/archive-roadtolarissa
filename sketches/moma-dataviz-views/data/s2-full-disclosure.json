@@ -461,7 +461,7 @@
 "group": "wall",
 "status": "rerun",
 "section": "The Expression of Data wall",
-"img": null,
+"img": "https://stamen.com/wp-content/uploads/2015/09/stamen-cabspotting-1-1024x682.jpg",
 "rows": 1,
 "oid": "110422",
 "prior": [
@@ -558,7 +558,7 @@
 "group": "wall",
 "status": "loan_rerun",
 "section": "The Expression of Data wall",
-"img": null,
+"img": "https://www.moma.org/interactives/exhibitions/2011/talktome/assets/TTM_199-large.jpg",
 "rows": 1,
 "oid": null,
 "prior": [
@@ -884,7 +884,7 @@
 "group": "new",
 "status": "debut",
 "section": "",
-"img": null,
+"img": "https://calculatingempires.net/content/calculating-empires-og.png",
 "rows": 1,
 "oid": "503056",
 "prior": []
@@ -905,7 +905,7 @@
 "group": "new",
 "status": "debut",
 "section": "",
-"img": null,
+"img": "https://i.vimeocdn.com/video/778949076-b3628c1a878018aa05ccc139a526ae64950b033c576975fa39450950fbd8a718-d_640x360",
 "rows": 1,
 "oid": "503058",
 "prior": []
@@ -1010,7 +1010,7 @@
 "group": "new",
 "status": "loan",
 "section": "",
-"img": null,
+"img": "https://images.squarespace-cdn.com/content/v1/692f1808f9a01f48c2fa30ac/94ae8920-0367-440f-b24e-5794636edf6f/00small_LibraryofMissingDatasets_propertyofartist_creditBrandonSchulman.jpg?format=750w",
 "rows": 1,
 "oid": null,
 "prior": []

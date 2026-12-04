@@ -155,12 +155,18 @@ window.views['hl-curators'] = function(sel){
         + 'Of ' + d.n_reshown + ' re-shown by anyone, ' + d.n_onlyme + ' (' + pct(d.onlyme) + ') only in their own shows.</div>'
         + (d.name != A && d.with_ant ? '<div class="cur-scat-tip-sub">credited with Antonelli on ' + d.with_ant + ' of ' + d.n_shows + ' shows</div>' : '')
         + (e ? '<div class="cur-scat-tip-sub">equal documentation (1990+ record thinned to 45%, 200 draws): ' + pct1(e.own.med)
-          + ' [' + pct1(e.own.lo) + '–' + pct1(e.own.hi) + '] re-shown by them, ' + pct1(e.onlyme.med) + ' [' + pct1(e.onlyme.lo) + '–' + pct1(e.onlyme.hi) + '] only by them</div>' : ''))
+          + ' [' + pct1(e.own.lo) + '–' + pct1(e.own.hi) + '] re-shown by them, ' + pct1(e.onlyme.med) + ' [' + pct1(e.onlyme.lo) + '–' + pct1(e.onlyme.hi) + '] only by them</div>' : '')
+        + thumbs((data.thumbs || {})[state.win == '2006' ? '2006' : 'all'], d.name))
         .classed('tooltip-hidden', false).classed('bdl-tip', false)
       moveTip()
     }
   })
 
+  // works that debuted in their shows and that they showed again, as hotlinked thumbnails (data.thumbs, story/img_lookup.json)
+  function thumbs(T, name){
+    var t = (T || {})[name] || []
+    return t.length ? '<div class="hl-cur-tip-th">' + t.map(w => '<img src="' + w[1] + '" title="' + w[0].replace(/"/g, '&quot;') + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">').join('') + '</div>' : ''
+  }
   function overlap(a, b){ return Math.min(a.x1, b.x1) > Math.max(a.x0, b.x0) && Math.min(a.y1, b.y1) > Math.max(a.y0, b.y0) }
   function moveTip(){
     var e = d3.event, tw = tooltip.node().offsetWidth, th = tooltip.node().offsetHeight
