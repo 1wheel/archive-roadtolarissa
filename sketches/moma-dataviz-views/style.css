@@ -15,6 +15,16 @@ body{
 .moma .views > section.view:first-child{ border-top: 0; }
 .moma section.view h3{ font-size: 19px; line-height: 1.25; margin: 0 0 10px; }
 .moma section.view + section.view{ margin-top: 40px; }
+/* views whose counts come from their own show filters, not the top section's (Changes and Sculpture Garden rules) */
+.moma .view-reuse h3::after, .moma .view-null-model h3::after, .moma .view-pool-exhaustion h3::after, .moma .view-concentration h3::after,
+.moma .view-lifetimes h3::after, .moma .view-self-loop h3::after, .moma .view-cur-scatter h3::after, .moma .view-cur-scorecard h3::after,
+.moma .view-cur-shows-with-repeats h3::after, .moma .view-cur-intake-taken-up h3::after, .moma .view-cur-shows-with-acq h3::after,
+.moma .view-cur-network h3::after, .moma .view-who-reshows h3::after, .moma .view-show-overlap-matrix h3::after, .moma .view-cadence h3::after,
+.moma .view-loans-new-blood h3::after, .moma .view-intake-kinds h3::after, .moma .view-debuts-per-year h3::after,
+.moma .view-dataviz-vs-rest h3::after, .moma .view-makers-reuse h3::after{
+  content: 'older rules'; display: inline-block; margin-left: 8px; padding: 1px 5px; vertical-align: 3px;
+  font-size: 11px; font-weight: 400; line-height: 1.4; color: #9ba1a6; border: 1px solid #d6d9db; white-space: nowrap;
+}
 .moma a{ color: #1d3557; }
 
 .tooltip{

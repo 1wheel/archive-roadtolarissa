@@ -360,13 +360,13 @@
 "t": "Action! Design over Time",
 "id": "1036",
 "cls": "ta",
-"flag": "handbuilt",
+"flag": null,
 "cur": [
 "Paola Antonelli",
 "Patricia Juncosa Vecchierini",
 "Kate Carmody"
 ],
-"src": "hand-built list only: MoMA artist page (Internet Archive)"
+"src": null
 },
 {
 "y": 2014,
@@ -1058,7 +1058,7 @@
 ],
 "themed_prior": 38,
 "prior_all": 42,
-"flagged": 17,
+"flagged": 16,
 "before_confirmed": 11,
 "without_recent_confirmed": [
 10,
