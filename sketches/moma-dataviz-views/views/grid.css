@@ -11,10 +11,9 @@
 .grid-chart{ overflow-x: auto; position: relative; }
 .grid-chart svg{ display: block; }
 .grid-chart text{ font-size: 10.5px; fill: #444; }
-.grid-chart .show-label, .grid-chart .row-label{ cursor: pointer; }
-.grid-chart .show-label:hover, .grid-chart .row-label:hover{ fill: #1d3557; text-decoration: underline; }
+.grid-chart .show-label.hov{ fill: #1d3557; text-decoration: underline; }
+.grid-chart .grid-ov{ fill: transparent; cursor: pointer; }
 .grid-chart .section{ font-size: 12px; font-weight: 600; fill: #222; }
-.grid-chart .dot, .grid-chart .cell{ cursor: pointer; }
 
 .grid-scroll{ overflow-x: auto; }
 .grid-view table{ border-collapse: collapse; font-size: 12px; width: 100%; }

@@ -31,6 +31,7 @@ window.views['grid'] = function(sel){
   })
   root.append('p').attr('class', 'grid-sources').html("Data: <a href='data/shows.json'>shows.json</a>, built from moma.org exhibition pages, master checklist and press release PDFs, Wayback captures and MoMA's open <a href='https://github.com/MuseumofModernArt/collection'>collection data</a>. Images load from moma.org.")
 
+  var hoverable = !window.matchMedia || window.matchMedia('(hover: hover)').matches
   var tip = d3.select('body').selectAppend('div.tooltip.tooltip-hidden')
 
   fetch('data/shows.json').then(function(r){ return r.json() }).then(function(data){
@@ -89,9 +90,6 @@ window.views['grid'] = function(sel){
       plot.appendMany('text.show-label', cols)
         .text(function(si){ var s = shows[si]; return (s.year || '') + '  ' + trunc(s.title, 34) })
         .at({transform: function(si){ return 'translate(' + (colX[si]*cw + cw/2 + 3) + ',' + (topH - 6) + ') rotate(-90)' }})
-        .on('click', function(si){ if (shows[si].url) window.open(shows[si].url) })
-        .on('mouseover', function(si){ showTip(showHtml(shows[si])) })
-        .on('mousemove', moveTip).on('mouseout', hideTip)
 
       // panel behind repeated works, white line at each decade change
       plot.append('rect').at({y: topH, width: cols.length*cw, height: repH, fill: '#EAECED'})
@@ -116,29 +114,59 @@ window.views['grid'] = function(sel){
       row.appendMany('circle.dot', function(d){ return d.apps })
         .at({cx: function(a){ return colX[a[0]]*cw + cw/2 }, cy: rh/2, r: function(a){ return a[1] ? 3.5 : 3 },
           fill: function(a){ return a[1] ? '#1d3557' : '#fff' }, stroke: '#1d3557', strokeWidth: 1})
-      row.on('mouseover', function(d){ d3.select(this).select('.row-bg').st({fill: '#dfe3e6'}); showTip(workHtml(d.w)) })
-        .on('mousemove', moveTip)
-        .on('mouseout', function(){ d3.select(this).select('.row-bg').st({fill: 'rgba(0,0,0,0)'}); hideTip() })
-        .on('click', function(d){ openWork(d.w) })
-        .st({cursor: 'pointer'})
 
       svg.append('text.section').text((narrow ? 'In 2+ shows (' : 'Works in more than one show (') + repeats.length + ')').at({x: 4, y: topH - 196})
       svg.append('text.section').text((narrow ? 'In one show (' : 'Works in one show (') + d3.sum(singles, function(d){ return d.length }) + ')')
         .at({x: 4, y: singleTop - 8})
 
       // single-show works, stacked under their show
+      var cells = []
       singles.forEach(function(grp){
         var x = colX[+grp.key]*cw
+        grp.forEach(function(d, i){ d.cx = x + cw/2; d.cy = singleTop + i*(ch + 1) + ch/2; cells.push(d) })
         plot.appendMany('rect.cell', grp).at({
           x: x + 1, y: function(d, i){ return singleTop + i*(ch + 1) }, width: cw - 2, height: ch,
           fill: function(d){ return d.apps[0][1] ? '#1d3557' : '#a9b4c2' },
           stroke: function(d){ return onWall(d.w, d.apps[0][0]) ? WALL : 'none' }
         })
-        .on('mouseover', function(d){ d3.select(this).at({fill: '#e63946'}); showTip(workHtml(d.w)) })
-        .on('mousemove', moveTip)
-        .on('mouseout', function(d){ d3.select(this).at({fill: d.apps[0][1] ? '#1d3557' : '#a9b4c2'}); hideTip() })
-        .on('click', function(d){ openWork(d.w) })
       })
+
+      // hover: one transparent rect over the whole chart. Above the rows = the show column under the pointer, in the rows = that
+      // row, below = the nearest single-show cell, so gaps never drop the tooltip; it hides only when the pointer leaves the chart
+      var picked = null, lastTap = null
+      var labels = plot.selectAll('.show-label'), cellSel = plot.selectAll('.cell')
+      function pick(){
+        var m = d3.mouse(plot.node()), x = m[0], y = m[1], p
+        if (y < topH) p = {kind: 'show', d: cols[Math.max(0, Math.min(cols.length - 1, Math.floor(x/cw)))]}
+        else if (y < topH + repH) p = {kind: 'row', d: repeats[Math.min(repeats.length - 1, Math.floor((y - topH)/rh))]}
+        else {
+          var bd = Infinity
+          cells.forEach(function(c){ var dd = (c.cx - x)*(c.cx - x) + (c.cy - y)*(c.cy - y); if (dd < bd){ bd = dd; p = {kind: 'cell', d: c} } })
+        }
+        if (!picked || picked.d !== p.d || tip.classed('tooltip-hidden')){
+          clear()
+          picked = p
+          if (p.kind == 'show'){ labels.classed('hov', function(si){ return si === p.d }); showTip(showHtml(shows[p.d])) }
+          else if (p.kind == 'row'){ row.filter(function(d){ return d === p.d }).select('.row-bg').st({fill: '#dfe3e6'}); showTip(workHtml(p.d.w)) }
+          else { cellSel.filter(function(d){ return d === p.d }).at({fill: '#e63946'}); showTip(workHtml(p.d.w)) }
+        } else moveTip()
+        return p
+      }
+      function clear(){
+        labels.classed('hov', false)
+        row.select('.row-bg').st({fill: 'rgba(0,0,0,0)'})
+        cellSel.at({fill: function(d){ return d.apps[0][1] ? '#1d3557' : '#a9b4c2' }})
+      }
+      svg.append('rect.grid-ov').at({width: width, height: height})
+        .on('mousemove', pick)
+        .on('mouseleave', function(){ clear(); picked = null; hideTip() })
+        // phones: the first tap selects the nearest item, a second tap on it opens its page
+        .on('click', function(){
+          d3.event.stopPropagation()   // other views hide the shared tooltip on any body click
+          var p = pick()
+          if (hoverable || lastTap === p.d) p.kind == 'show' ? shows[p.d].url && window.open(shows[p.d].url) : openWork(p.d.w)
+          lastTap = p.d
+        })
     }
 
     function showHtml(s){
@@ -218,6 +246,7 @@ window.views['grid'] = function(sel){
   function showTip(html){ tip.html('<div class="grid-tip">' + html + '</div>').classed('tooltip-hidden', 0); moveTip() }
   function moveTip(){
     var e = d3.event, w = tip.node().offsetWidth
+    if (!e || e.pageX == null) return
     var x = e.pageX + 14
     if (x + w > innerWidth - 8) x = Math.max(8, e.pageX - w - 14)
     tip.st({left: x, top: e.pageY + 14})

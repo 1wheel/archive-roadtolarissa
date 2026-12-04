@@ -13,6 +13,7 @@ window.views['hl-pack'] = function(sel){
   var root = sel.append('div.hl-pack')
   root.append('h3').text('Which themed shows each work was in')
   var wrap = root.append('div.hl-pack-wrap')
+  var hoverable = !window.matchMedia || window.matchMedia('(hover: hover)').matches
   var tooltip = d3.select('body').selectAppend('div.tooltip.tooltip-hidden')
 
   fetch('data/hl-pack.json').then(r => r.json()).then(data => {
@@ -61,7 +62,6 @@ window.views['hl-pack'] = function(sel){
       var x = i => p.cols.indexOf(i)*CELL, soloX = (nc + GAP)*CELL
 
       var colG = c.svg.appendMany('g.hl-pack-col', p.cols).translate(i => [x(i), 0])
-        .on('mouseover', colTip).on('mousemove', moveTip).on('mouseout', hideTip)
       colG.append('rect.bdl-hit').at({y: -headTop, width: CELL, height: headTop + c.height})
       colG.append('text.hl-pack-colhead').at({transform: 'translate(' + (CELL/2) + ',-4) rotate(-90)', dy: '.33em'})
         .text(i => mobile ? "'" + String(shows[i].y).slice(2) : shows[i].y + ' ' + shortShow(shows[i].t).slice(0, 19))
@@ -70,9 +70,6 @@ window.views['hl-pack'] = function(sel){
       c.svg.append('text.hl-pack-colhead').at({x: soloX, y: -4}).text(mobile ? 'other' : 'other shows')
 
       var row = c.svg.appendMany('g.bdl-row', p.works).translate(d => [0, d.y])
-        .on('mouseover', rowTip).on('mousemove', moveTip).on('mouseout', hideTip)
-        .on('click', d => window.open('https://www.moma.org/collection/works/' + d.oid, '_blank'))
-        .st({cursor: 'pointer'})
       row.append('rect.bdl-hit').at({x: -labelW, width: c.totalWidth, height: ROW})
       row.append('rect').at({width: nc*CELL, height: ROW - 2, y: 1, fill: '#EAECED'})
       row.appendMany('rect', d => d.s.filter(i => p.n[i] >= 2))
@@ -83,8 +80,34 @@ window.views['hl-pack'] = function(sel){
         .text(d => tiny[d.title] || d.title).st({fill: p.color == NAVY ? NAVY : '#333'})
         .each(function(){ var str = this.textContent; while (this.getComputedTextLength() > labelW - 10 && str.length > 6){ str = str.slice(0, -1).trimEnd(); this.textContent = str + '…' } })
 
+      // hover: one transparent rect over the whole chart. Above the rows = the show column under the pointer, below = the
+      // nearest row, so gaps never drop the tooltip; it hides only when the pointer leaves the chart
+      var picked = null, lastTap = null
+      function pick(){
+        var m = d3.mouse(c.svg.node()), pk
+        if (m[1] < 0) pk = {col: true, d: p.cols[Math.max(0, Math.min(nc - 1, Math.floor(m[0]/CELL)))]}
+        else pk = {col: false, d: p.works.reduce((a, b) => Math.abs(m[1] - b.y - ROW/2) < Math.abs(m[1] - a.y - ROW/2) ? b : a)}
+        if (!picked || picked.d !== pk.d || picked.col != pk.col || tooltip.classed('tooltip-hidden')){
+          clear()
+          picked = pk
+          if (pk.col){ colG.classed('active', i => i === pk.d); colTip(pk.d) }
+          else { row.classed('active', d => d === pk.d); rowTip(pk.d) }
+        } else moveTip()
+        return pk
+      }
+      function clear(){ colG.classed('active', false); row.classed('active', false) }
+      c.svg.append('rect.hl-pack-ov').at({x: -labelW, y: -headTop, width: c.totalWidth, height: headTop + c.height + 4})
+        .on('mousemove', pick)
+        .on('mouseleave', () => { clear(); picked = null; hideTip() })
+        // phones: the first tap selects the nearest row, a second tap on it opens the work's page
+        .on('click', () => {
+          d3.event.stopPropagation()   // other views hide the shared tooltip on any body click
+          var pk = pick()
+          if (!pk.col && (hoverable || lastTap === pk.d)) window.open('https://www.moma.org/collection/works/' + pk.d.oid, '_blank')
+          lastTap = pk.d
+        })
+
       function colTip(i){
-        d3.select(this).classed('active', true)
         var s = shows[i], ws = p.works.filter(d => d.s.includes(i))
         tooltip.html('<div class="bdl-tip-title">' + s.t + '</div><div class="bdl-tip-sub">' + s.y + ' · ' + s.c.join(', ') + '</div>'
           + ws.map(d => '<div class="bdl-tip-show w" style="border-left-color:' + p.color + '">' + d.title + ' <span>· ' + d.artist.split(',')[0] + '</span></div>').join(''))
@@ -92,7 +115,6 @@ window.views['hl-pack'] = function(sel){
         moveTip()
       }
       function rowTip(d){
-        d3.select(this).classed('active', true)
         tooltip.html((d.img ? '<img class="bdl-tip-img" src="' + d.img + '" referrerpolicy="no-referrer" onerror="this.remove()">' : '')
           + '<div class="bdl-tip-title">' + d.title + (d.parts ? ' <span>(' + d.parts + ' works shown together)</span>' : '') + '</div>'
           + '<div class="bdl-tip-sub">' + d.artist.slice(0, 120) + (d.made ? ', ' + d.made : '') + '</div>'
@@ -113,7 +135,6 @@ window.views['hl-pack'] = function(sel){
     tooltip.st({left: left, top: top})
   }
   function hideTip(){
-    d3.select(this).classed('active', false)
     tooltip.classed('tooltip-hidden', true).classed('bdl-tip', false)
   }
 }

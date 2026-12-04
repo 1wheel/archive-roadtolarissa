@@ -71,13 +71,46 @@ window.views['st-bought-vs-hung'] = function(sel){
       var links = c.svg.append('g.sbh-links')
       var up = c.svg.appendMany('rect.sbh-sq.sbh-shown', shown)
         .at({x: d => x(d.y), y: upY, width: CELL, height: CELL, fill: d => color(d.u)})
-        .on('mouseover', shownTip).on('mousemove', moveTip).on('mouseout', hide)
-        .on('click', d => d.u.oid && window.open('https://www.moma.org/collection/works/' + d.u.oid, '_blank'))
       var down = c.svg.appendMany('rect.sbh-sq.sbh-bought', bought)
         .at({x: d => x(d.y) + .75, y: downY, width: CELL - 1.5, height: CELL - 1.5, fill: '#fff',
           stroke: d => d.u.acq == batch ? NAVY : GRAY, strokeWidth: 1.5})
-        .on('mouseover', boughtTip).on('mousemove', moveTip).on('mouseout', hide)
-        .on('click', d => d.u.oid && window.open('https://www.moma.org/collection/works/' + d.u.oid, '_blank'))
+
+      // hover: one transparent rect over the whole chart picks the nearest square within a step of the pointer, else the
+      // year column under it, so gaps never drop the tooltip; it hides only when the pointer leaves the chart
+      var colHi = c.svg.insert('rect', ':first-child').attr('class', 'sbh-colhi').at({y: -top, width: colW, height: (nUp + nDown)*STEP + AX + top}).st({display: 'none'})
+      var mark = c.svg.append('rect.sbh-cur').at({width: CELL + 3, height: CELL + 3}).st({display: 'none'})
+      var picked = null, lastTap = null
+      var hoverable = !window.matchMedia || window.matchMedia('(hover: hover)').matches
+      function pick(){
+        var m = d3.mouse(c.svg.node()), best = null, bd = STEP
+        var near = (kind, d, sy) => {
+          var dd = Math.max(Math.abs(m[0] - x(d.y) - CELL/2), Math.abs(m[1] - sy - CELL/2))
+          if (dd < bd){ bd = dd; best = {kind, d, sy} }
+        }
+        shown.forEach(d => near('s', d, upY(d)))
+        bought.forEach(d => near('b', d, downY(d)))
+        if (!best) best = {kind: 'y', d: Math.max(Y0, Math.min(Y1, Y0 + Math.floor(m[0]/colW)))}
+        if (!picked || picked.d !== best.d || tooltip.classed('tooltip-hidden')){
+          hide(true)
+          picked = best
+          if (best.kind == 'y'){ colHi.st({display: null}).at({x: (best.d - Y0)*colW}); yearTip(best.d) }
+          else {
+            mark.st({display: null}).at({x: x(best.d.y) - 1.5, y: best.sy - 1.5})
+            ;(best.kind == 's' ? shownTip : boughtTip)(best.d)
+          }
+        } else moveTip()
+        return best
+      }
+      c.svg.append('rect.sbh-ov').at({x: -labelW, y: -top, width: labelW + colW*years.length + 4, height: (nUp + nDown)*STEP + AX + top + 4})
+        .on('mousemove', pick)
+        .on('mouseleave', () => hide())
+        // phones: the first tap selects the nearest square, a second tap on it opens its MoMA page
+        .on('click', () => {
+          d3.event.stopPropagation()   // other views hide the shared tooltip on any body click
+          var p = pick()
+          if (p.kind != 'y' && p.d.u.oid && (hoverable || lastTap === p.d)) window.open('https://www.moma.org/collection/works/' + p.d.u.oid, '_blank')
+          lastTap = p.d
+        })
 
       function focus(u){
         up.classed('dim', d => d.u != u)
@@ -105,6 +138,10 @@ window.views['st-bought-vs-hung'] = function(sel){
         var rows = u.shown.length ? u.shown.map(s => '<div>' + s.y + ' · ' + esc(s.title) + '</div>').join('') : '<div>no themed shows</div>'
         showTip(head(u) + '<div class="sbh-tip-show">' + rows + '</div>')
       }
+      function yearTip(y){
+        var s = shown.filter(d => d.y == y).length, b = bought.filter(d => d.y == y).length
+        showTip('<div class="tt-title">' + y + '</div><div class="sbh-tip-sub">' + s + ' showing' + (s == 1 ? '' : 's') + ' · ' + b + ' acquired</div>')
+      }
       function moveTip(){
         var e = d3.event
         if (!e || e.pageX == null) return
@@ -112,8 +149,9 @@ window.views['st-bought-vs-hung'] = function(sel){
         if (x + tw > window.innerWidth - 8) x = e.pageX - tw - 14
         tooltip.st({left: Math.max(4, x), top: e.pageY + 12})
       }
-      function hide(){
-        tooltip.classed('tooltip-hidden', true)
+      function hide(keepTip){
+        if (keepTip !== true){ tooltip.classed('tooltip-hidden', true); picked = null }
+        mark.st({display: 'none'}); colHi.st({display: 'none'})
         up.classed('dim', false); down.classed('dim', false)
         links.html('')
       }

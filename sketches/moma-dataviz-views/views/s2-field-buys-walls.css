@@ -22,8 +22,10 @@
 .s2f-svg .s2f-year{font-size: 10px; fill: #555; font-variant-numeric: tabular-nums; cursor: pointer;}
 .s2f-svg .s2f-year.on{font-weight: 700; fill: #000;}
 .s2f-svg .s2f-year-b{fill: #888; cursor: default;}
-.s2f-svg .s2f-hit{fill: transparent; cursor: pointer;}
-.s2f-svg .s2f-hit:hover{fill: rgba(0,0,0,.025);}
+.s2f-svg .s2f-hit{fill: transparent;}
+.s2f-svg .s2f-hit.hov{fill: rgba(0,0,0,.035);}
+.s2f-svg .s2f-ov{fill: transparent; cursor: pointer;}
+.s2f-svg .s2f-cur{fill: none; stroke: #000; stroke-width: 1.5px; pointer-events: none;}
 .s2f-svg .s2f-hit.on{fill: rgba(29,53,87,.08);}
 .s2f-svg .s2f-f{cursor: pointer;}
 .s2f-svg .s2f-f.s2f-off{pointer-events: none;}

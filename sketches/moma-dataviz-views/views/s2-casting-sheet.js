@@ -55,7 +55,7 @@ window.views['s2-casting-sheet'] = function(sel){
     tMode.appendMany('button', [['words', 'words'], ['roles', 'roles']]).text(d => d[1])
       .on('click', d => { mode = d[0]; update(true) })
     tDoc.appendMany('button', [[false, 'all appearances'], [true, 'documented only']]).text(d => d[1])
-      .on('click', d => { docOnly = d[0]; update(true) })
+      .on('click', d => { docOnly = d[0]; if (render.clearPick) render.clearPick(); update(true) })
 
     var lastWidth = 0, L, svg, cardSel, heads, rowG
     function render(){
@@ -128,15 +128,10 @@ window.views['s2-casting-sheet'] = function(sel){
       rolesG.append('text').at({x: L.cardW/2, y: L.cardH/2, dy: '.35em', textAnchor: 'middle'}).st({fill: c => GROUP[c.role].t})
         .text(c => mobile ? KEY[c.role] : WORD[c.role])
       cardSel.append('rect.s2c-ring').at({x: -1, y: -1, width: L.cardW + 2, height: L.cardH + 2})
-      cardSel.append('rect.s2c-hit').at({x: -L.gap/2, y: -L.gap/2, width: L.cw, height: L.rh})
-        .on('mouseover', cellOver).on('mousemove', moveTip).on('mouseout', cellOut)
-        .on('click', function(c){ d3.event.stopPropagation(); cellOver.call(this, c) })
 
       // ---- row labels and the count of the ten in each show
       rowG = svg.appendMany('g.s2c-row', shows).translate(s => [0, L.headH + s.i*L.rh])
         .classed('other', s => !s.ant)
-        .on('mouseover', rowOver).on('mousemove', moveTip).on('mouseout', rowOut)
-        .on('click', function(s){ d3.event.stopPropagation(); rowOver.call(this, s) })
       rowG.append('rect').at({width: L.labelW - 4, height: L.rh, fill: 'rgba(0,0,0,0)'})
       var tx = mobile ? 17 : 36
       var lt = rowG.append('text.s2c-show').at({x: 0, y: mobile ? 12 : 17})
@@ -172,8 +167,6 @@ window.views['s2-casting-sheet'] = function(sel){
       // ---- column heads: thumbnail + short name (navy = data vis)
       heads = wrap.appendMany('div.s2c-head', works).classed('dv', w => w.kind == 'dv')
         .st({left: w => L.labelW + w.i*L.cw, width: L.cw, top: 0, height: L.headH - 3})
-        .on('mouseover', colOver).on('mousemove', moveTip).on('mouseout', colOut)
-        .on('click', function(w){ d3.event.stopPropagation(); colOver.call(this, w) })
       heads.append('div.s2c-name').text(w => w.short)
       heads.append('img').at({src: w => w.img, alt: '', referrerpolicy: 'no-referrer', loading: 'lazy'})
         .on('error', function(){ this.onerror = null; this.src = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==' })   // keeps the gray tile, no broken icon
@@ -190,7 +183,6 @@ window.views['s2-casting-sheet'] = function(sel){
           + '<div class="s2c-tip-line"><b>' + pct(w.med_reuse) + '</b> median share of words in reused 5-word runs (' + w.n_later + ' later label texts)</div>')
         showTip()
       }
-      function colOut(){ colHL.classed('on', false); heads.classed('on', false); cardSel.classed('faded', false); hideTip() }
       function rowOver(s){
         rowHL.classed('on', d => d == s)
         cardSel.classed('faded', c => c.show != s)
@@ -202,9 +194,7 @@ window.views['s2-casting-sheet'] = function(sel){
             + img(c.work.img, 's2c-tip-mini') + esc(c.w) + '</div>').join('') + '</div>')
         showTip()
       }
-      function rowOut(){ rowHL.classed('on', false); cardSel.classed('faded', false); hideTip() }
       function cellOver(c){
-        if (docOnly && c.dropped) return
         cardSel.classed('src', d => d.work == c.work && d.text && d != c && d.show.i < c.show.i && c.share > 0)
         cardSel.classed('hover', d => d == c)
         var s = c.show
@@ -225,7 +215,42 @@ window.views['s2-casting-sheet'] = function(sel){
           + (flag ? '<div class="s2c-tip-line s2c-tip-note">' + flag + '</div>' : ''))
         showTip()
       }
-      function cellOut(){ cardSel.classed('src', false).classed('hover', false); hideTip() }
+
+      // hover: one transparent rect over the whole chart (column heads included). Heads and footers = that work's column,
+      // the label strip and counts = that show's row, the grid = the nearest card, so gaps never drop the tooltip;
+      // it hides only when the pointer leaves the chart. Taps pick the same way.
+      var picked = null
+      function pick(){
+        var m = d3.mouse(svg.node()), x = m[0] - L.labelW, y = m[1] - L.headH, pk
+        var wi = Math.max(0, Math.min(9, Math.floor(x/L.cw)))
+        if (y < 0 || y >= L.gridH) pk = {kind: 'col', d: works[wi]}
+        else if (x < 0 || x >= L.gridW) pk = {kind: 'row', d: shows[Math.min(shows.length - 1, Math.floor(y/L.rh))]}
+        else {
+          var bd = Infinity
+          cells.forEach(c => {
+            if (docOnly && c.dropped) return
+            var dx = (c.work.i + .5)*L.cw - x, dy = (c.show.i + .5)*L.rh - y, dd = dx*dx + dy*dy
+            if (dd < bd){ bd = dd; pk = {kind: 'cell', d: c} }
+          })
+        }
+        if (!picked || picked.d !== pk.d || tooltip.classed('tooltip-hidden')){
+          clear()
+          picked = pk
+          if (pk.kind == 'col') colOver(pk.d)
+          else if (pk.kind == 'row'){ rowG.classed('hov', s => s == pk.d); rowOver(pk.d) }
+          else cellOver(pk.d)
+        } else moveTip()
+      }
+      function clear(){
+        colHL.classed('on', false); heads.classed('on', false); rowHL.classed('on', false); rowG.classed('hov', false)
+        cardSel.classed('faded', false).classed('src', false).classed('hover', false)
+      }
+      svg.append('rect.s2c-ov').at({width: width, height: L.height})
+        .on('mousemove', pick)
+        .on('mouseleave', () => { clear(); picked = null; hideTip() })
+        .on('click', () => { d3.event.stopPropagation(); picked = null; pick() })
+      // a toggle redraws the cards: drop the cached pick so the next move re-renders the tooltip
+      render.clearPick = () => { clear(); picked = null }
 
       update(false)
     }
@@ -274,7 +299,7 @@ window.views['s2-casting-sheet'] = function(sel){
 
     render()
     d3.select(window).on('resize.s2c', render)
-    d3.select('body').on('click.s2c', () => { if (!tooltip.classed('tooltip-hidden') && tooltip.classed('s2c-tip')) hideTip() })
+    d3.select('body').on('click.s2c', () => { if (!tooltip.classed('tooltip-hidden') && tooltip.classed('s2c-tip')){ hideTip(); if (render.clearPick) render.clearPick() } })
   })
 
   function esc(t){ return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;') }

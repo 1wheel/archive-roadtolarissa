@@ -33,7 +33,28 @@ window.views['st-podium'] = function(sel){
     tEv.appendMany('button', [['all', 'all evidence'], ['nodv', 'no hand-added evidence']]).text(d => d[1])
       .on('click', d => { ev = d[0]; render(true) })
 
-    var lastWidth = 0, wrap, field, stacksG
+    var lastWidth = 0, wrap, field, stacksG, ov, picked = null, lastTap = null, cur = {}
+    var hoverable = !window.matchMedia || window.matchMedia('(hover: hover)').matches
+    // hover: one transparent layer over the whole chart picks the stack nearest the pointer (by x; by y on phones),
+    // so gaps between stacks never drop the tooltip; it hides only when the pointer leaves the chart
+    function pick(){
+      var m = d3.mouse(wrap.node()), L = cur.L, best = null, bd = Infinity
+      cur.works.forEach(d => {
+        var dd = cur.mobile ? Math.abs(m[1] - d.y - L.rowH/2) : Math.abs(m[0] - d.x - L.B/2)
+        if (dd < bd){ bd = dd; best = d }
+      })
+      if (best !== picked || tooltip.classed('tooltip-hidden')){
+        picked = best
+        stacksG.selectAll('div.stp-stack').classed('hov', d => d === best)
+        showTip(best)
+      } else moveTip()
+      return best
+    }
+    function leave(){
+      picked = null
+      stacksG.selectAll('div.stp-stack').classed('hov', false)
+      hideTip()
+    }
     function render(anim){
       var width = Math.min(1000, chart.node().getBoundingClientRect().width || 1000)
       if (!anim && width == lastWidth) return
@@ -79,16 +100,25 @@ window.views['st-podium'] = function(sel){
         field.append('canvas')
         field.append('div.stp-field-labels')
         field.append('div.stp-famous')
+        ov = wrap.append('div.stp-ov')
+          .on('mousemove', pick).on('mouseleave', leave)
+          // phones: the first tap selects the nearest work, a second tap on it opens its MoMA page
+          .on('click', () => {
+            d3.event.stopPropagation()   // other views hide the shared tooltip on any body click
+            var d = pick()
+            if (d && (hoverable || lastTap === d)) window.open('https://www.moma.org/collection/works/' + d.oid, '_blank')
+            lastTap = d
+          })
       }
       wrap.st({height: L.height})
       wrap.select('.stp-baseline').transition().duration(dur).st({width: works.length*L.step})
 
       // ---- stacks
+      cur = {works: works, L: L, mobile: mobile}
+      picked = null
       var stack = stacksG.selectAll('div.stp-stack').data(works, d => d.k)
       stack.exit().transition().duration(dur/2).st({opacity: 0}).remove()
       var enter = stack.enter().append('div.stp-stack').st({opacity: 0})
-        .on('mouseover', showTip).on('mousemove', moveTip).on('mouseout', hideTip)
-        .on('click', d => window.open('https://www.moma.org/collection/works/' + d.oid, '_blank'))
       enter.filter(d => d.img).append('img.stp-thumb')
         .at({referrerpolicy: 'no-referrer', alt: '', loading: 'lazy'})
         .at({src: d => d.img})

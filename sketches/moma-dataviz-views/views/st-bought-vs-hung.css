@@ -9,7 +9,10 @@
 .v-sbh svg{ overflow: visible; }
 .v-sbh text.sbh-year{ font-size: 11px; fill: #555; font-variant-numeric: tabular-nums; }
 .v-sbh text.sbh-side{ font-size: 12px; fill: #333; font-weight: 600; }
-.v-sbh .sbh-sq{ cursor: pointer; transition: opacity .1s; }
+.v-sbh .sbh-sq{ transition: opacity .1s; }
+.v-sbh .sbh-ov{ fill: transparent; cursor: pointer; }
+.v-sbh .sbh-cur{ fill: none; stroke: #000; stroke-width: 1.5px; pointer-events: none; }
+.v-sbh .sbh-colhi{ fill: rgba(0,0,0,.035); }
 .v-sbh .sbh-sq.dim{ opacity: .18; }
 .v-sbh .sbh-links line{ pointer-events: none; }
 .tooltip .sbh-tip-img{ display: block; max-width: 140px; max-height: 100px; margin-bottom: 6px; }

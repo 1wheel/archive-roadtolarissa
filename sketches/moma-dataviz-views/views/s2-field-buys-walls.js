@@ -61,7 +61,7 @@ window.views['s2-field-buys-walls'] = function(sel){
       .text(d => d.label)
       .on('click', d => { state[d.key] = d.single ? !state[d.key] : d.val; update(true) })
 
-    var G, svg, gHit, gTop, gField, gLow, hit, fsq, flab, asq, wsq, lnk, yearT, lastW = 0, lastTap = null, revealed = false
+    var G, svg, gHit, gTop, gField, gLow, hit, cur, ov, picked, fsq, flab, asq, wsq, lnk, yearT, lastW = 0, lastTap = null, revealed = false
 
     function render(){
       var W = Math.min(1000, wrap.node().getBoundingClientRect().width || 1000)
@@ -108,9 +108,6 @@ window.views['s2-field-buys-walls'] = function(sel){
         .at({width: g.sq, height: g.sq, fill: d => d.moma ? NAVY : d.prize ? GRAY : LIGHT, opacity: 0})
         .classed('s2f-moma', d => d.moma)
         .st({display: 'none'})
-        .on('mouseover', fieldTip).on('mousemove', moveTip).on('mouseout', out)
-        // phones: the first tap shows the tooltip, a second tap on the same square opens the link
-        .on('click', d => { if (hoverable || lastTap == d) window.open(d.link, '_blank', 'noopener'); lastTap = d })
       flab = gField.appendMany('g.s2f-flab', data.field.filter(d => d.moma))
       flab.append('path')
       flab.append('text').text(d => d.t)
@@ -129,7 +126,6 @@ window.views['s2-field-buys-walls'] = function(sel){
       var lx = c => last(c) ? g.cx(c) + g.colW : eL(c) ? 1 : g.mid(c), la = c => last(c) ? 'end' : eL(c) ? 'start' : 'middle'
       yearT = gLow.appendMany('text.s2f-year', cols.filter(every))
         .at({x: lx, y: AX/2, dy: '.35em', textAnchor: la}).text(label)
-        .on('click', c => openDrawer(c))
 
       // MoMA tier names + legends: on desktop in the empty 2004–07 columns left of each tier, on phones above it
       var gut = !g.mobile && g.cx(2008) - g.cx(Y0) - 6 >= 150, gx = gut ? g.cx(Y0) : 0, gw = gut ? g.cx(2008) - g.cx(Y0) - 6 : g.width
@@ -169,19 +165,31 @@ window.views['s2-field-buys-walls'] = function(sel){
       box(asq, d => g.sx(col(d.acq), d.k), ay, d => d.cls == 'designer' || d.cls == 'none')
       asq.at({fill: d => d.cls == 'funds' ? NAVY : d.cls == 'other' ? GRAY : '#fff',
         stroke: d => d.cls == 'designer' ? NAVY : d.cls == 'none' ? DARK : 'none', strokeDasharray: d => d.cls == 'none' ? '1,1' : null})
-        .on('mouseover', acqTip).on('mousemove', moveTip).on('mouseout', out).on('click', d => openDrawer(col(d.acq)))
 
       wsq = gLow.appendMany('rect.s2f-w', wall)
       var wfill = d => wcat(d) == 0 ? NAVY : wcat(d) == 1 ? DARK : '#fff'
       box(wsq, d => g.sx(d.y, d.k), wy, d => !d.owned || d.ev == 'inferred')
       wsq.at({fill: wfill, fillOpacity: d => d.ev == 'inferred' ? .35 : 1,
         stroke: d => d.ev == 'inferred' ? wfill(d) : d.owned ? 'none' : GRAY, strokeDasharray: d => d.ev == 'inferred' ? '2,1' : null})
-        .on('mouseover', wallTip).on('mousemove', moveTip).on('mouseout', out).on('click', d => openDrawer(d.y))
 
-      // click targets: one per column, the full chart height, under everything
+      // column shading, the full chart height, under everything
       hit = gHit.appendMany('rect.s2f-hit', cols).at({x: c => g.cx(c), width: g.cw, y: 0})
-        .on('click', c => openDrawer(c))
-        .on('mouseover', colTip).on('mousemove', moveTip).on('mouseout', out)
+      // hover: one transparent rect over the whole chart picks the nearest square (else the column under the pointer),
+      // so gaps between squares never drop the tooltip; it hides only when the pointer leaves the chart
+      cur = svg.append('rect.s2f-cur').at({width: g.sq + 2, height: g.sq + 2}).st({display: 'none'})
+      ov = svg.append('rect.s2f-ov').at({width: g.width, height: 400})
+        .on('mousemove', () => hover(d3.mouse(svg.node())))
+        .on('mouseleave', out)
+        .on('click', () => {
+          // phones: the first tap selects the nearest square or year, a second tap on it opens its link or the year's drawer
+          d3.event.stopPropagation()   // other views hide the shared tooltip on any body click
+          var p = hover(d3.mouse(svg.node())), go = hoverable || lastTap === p.d
+          lastTap = p.d
+          if (!go) return
+          if (p.kind == 'f') window.open(p.d.link, '_blank', 'noopener')
+          else openDrawer(p.kind == 'a' ? col(p.d.acq) : p.kind == 'w' ? p.d.y : p.d)
+        })
+      picked = null
       hit.classed('on', d => d === state.open)
       yearT.classed('on', d => d === state.open)
       update(false)
@@ -273,6 +281,9 @@ window.views['s2-field-buys-walls'] = function(sel){
       tr(gField).translate([0, yB])
       tr(gLow).translate([0, yB])
       tr(hit).at({height: H})
+      ov.at({height: H})
+      g.yB = yB
+      vis.forEach(d => { d.px = fx(d); d.py = fy(d) })
 
       // squares that were already up slide to their new spot; new ones appear in place; dropped ones fade
       var on = new Set(vis)
@@ -300,6 +311,31 @@ window.views['s2-field-buys-walls'] = function(sel){
     }
 
     // ---- hover
+    // nearest visible square within a pitch of the pointer (svg coords), else the column under it
+    function hover(m){
+      var g = G, x = m[0], y = m[1] - g.yB, best = null, bd = g.pitch
+      var near = (kind, d, sx, sy) => {
+        var dd = Math.max(Math.abs(x - sx - g.sq/2), Math.abs(y - sy - g.sq/2))
+        if (dd < bd){ bd = dd; best = {kind: kind, d: d, x: sx, y: sy} }
+      }
+      data.field.forEach(d => { if (d.vis) near('f', d, d.px, d.py) })
+      acq.forEach(d => near('a', d, g.sx(col(d.acq), d.k), g.yA + g.row(col(d.acq), d.k)*g.pitch))
+      wall.forEach(d => near('w', d, g.sx(d.y, d.k), g.yW + g.row(d.y, d.k)*g.pitch))
+      if (!best){
+        var c = cols.reduce((a, b) => Math.abs(x - g.mid(b)) < Math.abs(x - g.mid(a)) ? b : a)
+        best = {kind: 'c', d: c}
+      }
+      if (!picked || picked.d !== best.d || picked.kind != best.kind || tooltip.classed('tooltip-hidden')){
+        out(true)
+        picked = best
+        if (best.kind == 'c'){ hit.classed('hov', h => h === best.d); colTip(best.d) }
+        else {
+          cur.st({display: null}).at({x: best.x - 1.5, y: best.y + g.yB - 1.5})
+          ;(best.kind == 'f' ? fieldTip : best.kind == 'a' ? acqTip : wallTip)(best.d)
+        }
+      } else moveTip()
+      return best
+    }
     function focus(unit, self){
       svg.classed('s2f-focus', true)
       asq.classed('s2f-dim', d => d.unit != unit)
@@ -307,9 +343,10 @@ window.views['s2-field-buys-walls'] = function(sel){
       lnk.classed('hi', d => d.unit == unit)
       fsq.filter('.s2f-moma').classed('s2f-hi', d => d.u == unit)
     }
-    function out(){
+    function out(keepTip){
+      if (keepTip !== true){ tooltip.classed('tooltip-hidden', true); picked = null }
+      cur.st({display: 'none'}); hit.classed('hov', false)
       svg.classed('s2f-focus', false)
-      tooltip.classed('tooltip-hidden', true)
       asq.classed('s2f-dim', false); wsq.classed('s2f-dim', false); lnk.classed('hi', false)
       fsq.filter('.s2f-moma').classed('s2f-hi', false)
     }
@@ -323,7 +360,7 @@ window.views['s2-field-buys-walls'] = function(sel){
     function fieldTip(d){
       if (d.moma) focus(d.u)
       var lists = d.lists.map(l => (LIST[l] || l) + (l.startsWith('malofiej') && d.award ? ' (awarded ' + d.award + ')' : ''))
-      showTip('<div class="s2f-tip-t">' + esc(d.t) + '</div><div class="s2f-tip-s">' + esc(d.m) + '</div>'
+      showTip(img(d.img) + '<div class="s2f-tip-t">' + esc(d.t) + '</div><div class="s2f-tip-s">' + esc(d.m) + '</div>'
         + '<div class="s2f-tip-r">' + lists.map(esc).join(' · ') + ' · ' + d.y + '</div>'
         + (d.moma ? '<div class="s2f-tip-r s2f-tip-n">MoMA owns, acquired ' + d.acq + '</div>' : ''))
     }
@@ -383,6 +420,8 @@ window.views['s2-field-buys-walls'] = function(sel){
           return {img: o ? o.img : d.img, t: d.t, cls: 'w-' + wcat(d) + (d.ev == 'inferred' ? ' w-inf' : ''), oid: o && o.oid, tip: () => wallTip(d)}
         })
       })
+      // gaps between tiles keep the last tile's tooltip; leaving the drawer hides it
+      drawer.on('mouseleave', out)
       var r = drawer.node().getBoundingClientRect()
       if (!quiet && r.bottom > window.innerHeight){
         out()
@@ -395,7 +434,7 @@ window.views['s2-field-buys-walls'] = function(sel){
       var tile = row.append('div.s2f-tiles').appendMany('a.s2f-tile', arr.map(spec))
         .attr('class', d => 's2f-tile ' + d.cls)
         .at({href: d => d.oid ? 'https://www.moma.org/collection/works/' + d.oid : null, target: '_blank', rel: 'noopener'})
-        .on('mouseover', d => d.tip()).on('mousemove', moveTip).on('mouseout', out)
+        .on('mouseover', d => d.tip()).on('mousemove', moveTip)
       tile.append('span.s2f-tile-t').attr('lang', 'en').text(d => short(d.t))
       tile.filter(d => d.img).classed('has-img', true).append('img')
         .at({referrerpolicy: 'no-referrer', loading: 'lazy', alt: '', src: d => d.img})

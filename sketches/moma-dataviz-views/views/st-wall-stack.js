@@ -65,7 +65,6 @@ window.views['st-wall-stack'] = function(sel){
       var card = wall.appendMany('div.sws-card', d3.merge(rows.map(r => r.cards)))
         .st({left: d => x(d.col), top: d => y(d.r.i), width: colW, height: cardH})
         .classed('new', d => !d.k).classed('re', d => d.k).classed('other', d => !d.c.antonelli)
-        .on('mouseover', over).on('mousemove', moveTip).on('mouseout', out)
       card.filter(d => d.r.img).append('img')
         .at({src: d => d.r.img, referrerpolicy: 'no-referrer', loading: 'lazy', alt: ''})
         .on('error', function(){ var c = d3.select(this.parentNode); d3.select(this).remove(); typeset(c) })
@@ -82,6 +81,36 @@ window.views['st-wall-stack'] = function(sel){
         line.append('span').text(d => d[k[0]] + (tiny ? '' : k[1] == 'new' ? ' new' : ' R'))
       })
 
+      // hover: one transparent layer over the wall. Over the headers = that show, elsewhere = the nearest card, so gaps between
+      // cards never drop the tooltip; it hides only when the pointer leaves the wall. Taps pick the same way.
+      var cards = card.data(), picked = null
+      var pick = () => {
+        var m = d3.mouse(wall.node()), p
+        if (m[1] < HEAD) p = cols[Math.max(0, Math.min(cols.length - 1, Math.floor(m[0]/(colW + GAP))))]
+        else {
+          var bd = Infinity
+          cards.forEach(d => {
+            var dx = m[0] - x(d.col) - colW/2, dy = m[1] - y(d.r.i) - cardH/2, dd = dx*dx + dy*dy
+            if (dd < bd){ bd = dd; p = d }
+          })
+        }
+        if (p !== picked || tooltip.classed('tooltip-hidden')){ picked = p; p.r ? over(p) : overCol(p) } else moveTip()
+      }
+      // click stops propagation: other views hide the shared tooltip on any body click
+      wall.append('div.sws-ov').on('mousemove', pick).on('click', () => { d3.event.stopPropagation(); pick() })
+        .on('mouseleave', () => { picked = null; out() })
+
+      function overCol(c){
+        wall.classed('hovering', true)
+        card.classed('lit', e => e.c == c)
+        wall.selectAll('.sws-rail').classed('lit', false)
+        head.classed('lit', e => e == c)
+        tooltip.html('<div class="bdl-tip-title">' + c.y + ' ' + c.title + '</div>'
+          + '<div class="bdl-tip-sub">' + (c.curators.join(', ') || 'curator unknown') + '</div>'
+          + '<div class="bdl-tip-sub">' + c.nNew + ' new · ' + c.nRe + ' rerun' + (c.nRe == 1 ? '' : 's') + '</div>'
+        ).classed('tooltip-hidden', false).classed('bdl-tip', true)
+        moveTip()
+      }
       function typeset(c){ c.append('div.sws-type').text(d => tiny ? d.r.title.replace(/^\W+/, '').slice(0, 2) : d.r.title) }
       function over(d){
         wall.classed('hovering', true)

@@ -5,6 +5,8 @@
 .hl-pack-chart .hl-pack-colhead{font-size: 10px; fill: #666;}
 .hl-pack-chart .hl-pack-label{font-weight: 600;}
 .hl-pack-col.active .bdl-hit{fill: rgba(29,53,87,.07);}
+.hl-pack-chart .bdl-row.active .hl-pack-label{text-decoration: underline;}
+.hl-pack-chart .hl-pack-ov{fill: transparent; cursor: pointer;}
 .hl-pack-wrap.stack{display: block;}
 .hl-pack-wrap.stack .hl-pack-chart{margin-bottom: 24px;}
 @media (max-width: 600px){ .hl-pack-chart text{font-size: 10px;} }

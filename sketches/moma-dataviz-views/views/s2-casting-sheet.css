@@ -25,7 +25,8 @@
 .s2c-row.other .s2c-title{fill: #9a9fa4;}
 .s2c-row.empty text{opacity: .45;}
 .s2c-row{cursor: default;}
-.s2c-row:hover .s2c-title{text-decoration: underline;}
+.s2c-row.hov .s2c-title{text-decoration: underline;}
+.s2c-ov{fill: transparent; cursor: pointer;}
 .s2c-gallery{fill: none; stroke: #8a9096; stroke-dasharray: 3 2; stroke-width: 1; pointer-events: none;}
 .s2c-colhl, .s2c-rowhl{fill: #1d3557; opacity: 0; pointer-events: none; transition: opacity .15s;}
 .s2c-colhl.on, .s2c-rowhl.on{opacity: .13;}
@@ -40,7 +41,6 @@
 .s2c-ring{fill: none; stroke: none; pointer-events: none;}
 .s2c-card.hover .s2c-ring{stroke: #000; stroke-width: 1.5;}
 .s2c-card.src .s2c-ring{stroke: #1d3557; stroke-width: 1.5; stroke-dasharray: 3 2;}
-.s2c-hit{fill: rgba(0,0,0,0); cursor: pointer;}
 .s2c-ntext{font-size: 10.5px !important; font-weight: 600; font-variant-numeric: tabular-nums;}
 .s2c-axis{fill: #777 !important; font-size: 10px !important;}
 .s2c-wrap .s2c-all{font-size: 10.5px; font-weight: 700; fill: #1d3557; font-variant-numeric: tabular-nums;}
@@ -48,7 +48,7 @@
 .s2c-foot text{font-size: 10.5px !important; fill: #1d3557 !important; font-weight: 600; font-variant-numeric: tabular-nums;}
 
 .s2c-head{position: absolute; display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
-  text-align: center; color: #333; font-size: 10px; line-height: 11px; cursor: pointer; box-sizing: border-box; padding: 0 2px;}
+  text-align: center; color: #333; font-size: 10px; line-height: 11px; pointer-events: none; box-sizing: border-box; padding: 0 2px;}
 .s2c-head img{display: block; width: 22px; height: 22px; object-fit: cover; background: #eee; margin-top: 4px; flex: 0 0 auto;}
 .s2c-head.dv{color: #1d3557; font-weight: 600;}
 .s2c-head.on .s2c-name{text-decoration: underline;}
