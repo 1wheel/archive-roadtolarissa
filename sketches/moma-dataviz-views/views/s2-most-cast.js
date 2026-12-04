@@ -1,23 +1,24 @@
-// s2-most-cast: the collection works in the most themed MoMA shows since 2011. One row per work: each show is a block at its
+// s2-most-cast: the collection works in the most themed MoMA shows since 2006 (toggle: since 2011). One row per work: each show is a block at its
 // real dates (navy = Paola Antonelli credited), collection-gallery and rehang runs a thin gray line, MoMA's own On view flag
-// (Wayback samples of the work page) hatched; days on view at the right on one 0–5,519 scale. Header: every work in a themed
-// show since 2011, binned by show count, its 4+ slice opening into the rows. Then famous paintings and collection-gallery data
-// vis for reference. Toggles: settings (adds rehangs and collection galleries), evidence, flag.
-// Data: data/s2-most-cast.json (data/build_s2-most-cast.py).
+// (Wayback samples of the work page) hatched; days on view at the right on one 0–open-days scale. Header: every work in a themed
+// show in the window, binned by show count, its top slice (5+ since 2006, 4+ since 2011) opening into the rows. Then famous paintings and collection-gallery data
+// vis for reference. Toggles: window, settings (adds rehangs and collection galleries), evidence, flag.
+// Data: data/s2-most-cast-2006.json, data/s2-most-cast-2011.json (data/build_s2-most-cast.py [y0]).
 window.views = window.views || {}
 window.views['s2-most-cast'] = function(sel){
   var NAVY = '#1d3557', DARK = '#555', LIGHT = '#c3c8cd', PANEL = '#EAECED'
   var comma = d3.format(','), parse = d3.timeParse('%Y-%m-%d'), fmtD = d3.timeFormat('%b %-d, %Y')
-  var S = {mode: 'themed', ev: 'all', flag: true}
+  var S = {win: '2006', mode: 'themed', ev: 'all', flag: true}
   var TINY = {o163891: 'Solar bowl', o143181: 'Bio. Clock', o146624: 'Sweeper’s', o110123: 'Genomic', o188563: 'Power sym.',
     o188386: 'Kare icons', o199050: 'Landscapes', o127398: 'Metronome', o78526: 'Migration', o133319: 'Inside/Out',
     o79766: 'Demoiselles', o78682: 'Boogie W.', o79802: 'Starry Night', o8690: 'Arntz chart', o110423: '$1M Blocks',
     o401279: 'Anatomy AI', o80383: 'Knapsack', o112524: 'Tanya', o150143: 'Shooting', o167211: 'Medea II–IV',
-    o81442: 'Bontecou', o78386: 'One: No. 31', o80772: 'Back I–IV', o131041: 'Signs of Life', o110349: 'History Flow'}
+    o81442: 'Bontecou', o78386: 'One: No. 31', o80772: 'Back I–IV', o131041: 'Signs of Life', o110349: 'History Flow',
+    o110254: 'Honeycomb', o115852: 'Cart. Wax', o52050: 'Food/Spirit', o36965: 'Pollock', o79269: 'Airplane', o110222: 'GROW'}
   var esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c])
 
   var root = sel.append('div.s2mc')
-  root.append('h3').text('Most themed MoMA shows since 2011, and days on view')
+  var title = root.append('h3')
   var tg = root.append('div.s2mc-toggles')
   var legend = root.append('div.s2mc-legend')
   var head = root.append('div.s2mc-head')
@@ -25,7 +26,7 @@ window.views['s2-most-cast'] = function(sel){
   var tooltip = d3.select('body').selectAppend('div.tooltip.tooltip-hidden')
   var update = () => {}
 
-  var TOG = [['mode', [['themed', 'themed shows'], ['settings', '+ rehangs & collection galleries']]],
+  var TOG = [['win', [['2006', '2006–2026'], ['2011', '2011–2026']]], ['mode', [['themed', 'themed shows'], ['settings', '+ rehangs & collection galleries']]],
     ['ev', [['all', 'all evidence'], ['nodv', 'no hand-added evidence']]],
     ['flag', [[false, 'records only'], [true, '+ MoMA’s on-view flag']]]]
   tg.appendMany('div.s2mc-toggle', TOG).each(function(t){
@@ -44,9 +45,14 @@ window.views['s2-most-cast'] = function(sel){
     [sw(12, 10, '<rect width="12" height="10" fill="' + PANEL + '"/><rect x="3" width="6" height="10" fill="#fafbfb"/>'), 'museum closed'],
   ].map(d => '<span' + (d[2] ? ' class="' + d[2] + '"' : '') + '>' + d[0] + d[1] + '</span>').join(''))
 
-  fetch('data/s2-most-cast.json').then(r => r.json()).then(data => {
-    var D0 = parse(data.window[0]), D1 = d3.timeDay.offset(parse(data.window[1]), 1)
-    var CLOSED = data.closures.map(c => [parse(c[0]), d3.timeDay.offset(parse(c[1]), 1)])
+  Promise.all(['2006', '2011'].map(y => fetch('data/s2-most-cast-' + y + '.json').then(r => r.json()))).then(ds => {
+    var DATA = {2006: ds[0], 2011: ds[1]}, data, D0, D1, Y0, CLOSED
+    function setWin(){
+      data = DATA[S.win]; Y0 = +S.win
+      D0 = parse(data.window[0]); D1 = d3.timeDay.offset(parse(data.window[1]), 1)
+      CLOSED = data.closures.map(c => [parse(c[0]), d3.timeDay.offset(parse(c[1]), 1)])
+      title.html('Most themed MoMA shows, <span style="white-space: nowrap">' + Y0 + '–2026</span>, and days on view')
+    }
     var span = a => [parse(a[0]), d3.timeDay.offset(parse(a[1]), 1)]
     function prep(r){
       if (r.__p) return r
@@ -120,6 +126,7 @@ window.views['s2-most-cast'] = function(sel){
     }
 
     update = function(anim){
+      if (data !== DATA[S.win]){ setWin(); lastW = 0; anim = false }
       build()
       var dur = anim ? 650 : 0
       tg.selectAll('.s2mc-toggle').each(function(t){ d3.select(this).selectAll('button').classed('on', d => S[t[0]] == d[0]) })
@@ -147,12 +154,12 @@ window.views['s2-most-cast'] = function(sel){
       var segs
       if (S.mode == 'themed'){
         var h = data.hist[S.ev], sum = f => d3.sum(d3.keys(h).filter(f), k => h[k])
-        segs = [['1 show', h[1]], ['2', h[2]], ['3', h[3]], ['4+ shows', sum(k => +k >= 4)]]
-        head.html('<b>' + comma(data.n_pool[S.ev]) + '</b> works in themed shows since 2011')
+        segs = [['1 show', h[1]], ['2', h[2]], ['3', h[3]]].concat(d3.range(4, data.th).map(k => [k + '', h[k]]), [[data.th + '+ shows', sum(k => +k >= data.th)]])
+        head.html('<b>' + comma(data.n_pool[S.ev]) + '</b> works in themed shows since ' + Y0)
       } else {
         var hs = data.hist_settings[S.ev], sm = f => d3.sum(d3.keys(hs).filter(f), k => hs[k])
         segs = [['1 setting', hs[1]], ['2', hs[2]], ['3', hs[3]], ['4–5', sm(k => +k == 4 || +k == 5)], ['6+ settings', sm(k => +k >= 6)]]
-        head.html('<b>' + comma(sm(() => true)) + '</b> works in themed shows, collection galleries or rehangs since 2011')
+        head.html('<b>' + comma(sm(() => true)) + '</b> works in themed shows, collection galleries or rehangs since ' + Y0)
       }
       var tot = d3.sum(segs, s => s[1]), bx = d3.scaleLinear().domain([0, tot]).range([0, L.W]), acc = 0
       var SEGC = segs.length == 4 ? ['#d3d7db', '#a9afb5', '#7a8188', '#111'] : ['#d3d7db', '#b5bbc1', '#979ea5', '#737a81', '#111']
@@ -181,14 +188,14 @@ window.views['s2-most-cast'] = function(sel){
       })
 
       // ---- panels: gray plot areas, white year lines, pale closures, per group
-      var years = d3.range(2011, 2027).map(y => new Date(y, 0, 1))
+      var years = d3.range(Y0, 2027).map(y => new Date(y, 0, 1))
       var pg = svg.select('.s2mc-panels').selectAll('g.s2mc-panel').data(groups, (g, i) => i)
       var pe = pg.enter().append('g.s2mc-panel')
       pe.append('rect.s2mc-pbg').at({x: L.sx0, width: L.sx1 - L.sx0, fill: PANEL})
       pe.append('rect.s2mc-dbg').at({x: L.dx0, width: L.dbarW, fill: PANEL})
       pe.appendMany('rect.s2mc-closed', CLOSED).at({x: c => L.x(c[0]), width: c => L.x(c[1]) - L.x(c[0]), fill: '#fafbfb'})
       pe.appendMany('path.s2mc-yl', years.slice(1)).at({stroke: '#fff', strokeWidth: 1})
-      pe.appendMany('path.s2mc-dl', [1000, 2000, 3000, 4000, 5000]).at({stroke: '#fff', strokeWidth: 1})
+      pe.appendMany('path.s2mc-dl', d3.range(1000, data.open_days, 1000)).at({stroke: '#fff', strokeWidth: 1})
       pe.append('text.s2mc-glabel').at({x: 0})
       pg = pe.merge(pg)
       pg.select('.s2mc-glabel').text(g => g.label)
@@ -201,7 +208,7 @@ window.views['s2-most-cast'] = function(sel){
 
       // ---- axes: years over and under the strips, a days scale over the bars, the median work
       var ax = svg.select('.s2mc-axes')
-      var yt = L.m ? years.filter(t => (t.getFullYear() - 2011) % 3 == 0) : years
+      var yt = L.m ? years.filter(t => (t.getFullYear() - Y0) % 3 == 0) : years
       var yl = ax.selectAll('text.s2mc-year').data(yt.concat(yt), (t, i) => i)
       yl.enter().append('text.s2mc-year').merge(yl).at({x: t => L.x(t) + (L.m ? 0 : (L.x(new Date(t.getFullYear() + 1, 0, 1)) - L.x(t))/2), textAnchor: 'middle'})
         .text(t => '’' + String(t.getFullYear()).slice(2))
@@ -353,7 +360,7 @@ window.views['s2-most-cast'] = function(sel){
     }
     function blockTip(b, e){
       dim(b.id)
-      var note = b.flag == 'pre' ? 'opened before 2011, not counted' : [/citation/.test(b.flag || '') ? 'label citation only' : '',
+      var note = b.flag == 'pre' ? 'opened before ' + Y0 + ', not counted' : [/citation/.test(b.flag || '') ? 'label citation only' : '',
         /hand/.test(b.flag || '') ? 'hand-built list only' : '', /imputed/.test(b.flag || '') ? 'end date estimated' : '',
         /changes/.test(b.flag || '') ? 'install photos of collection rehangs, dated by year' : ''].filter(x => x).join(' · ')
       var chg = /changes/.test(b.flag || '')
@@ -382,7 +389,7 @@ window.views['s2-most-cast'] = function(sel){
       showTip((r.img ? '<img class="s2mc-tip-img" src="' + esc(r.img) + '" referrerpolicy="no-referrer" onerror="this.remove()">' : '')
         + '<div class="s2mc-tip-title">' + esc(r.title) + '</div>'
         + '<div class="s2mc-tip-sub">' + esc(r.artist) + (r.made ? ', ' + esc(r.made) : '') + (r.dept ? ' · ' + esc(r.dept) : '') + '</div>'
-        + '<div class="s2mc-tip-sub">' + r.n + ' themed show' + (r.n == 1 ? '' : 's') + ' since 2011, ' + r.n_ant + ' crediting Antonelli'
+        + '<div class="s2mc-tip-sub">' + r.n + ' themed show' + (r.n == 1 ? '' : 's') + ' since ' + Y0 + ', ' + r.n_ant + ' crediting Antonelli'
         + (S.mode == 'settings' && r.n_set != null ? ' · ' + r.n_set + ' settings' : '') + '</div>'
         + shows.map(b => '<div class="s2mc-tip-show' + (b.c == 'ta' ? ' a' : '') + '">' + b.S.getFullYear() + ' ' + esc(b.t)
           + (/citation/.test(b.flag || '') ? ' (label citation)' : /hand/.test(b.flag || '') ? ' (hand-built list)' : /changes/.test(b.flag || '') ? ' (rehang photo set)' : '') + '</div>').join('')
