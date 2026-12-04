@@ -1,0 +1,56 @@
+<!doctype html>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<link rel='stylesheet' href='style.css?v=20261204a'>
+<title>How much of the S&amp;P 500 the biggest companies hold</title>
+
+<div class='page'>
+  <h1>How much of the S&amp;P 500 the biggest companies hold</h1>
+  <p class='intro'>The share of the index&rsquo;s total market value held by its largest companies, every month from the index&rsquo;s start in March 1957 to November 20, 2026. In October 2025 the ten biggest held 41.0%, a hair above the 40.4% of October 1963, when AT&amp;T, General Motors, Exxon, IBM and DuPont led. The largest single company was bigger then: AT&amp;T held 10.6% in 1962, against 8.1% for Nvidia in October 2025 and for Apple now. In between, from the 1980s to the 2010s, the index was much flatter. Built from the same company histories as <a href='https://roadtolarissa.com/sketches/sp-500/'>how long companies stay in the S&amp;P 500</a>; <a href='https://roadtolarissa.com/sketches/biggest-stock-returns/'>the biggest US stocks since COVID</a> follows today&rsquo;s giants day by day.</p>
+
+  <section class='c-share'>
+    <h3>Share of the S&amp;P 500&rsquo;s market value held by its biggest companies</h3>
+    <div class='controls'><div class='toggle'></div><span class='hint desk'>hold shift to freeze</span></div>
+    <div class='readout'></div>
+    <div class='chart'></div>
+    <p class='flag-note'></p>
+  </section>
+
+  <section class='c-stack'>
+    <h3>Who the ten biggest were</h3>
+    <p class='caption'><span class='desk'>Each band is one company&rsquo;s share of the index while it was among the ten largest. Click a name to take it out.</span><span class='touch'>Each band is one company&rsquo;s share of the index while it was among the ten largest. Tap a name to take it out.</span></p>
+    <div class='readout'></div>
+    <div class='chart'></div>
+    <div class='key'></div>
+  </section>
+
+  <section class='c-count'>
+    <h3>How many companies make up a quarter and half of the index</h3>
+    <div class='readout'></div>
+    <div class='chart'></div>
+  </section>
+
+  <section class='c-returns'>
+    <h3>Each year&rsquo;s total return, split by company</h3>
+    <p class='caption'>Percentage points of the S&amp;P 500&rsquo;s total return, with dividends, from the ten biggest companies at the start of each year (coloured) and the other 490 (grey). The black line is the index&rsquo;s return. 2026 runs to November 20.</p>
+    <div class='readout'></div>
+    <div class='chart'></div>
+  </section>
+
+  <p class='sources'>Data: the open-equity-history monthly file of every S&amp;P 500 member: CRSP&rsquo;s monthly stock file (via public copies) to December 2025, SEC share counts times Yahoo closes for 2026, Yahoo prices to November 20, 2026 for the last month. Membership from the rebuilt S&amp;P 500 addition and deletion records. Shares are of full market value (every listed share class of a company summed, Google&rsquo;s A and C shares together), not S&amp;P&rsquo;s float-adjusted weights, which run about a point lower for the top ten today. 1950&ndash;57, before the index, traces the March 1957 members back through CRSP&rsquo;s NYSE file, so companies that disappeared before 1957 are missing; the 500 biggest NYSE stocks of those years give a top-ten share about three points lower. Hatched months have members whose value is estimated (more than 3% of the index) or members missing from the records (1957&ndash;58). Returns are monthly, weighted by the previous month&rsquo;s value and chained over the year; they match S&amp;P&rsquo;s own total return within 0.2 points a year on average (0.9 at most).</p>
+</div>
+
+<div class='tooltip tooltip-hidden'></div>
+
+<script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
+<script src='init.js?v=20261204a'></script>
+<script src='draw-share.js?v=20261204a'></script>
+<script src='draw-stack.js?v=20261204a'></script>
+<script src='draw-count.js?v=20261204a'></script>
+<script src='draw-returns.js?v=20261204a'></script>
+<script>
+fetch('data.json?v=20261204a').then(r => r.json()).then(init).catch(e => {
+  console.error(e)
+  document.querySelector('.c-share .chart').innerHTML = '<p style="color:#c00">Could not load data.json</p>'
+})
+</script>

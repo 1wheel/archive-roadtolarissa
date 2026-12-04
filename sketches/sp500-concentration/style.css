@@ -1,0 +1,75 @@
+html, body{ margin: 0; background: #fff; }
+body{
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  color: #2a2a2a; -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+.page{ max-width: 860px; margin: 0 auto; padding: 28px 16px 60px; }
+.page h1{ font-size: 26px; margin: 0 0 10px; line-height: 1.2; }
+.page h3{ font-size: 15px; font-weight: 600; margin: 40px 0 4px; }
+.page .intro{ font-size: 15px; line-height: 1.5; max-width: 680px; margin: 0 0 10px; }
+.page .caption{ font-size: 13px; line-height: 1.45; color: #666; margin: 0 0 8px; max-width: 680px; }
+.page a{ color: #1d3557; }
+.page .sources{ font-size: 11px; line-height: 1.5; color: #999; margin: 44px 0 0; max-width: 680px; }
+
+.page .controls{ display: flex; align-items: center; gap: 14px; margin: 6px 0 6px; font-size: 11px; }
+.toggle{ display: inline-flex; }
+.toggle button{
+  font: inherit; font-size: 12px; color: #000; background: #fff; cursor: pointer;
+  border: 1px solid #000; border-radius: 0; padding: 3px 9px; margin: 0 -1px 0 0; white-space: nowrap;
+}
+.toggle button.on{ background: #000; color: #fff; }
+.hint{ color: #999; }
+
+.page svg{ overflow: visible; display: block; }
+.page text{ font-size: 11px; fill: #555; font-variant-numeric: tabular-nums; }
+.page .axis text{ fill: #8a8a8a; }
+.page .domain{ display: none; }
+.page .label{ font-size: 11px; fill: #333; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.page .label.small{ font-size: 10px; fill: #666; }
+.page .label.band{ font-size: 10px; fill: #111; stroke: rgba(255,255,255,.85); stroke-width: 2.5px; }
+.page .chart{ position: relative; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+
+/* readouts: fixed height, nothing below them moves */
+.page .readout{
+  font-size: 12px; line-height: 18px; color: #444; margin: 4px 0 6px; font-variant-numeric: tabular-nums;
+  height: 36px; overflow: hidden; box-sizing: border-box;
+}
+.c-stack .readout, .c-returns .readout{ height: 62px; }
+.page .readout .num{ font-variant-numeric: tabular-nums; color: #000; }
+.page .readout .muted{ color: #999; }
+.page .readout i{ color: #999; font-style: normal; }
+.page .sw{ display: inline-block; width: 9px; height: 9px; margin: 0 4px 0 2px; vertical-align: -1px; }
+.readout .rgrid{ display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 12px; }
+.readout .ri{ white-space: nowrap; overflow: hidden; display: flex; }
+.readout .ri .nm{ overflow: hidden; text-overflow: ellipsis; flex: 1 1 auto; min-width: 0; }
+.readout .ri .num{ margin-left: 6px; flex: none; }
+.readout .ri .rk{ color: #aaa; width: 16px; flex: none; text-align: right; margin-right: 2px; }
+.readout .ri.hl .nm{ font-weight: 700; }
+.readout .ri.off{ opacity: .35; }
+.readout .rhead{ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.flag-note{ font-size: 11px; color: #888; margin: 4px 0 0; line-height: 1.4; min-height: 1.4em; }
+.flag-note .sw{ width: 10px; height: 10px; background: repeating-linear-gradient(45deg, #c3c7cc 0 1.4px, #EAECED 1.4px 3.5px); }
+
+.page .key{ font-size: 12px; color: #555; margin: 12px 0 0; line-height: 1.7; }
+.page .key .khead{ color: #888; margin-bottom: 4px; }
+.page .key .reset{ margin-left: 6px; color: #000; }
+.page .key .kgrid{ display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); column-gap: 10px; }
+.page .key .ki{ cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.page .key .ki .sw{ width: 10px; height: 10px; border: 1.5px solid; box-sizing: border-box; }
+.page .key .ki .yr{ color: #aaa; font-variant-numeric: tabular-nums; }
+.page .key .ki.off .nm{ text-decoration: line-through; color: #aaa; }
+.page .key .ki.off .sw{ background: #fff !important; }
+
+.tooltip{ display: none; }
+@media (hover: none){ .desk{ display: none; } }
+@media (hover: hover){ .touch{ display: none; } }
+@media (max-width: 600px){
+  .readout .rgrid{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .page .readout{ height: 72px; }
+  .page .c-stack .readout{ height: 108px; }
+  .page .c-returns .readout{ height: 126px; }
+  .readout .rhead{ white-space: normal; }
+  .page .key .kgrid{ grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+  .hint{ display: none; }
+}
