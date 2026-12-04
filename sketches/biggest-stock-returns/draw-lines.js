@@ -111,7 +111,7 @@ function drawLines(sel, w){
   }
   var sw = s => '<span class="sw" style="background:' + s.color + '"></span>'
   function windowText(a, b){
-    var r = S.stocks.filter(s => S.elig(s, a)).map(s => ({s, R: s.v[b]/s.v[a] - 1}))
+    var r = S.stocks.filter(s => S.elig(s, a, b)).map(s => ({s, R: s.v[b]/s.v[a] - 1}))
     if (!r.length) return ''
     r.sort((u, v) => v.R - u.R)
     var spR = S.sp.v[b]/S.sp.v[a] - 1

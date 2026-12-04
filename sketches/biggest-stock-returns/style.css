@@ -97,6 +97,8 @@ body{ overflow-x: clip; }
 /* layout: the strip, set buttons and search in a column left of the square on wide or short screens, above it on
    tall or narrow ones (init.js layout(), decided on load and resize only) */
 .main{ display: flex; position: relative; }
+/* nothing below the intro shows until the layout is final, so the first draw never moves anything */
+.page.loading .main, .page.loading .sources{ visibility: hidden; }
 .main.left{ flex-direction: row; align-items: flex-start; gap: 16px; }
 .main.above{ flex-direction: column; }
 .panel{ position: sticky; top: 0; z-index: 5; background: #fff; flex: 0 0 auto; }
@@ -130,3 +132,6 @@ body{ overflow-x: clip; }
 .tools .chip.all{ background: #000; color: #fff; }
 /* the left column is narrow: the readout takes two fixed lines there */
 .main.left .c-lines .readout{ white-space: normal; height: 3em; line-height: 1.5; }
+.tools .rule{ margin: 0 0 6px; white-space: nowrap; height: 22px; }
+.tools .rule .rlab{ color: #666; margin-right: 6px; }
+.tools .rule button{ font-size: 11px; padding: 2px 7px; }

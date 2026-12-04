@@ -26,6 +26,8 @@ ivec2 cellXY(){ return ivec2(int(floor(uVx + gl_FragCoord.x/uSize.x*uVs)), int(f
 var FS_COMPUTE = FS_COMMON + `
 uniform highp sampler2D uS, uP, uQ;   // texel (day, k): stocks 4k..4k+3: log index, prefix r, prefix r*r_m
 uniform highp sampler2D uE;           // texel (day, k): 1 where that stock can be bought that day
+uniform highp sampler2D uL;           // texel (k, 0): each stock's last trading day
+uniform int uUntil;
 uniform highp sampler2D uOld;
 uniform int uK, uMetric, uMode, uHaveOld; uniform ivec2 uShift;
 out vec4 o;
@@ -53,6 +55,7 @@ void main(){
       vec4 beta = varx > 1e-5*d ? (Sxy - Sx*Sy/d)/varx : vec4(1.);
       v = exp(g) - 1. - beta*Rm;
     }
+    if (uUntil == 1) e *= step(float(b), texelFetch(uL, ivec2(k, 0), 0));
     v = sg*v + (e - 1.)*1e30;
     if (v.x > bv){ bv = v.x; bj = 4*k; bg = g.x; }
     if (v.y > bv){ bv = v.y; bj = 4*k + 1; bg = g.y; }
@@ -84,10 +87,20 @@ void main(){
   o = vec4(mix(vec3(1.), texelFetch(uC, ivec2(bj, 0), 0).rgb, t), 1.);
 }`
 
+// a label in its company's colour: the colour darkened in Lab until it reads at 4.5:1 or better on the region's
+// full-strength fill (lighter, paler cells only raise the contrast), with a halo of the same hue lightened
+function lum(c){ c = d3.rgb(c); return [c.r, c.g, c.b].map(v => { v /= 255; return v <= .03928 ? v/12.92 : Math.pow((v + .055)/1.055, 2.4) }).reduce((a, v, i) => a + v*[.2126, .7152, .0722][i], 0) }
+function contrast(a, b){ var x = lum(a), y = lum(b); return (Math.max(x, y) + .05)/(Math.min(x, y) + .05) }
+function labelColors(c){
+  var t = d3.lab(c), halo = d3.interpolateRgb(c, '#fff')(.72)
+  while (contrast(t.toString(), c) < 4.5 && t.l > 0) t.l -= 2
+  return {text: t.toString(), halo, contrast: contrast(t.toString(), c)}
+}
+
 var SET_NOTES = {
   '41': 'The 25 largest US companies by market value today and 16 others that were among the largest at some point since 2020. Each counts from its first trading day.',
-  '100': 'The 100 largest members of the S&P 500 by market value on the buy date. A company counts in a window only if it was among them the day the window was bought; one bought out later is held at the deal price as cash.',
-  '500': 'Every member of the S&P 500 on the buy date, including the ones later bought out (held at the deal price as cash) or failed (SVB, Signature, First Republic: held at their first over-the-counter price, down more than 99%). A company counts in a window only if it was in the index the day the window was bought.'
+  '100': 'The 100 largest members of the S&P 500 by market value on the buy date. A company counts in a window only if it was among them the day the window was bought and still traded the day it was sold; the toggle above can instead hold one bought out at the deal price, as cash, to the end.',
+  '500': 'Every member of the S&P 500 on the buy date. A company counts in a window only if it was in the index the day the window was bought and still traded the day it was sold, so SVB, Signature and First Republic only show in windows sold before they stopped trading in 2023. The toggle above holds the dead to the end instead: buyouts at the deal price as cash, the three failed banks at their first over-the-counter price, down more than 99%, which makes them the worst company in about half the square.'
 }
 
 function drawGrid(sec, w){
@@ -160,7 +173,7 @@ function drawGrid(sec, w){
     return {pr, u}
   }
   var common = ['uM', 'uSize', 'uVx', 'uVy', 'uVs', 'uN', 'uMetric']
-  var PC = program(FS_COMPUTE, common.concat(['uS', 'uP', 'uQ', 'uE', 'uOld', 'uK', 'uMode', 'uHaveOld', 'uShift']))
+  var PC = program(FS_COMPUTE, common.concat(['uS', 'uP', 'uQ', 'uE', 'uOld', 'uK', 'uMode', 'uHaveOld', 'uShift', 'uL', 'uUntil']))
   var PS = program(FS_SHADE, common.concat(['uR', 'uC', 'uHl', 'uAnn', 'uLmax', 'uMinYr', 'uTmin']))
   var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf)
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
@@ -192,6 +205,9 @@ function drawGrid(sec, w){
   tex(3, gl.RGBA32F, gl.RGBA, gl.FLOAT, qData, n, K4)
   var eData = new Uint8Array(n*K4*4), eTex = tex(4, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, eData, n, K4)
   var cData = new Uint8Array(ns*4), cTex = tex(6, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, cData, ns, 1)
+  var lData = new Float32Array(K4*4).fill(n)
+  stocks.forEach((s, j) => lData[j] = s.lastIdx)
+  tex(8, gl.RGBA32F, gl.RGBA, gl.FLOAT, lData, K4, 1)
   // which stock can be bought on which day (the set, minus the companies taken out), and the colours
   function upload(){
     eData.fill(0)
@@ -209,7 +225,7 @@ function drawGrid(sec, w){
   upload()
   S.onToggle = upload
   gl.useProgram(PC.pr)
-  gl.uniform1i(PC.u.uS, 0); gl.uniform1i(PC.u.uM, 1); gl.uniform1i(PC.u.uP, 2); gl.uniform1i(PC.u.uQ, 3); gl.uniform1i(PC.u.uE, 4); gl.uniform1i(PC.u.uOld, 5)
+  gl.uniform1i(PC.u.uS, 0); gl.uniform1i(PC.u.uM, 1); gl.uniform1i(PC.u.uP, 2); gl.uniform1i(PC.u.uQ, 3); gl.uniform1i(PC.u.uE, 4); gl.uniform1i(PC.u.uOld, 5); gl.uniform1i(PC.u.uL, 8)
   gl.uniform1i(PC.u.uN, n)
   gl.useProgram(PS.pr)
   gl.uniform1i(PS.u.uM, 1); gl.uniform1i(PS.u.uR, 5); gl.uniform1i(PS.u.uC, 6); gl.uniform1i(PS.u.uN, n)
@@ -265,7 +281,7 @@ function drawGrid(sec, w){
   // reuses the last result shifted by whole pixels and computes only what came into view
   function compute(mode, size, fb, force){
     var step = vs/size, qx = Math.round(vx/step)*step, qy = Math.round(vy/step)*step
-    var key = [vs, size, S.mode, S.metric, [...S.off].join()].join('|'), sx = 0, sy = 0, old = false
+    var key = [vs, size, S.mode, S.metric, S.rule, [...S.off].join()].join('|'), sx = 0, sy = 0, old = false
     if (mode == 0 && !force && last && last.key == key){
       sx = Math.round((qx - last.qx)/step); sy = Math.round((qy - last.qy)/step)
       if (!sx && !sy) return false
@@ -278,6 +294,7 @@ function drawGrid(sec, w){
     gl.viewport(0, 0, size, size)
     setView(PC.u, size, qx, qy)
     gl.uniform1i(PC.u.uK, Math.ceil(S.nLoop/4)); gl.uniform1i(PC.u.uMode, mode == 1 ? 1 : 0)
+    gl.uniform1i(PC.u.uUntil, S.rule == 'end' ? 0 : 1)
     gl.uniform1i(PC.u.uHaveOld, old ? 1 : 0); gl.uniform2i(PC.u.uShift, sx, sy)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
     if (mode == 0){ cur = 1 - cur; last = {key, qx, qy} }
@@ -314,7 +331,7 @@ function drawGrid(sec, w){
     // the id pass reads pixels back, so it waits until drawing has been idle for 200 ms
     clearTimeout(keyTimer); keyTimer = setTimeout(idPass, 200)
     // region labels fade while the view or the set of companies is changing, then come back placed afresh
-    if (viewKey() != labeledKey) regionG.st({opacity: 0})
+    placeLabels()
     // all notes sit in one grid cell, so switching metric never changes the height
     var mn = d3.select('.notes .metric-note')
     if (!mn.selectAll('span').size()) mn.appendMany('span', METRICS).html(d => d.note +
@@ -332,7 +349,6 @@ function drawGrid(sec, w){
     drawFind()
     var k = viewKey()
     if (k != labeledKey){ labeledKey = k; drawRegions() }
-    regionG.st({opacity: 1})
   }
   var idAt = k => idPx[k] + 256*idPx[k + 1] - 1
 
@@ -342,7 +358,7 @@ function drawGrid(sec, w){
   // Positions are kept in day units, and a name stays where it was while its region still holds it.
   var labeledKey = null, prevLabels = new Map()
   var measure = document.createElement('canvas').getContext('2d')
-  function viewKey(){ return [vx, vy, vs, S.metric, S.mode, stocks.filter(s => s.off).map(s => s.t)].join() }
+  function viewKey(){ return [vx, vy, vs, S.metric, S.mode, S.rule, stocks.filter(s => s.off).map(s => s.t)].join() }
   // the corner 'Best stock' and 'Worst stock' labels, so company names keep clear of them
   function halfBoxes(){
     return [bestLabel, worstLabel].filter(l => l.style('visibility') != 'hidden').map(l => {
@@ -394,38 +410,65 @@ function drawGrid(sec, w){
       for (var rr = r - bh; rr <= r + bh; rr++) for (var cc = c - bw; cc <= c + bw; cc++) if (comp[rr*G + cc] != id) return false
       return true
     }
+    // labels already on screen go first and keep their anchor (in days) while their region still holds it with room
+    // for the text, so a name never jumps or blinks; only new names look for their region's deepest point
+    var cellOf = l => { var c = Math.floor((l.dx - vx)/vs*G), r = Math.floor((l.dy - vy)/vs*G); return c >= 0 && r >= 0 && c < G && r < G ? r*G + c : -1 }
+    var used = new Set()
     regions.forEach(rg => {
-      if (rg.size*cp*cp < 150) return
-      var s = stocks[(rg.key >> 1) - 1], name = s.t, lk = s.t + (rg.key & 1 ? 'B' : 'W')
+      var lk = stocks[(rg.key >> 1) - 1].t + (rg.key & 1 ? 'B' : 'W')
+      rg.lk = lk
+      rg.prev = (prevLabels.get(lk) || []).filter(l => !used.has(l.id) && cellOf(l) >= 0 && comp[cellOf(l)] == rg.id)
+      rg.prev.forEach(l => used.add(l.id))
+    })
+    regions.sort((a, b) => (b.prev.length > 0) - (a.prev.length > 0) || b.size - a.size)
+    var nextMap = new Map(), uid = S.labelUid || 0
+    regions.forEach(rg => {
+      if (rg.size*cp*cp < 150 && !rg.prev.length) return
+      var s = stocks[(rg.key >> 1) - 1], name = s.t, lk = rg.lk
       // at most two names per company and half, so a patchy company isn't written everywhere
       if ((count[lk] = (count[lk] || 0)) >= 2) return
-      // the cell holding this name's previous spot, if it is still inside this region
-      var prev = prevLabels.get(lk), prevCell = -1
-      if (prev){
-        var pc = Math.floor((prev.dx - vx)/vs*G), pr = Math.floor((prev.dy - vy)/vs*G)
-        if (pc >= 0 && pr >= 0 && pc < G && pr < G && comp[pr*G + pc] == rg.id) prevCell = pr*G + pc
-      }
+      var cands = rg.prev.map(l => ({l, cell: cellOf(l), fs0: Math.round(Math.max(9, Math.min(maxFs, l.fs*l.vs/vs)))}))
       // size follows the region: about a third of its inscribed height, 9 to 24 px, stepping down until it fits
-      var fs0 = Math.round(Math.max(9, Math.min(maxFs, .35*2*dist[rg.best]*cp)))
-      for (var fs = fs0; fs >= 9; fs--){
-        measure.font = '600 ' + fs + 'px -apple-system, Helvetica, Arial, sans-serif'
-        var w = measure.measureText(name).width + 6, h = fs*1.15
-        if (2*dist[rg.best]*cp < h) continue
-        var cell = prevCell >= 0 && fits(prevCell, rg.id, w, h) ? prevCell : fits(rg.best, rg.id, w, h) ? rg.best : -1
-        if (cell < 0) continue
-        var x = (cell % G + .5)*cp, y = side - (((cell/G) | 0) + .5)*cp
-        var box = [x - w/2, y - h/2, x + w/2, y + h/2]
-        if (placed.some(b => b[0] < box[2] && box[0] < b[2] && b[1] < box[3] && box[1] < b[3])) return
-        placed.push(box); count[lk]++
-        labels.push({name, x, y, fs})
-        if (!next.has(lk)) next.set(lk, {dx: vx + x/side*vs, dy: vy + (side - y)/side*vs, fs})
-        return
+      cands.push({l: null, cell: rg.best, fs0: Math.round(Math.max(9, Math.min(maxFs, .35*2*dist[rg.best]*cp)))})
+      for (var ci = 0; ci < cands.length; ci++){
+        var cd = cands[ci]
+        for (var fs = cd.fs0; fs >= 9; fs--){
+          measure.font = '600 ' + fs + 'px -apple-system, Helvetica, Arial, sans-serif'
+          var w = measure.measureText(name).width + 6, h = fs*1.15
+          if (!cd.l && 2*dist[rg.best]*cp < h) continue
+          if (!fits(cd.cell, rg.id, w, h)) continue
+          var dx = cd.l ? cd.l.dx : vx + ((cd.cell % G) + .5)/G*vs, dy = cd.l ? cd.l.dy : vy + (((cd.cell/G) | 0) + .5)/G*vs
+          var x = (dx - vx)/vs*side, y = side - (dy - vy)/vs*side
+          var box = [x - w/2, y - h/2, x + w/2, y + h/2]
+          if (placed.some(b => b[0] < box[2] && box[0] < b[2] && b[1] < box[3] && box[1] < b[3])) break
+          placed.push(box); count[lk]++
+          // a name whose old spot no longer has room moves within its region rather than fading out and back in
+          var reuse = !cd.l && rg.prev.find(p => !labels.some(q => q.id == p.id))
+          var l = {id: cd.l ? cd.l.id : reuse ? reuse.id : lk + ':' + (uid++), lk, name, dx, dy, fs, vs, s, moved: !!reuse}
+          labels.push(l)
+          if (!nextMap.has(lk)) nextMap.set(lk, [])
+          nextMap.get(lk).push(l)
+          return
+        }
       }
     })
-    prevLabels = next
-    regionG.selectAll('*').remove()
-    regionG.appendMany('text.rlabel', labels).at({x: d => d.x, y: d => d.y, dy: '.35em', textAnchor: 'middle'})
-      .st({fontSize: d => d.fs + 'px'}).text(d => d.name)
+    S.labelUid = uid
+    prevLabels = nextMap
+    var sel = regionG.selectAll('text.rlabel:not(.gone)').data(labels, d => d.id)
+    sel.exit().classed('gone', true).transition().duration(250).style('opacity', 0).remove()
+    sel.enter().append('text.rlabel').at({dy: '.35em', textAnchor: 'middle'}).text(d => d.name).style('opacity', 0)
+      .each(function(d){ var lc = labelColors(d.s.color); this.style.fill = lc.text; this.style.stroke = lc.halo })
+      .transition().duration(250).style('opacity', 1)
+    placeLabels(true)
+  }
+  // every frame: labels ride with the map, their size following the zoom (9 to 24 px)
+  function placeLabels(settle){
+    regionG.selectAll('text.rlabel').interrupt('move').each(function(d){
+      var fs = Math.max(9, Math.min(isPhone ? 16 : 24, d.fs*d.vs/vs)), x = (d.dx - vx)/vs*side, y = side - (d.dy - vy)/vs*side
+      this.style.fontSize = fs + 'px'
+      if (settle && d.moved){ d.moved = false; d3.select(this).transition('move').duration(250).attr('x', x).attr('y', y) }
+      else { this.setAttribute('x', x); this.setAttribute('y', y) }
+    })
   }
 
   // a highlighted company's cells get small rings so a few days near the diagonal can still be found
@@ -532,7 +575,7 @@ function drawGrid(sec, w){
         gl.readPixels(c, r, 1, 1, gl.RGBA, gl.FLOAT, px)
         var best = Y > X, a = best ? X : Y, b = best ? Y : X
         var st = []
-        for (var j = 0; j < ns; j++) if (S.elig(stocks[j], a)){ var s2 = cellStats(P, a, b, j); s2.j = j; s2.v = met == 'al' ? s2.al : Math.log(1 + s2.R); st.push(s2) }
+        for (var j = 0; j < ns; j++) if (S.elig(stocks[j], a, b)){ var s2 = cellStats(P, a, b, j); s2.j = j; s2.v = met == 'al' ? s2.al : Math.log(1 + s2.R); st.push(s2) }
         st.sort((u, v) => best ? v.v - u.v : u.v - v.v)
         n2++
         if (st[0].j != px[0]){
@@ -582,7 +625,7 @@ function drawGrid(sec, w){
   }
   function rank(c){
     var met = S.metric, st = []
-    for (var j = 0; j < ns; j++) if (S.elig(stocks[j], c.a)){ var s2 = cellStats(P, c.a, c.b, j); s2.s = stocks[j]; st.push(s2) }
+    for (var j = 0; j < ns; j++) if (S.elig(stocks[j], c.a, c.b)){ var s2 = cellStats(P, c.a, c.b, j); s2.s = stocks[j]; st.push(s2) }
     var keyf = met == 'al' ? (s2 => s2.al) : (s2 => s2.R)
     st.sort((u, v) => c.best ? keyf(v) - keyf(u) : keyf(u) - keyf(v))
     return st
@@ -608,12 +651,14 @@ function drawGrid(sec, w){
     var r = canvas.node().getBoundingClientRect(), px = r.left + scrollX, py = r.top + scrollY, TW = 230
     if (document.documentElement.clientWidth - r.right >= TW + 28) S.showTipAt(html, px + side + 16, py, 0, 0)
     else if (isPhone) S.showTipAt(html, px + side/2, ev.p[1] < side/2 ? py + side - 34 : py + 34, .5, ev.p[1] < side/2 ? 1 : 0)
+    // strip on the left: one fixed spot in that column, over the notes, top edge fixed so its height never moves it
+    else if (S.left){ var nr = d3.select('.notes').node().getBoundingClientRect(); S.showTipAt(html, nr.left + scrollX, Math.max(nr.top, 0) + scrollY, 0, 0) }
     else {
+      // strip above: top corner of the square away from the pointer, switching sides only past the far third
       var p = ev.p
-      if (tipR == null){ tipR = p[0] < side/2; tipB = p[1] < side/2 }
+      if (tipR == null) tipR = p[0] < side/2
       if (p[0] < side/3) tipR = true; else if (p[0] > side*2/3) tipR = false
-      if (p[1] < side/3) tipB = true; else if (p[1] > side*2/3) tipB = false
-      S.showTipAt(html, tipR ? px + side - 10 : px + 10, tipB ? py + side - 34 : py + 34, tipR ? 1 : 0, tipB ? 1 : 0)
+      S.showTipAt(html, tipR ? px + side - 10 : px + 10, py + 10, tipR ? 1 : 0, 0)
     }
     shown = c
     S.gridMark(ia, ib)

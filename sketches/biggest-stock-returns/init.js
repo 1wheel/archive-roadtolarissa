@@ -30,8 +30,8 @@ function fmtPct(r){
 // data-all.json: dates, names, membership intervals; data-all.bin.gz: per stock (and the S&P 500 last) the log
 // total-return index in steps of 1/q, delta-coded Int16 (-32768 = no data), then each day's 100 largest members
 function loadData(){
-  var bin = fetch('data-all.bin.gz?v=20261204s').then(r => new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
-  return Promise.all([fetch('data-all.json?v=20261204s').then(r => r.json()), bin])
+  var bin = fetch('data-all.bin.gz?v=20261204t').then(r => new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
+  return Promise.all([fetch('data-all.json?v=20261204t').then(r => r.json()), bin])
 }
 
 function init([meta, buf]){
@@ -49,13 +49,13 @@ function init([meta, buf]){
   }
   var stocks = meta.stocks.map((m, j) => {
     var s = series(j)
-    return {t: m.t, name: m.name, b41: m.b41, top: m.top, m: m.m, exit: m.exit, last: m.last, v: s.v, first: s.first, idx: j, color: COLORS[m.t] || OTHER, isSp: false}
+    return {t: m.t, name: m.name, b41: m.b41, top: m.top, m: m.m, exit: m.exit, last: m.last, lastIdx: m.last ? meta.dates.indexOf(m.last) : n - 1, v: s.v, first: s.first, idx: j, color: COLORS[m.t] || OTHER, isSp: false}
   })
   var spS = series(ns)
   var sp = {t: 'SP', name: 'S&P 500', v: spS.v, first: 0, color: '#000', isSp: true}
 
   var mode = (location.hash.match(/set=(41|100|500)/) || [0, '41'])[1]
-  window.S = {dates, n, stocks, sp, all: stocks.concat([sp]), hl: null, pin: null, listeners: [], top, topN: meta.top100, mode,
+  window.S = {rule: /rule=end/.test(location.hash) ? 'end' : 'until', dates, n, stocks, sp, all: stocks.concat([sp]), hl: null, pin: null, listeners: [], top, topN: meta.top100, mode,
               metric: (location.search.match(/metric=(ex|al)/) || [0, 'tr'])[1]}  // ?metric=ex or al: the other two shadings
   d3.select('.last-date').text(fmtLong(dates[n - 1]))
 
@@ -83,7 +83,8 @@ function init([meta, buf]){
     }
     S.bright = new Set(m == '41' ? stocks.filter(s => s.b41).map(s => s.t) : S.owners.slice(0, 20).map(d => d[0]))
   }
-  S.elig = (s, a) => S.E[a*ns + s.idx] && !s.off
+  // bought while in the set; by default also still trading on the sell day (rule 'end' holds the dead to the end)
+  S.elig = (s, a, b) => S.E[a*ns + s.idx] && !s.off && (S.rule == 'end' || b == null || b <= s.lastIdx)
   S.setMode(mode)
 
   var tt = d3.select('.tooltip')
@@ -94,13 +95,13 @@ function init([meta, buf]){
     if (x + w > window.scrollX + window.innerWidth - 8) x = ev.pageX - w - 14
     if (x < window.scrollX + 4) x = window.scrollX + 4
     if (ev.pointerType == 'touch') y = ev.pageY - h - 28
-    tt.st({left: x, top: y})
+    tt.st({left: 0, top: 0, transform: 'translate(' + x + 'px,' + y + 'px)'})
   }
   // a tooltip pinned to a fixed spot (page coordinates of its corner; ax/ay 0 = left/top, 1 = right/bottom)
   S.showTipAt = function(html, x, y, ax, ay){
     tt.html(html).classed('tooltip-hidden', false).classed('tip-fixed', true)
     var w = tt.node().offsetWidth, h = tt.node().offsetHeight
-    tt.st({left: x - ax*w, top: y - ay*h})
+    tt.st({left: 0, top: 0, transform: 'translate(' + (x - ax*w) + 'px,' + (y - ay*h) + 'px)'})
   }
   // a one-line hint over a chart that fades out on its own (absolutely placed, so nothing moves)
   S.flashHint = function(el){
@@ -123,7 +124,7 @@ function init([meta, buf]){
   S.off = new Set(hashOff ? decodeURIComponent(hashOff).split(',') : [])
   stocks.forEach(s => s.off = S.off.has(s.t))
   function writeHash(){
-    var h = [S.mode != '41' ? 'set=' + S.mode : '', S.off.size ? 'off=' + [...S.off].join(',') : ''].filter(d => d).join('&')
+    var h = [S.mode != '41' ? 'set=' + S.mode : '', S.rule == 'end' ? 'rule=end' : '', S.off.size ? 'off=' + [...S.off].join(',') : ''].filter(d => d).join('&')
     history.replaceState(null, '', h ? '#' + h : location.pathname + location.search)
   }
   S.toggle = function(s, val){
@@ -133,6 +134,13 @@ function init([meta, buf]){
     if (S.onToggle) S.onToggle()
     S.listeners.forEach(f => f())
   }
+  S.setRule = function(r){
+    if (r == S.rule) return
+    S.rule = r; writeHash()
+    d3.selectAll('.rule button').classed('on', d => d.key == S.rule)
+    S.listeners.forEach(f => f())
+  }
+  S.writeHash = writeHash
   S.switchMode = function(m){
     if (m == S.mode) return
     S.setMode(m); writeHash()
@@ -185,6 +193,12 @@ function drawTools(){
   var sets = tools.select('.sets')
   if (!sets.selectAll('button').size()) sets.appendMany('button', SETS).text(d => d.label).on('click', d => S.switchMode(d.key))
   sets.selectAll('button').classed('on', d => d.key == S.mode)
+  var rule = tools.select('.rule')
+  if (!rule.selectAll('button').size()){
+    rule.append('span.rlab').text('Count companies that died:')
+    rule.appendMany('button', [{key: 'until', label: 'until they left'}, {key: 'end', label: 'to the end'}]).text(d => d.label).on('click', d => S.setRule(d.key))
+  }
+  rule.selectAll('button').classed('on', d => d.key == S.rule)
 
   var input = tools.select('input.search'), list = tools.select('.slist'), act = tools.select('.sact')
   var matches = [], cur = -1

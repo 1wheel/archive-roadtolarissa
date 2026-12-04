@@ -2,10 +2,10 @@
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
 <link rel='icon' href='data:,'>
-<link rel='stylesheet' href='style.css?v=20261204s'>
+<link rel='stylesheet' href='style.css?v=20261204t'>
 <title>The biggest US stocks since COVID</title>
 
-<div class='page'>
+<div class='page loading'>
   <h1>The biggest US stocks since COVID</h1>
   <p class='intro'>Total returns, with dividends reinvested, of the 25 largest US companies by market value and 16 others that were among the largest at some point since 2020 (or of the 100 largest members of the S&amp;P 500, or the whole index), from January 2, 2020, before the COVID crash, to <span class='last-date'>December 3, 2026</span>. The grid of every buy and sell date follows the New York Times&rsquo; 2011 graphic <a href='https://archive.nytimes.com/www.nytimes.com/interactive/2011/01/02/business/20110102-metrics-graphic.html'>&ldquo;In Investing, It&rsquo;s When You Start and When You Finish&rdquo;</a> (Amanda Cox) and Ben Schmidt&rsquo;s <a href='https://web.archive.org/web/20250911125037/https://benschmidt.org/mvp/'>Baseline Cherrypicker</a> for baseball stats, and the 2018 roadtolarissa post <a href='https://roadtolarissa.com/sell-strat/'>&ldquo;Buying High and Selling Low Can Beat the Market&rdquo;</a>.</p>
 
@@ -20,6 +20,7 @@
       </section>
       <div class='tools'>
         <div class='controls sets'></div>
+        <div class='controls rule'></div>
         <div class='sbox'><input class='search' type='text' placeholder='Find a company or ticker' autocomplete='off' spellcheck='false'><button class='sact'>take out</button><div class='slist' style='display:none'></div></div>
         <div class='chips'></div>
       </div>
@@ -36,18 +37,19 @@
     </div>
   </div>
 
-  <p class='sources'>Data: Yahoo Finance daily closes adjusted for splits and dividends for the biggest 41 and for 2026; CRSP&rsquo;s daily stock file (as posted in the J0eywang/CRSP upload on Hugging Face) for every S&amp;P 500 member in 2020&ndash;2025, including the final payment of every company bought out; S&amp;P 500 total return index (^SP500TR). Index membership and market values from the open-equity-history rebuild of the S&amp;P 500 (company-wide market value at each month end, moved by the day&rsquo;s price). Companies taken over in 2026 follow the deal terms in their closing 8-K filings (cash, plus the acquirer&rsquo;s shares at its daily close) until their last trading day. SVB, Signature Bank and First Republic are held at their first over-the-counter price after trading stopped (CRSP), more than 99% below where they started the year; their common shares were later cancelled for nothing. Spin-offs (Pfizer&rsquo;s Viatris, Merck&rsquo;s Organon) are folded in as price adjustments. Market values of the biggest 41 from companiesmarketcap.com, December 4, 2026. SpaceX, Anthropic and Palantir start on their first trading day and only count in windows bought on or after it. Checked against Nasdaq&rsquo;s price and dividend history for ten stocks.</p>
+  <p class='sources'>Data: Yahoo Finance daily closes adjusted for splits and dividends for the biggest 41 and for 2026; CRSP&rsquo;s daily stock file (as posted in the J0eywang/CRSP upload on Hugging Face) for every S&amp;P 500 member in 2020&ndash;2025, including the final payment of every company bought out; S&amp;P 500 total return index (^SP500TR). Index membership and market values from the open-equity-history rebuild of the S&amp;P 500 (company-wide market value at each month end, moved by the day&rsquo;s price). Companies taken over in 2026 follow the deal terms in their closing 8-K filings (cash, plus the acquirer&rsquo;s shares at its daily close) until their last trading day. SVB, Signature Bank and First Republic are held at their first over-the-counter price after trading stopped (CRSP), more than 99% below where they started the year; their common shares were later cancelled for nothing. By default a company only counts in windows sold while it still traded; &ldquo;to the end&rdquo; holds every company that died, bought out or failed, to the last day. Spin-offs (Pfizer&rsquo;s Viatris, Merck&rsquo;s Organon) are folded in as price adjustments. Market values of the biggest 41 from companiesmarketcap.com, December 4, 2026. SpaceX, Anthropic and Palantir start on their first trading day and only count in windows bought on or after it. Checked against Nasdaq&rsquo;s price and dividend history for ten stocks.</p>
 </div>
 
 <div class='tooltip tooltip-hidden'></div>
 
 <script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
-<script src='init.js?v=20261204s'></script>
-<script src='draw-lines.js?v=20261204s'></script>
-<script src='grid-compute.js?v=20261204s'></script>
-<script src='draw-grid.js?v=20261204s'></script>
+<script src='init.js?v=20261204t'></script>
+<script src='draw-lines.js?v=20261204t'></script>
+<script src='grid-compute.js?v=20261204t'></script>
+<script src='draw-grid.js?v=20261204t'></script>
 <script>
-loadData().then(init).catch(e => {
+loadData().then(init).then(() => document.querySelector('.page').classList.remove('loading')).catch(e => {
+  document.querySelector('.page').classList.remove('loading')
   console.error(e)
   document.querySelector('.c-lines .chart').innerHTML = '<p style="color:#c00">Could not load the data</p>'
 })
