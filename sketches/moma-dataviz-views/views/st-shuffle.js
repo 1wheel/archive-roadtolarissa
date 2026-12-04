@@ -20,7 +20,7 @@ window.views['st-shuffle'] = function(sel){
     {key: 'all', label: '+ maps & chip plots owned at the time', short: '+ maps & chips'},
     {key: 'field', label: '+ prize-list works (hypothetical)', short: '+ prize lists (hypothetical)'}]
 
-  fetch('data/st-shuffle.json').then(r => r.json()).then(data => {
+  fetch('data/st-shuffle.json?v=1796367368').then(r => r.json()).then(data => {
     var shows = data.shows
     var short = t => t.split(/[:]/)[0].replace(/^Design and the /, '').replace(/ Design over Time$/, '').trim()
 
@@ -64,9 +64,7 @@ window.views['st-shuffle'] = function(sel){
         var picks = runs[r.col][r.i]
         var sq = d3.select(this).select('.stshuf-sq').selectAll('i').data(picks)
         sq.exit().remove()
-        var all = sq.enter().append('i').st({background: '#fff'})
-          .on('mouseover', d => tip(d)).on('mousemove', moveTip).on('mouseout', hideTip)
-          .merge(sq)
+        var all = sq.enter().append('i').st({background: '#fff'}).merge(sq)
         all.classed('dark', d => d.n >= 3).classed('fw', d => data.units[d.u].tier == 'field')
         if (animate && r.col == 'shuffle'){
           all.transition().duration(140).delay((d, j) => r.i*45 + j*6).st({transform: 'scaleY(0)'})
@@ -81,7 +79,43 @@ window.views['st-shuffle'] = function(sel){
         return s.n + ' slots · <b>' + s.distinct + '</b> works · <b>' + d3.format('.0%')(s.late) + '</b> 3rd+ plays'
       })
       drawMeters()
+      pick(null)
     }
+
+    // hover: the lists box is one overlay; the nearest square in the column under the pointer gets the tooltip, so gaps
+    // between squares never drop it; the tooltip is rebuilt only when the pick changes and hides only on leaving the lists
+    var picked = null
+    function nearest(){
+      var e = d3.event, best = null, bd = Infinity
+      cols.each(function(){
+        var r = this.getBoundingClientRect()
+        if (e.clientX < r.left - 12 || e.clientX > r.right + 12) return
+        d3.select(this).selectAll('.stshuf-sq i').each(function(){
+          var q = this.getBoundingClientRect(), dx = e.clientX - (q.left + q.right)/2, dy = e.clientY - (q.top + q.bottom)/2
+          var dd = dx*dx + dy*dy*4
+          if (dd < bd){ bd = dd; best = this }
+        })
+      })
+      return best
+    }
+    function pick(el){
+      if (picked) d3.select(picked).classed('stshuf-pick', false)
+      picked = el
+      if (!el) return hideTip()
+      d3.select(el).classed('stshuf-pick', true)
+      tip(d3.select(el).datum())
+    }
+    lists.on('mousemove', () => {
+      var el = nearest()
+      if (el && el !== picked) pick(el)
+      else if (picked) moveTip()
+    })
+    .on('mouseleave', () => pick(null))
+    .on('click', () => {
+      d3.event.stopPropagation()   // other views hide the shared tooltip on any body click
+      var el = nearest()           // phones: a tap selects the nearest square
+      if (el) pick(el)
+    })
 
     var lastWidth = 0
     function drawMeters(force){
@@ -131,7 +165,7 @@ window.views['st-shuffle'] = function(sel){
 
     function tip(d){
       var w = data.units[d.u]
-      tooltip.html('<b>' + esc(w.t) + '</b><div>' + esc(w.a) + '</div><div class="stshuf-tip-sub">'
+      tooltip.html((w.img ? '<img class="stshuf-tip-img" src="' + esc(w.img) + '" referrerpolicy="no-referrer" alt="" onerror="this.remove()">' : '') + '<b>' + esc(w.t) + '</b><div>' + esc(w.a) + '</div><div class="stshuf-tip-sub">'
         + (w.tier == 'field' ? esc(w.list) + ' · not in MoMA’s collection'
           : 'acquired ' + w.acq + (w.tier != 'dv' ? ' · ' + (w.tier == 'map' ? 'map' : 'chip plot') : ''))
         + ' · play ' + d.n + '</div>')

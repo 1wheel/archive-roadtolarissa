@@ -47,3 +47,5 @@
   .stshuf-toggle .stshuf-again{margin-left: 0; margin-top: 6px;}
   .stshuf-foot{font-size: 10px;}
 }
+.tooltip .stshuf-tip-img{display: block; height: 90px; max-width: 200px; object-fit: contain; margin: 0 0 6px; background: #eee;}
+.stshuf-sq i.stshuf-pick{outline: 2px solid #000; outline-offset: 1px;}

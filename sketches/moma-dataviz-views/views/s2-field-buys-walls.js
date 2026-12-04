@@ -1,6 +1,7 @@
 // s2-field-buys-walls: three tiers of unit squares on one year axis (2004–2026, plus an 'earlier' column for Arntz, acq. 1999).
-// Top, growing up: one square per work on a data-vis prize list (IIB prize, FlowingData best-of, Malofiej Best of Show) in its
-// first listed year; a toggle adds the IIB-shortlist-only works in light gray. Navy = MoMA owns it.
+// Top, growing up: one square per work given a prize by a data-vis award or best-of list (IIB, FlowingData, Malofiej, DJA, Sigma,
+// SND, Webby, Visualising Data, Datawrapper, Pudding Cup) in its first listed year; a toggle adds the shortlist-only works in
+// light gray. Navy = MoMA owns it.
 // Middle, growing down: one square per data-vis work MoMA acquired that year, styled by credit line.
 // Bottom, growing down: one square per data-vis piece in a themed MoMA show that year; navy = the 2008 batch.
 // Links: each owned wall square back to its acquisition square. Click a year for its pieces as hotlinked thumbnails.
@@ -27,11 +28,12 @@ window.views['s2-field-buys-walls'] = function(sel){
   var totals = root.append('div.s2f-totals')
   var wrap = root.append('div.s2f-chart')
   var drawer = root.append('div.s2f-drawer')
-  root.append('div.s2f-source').text('IIB Awards 2012–19, 2022–24 · FlowingData best-of 2008–25, none for 2012 · Malofiej Best of Show 2005–21 · loans not itemized for 2013–15, 2019 and 2022')
+  root.append('div.s2f-source').text('Award years: IIB Awards 2012–19, 2022–24 · FlowingData best-of 2008–25, none for 2012 · Malofiej 2005–21 · Data Journalism Awards 2012–19 · Sigma Awards 2020–26 · SND digital 2011–25 · Webby data-vis 2018–26 · Visualising Data top 10s 2011–19 · Datawrapper favorites 2023–25 · Pudding Cup 2017–25 · shortlists: Malofiej silver and bronze, IIB, DJA and Sigma shortlists, SND Awards of Excellence, Webby honorees and nominees, projects Visualising Data only names · loans not itemized for 2013–15, 2019 and 2022')
   var tooltip = d3.select('body').selectAppend('div.tooltip.tooltip-hidden')
   var state = {short: false, news: true, links: true, open: null}
 
-  fetch('data/s2-field-buys-walls.json').then(r => r.json()).then(data => {
+  fetch('data/s2-field-buys-walls.json?v=1796367368').then(r => r.json()).then(data => {
+    Object.assign(LIST, data.lab || {})
     var OWN = {}
     data.owned.forEach(d => { OWN[d.unit] = d; d.walls = [] })
     data.wall.forEach(d => { if (d.owned) OWN[d.unit].walls.push(d) })
@@ -52,7 +54,7 @@ window.views['s2-field-buys-walls'] = function(sel){
 
     var nPrize = data.field.filter(d => d.prize).length
     var groups = [
-      {key: 'short', opts: [[false, 'prize lists (' + fmt(nPrize) + ')'], [true, '+ IIB shortlists (' + fmt(data.field.length) + ')']]},
+      {key: 'short', opts: [[false, 'prize lists (' + fmt(nPrize) + ')'], [true, '+ shortlists (' + fmt(data.field.length) + ')']]},
       {key: 'news', opts: [[true, 'all makers'], [false, 'without newsrooms']]},
       {key: 'links', opts: [[true, 'links']]},
     ]
@@ -91,14 +93,15 @@ window.views['s2-field-buys-walls'] = function(sel){
 
       // ---- top: field tier name + legend, then one thin bar per list over the years it ran
       var y = legendRow(gTop, 0, 0, g.width, 'Named by the field', [
-        {lab: 'on a prize list', fill: GRAY}, {lab: 'IIB shortlist only', fill: LIGHT}, {lab: 'MoMA owns', fill: NAVY}])
+        {lab: 'on a prize list', fill: GRAY}, {lab: 'shortlists', fill: LIGHT}, {lab: 'MoMA owns', fill: NAVY}])
       y += g.mobile ? 4 : 6
       var LR = g.mobile ? 14 : 15
       data.lists.forEach((l, i) => {
         var runs = [], yy = l.years
         yy.forEach((v, j) => { if (j && v == yy[j - 1] + 1) runs[runs.length - 1][1] = v; else runs.push([v, v]) })
         var ly = y + i*LR
-        gTop.append('text.s2f-list').at({x: g.cx(runs[0][0]) + 1, y: ly + 8}).text(l.name)
+        var lt = gTop.append('text.s2f-list').at({x: g.cx(runs[0][0]) + 1, y: ly + 8}).text(l.name)
+        if (g.cx(runs[0][0]) + 1 + lt.node().getComputedTextLength() > g.width) lt.at({x: g.width, textAnchor: 'end'})   // late lists on phones
         gTop.appendMany('rect.s2f-listbar', runs).at({x: r => g.cx(r[0]) + 1, y: ly + 10, width: r => g.cx(r[1]) + g.colW - g.cx(r[0]) - 2, height: 3})
       })
       g.topH = y + data.lists.length*LR + 2
@@ -264,6 +267,9 @@ window.views['s2-field-buys-walls'] = function(sel){
         d.ext = [Math.max(0, x0), Math.min(g.width, x0 + d.tw)]
         if (d.ext[0] == 0) d.anchor = 'start'
         if (d.ext[1] == g.width) d.anchor = 'end'
+        // the flipped anchor moves the text: its real extent is what the label rows must keep apart
+        x0 = d.anchor == 'start' ? d.lx - 1 : d.anchor == 'end' ? d.lx + 1 - d.tw : x0
+        d.ext = [x0, x0 + d.tw]
       })
       var rowsUsed = []
       labs.forEach(d => {
@@ -359,9 +365,9 @@ window.views['s2-field-buys-walls'] = function(sel){
     }
     function fieldTip(d){
       if (d.moma) focus(d.u)
-      var lists = d.lists.map(l => (LIST[l] || l) + (l.startsWith('malofiej') && d.award ? ' (awarded ' + d.award + ')' : ''))
+      var lists = d.lists.map(l => LIST[l] || l)
       showTip(img(d.img) + '<div class="s2f-tip-t">' + esc(d.t) + '</div><div class="s2f-tip-s">' + esc(d.m) + '</div>'
-        + '<div class="s2f-tip-r">' + lists.map(esc).join(' · ') + ' · ' + d.y + '</div>'
+        + '<div class="s2f-tip-r">' + lists.map(esc).join(' · ') + ' · ' + d.y + (d.award ? ' (awarded ' + d.award + ')' : '') + '</div>'
         + (d.moma ? '<div class="s2f-tip-r s2f-tip-n">MoMA owns, acquired ' + d.acq + '</div>' : ''))
     }
     function colTip(c){
