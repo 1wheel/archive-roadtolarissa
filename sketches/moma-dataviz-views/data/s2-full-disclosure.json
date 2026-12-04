@@ -188,7 +188,7 @@
 "group": "wall",
 "status": "rerun",
 "section": "The Expression of Data wall",
-"img": null,
+"img": "https://www.aaronkoblin.com/work/flightpatterns/1.png",
 "rows": 1,
 "oid": "110268",
 "prior": [
@@ -273,12 +273,12 @@
 "t": "Design and the Elastic Mind",
 "id": "58",
 "cls": "ta",
-"flag": "handbuilt",
+"flag": null,
 "cur": [
 "Paola Antonelli",
 "Patricia Juncosa Vecchierini"
 ],
-"src": "hand-built list only: Elastic Mind site, MoMA exhibition record"
+"src": null
 },
 {
 "y": 2014,
@@ -337,7 +337,7 @@
 "group": "wall",
 "status": "rerun",
 "section": "The Expression of Data wall",
-"img": null,
+"img": "https://www.bewitched.com/chess/chess-intro.jpg",
 "rows": 1,
 "oid": "110350",
 "prior": [
@@ -347,12 +347,12 @@
 "t": "Design and the Elastic Mind",
 "id": "58",
 "cls": "ta",
-"flag": "handbuilt",
+"flag": null,
 "cur": [
 "Paola Antonelli",
 "Patricia Juncosa Vecchierini"
 ],
-"src": "hand-built list only: MoMA artist page (Internet Archive)"
+"src": null
 },
 {
 "y": 2010,
@@ -545,12 +545,12 @@
 "t": "Design and the Elastic Mind",
 "id": "58",
 "cls": "ta",
-"flag": "handbuilt",
+"flag": null,
 "cur": [
 "Paola Antonelli",
 "Patricia Juncosa Vecchierini"
 ],
-"src": "hand-built list only: MoMA artist page (Internet Archive)"
+"src": null
 },
 {
 "y": 2010,
@@ -594,12 +594,12 @@
 "t": "Talk to Me: Design and the Communication between People and Objects",
 "id": "1071",
 "cls": "loan",
-"flag": "handbuilt",
+"flag": null,
 "cur": [
 "Paola Antonelli",
 "Kate Carmody"
 ],
-"src": "hand-built list only: MoMA's exhibition page"
+"src": null
 }
 ]
 },
@@ -743,12 +743,12 @@
 "t": "Talk to Me: Design and the Communication between People and Objects",
 "id": "1071",
 "cls": "ta",
-"flag": "handbuilt",
+"flag": null,
 "cur": [
 "Paola Antonelli",
 "Kate Carmody"
 ],
-"src": "hand-built list only: MoMA's exhibition page"
+"src": null
 }
 ]
 },
@@ -875,7 +875,7 @@
 "group": "before",
 "status": "loan_rerun",
 "section": "",
-"img": null,
+"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/20181204_Warming_stripes_%28global%2C_WMO%2C_1850-2018%29_-_Climate_Lab_Book_%28Ed_Hawkins%29.svg/500px-20181204_Warming_stripes_%28global%2C_WMO%2C_1850-2018%29_-_Climate_Lab_Book_%28Ed_Hawkins%29.svg.png",
 "rows": 1,
 "oid": null,
 "prior": [
@@ -1058,10 +1058,10 @@
 ],
 "themed_prior": 38,
 "prior_all": 42,
-"flagged": 16,
-"before_confirmed": 11,
+"flagged": 11,
+"before_confirmed": 14,
 "without_recent_confirmed": [
-10,
+13,
 14
 ],
 "antonelli_prior": 36
