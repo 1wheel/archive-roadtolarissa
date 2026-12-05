@@ -1,0 +1,56 @@
+<!doctype html>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<link rel='stylesheet' href='style.css'>
+<link rel='icon' href='data:,'>
+<title>Bark Park scaling laws (pilot)</title>
+
+<div class='bps'>
+  <h1>Bark Park scaling laws (pilot, 1 seed)</h1>
+
+  <p class='intro'>
+    A rerun of Andy Jones's <a href='https://arxiv.org/abs/2104.03113'>Scaling Scaling Laws with Board Games</a>
+    (2021; <a href='https://github.com/andyljones/boardlaw'>code</a>), which trained AlphaZero on Hex and found that
+    each 10&times; of training compute buys about 500 Elo, and that 10&times; more training compute
+    can stand in for about 15&times; more search at play time. Here the game is Bark Park: a 6&times;6 lawn,
+    each player has eight puppies; a piece placed on an empty square shoves its eight neighbours one square
+    outward (puppies can't shove dogs, pieces shoved off the edge go home), three of your pieces in a row
+    go home as dogs, and three dogs in a row wins. This is the pilot, 1 seed: residual MLPs of two sizes, one seed each, trained for
+    20 minutes by self-play with 32-simulation Gumbel search; every checkpoint then plays at 0, 8, 32 and 128
+    simulations in one Elo pool anchored at uniform random play&nbsp;=&nbsp;0, alongside a ladder of alpha-beta bots.
+    The full sweep (four sizes, three seeds) is running.
+    Compute is counted in FLOPs, as Jones does.
+  </p>
+
+  <div class='summary'></div>
+
+  <div class='controls'>
+    <span class='ctl-label'>seed</span>
+    <span class='seed-buttons'></span>
+    <span class='hint'>hover for details &middot; hold shift to freeze</span>
+  </div>
+
+  <section class='c-frontier'>
+    <h3>Elo vs training compute</h3>
+    <div class='chart'></div>
+  </section>
+
+  <section class='c-test'>
+    <h3>Elo vs search at play time, for fixed nets</h3>
+    <div class='note'></div>
+    <div class='chart'></div>
+  </section>
+
+  <section class='c-trade'>
+    <h3>Training compute vs play-time compute at equal Elo</h3>
+    <div class='note'></div>
+    <div class='chart'></div>
+  </section>
+
+  <p class='sources'>Data: <a href='curves.json'>curves.json</a> (every agent's Elo, train and test FLOPs, and the fits).</p>
+  <div class='tooltip tooltip-hidden'></div>
+</div>
+
+<script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
+<script src='draw.js'></script>
+<script src='init.js'></script>
