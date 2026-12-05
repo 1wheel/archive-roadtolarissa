@@ -15,7 +15,7 @@
 .v-sbh .sbh-colhi{ fill: rgba(0,0,0,.035); }
 .v-sbh .sbh-sq.dim{ opacity: .18; }
 .v-sbh .sbh-links line{ pointer-events: none; }
-.tooltip .sbh-tip-img{ display: block; max-width: 140px; max-height: 100px; margin-bottom: 6px; }
+.tooltip .sbh-tip-img{display: block; width: 100px; height: 70px; object-fit: contain; margin: 0 0 6px; background: #eee;}
 .tooltip .sbh-tip-sub{ color: #777; font-size: 11px; }
 .tooltip .sbh-tip-show{ margin-top: 5px; font-size: 11px; }
 @media (max-width: 600px){

@@ -303,8 +303,8 @@ window.views['p-wall-numbers'] = function(sel){
     function crop(fs){
       var pad = .006, px = v => WF[0] + v*(WF[2] - WF[0]), py = v => WF[1] + v*(WF[3] - WF[1])
       var b = [px(d3.min(fs, f => f.box[0])) - pad, py(d3.min(fs, f => f.box[1])) - pad, px(d3.max(fs, f => f.box[2])) + pad, py(d3.max(fs, f => f.box[3])) + pad]
-      var cw = Math.min(mobile ? 150 : 190, Math.round((b[2] - b[0])*P.w*.55)), ch = Math.round(cw*(b[3] - b[1])*P.h/((b[2] - b[0])*P.w))
-      if (ch > 130){ cw = Math.round(cw*130/ch); ch = 130 }
+      var cw = Math.min(100, Math.round((b[2] - b[0])*P.w*.55)), ch = Math.round(cw*(b[3] - b[1])*P.h/((b[2] - b[0])*P.w))
+      if (ch > 70){ cw = Math.round(cw*70/ch); ch = 70 }
       var iw = cw/(b[2] - b[0]), ih = ch/(b[3] - b[1])
       return '<div class="pwn-crop" style="width:' + cw + 'px;height:' + ch + 'px"><img src="' + P.url + '" referrerpolicy="no-referrer" onerror="this.parentNode.remove()" style="width:'
         + iw + 'px;height:' + ih + 'px;left:' + (-b[0]*iw) + 'px;top:' + (-b[1]*ih) + 'px"></div>'

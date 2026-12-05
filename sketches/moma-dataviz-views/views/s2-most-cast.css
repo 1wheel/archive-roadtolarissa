@@ -70,4 +70,4 @@
 .tooltip .s2mc-tip-grp i.h{background: repeating-linear-gradient(45deg, #aeb4ba 0 1.3px, #fff 1.3px 3px);}
 .tooltip .s2mc-tip-show{font-size: 11px; padding-left: 8px; border-left: 3px solid #555; color: #555; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
 .tooltip .s2mc-tip-show.a{border-left-color: #1d3557; color: #1d3557;}
-.tooltip .s2mc-tip-img{display: block; max-height: 120px; max-width: 200px; margin: 0 0 6px; background: #eee;}
+.tooltip .s2mc-tip-img{display: block; width: 100px; height: 70px; object-fit: contain; margin: 0 0 6px; background: #eee;}

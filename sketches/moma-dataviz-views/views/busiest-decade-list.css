@@ -42,4 +42,4 @@
 .tooltip .bdl-tip-show span{color: #999;}
 .tooltip .bdl-tip-title{font-weight: 700;}
 .tooltip .bdl-tip-title span{font-weight: 400; color: #888; font-size: 11px;}
-.tooltip .bdl-tip-img{display: block; max-height: 120px; max-width: 200px; margin: 0 0 6px; background: #eee;}
+.tooltip .bdl-tip-img{display: block; width: 100px; height: 70px; object-fit: contain; margin: 0 0 6px; background: #eee;}

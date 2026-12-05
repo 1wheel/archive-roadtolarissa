@@ -101,8 +101,7 @@
 }
 
 .tooltip.s2fd-tip{max-width: min(380px, calc(100vw - 16px)); box-sizing: border-box; background: #fff;}
-.tooltip .s2fd-tip-img{display: block; max-height: 120px; max-width: 200px; margin: 0 0 6px; background: #eee;}
-@media (max-width: 600px){ .tooltip .s2fd-tip-img{max-height: 84px; max-width: 150px;} }
+.tooltip .s2fd-tip-img{display: block; width: 100px; height: 70px; object-fit: contain; margin: 0 0 6px; background: #eee;}
 .tooltip .s2fd-tip-k{font-size: 11px; color: #888;}
 .tooltip .s2fd-tip-title{font-weight: 700;}
 .tooltip .s2fd-tip-sub{color: #666; font-size: 12px;}

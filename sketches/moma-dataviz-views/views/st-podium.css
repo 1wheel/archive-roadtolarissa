@@ -38,7 +38,7 @@
 .tooltip .stp-tip-sub{color: #666; font-size: 12px;}
 .tooltip .stp-tip-show{font-size: 11px; padding-left: 8px; border-left: 3px solid #b3b8bd; color: #555; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
 .tooltip .stp-tip-show.a{border-left-color: #1d3557; color: #1d3557;}
-.tooltip .stp-tip-img{display: block; max-height: 120px; max-width: 200px; margin: 0 0 6px; background: #eee;}
+.tooltip .stp-tip-img{display: block; width: 100px; height: 70px; object-fit: contain; margin: 0 0 6px; background: #eee;}
 .stp-key{display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11px; color: #555; margin: -6px 0 12px;}
 .stp-key span{display: inline-flex; align-items: center;}
 .stp-key i{display: inline-block; width: 11px; height: 11px; margin-right: 5px;}

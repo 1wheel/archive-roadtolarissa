@@ -144,4 +144,4 @@
 .pwn-tip-src{font-size: 10.5px; color: #888; margin-top: 4px;}
 .pwn-crop{position: relative; overflow: hidden; margin: 0 0 6px; background: #eee;}
 .pwn-crop img{position: absolute; max-width: none;}
-.pwn-tip-img{display: block; max-height: 90px; max-width: 160px; margin: 0 0 6px; background: #eee;}
+.pwn-tip-img{display: block; width: 100px; height: 70px; object-fit: contain; margin: 0 0 6px; background: #eee;}

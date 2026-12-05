@@ -15,4 +15,4 @@
 @media (max-width: 600px){ .hl-cur-toggle button{min-height: 32px; padding: 4px 9px;} }
 .hl-cur-hollow{cursor: default;}
 .tooltip .hl-cur-tip-th{display: flex; flex-wrap: wrap; gap: 3px; margin-top: 6px;}
-.tooltip .hl-cur-tip-th img{width: 44px; height: 44px; object-fit: cover; background: #eee; display: block;}
+.tooltip .hl-cur-tip-th img{width: 36px; height: 36px; object-fit: cover; background: #eee; display: block;}

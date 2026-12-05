@@ -1,0 +1,35 @@
+.spu{max-width: 1008px;}
+.spu-leg{display: flex; flex-wrap: wrap; gap: 3px 14px; font-size: 11px; color: #555; margin: 0 0 4px;}
+.spu-leg span{display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;}
+.spu-k{display: inline-block; width: 11px; height: 11px; border-radius: 50%; box-sizing: border-box; border: 2px solid #c9ccd0;}
+.spu-k.m{border-color: #1d3557;}
+.spu-k.ci{width: 18px; height: 3px; border-radius: 0; border: 0; background: #c9ccd0;}
+.spu-wrap{position: relative; cursor: default; user-select: none; -webkit-user-select: none;}
+.spu-wrap svg{position: absolute; left: 0; top: 0; display: block; overflow: visible;}
+.spu-big{font-size: 22px; font-weight: 700; fill: #d6d9dc; font-variant-numeric: tabular-nums; letter-spacing: -.5px;}
+.spu-ax{stroke: #222; stroke-width: 1;}
+.spu-tick{stroke: #222; stroke-width: 1;}
+.spu-cap{font-size: 11px; fill: #777;}
+.spu-stem{stroke: #b5b9be; stroke-width: 1;}
+.spu-ci{stroke: #c9ccd0; stroke-width: 3; stroke-linecap: round; opacity: .7;}
+.spu-ci.m{stroke: #1d3557; opacity: .35;}
+.spu-head{position: absolute; pointer-events: none;}
+.spu-face{position: relative; border-radius: 50%; overflow: hidden; background: #eceef0; box-sizing: border-box; border: 2px solid #c9ccd0;}
+.spu-head.m .spu-face{border-color: #1d3557;}
+.spu-face img{position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; display: block;}
+.spu-ini{position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #777;}
+.spu-lab{position: absolute; text-align: center; font-size: 10.5px; line-height: 12px; color: #222; white-space: nowrap;}
+.spu-lab b{display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis;}
+.spu-lab span{display: block; color: #777; font-variant-numeric: tabular-nums;}
+.spu-head.m .spu-lab b{color: #1d3557;}
+.spu-head.lit .spu-face{border-color: #ff533d; box-shadow: 0 0 0 2px #ff533d;}
+.spu-head.lit .spu-lab b{text-decoration: underline;}
+@media (max-width: 600px){ .spu-lab{text-align: left; font-size: 10px; line-height: 11px; width: 108px;} .spu-big{font-size: 15px;} }
+.spu-src{font-size: 10.5px; color: #888; margin-top: 6px;}
+.tooltip.spu-tip{max-width: min(320px, calc(100vw - 16px)); box-sizing: border-box;}
+.tooltip .spu-t{font-weight: 700;}
+.tooltip .spu-s{font-size: 11px; color: #666;}
+.tooltip .spu-v{font-size: 12px; margin-top: 3px; padding-left: 6px; border-left: 3px solid #c9ccd0;}
+.tooltip .spu-v.m{border-left-color: #1d3557;}
+.tooltip .spu-th{font-size: 11px; color: #333; margin-top: 4px;}
+.tooltip .spu-th span{color: #888;}

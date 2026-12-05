@@ -75,6 +75,6 @@
 .tooltip .pkl-tip-w{display: flex; gap: 8px; align-items: flex-start; margin-top: 6px;}
 .tooltip .pkl-tip-w > div:last-child{min-width: 0; flex: 1;}
 .tooltip .pkl-tip-w .pkl-tip-sub{white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
-.tooltip .pkl-tip-img{width: 60px; height: 60px; flex: none; background: #e4e6e8;}
-.tooltip .pkl-tip-img img{display: block; width: 60px; height: 60px; object-fit: contain; background: #f3f3f3;}
+.tooltip .pkl-tip-img{width: 36px; height: 36px; flex: none; background: #e4e6e8;}
+.tooltip .pkl-tip-img img{display: block; width: 36px; height: 36px; object-fit: contain; background: #f3f3f3;}
 .tooltip .pkl-tip-wt{font-weight: 600; font-size: 12px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;}

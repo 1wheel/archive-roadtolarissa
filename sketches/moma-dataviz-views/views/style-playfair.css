@@ -1,0 +1,36 @@
+.spf{max-width: 1008px;}
+.spf h3 i{font-family: Georgia, 'Times New Roman', serif;}
+.spf-leg{display: flex; flex-wrap: wrap; gap: 3px 14px; font-size: 11px; color: #555; margin: 0 0 4px; font-family: Georgia, 'Times New Roman', serif; font-style: italic;}
+.spf-leg span{display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;}
+.spf-k{display: inline-block; width: 10px; height: 10px; box-sizing: border-box;}
+.spf-k.bar{background: repeating-linear-gradient(90deg, #55687a 0 .8px, #f4ecd8 .8px 2.6px); border: 1px solid #3a3226;}
+.spf-k.news{background: repeating-linear-gradient(90deg, #2c3640 0 .9px, #f4ecd8 .9px 1.6px); border: 1px solid #3a3226;}
+.spf-k.line{width: 16px; height: 6px; background: #e9cf8e; border-top: 2px solid #b3261e;}
+.spf-k.reign{width: 16px; height: 6px; background: #3a3226;}
+.spf-wrap{position: relative;}
+.spf-wrap svg{display: block; overflow: visible; background: #f4ecd8; font-family: Georgia, 'Times New Roman', serif;}
+.spf-panel{fill: #f4ecd8; stroke: #3a3226; stroke-width: 1.2;}
+.spf-grid{stroke: #c9bb98; stroke-width: .4;}
+.spf-grid.major{stroke: #a8976f; stroke-width: .7;}
+.spf-ax{font-size: 9.5px; fill: #4a4030; font-style: italic;}
+.spf-yr{font-size: 9.5px; fill: #4a4030; font-style: italic;}
+.spf-axt{font-size: 10.5px; fill: #3a3226; font-style: italic;}
+.spf-bo{fill: none; stroke: #2c3640; stroke-width: .7;}
+.spf-area{fill: #e9cf8e; fill-opacity: .75;}
+.spf-line{fill: none; stroke: #b3261e; stroke-width: 2;}
+.spf-n{font-size: 10px; fill: #b3261e; font-style: italic; paint-order: stroke; stroke: #f4ecd8; stroke-width: 3px;}
+.spf-reign rect{fill: #fff; stroke: #3a3226; stroke-width: .8;}
+.spf-reign rect.ant{fill: #3a3226;}
+.spf-rn{font-size: 9px; fill: #3a3226; font-style: italic;}
+.spf-rt{font-size: 9.5px; fill: #4a4030; font-style: italic;}
+.spf-hl{fill: rgba(179,38,30,.08); stroke: rgba(179,38,30,.55); stroke-width: .75;}
+.spf-hit{fill: transparent; cursor: crosshair;}
+.spf-src{font-size: 10.5px; color: #888; margin-top: 6px;}
+.tooltip.spf-tip{max-width: min(300px, calc(100vw - 16px)); box-sizing: border-box;}
+.tooltip .spf-t{font-weight: 700; font-family: Georgia, serif; font-style: italic; font-size: 14px;}
+.tooltip .spf-v{font-size: 12px; margin-top: 3px; padding-left: 6px; border-left: 3px solid #55687a;}
+.tooltip .spf-v.red{border-left-color: #b3261e;}
+.tooltip .spf-v.sh{border-left-color: #3a3226; color: #555; font-size: 11px;}
+.tooltip .spf-s{font-size: 11px; color: #444; padding-left: 9px;}
+.tooltip .spf-s span{color: #888;}
+.spf-k.reign.o{background: #fff; border: 1px solid #3a3226;}

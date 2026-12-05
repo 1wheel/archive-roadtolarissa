@@ -47,9 +47,9 @@
 .tooltip .pns-tip-list{font-size: 11px; line-height: 1.35; color: #333; margin-top: 4px;}
 .tooltip .pns-tip-list i{font-style: normal; color: #888; margin-right: 3px;}
 .tooltip .pns-tip-list span{color: #888;}
-.tooltip .pns-mosaic{display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; margin-top: 7px;}
+.tooltip .pns-mosaic{display: grid; grid-template-columns: repeat(8, 36px); gap: 3px; margin-top: 7px;}
 /* marks are the cell's border, outside the image; dashed gaps show the tooltip's white */
-.tooltip .pns-cell{position: relative; aspect-ratio: 4 / 3; box-sizing: border-box; background: #e4e7ea; background-clip: padding-box; overflow: hidden;}
+.tooltip .pns-cell{position: relative; width: 36px; height: 36px; box-sizing: border-box; background: #e4e7ea; background-clip: padding-box; overflow: hidden;}
 .tooltip .pns-cell.news{border: 2px solid #1d3557;}
 .tooltip .pns-cell.pub{border: 1.5px dashed #1d3557;}
 .tooltip .pns-cell img{position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; display: block; background: #e4e7ea;}

@@ -101,7 +101,7 @@
 }
 
 .tooltip.pmm-tip{max-width: min(360px, calc(100vw - 16px)); box-sizing: border-box; background: #fff;}
-.tooltip .pmm-tip-img{display: block; max-height: 120px; max-width: 200px; margin: 0 0 6px; background: #eee;}
+.tooltip .pmm-tip-img{display: block; width: 100px; height: 70px; object-fit: contain; margin: 0 0 6px; background: #eee;}
 .tooltip .pmm-tip-k{font-size: 11px; color: #888;}
 .tooltip .pmm-tip-title{font-weight: 700;}
 .tooltip .pmm-tip-sub{color: #666; font-size: 12px;}

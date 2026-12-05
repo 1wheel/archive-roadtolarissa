@@ -1,0 +1,25 @@
+.sal{max-width: 1008px;}
+.sal-leg{display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 11px; color: #555; margin: 0 0 6px;}
+.sal-leg span{display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;}
+.sal-leg span.k{color: #999; margin-left: 4px;}
+.sal-leg span.k:first-child{margin-left: 0;}
+.sal-leg i{display: inline-block; width: 10px; height: 10px;}
+.sal-leg b{font-weight: 600; color: #333; font-variant-numeric: tabular-nums;}
+.sal-leg svg{display: block;}
+.sal-wrap svg{display: block; overflow: visible;}
+.sal-band{font-size: 10px; text-transform: uppercase; letter-spacing: .6px; fill: #888;}
+.sal-rule{stroke: #ddd; stroke-width: 1;}
+.sal-lab{font-size: 11px; fill: #222;}
+.sal-yr{fill: #999; font-size: 10px; font-variant-numeric: tabular-nums;}
+.sal-ring{fill: none; stroke: none;}
+.sal-p.lit .sal-ring{stroke: #111; stroke-width: 1.5;}
+.sal-hit{fill: transparent;}
+.sal-src{font-size: 10.5px; color: #888; margin-top: 8px;}
+@media (max-width: 600px){ .sal-lab{font-size: 10px;} .sal-yr{font-size: 9px;} }
+.tooltip.sal-tip{max-width: min(310px, calc(100vw - 16px)); box-sizing: border-box;}
+.tooltip .sal-k{font-size: 11px; color: #888;}
+.tooltip .sal-t{font-weight: 700;}
+.tooltip .sal-s{font-size: 11px; color: #666;}
+.tooltip .sal-v{font-size: 12px; margin-top: 3px; display: flex; align-items: center; gap: 5px;}
+.tooltip .sal-v i{display: inline-block; width: 10px; height: 10px; flex: none;}
+.tooltip .sal-b{font-size: 10.5px; color: #888; margin-top: 2px;}

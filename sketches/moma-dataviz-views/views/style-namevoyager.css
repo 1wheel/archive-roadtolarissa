@@ -1,0 +1,31 @@
+.snv{max-width: 1008px;}
+.snv-ctl{display: flex; gap: 12px; align-items: center; margin: 0 0 6px; flex-wrap: wrap;}
+.snv-in{font: inherit; font-size: 13px; width: 200px; max-width: 60vw; padding: 3px 6px; border: 1px solid #222; border-radius: 0; outline: none; color: #222;}
+.snv-in:focus{border-color: #000; box-shadow: 0 0 0 1px #000;}
+.snv-count{font-size: 11px; color: #666; font-variant-numeric: tabular-nums; white-space: nowrap;}
+.snv-leg{display: flex; flex-wrap: wrap; gap: 3px 14px; font-size: 11px; color: #555; margin: 0 0 4px;}
+.snv-leg span{display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;}
+.snv-leg .snv-dim{color: #888;}
+.snv-k{display: inline-block; width: 12px; height: 9px;}
+.snv-wrap{position: relative;}
+.snv-wrap svg{display: block; overflow: visible; font-family: Verdana, Geneva, sans-serif;}
+.snv-grid line{stroke: #e4e4e4; stroke-width: 1;}
+.snv-grid text, .snv-xa text{font-size: 9.5px; fill: #777; font-variant-numeric: tabular-nums;}
+.snv-layer{stroke: #fff; stroke-width: .6;}
+.snv-layer.dim{opacity: .55;}
+.snv-layer.lit{stroke: #222; stroke-width: 1.2; opacity: 1;}
+.snv-labs text{font-size: 8.5px; fill: #1a1a1a; pointer-events: none;}
+.snv-empty{font-size: 12px; fill: #888;}
+.snv-hit{fill: transparent; cursor: crosshair;}
+.snv-src{font-size: 10.5px; color: #888; margin-top: 6px;}
+@media (max-width: 600px){ .snv-labs text{font-size: 7.5px;} .snv-in{font-size: 16px;} }
+.tooltip.snv-tip{max-width: min(300px, calc(100vw - 16px)); box-sizing: border-box;}
+.tooltip .snv-t{font-weight: 700;}
+.tooltip .snv-s{font-size: 11px; color: #666;}
+.tooltip .snv-v{font-size: 12px; margin-top: 3px; padding-left: 6px; border-left: 3px solid #5b86c9;}
+.snv-toggle{display: flex;}
+.snv-toggle button{font: inherit; font-size: 11px; line-height: 1.4; color: #222; background: #fff; border: 1px solid #222; border-radius: 0;
+  padding: 2px 8px; margin: 0 -1px 0 0; cursor: pointer; min-height: 22px; white-space: nowrap;}
+.snv-toggle button:hover{background: #f2f2f2;}
+.snv-toggle button.on{background: #000; color: #fff; border-color: #000; position: relative;}
+@media (max-width: 600px){ .snv-toggle button{min-height: 32px; padding: 4px 9px;} }

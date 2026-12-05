@@ -1,0 +1,36 @@
+.sbe{max-width: 1008px;}
+.sbe-ctl{display: flex; gap: 12px; align-items: center; margin: 0 0 6px;}
+.sbe-toggle{display: flex;}
+.sbe-toggle button{font: inherit; font-size: 11px; line-height: 1.4; color: #222; background: #fff; border: 1px solid #222; border-radius: 0;
+  padding: 2px 8px; margin: 0 -1px 0 0; cursor: pointer; min-height: 22px; white-space: nowrap;}
+.sbe-toggle button:hover{background: #f2f2f2;}
+.sbe-toggle button.on{background: #000; color: #fff; border-color: #000; position: relative;}
+.sbe-leg{display: flex; flex-wrap: wrap; gap: 3px 14px; font-size: 11px; color: #555; margin: 0 0 4px;}
+.sbe-leg span{display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;}
+.sbe-k{display: inline-block; width: 9px; height: 9px; box-sizing: border-box;}
+.sbe-k.own{background: #111;}
+.sbe-k.loan{border: 1.5px solid #111;}
+.sbe-k.hand{background: #a9a9a9;}
+.sbe-wrap{position: relative;}
+.sbe-wrap svg{display: block; overflow: visible; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;}
+.sbe-frame{fill: none; stroke: #111; stroke-width: 1;}
+.sbe-band{fill: none;}
+.sbe-row:nth-child(even) .sbe-band{fill: none;}
+.sbe-clab{font-size: 10px; fill: #666;}
+.sbe-clab.ant{fill: #111; text-decoration: underline;}
+.sbe-rlab{font-size: 9.5px; fill: #222;}
+.sbe-cell.own{fill: #111;}
+.sbe-cell.loan{fill: #fff; stroke: #111; stroke-width: 1.2;}
+.sbe-cell.hand{fill: #a9a9a9;}
+.sbe-cell.lit{stroke: #c8102e; stroke-width: 2;}
+.sbe-rbar, .sbe-cbar{fill: #111;}
+.sbe-cnum{font-size: 9px; fill: #555;}
+.sbe-hlr, .sbe-hlc{fill: rgba(200,16,46,.07); stroke: rgba(200,16,46,.5); stroke-width: .75;}
+.sbe-hit{fill: transparent; cursor: crosshair;}
+.sbe-src{font-size: 10.5px; color: #888; margin-top: 6px;}
+@media (max-width: 600px){ .sbe-toggle button{min-height: 32px; padding: 4px 9px;} }
+.tooltip.sbe-tip{max-width: min(300px, calc(100vw - 16px)); box-sizing: border-box;}
+.tooltip .sbe-t{font-weight: 700;}
+.tooltip .sbe-s{font-size: 11px; color: #666;}
+.tooltip .sbe-k2{font-weight: 600; margin-top: 3px;}
+.tooltip .sbe-v{font-size: 12px; margin-top: 3px; padding-left: 6px; border-left: 3px solid #111;}

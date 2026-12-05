@@ -1,0 +1,35 @@
+.sch{max-width: 1008px;}
+.sch-ctl{margin: 0 0 8px;}
+.sch-toggle{display: flex; flex-wrap: wrap;}
+.sch-toggle button{font: inherit; font-size: 11px; line-height: 1.4; color: #222; background: #fff; border: 1px solid #222; border-radius: 0;
+  padding: 2px 8px; margin: 0 -1px -1px 0; cursor: pointer; min-height: 22px; white-space: nowrap;}
+.sch-toggle button:hover{background: #f2f2f2;}
+.sch-toggle button.on{background: #000; color: #fff; border-color: #000; position: relative;}
+.sch-wrap svg{display: block; overflow: visible; font-family: 'Courier New', Courier, monospace;}
+.sch-face path{fill: none; stroke: #111; stroke-width: 1.3; stroke-linecap: round;}
+.sch-face .sch-head{stroke-width: 1.5;}
+.sch-face .sch-pupil{fill: #111;}
+.sch-face.dv path{stroke: #1d3557;}
+.sch-face.dv .sch-head{stroke-width: 2.2;}
+.sch-face.dv .sch-pupil{fill: #1d3557;}
+.sch-face.key path{stroke: #9aa1a8;}
+.sch-face.key .sch-pupil{fill: #9aa1a8;}
+.sch-face.low path{stroke-dasharray: 3 2.5;}
+.sch-face.gone path, .sch-face.gone .sch-pupil{opacity: 0;}
+.sch-lab{font-size: 11px; fill: #111; font-weight: 700;}
+.sch-face.dv .sch-lab{fill: #1d3557;}
+.sch-n{font-size: 10px; fill: #777; font-variant-numeric: tabular-nums;}
+.sch-kl{font-size: 9px; fill: #777;}
+.sch-ring{fill: none; stroke: #111; stroke-width: 1; stroke-dasharray: 2 2;}
+.sch-hit{fill: transparent;}
+.sch-src{font-size: 10.5px; color: #888; margin-top: 6px;}
+@media (max-width: 600px){ .sch-toggle button{min-height: 32px; padding: 4px 9px;} }
+.tooltip.sch-tip{max-width: min(320px, calc(100vw - 16px)); box-sizing: border-box;}
+.tooltip .sch-t{font-weight: 700;}
+.tooltip .sch-s{font-size: 11px; color: #777;}
+.tooltip .sch-tb{border-collapse: collapse; font-size: 11.5px; margin-top: 3px;}
+.tooltip .sch-tb td{padding: 1px 8px 1px 0; vertical-align: top; font-variant-numeric: tabular-nums;}
+.tooltip .sch-tb td:first-child{color: #777; white-space: nowrap;}
+.sch-leg{display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 11px; color: #666; margin: 0 0 6px;}
+.sch-leg b{font-weight: 600; color: #222;}
+@media (max-width: 600px){ .sch-lab{font-size: 9.5px;} .sch-n{font-size: 9px;} }
