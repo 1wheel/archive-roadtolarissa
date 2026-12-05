@@ -1,0 +1,32 @@
+.sbl{max-width: 1008px;}
+.sbl-leg{display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 10.5px; color: #555; margin: 0 0 4px;}
+.sbl-leg span{display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;}
+.sbl-leg i{display: inline-block; width: 9px; height: 9px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg);}
+.sbl-leg i.ghost{border: 1px dotted #999; box-sizing: border-box;}
+.sbl-wrap{position: relative;}
+.sbl-wrap svg{display: block; overflow: visible;}
+.sbl-grid{stroke: #eef0f1; stroke-width: 1;}
+.sbl-baseline{stroke: #bbb; stroke-width: 1;}
+.sbl-ax{font-size: 10px; fill: #999; font-variant-numeric: tabular-nums;}
+.sbl-axt{font-size: 10px; fill: #999;}
+.sbl-stem{stroke: #9fb39a; stroke-width: 1.5;}
+.sbl-leaf{fill: #b9c9b3;}
+.sbl-petal{fill-opacity: .9; stroke: #fff; stroke-width: .6; transition: fill-opacity .15s;}
+.sbl-petal.dim{fill-opacity: .3;}
+.sbl-ghost{fill: none; stroke: #9a9a9a; stroke-width: .8; stroke-dasharray: 1.5 2;}
+.sbl-ghost.on{stroke: #c8102e; stroke-width: 1.4; stroke-dasharray: none;}
+.sbl-core{fill: #fff; stroke: #888; stroke-width: .8;}
+.sbl-lab{font-size: 11px; fill: #777; font-variant-numeric: tabular-nums;}
+.sbl-lab .b{font-weight: 600; fill: #333;}
+.sbl-fl.m .sbl-lab .b{fill: #1d3557;}
+.sbl-fl.lit .sbl-lab .b{text-decoration: underline;}
+.sbl-hit{fill: transparent; cursor: crosshair;}
+@media (max-width: 600px){ .sbl-lab{font-size: 9.5px;} }
+.sbl-src{font-size: 10.5px; color: #888; margin-top: 6px;}
+.tooltip.sbl-tip{max-width: min(300px, calc(100vw - 16px)); box-sizing: border-box;}
+.tooltip .sbl-t{font-weight: 700;}
+.tooltip .sbl-s{font-size: 11px; color: #666;}
+.tooltip .sbl-v{font-size: 12px; margin-top: 3px; padding-left: 6px; border-left: 4px solid #999;}
+.tooltip .sbl-v.crit{border-left-color: #333;}
+.tooltip .sbl-w{font-size: 11px; color: #444; margin-top: 3px;}
+.tooltip .sbl-w span{color: #888;}

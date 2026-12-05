@@ -11,7 +11,7 @@
 .ssn-paper{fill: #efe4c8;}
 .ssn-border{fill: none; stroke: #3a3128; stroke-width: 1.2;}
 .ssn-border.in{stroke-width: .5;}
-.ssn-wall{fill: none; stroke: #3a3128; stroke-width: .6; stroke-dasharray: 1 2;}
+.ssn-wall{stroke: #3a3128; stroke-width: .6; stroke-dasharray: 1 2;}
 .ssn-frame{fill: #f6eedb; stroke: #1a1612; stroke-width: 1;}
 .ssn-text{fill: #f6eedb; stroke: #1a1612; stroke-width: 1;}
 .ssn-hatch{stroke: #8a7f70; stroke-width: .6;}
