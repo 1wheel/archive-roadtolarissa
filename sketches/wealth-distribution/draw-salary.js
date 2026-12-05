@@ -1,4 +1,4 @@
-// Wages over time: percentiles (CPS hourly via EPI, CPS full-time weekly via BLS) and top wage shares by source.
+// Wages over time: SSA wage cutoffs for top groups, latest pay / income / net worth table, percentiles (CPS hourly via EPI, CPS full-time weekly via BLS) and top wage shares by source.
 // Data: salary.json (build-salary.py). drawSalary(data, {real, view, from}). Line charts via drawCompare.chart.
 window.drawSalary = (function(){
   var chart = drawCompare.chart
@@ -17,6 +17,35 @@ window.drawSalary = (function(){
   var fmtH = v => '$' + d3.format('.2f')(v)
   var fmtX = v => d3.format('.2f')(v) + '×'
   var width = sel => Math.min(d3.select(sel).node().getBoundingClientRect().width || 800, document.documentElement.clientWidth - 28)
+
+  // ---------- 0. wage needed to be in each top group (SSA), log y ----------
+  var CUTG = ['top001', 'top01', 'top1', 'top10', 'top50']
+  function drawCut(D, st){
+    var C = D.ssaCutoffs, k = D.toNominal
+    var series = CUTG.map(g => ({g, values: C.nominal[g].map((v, i) => st.real ? v / k[C.years[i]] : v)}))
+    var lo = st.real ? 3e4 : 1e4, ticks = [1e4, 3e4, 1e5, 3e5, 1e6, 3e6, 1e7]
+    util.lineChart({
+      sel: '.c-sal-cut .chart', years: C.years, series,
+      yDomain: [lo, 1e7], yTicks: ticks.filter(t => t >= lo),
+      yTickFormat: d => d >= 1e6 ? '$' + d/1e6 + 'M' : '$' + d/1e3 + 'K',
+      xTicks: m => C.years.filter(y => y % (m ? 10 : 5) == 0),
+      endFormat: util.fmtUsd, ttRow: (d, i) => util.fmtUsd(d.values[i]),
+    })
+  }
+
+  // ---------- 0b. latest: pay vs household income vs household net worth, 2025 dollars ----------
+  function drawLatest(D){
+    var L = D.latest
+    var t = d3.select('.c-sal-table .sal-table-wrap').html('').append('table.sal-table')
+    t.append('tr').html('<th></th><th>Annual pay<span class="sub">wage earners, ' + L.payYear + '</span></th>' +
+      '<th>Income<span class="sub">households, 2024</span></th><th>Net worth<span class="sub">households, 2025</span></th>')
+    L.rows.forEach(r => {
+      t.append('tr').html('<td><span class="k" style="background:' + util.COLORS[r.g] + '"></span>' + util.LABELS[r.g] + '</td>' +
+        '<td>' + util.fmtUsd(r.pay) + '</td>' +
+        '<td>' + util.fmtUsd(r.income) + (r.incomeN < 100 ? '<span class="sub">' + r.incomeN + ' respondents</span>' : '') + '</td>' +
+        '<td>' + util.fmtUsd(r.networth) + (r.networthSrc == 'tail' ? '<span class="sub">estimate, middle of range</span>' : '') + '</td>')
+    })
+  }
 
   // ---------- 1. percentiles ----------
   function drawPctiles(D, st){
@@ -88,6 +117,8 @@ window.drawSalary = (function(){
   }
 
   return function(data, st){
+    drawCut(data, st)
+    drawLatest(data)
     drawPctiles(data, st)
     drawShares(data, st)
   }

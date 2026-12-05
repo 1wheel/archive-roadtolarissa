@@ -1,7 +1,7 @@
 window.util = (function(){
-  var LABELS = {top01: 'Top 0.1%', top1: 'Top 1%', top10: 'Top 10%', top50: 'Top 50%'}
+  var LABELS = {top001: 'Top 0.01%', top01: 'Top 0.1%', top1: 'Top 1%', top10: 'Top 10%', top50: 'Top 50%'}
   // categorical slots 1-4 of the dataviz reference palette, same entity colors as v1 (validated, light)
-  var COLORS = {top01: '#2a78d6', top1: '#eb6834', top10: '#1baf7a', top50: '#eda100'}
+  var COLORS = {top001: '#6a4ce2', top01: '#2a78d6', top1: '#eb6834', top10: '#1baf7a', top50: '#eda100'}
 
   var fmtUsd = v => v >= 1e9 ? '$' + d3.format('.1f')(v/1e9) + 'B'
     : v >= 1e7 ? '$' + d3.format('.0f')(v/1e6) + 'M'
@@ -35,7 +35,7 @@ window.util = (function(){
   }
 
   // opts: sel, years, series [{g, values, lo?, hi?}], yDomain, yTicks, yTickFormat,
-  //       endFormat(v), ttRow(d, i) -> html for the value cell
+  //       endFormat(v), ttRow(d, i) -> html for the value cell, xTicks(isMobile)?
   function lineChart(opts){
     var sel = d3.select(opts.sel).html('')
     var w = Math.min(sel.node().getBoundingClientRect().width || 800, document.documentElement.clientWidth - 10)
@@ -48,7 +48,7 @@ window.util = (function(){
     c.y = d3.scaleLog().domain(opts.yDomain).range([c.height, 0])
 
     c.svg.append('g.x.axis').translate(c.height, 1)
-      .call(d3.axisBottom(c.x).tickValues(isMobile ? xs.filter((d, i) => i % 2 == 0) : xs).tickFormat(d3.format('d')))
+      .call(d3.axisBottom(c.x).tickValues(opts.xTicks ? opts.xTicks(isMobile) : isMobile ? xs.filter((d, i) => i % 2 == 0) : xs).tickFormat(d3.format('d')))
     c.svg.append('g.y.axis').call(d3.axisLeft(c.y).tickValues(opts.yTicks).tickFormat(opts.yTickFormat))
     ggPlot(c)
 

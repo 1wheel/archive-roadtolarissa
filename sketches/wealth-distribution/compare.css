@@ -42,3 +42,14 @@
   .wealth .cdate, .wealth .cwho{ display: inline; font-size: 11px; margin-right: 6px; }
   .wealth .csrc{ font-size: 11px; }
 }
+
+/* wages: SSA cutoff chart and latest pay / income / net worth table; heights reserved so nothing shifts on load */
+.wealth .c-sal-cut .chart{ min-height: 376px; }
+.wealth .sal-table{ border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; width: 100%; max-width: 560px; }
+.wealth .sal-table th, .wealth .sal-table td{ padding: 4px 8px; text-align: right; border-bottom: 1px solid #eee; white-space: nowrap; vertical-align: top; height: 30px; box-sizing: border-box; }
+.wealth .sal-table th{ color: #666; font-weight: 600; vertical-align: bottom; height: 40px; }
+.wealth .sal-table td:first-child{ text-align: left; }
+.wealth .sal-table .sub{ display: block; font-size: 10px; font-weight: 400; color: #999; line-height: 1.2; }
+.wealth .sal-table .k{ display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.wealth .sal-table-wrap{ min-height: 200px; }
+@media (max-width: 569px){ .wealth .c-sal-cut .chart{ min-height: 296px; } }

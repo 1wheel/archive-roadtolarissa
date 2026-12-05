@@ -3,7 +3,7 @@
 <meta name='viewport' content='width=device-width, initial-scale=1'>
 <link rel='stylesheet' href='style.css'>
 <link rel='stylesheet' href='crosstabs.css'>
-<link rel='stylesheet' href='compare.css'>
+<link rel='stylesheet' href='compare.css?v=20261205a'>
 <style>
 /* merged page: histogram grid breaks out of the 800px column on wide screens, as on hist.html */
 .wealth .c-hist{ width: min(1080px, calc(100vw - 28px)); margin-left: calc(50% - min(540px, 50vw - 14px)); }
@@ -120,6 +120,20 @@
 
   <p class='sources'>Quoted figures and the data each one cites. Full quotes, numbers and comparisons with the current files: <a href='headlines.json'>headlines.json</a> (claims).</p>
 
+  <section class='c-sal-cut' id='wage-cutoffs'>
+    <h2>Minimum annual wage</h2>
+    <div class='chart'></div>
+  </section>
+
+  <p class='sources'>Wage earners: Social Security Administration <a href='https://www.ssa.gov/cgi-bin/netcomp.cgi?year=2025'>Wage Statistics</a>, distribution of wage earners by level of net compensation (W-2 wages plus deferred-compensation contributions), 1991–2025; everyone with any wages, part-year and part-time included; no SSA table for 2024. Cutoffs interpolated log-linearly (Pareto) within each SSA bracket. Follows the dollars toggle at the top; 2025 dollars use CPI-U as in tail.json. <a href='salary.json'>salary.json</a></p>
+
+  <section class='c-sal-table' id='pay-income-networth'>
+    <h2>Pay, income and net worth needed to be in the top…, 2025 dollars</h2>
+    <div class='sal-table-wrap'></div>
+  </section>
+
+  <p class='sources'>Pay: wage earners, SSA Wage Statistics as above. Income: households, Federal Reserve <a href='https://www.federalreserve.gov/econres/scfindex.htm'>Survey of Consumer Finances</a> 2025 summary extract, total 2024 household income in 2025 dollars; the top 0.01% rests on about 56 respondents. Net worth: households, SCF 2025 as in cutoffs.json; top 0.01% is the middle of the estimated range in tail.json.</p>
+
   <section class='c-sal-pct' id='wage-percentiles'>
     <h2>Wage percentiles</h2>
     <div class='controls'>
@@ -146,7 +160,7 @@
 <div class='tooltip tooltip-hidden'></div>
 
 <script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
-<script src='util.js'></script>
+<script src='util.js?v=20261205a'></script>
 <script src='draw-cutoffs.js'></script>
 <script src='draw-growth.js'></script>
 <script src='draw-tail.js'></script>
@@ -160,7 +174,7 @@
 <script src='init.js'></script>
 <script src='init-crosstabs.js'></script>
 <script src='draw-compare.js'></script>
-<script src='draw-salary.js'></script>
+<script src='draw-salary.js?v=20261205a'></script>
 <script>
 // tail, histograms and percentiles: each follows the global dollars toggle via a namespaced click handler
 ;(function(){
@@ -205,7 +219,7 @@
   util.toggle('.sal-view', v => { salSt.view = v; drawS() })
   util.toggle('.sal-from', v => { salSt.from = v; drawS() })
   dollars.on('click.salary', function(){ salSt.real = this.dataset.v == 'real'; drawS() })
-  fetch('salary.json?v=20261204a').then(r => r.json()).then(d => { salData = d; drawS() })
+  fetch('salary.json?v=20261205a').then(r => r.json()).then(d => { salData = d; drawS() })
     .catch(e => { console.error(e); d3.select('.c-sal-pct .multiples').text('could not load salary.json') })
   var rS, lastWS = window.innerWidth
   d3.select(window).on('resize.salary', () => {
