@@ -153,6 +153,7 @@ window.drawTrade = function(D){
   var col = d3.scaleSequential(d3.interpolateViridis).domain([levels[0], levels[levels.length - 1]])
   var line = d3.line().x(d => c.x(Math.pow(10, d.log_train))).y(d => c.y(Math.pow(10, d.log_test)))
   var par = t.points.filter(d => d.pareto)
+  var placed = []   // label positions, to skip overlapping labels
   d3.nestBy(par, d => d.elo).forEach(lv => {
     lv.sort((a, b) => a.log_test - b.log_test)
     c.plot.append('path').at({d: line(lv), fill: 'none', stroke: col(lv[0].elo), strokeWidth: 1.5})
@@ -164,6 +165,9 @@ window.drawTrade = function(D){
     }
     var top = lv[0]
     if (levels.length > 6 && top.elo % 200) return
+    var lx = c.x(Math.pow(10, top.log_train)) + 4, ly = c.y(Math.pow(10, top.log_test)) + 10
+    if (placed.some(p => Math.abs(p[0] - lx) < 34 && Math.abs(p[1] - ly) < 12)) return
+    placed.push([lx, ly])
     c.plot.append('text.ann').text(fmtE(top.elo)).at({x: c.x(Math.pow(10, top.log_train)) + 4, y: c.y(Math.pow(10, top.log_test)) + 10}).st({fill: col(top.elo)})
   })
   hoverDots(c, par, d => Math.pow(10, d.log_train), d => Math.pow(10, d.log_test), 2.6, d => col(d.elo),
