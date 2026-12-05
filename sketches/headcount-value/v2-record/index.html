@@ -11,7 +11,7 @@
 ;(function(){
   var pre = {}, f = window.fetch
   if (!f) return
-  ;['../data/curated.json?v=20261204d', '../data/bulk.json?v=20261204d', '../data/cpi.json?v=20261204d', 'v2data.json?v=20261204d'].forEach(function(u){
+  ;['../data/curated.json?v=20261204e', '../data/bulk.json?v=20261204e', '../data/cpi.json?v=20261204e', 'v2data.json?v=20261204e'].forEach(function(u){
     var k = new URL(u, location.href).href
     pre[k] = f(k)
   })
@@ -59,6 +59,6 @@
 </div>
 
 <script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
-<script src='../shared/load.js?v=20261204d'></script>
-<script src='draw.js?v=20261204d'></script>
-<script src='init.js?v=20261204d'></script>
+<script src='../shared/load.js?v=20261204e'></script>
+<script src='draw.js?v=20261204e'></script>
+<script src='init.js?v=20261204e'></script>
