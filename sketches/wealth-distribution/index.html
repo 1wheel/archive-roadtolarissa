@@ -119,6 +119,28 @@
   </section>
 
   <p class='sources'>Quoted figures and the data each one cites. Full quotes, numbers and comparisons with the current files: <a href='headlines.json'>headlines.json</a> (claims).</p>
+
+  <section class='c-sal-pct' id='wage-percentiles'>
+    <h2>Wage percentiles</h2>
+    <div class='controls'>
+      <span class='ctl-label'>show</span>
+      <span class='toggle sal-view'><button data-v='index' class='on'>growth</button><button data-v='levels'>levels</button></span>
+    </div>
+    <div class='multiples'></div>
+  </section>
+
+  <p class='sources'>Hourly: <a href='https://data.epi.org/'>EPI State of Working America Data Library</a> (v2026.11.17), percentiles of hourly wages from the Current Population Survey outgoing rotation groups, all wage and salary workers, part-time included, 1979–2025. Full-time: BLS <a href='https://www.bls.gov/cps/earnings.htm'>usual weekly earnings</a> of full-time wage and salary workers 16 and over (LEU0252911200, LEU0252911300, LEU0252881500, LEU0252911400, LEU0252911500), mean of the quarters, not seasonally adjusted; deciles and quartiles start in 2000, the median in 1979; 2025 and 2026 are Q1–Q3 (no Q4 2025 after the shutdown). Weekly × 52 is not annual pay for anyone who worked part of the year. Both are surveys with topcoded high earners, so they stop at the 90th percentile. Follows the dollars toggle at the top; 2025 dollars use CPI-U as in tail.json. <a href='salary.json'>salary.json</a> · <a href='build-salary.py'>build-salary.py</a></p>
+
+  <section class='c-sal-shares' id='wage-shares'>
+    <h2>Share of total wages, by group and source</h2>
+    <div class='controls'>
+      <span class='ctl-label'>years</span>
+      <span class='toggle sal-from'><button data-v='1913' class='on'>1913–</button><button data-v='1979'>1979–</button></span>
+    </div>
+    <div class='multiples'></div>
+  </section>
+
+  <p class='sources'>SSA: wage earners ranked by annual W-2 wages, everyone with any wages including part-year and part-time workers; Kopczuk, Saez &amp; Song (2010) Social Security earnings records through 2004, extended to 2023 from SSA wage statistics by EPI (Mishel &amp; Kandra), from the <a href='https://data.epi.org/'>EPI Data Library</a>. P-S: Piketty &amp; Saez fiscal wages (wages and pensions on income tax returns), tax units ranked by wages, 1913–2019, from <a href='https://wid.world/country/usa/'>WID.world</a> (sfiwag992t). Tax units pool a married couple’s wages and include units with no wages, so the top groups hold more people’s pay and the bottom 90% a smaller share. <a href='salary.json'>salary.json</a> · <a href='build-salary.py'>build-salary.py</a></p>
 </div>
 
 <div class='tooltip tooltip-hidden'></div>
@@ -138,6 +160,7 @@
 <script src='init.js'></script>
 <script src='init-crosstabs.js'></script>
 <script src='draw-compare.js'></script>
+<script src='draw-salary.js'></script>
 <script>
 // tail, histograms and percentiles: each follows the global dollars toggle via a namespaced click handler
 ;(function(){
@@ -176,6 +199,19 @@
     .map(u => fetch(u).then(r => r.json())))
     .then(([headlines, shares, tail]) => { cmpData = {headlines, shares, tail}; drawC() })
     .catch(e => { console.error(e); d3.select('.c-share-src .multiples').text('could not load headlines.json / shares001.json') })
+  // wages: percentiles and top wage shares
+  var salSt = {real: isReal(), view: 'index', from: '1913'}, salData
+  var drawS = () => salData && drawSalary(salData, salSt)
+  util.toggle('.sal-view', v => { salSt.view = v; drawS() })
+  util.toggle('.sal-from', v => { salSt.from = v; drawS() })
+  dollars.on('click.salary', function(){ salSt.real = this.dataset.v == 'real'; drawS() })
+  fetch('salary.json?v=20261204a').then(r => r.json()).then(d => { salData = d; drawS() })
+    .catch(e => { console.error(e); d3.select('.c-sal-pct .multiples').text('could not load salary.json') })
+  var rS, lastWS = window.innerWidth
+  d3.select(window).on('resize.salary', () => {
+    if (window.innerWidth == lastWS) return
+    lastWS = window.innerWidth; clearTimeout(rS); rS = setTimeout(drawS, 150)
+  })
   var rC, lastWC = window.innerWidth
   d3.select(window).on('resize.compare', () => {
     if (window.innerWidth == lastWC) return

@@ -132,7 +132,7 @@ window.drawCompare = (function(){
     })
 
     // end labels in the right margin; early-ending series carry their last year
-    var ends = series.map(s => {
+    var ends = series.filter(s => s.label != null).map(s => {
       var p = s.vis[s.vis.length - 1]
       return {s, p, y0: c.y(p.v)}
     })
@@ -323,7 +323,7 @@ window.drawCompare = (function(){
   }
 
   var shares
-  return function(data, st){
+  var draw = function(data, st){
     shares = shares || buildShares(data.headlines, data.shares)
     drawMultiples(shares, st)
     drawLatest(shares)
@@ -331,4 +331,6 @@ window.drawCompare = (function(){
     drawBillionaires(data.headlines, data.shares)
     drawClaims(data.headlines)
   }
+  draw.chart = chart   // shared with draw-salary.js
+  return draw
 })()
