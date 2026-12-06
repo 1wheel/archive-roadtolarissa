@@ -3,10 +3,10 @@
 <meta name='viewport' content='width=device-width, initial-scale=1'>
 <link rel='stylesheet' href='style.css'>
 <link rel='icon' href='data:,'>
-<title>Bark Park scaling laws (pilot)</title>
+<title>Bark Park scaling laws</title>
 
 <div class='bps'>
-  <h1>Bark Park scaling laws (pilot, 1 seed)</h1>
+  <h1>Bark Park scaling laws</h1>
 
   <p class='intro'>
     A rerun of Andy Jones's <a href='https://arxiv.org/abs/2104.03113'>Scaling Scaling Laws with Board Games</a>
@@ -15,14 +15,16 @@
     can stand in for about 15&times; more search at play time. Here the game is Bark Park: a 6&times;6 lawn,
     each player has eight puppies; a piece placed on an empty square shoves its eight neighbours one square
     outward (puppies can't shove dogs, pieces shoved off the edge go home), three of your pieces in a row
-    go home as dogs, and three dogs in a row wins. This is the pilot, 1 seed: residual MLPs of two sizes, one seed each, trained for
-    20 minutes by self-play with 32-simulation Gumbel search; every checkpoint then plays at 0, 8, 32 and 128
-    simulations in one Elo pool anchored at uniform random play&nbsp;=&nbsp;0, alongside a ladder of alpha-beta bots.
-    The full sweep (four sizes, three seeds) is running.
+    go home as dogs, and three dogs in a row wins.
+    Four sizes of residual MLP (1&times;32 to 3&times;256, 27k to 650k parameters), three seeds each, trained for
+    45 minutes each by self-play with 32-simulation Gumbel search on one shared laptop. Every checkpoint then plays at 0, 2, 8 and 32
+    simulations (128 at every other checkpoint, 512 at the last) in one Elo pool anchored at uniform random play&nbsp;=&nbsp;0,
+    alongside a ladder of alpha-beta bots.
     Compute is counted in FLOPs, as Jones does.
   </p>
 
   <div class='summary'></div>
+  <p class='diff'></p>
 
   <div class='controls'>
     <span class='ctl-label'>seed</span>

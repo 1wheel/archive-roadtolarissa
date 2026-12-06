@@ -1,7 +1,7 @@
 // shared state, the seed buttons, the summary table and the tooltip (hold shift to freeze, click to lock)
 window.S = {seed: null, shift: false, locked: null}
 
-fetch('curves.json?v=1').then(r => r.json()).then(D => {
+fetch('curves.json?v=2').then(r => r.json()).then(D => {
   S.D = D
   S.seed = D.seeds[0]
   S.sizes = d3.nestBy(D.agents, a => a.blocks + '×' + a.width)
@@ -12,19 +12,44 @@ fetch('curves.json?v=1').then(r => r.json()).then(D => {
   d3.select('.seed-buttons').appendMany('button', D.seeds).text(d => d)
     .on('click', d => { S.seed = d; render() })
 
-  var f = D.tradeoff_fit, fs = D.frontier_slope, J = D.jones
-  var pm = (m, s, fmt) => m == null ? '–' : fmt(m) + (s == null ? '' : ' ± ' + fmt(s))
-  var mult = f.test_per_10x_train || []
-  var mm = mult.length ? d3.mean(mult.map(Math.log10)) : null
-  var ms = mult.length > 1 ? d3.deviation(mult.map(Math.log10)) : null
+  var f = D.tradeoff_fit, J = D.jones
+  var f0 = d3.format('.0f'), f2 = d3.format('.2f'), f1 = d3.format('.1f')
+  var mean = v => v.length ? d3.mean(v) : null
+  var sd = v => v.length > 1 ? d3.deviation(v) : null
+  var cell = (v, fmt) => v == null || !isFinite(v) ? '–' : fmt(v)
+  var pm = (v, fmt) => v.length ? fmt(mean(v)) + (v.length > 1 ? ' ± ' + fmt(sd(v)) : '') : '–'
+  // per seed values, aligned to D.seeds
+  var frontier = D.seeds.map(s => D.frontier[s] ? D.frontier[s].slope : null)
+  var test = D.seeds.map(s => D.test_slope.per_seed[s] ? D.test_slope.per_seed[s].mean : null)
+  var iso = D.seeds.map(s => D.tradeoff[s] && D.tradeoff[s].fit ? D.tradeoff[s].fit.a : null)
+  var ok = v => v.filter(d => d != null && isFinite(d))
+  // multiples average in log space: 10^(mean ± sd of log10)
+  var mult = logs => { logs = ok(logs); return logs.length ? f1(Math.pow(10, mean(logs))) + '×' + (logs.length > 1 ? ' (' + f1(Math.pow(10, mean(logs) - sd(logs))) + '–' + f1(Math.pow(10, mean(logs) + sd(logs))) + '×)' : '') : '–' }
+  var isoLog = iso.map(a => a == null ? null : -a)
+  var directLog = D.seeds.map((s, i) => frontier[i] && test[i] ? frontier[i] / test[i] : null)
+  var rows = [
+    ['Elo per 10× training compute (frontier)', frontier, f0, pm(ok(frontier), f0), J.frontier_slope],
+    ['Elo per 10× play-time compute (final nets)', test, f0, pm(ok(test), f0), '≈' + Math.round(1 / J.b)],
+    ['Iso-Elo slope, d log test / d log train', iso, f2, pm(ok(iso), f2), J.a],
+    ['10× training compute replaces (iso-Elo fit)', isoLog, l => f1(Math.pow(10, l)) + '×', mult(isoLog), '≈' + J.test_per_10x_train + '×'],
+    ['… (frontier slope ÷ play-time slope)', directLog, l => f1(Math.pow(10, l)) + '×', mult(directLog), ''],
+  ]
   d3.select('.summary').html(`
     <table>
-      <tr><th></th><th>${D.seeds.length > 1 ? `Bark Park (mean ± sd over ${D.seeds.length} seeds)` : "Bark Park pilot (1 seed)"}</th><th>Jones, 9×9 Hex</th></tr>
-      <tr><td>Frontier slope, Elo per 10× training compute</td><td>${pm(fs.mean, fs.sd, d3.format('.0f'))}</td><td>${J.frontier_slope}</td></tr>
-      <tr><td>Iso-Elo slope, d log test / d log train</td><td>${pm(f.a_mean, f.a_sd, d3.format('.2f'))}</td><td>${J.a}</td></tr>
-      <tr><td>10× training compute replaces</td><td>${mm == null ? '–' : d3.format('.1f')(Math.pow(10, mm)) + '× test compute' + (ms == null ? '' : ' (' + d3.format('.1f')(Math.pow(10, mm - ms)) + '–' + d3.format('.1f')(Math.pow(10, mm + ms)) + '×)')}</td><td>~${J.test_per_10x_train}× test compute</td></tr>
-      <tr><td>Elo per 10× test compute at fixed training</td><td>${f.b_mean ? pm(1 / f.b_mean, null, d3.format('.0f')) : '–'}</td><td>${Math.round(1 / J.b)}</td></tr>
+      <tr><th></th>${D.seeds.map(s => `<th class='seed-col'>seed ${s}</th>`).join('')}<th>mean ± sd</th><th>Jones, 9×9 Hex</th></tr>
+      ${rows.map(r => `<tr><td>${r[0]}</td>${r[1].map(v => `<td class='seed-col'>${cell(v, r[2])}</td>`).join('')}<td><b>${r[3]}</b></td><td>${r[4]}</td></tr>`).join('')}
     </table>`)
+
+  var big = D.seeds.map(s => D.agents.filter(a => a.run == 'bps-w256b3-s' + s && a.sims == 32).sort((a, b) => a.step - b.step))
+  d3.select('.diff').html(`Where the numbers differ from Jones's.
+    The frontier climbs ${f0(mean(ok(frontier)))} Elo per 10× of training compute, not 510: the nets are small
+    (27k to 650k parameters) and each run stopped after 45 minutes, so the frontier spans
+    only about three decades of compute and the biggest net is still improving when its time runs out rather than levelling
+    off at its size limit. Search is worth more here: at fixed training, 10× more play-time compute buys
+    about ${f0(mean(ok(test)))} Elo, against roughly 250 implied by Jones's fit, so 10× of training stands in for fewer multiples
+    of search (${mult(isoLog)} rather than 15×). And the game is different: Bark Park is a 6×6 shoving game with about 37 moves a game,
+    and Jones's 510 is one slope fitted across Hex board sizes 3×3 to 9×9; nothing ties it to another game. Elo here is anchored at random play = 0
+    and to a ladder of alpha-beta bots, so only the slopes, not the Elo levels, compare with Jones's.`)
 
   render()
   window.addEventListener('resize', d3.throttle ? d3.throttle(render, 200) : render)

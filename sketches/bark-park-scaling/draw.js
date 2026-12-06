@@ -79,24 +79,25 @@ window.drawFrontier = function(D){
     xlabel: 'training compute (FLOPs)', ylabel: 'Elo at 32 sims (random = 0)'})
   drawAnchors(c, D)
   var line = d3.line().x(d => c.x(d[0])).y(d => c.y(d[1]))
-  d3.nestBy(pts, d => d.run).forEach(run => {
+  var mine = d => d.run.endsWith('-s' + S.seed)
+  d3.nestBy(pts, d => d.run).sort((a, b) => mine(a[0]) - mine(b[0])).forEach(run => {
     run.sort((a, b) => a.train_flops - b.train_flops)
     var col = SIZE_COLORS[sizes.indexOf(sizeLabel(run[0]))]
-    c.plot.append('path').at({d: line(run.map(d => [d.train_flops, d.elo])), fill: 'none', stroke: col, strokeWidth: 1.2, opacity: .55})
+    c.plot.append('path').at({d: line(run.map(d => [d.train_flops, d.elo])), fill: 'none', stroke: col, strokeWidth: 1.2, opacity: mine(run[0]) ? .6 : .14})
   })
-  Object.keys(D.frontier).forEach(s => {
+  Object.keys(D.frontier).sort((a, b) => (a == S.seed) - (b == S.seed)).forEach(s => {
     var f = D.frontier[s]
-    c.plot.append('path').at({d: line(f.F.map((x, i) => [x, f.E[i]])), fill: 'none', stroke: '#1d3557', strokeWidth: 2, opacity: .8})
-    if (f.slope){   // fitted incline over the rise
+    c.plot.append('path').at({d: line(f.F.map((x, i) => [x, f.E[i]])), fill: 'none', stroke: '#1d3557', strokeWidth: 2, opacity: s == S.seed ? .85 : .2})
+    if (f.slope && s == S.seed){   // fitted incline over the rise
       var lo = d3.min(f.F), hi = d3.max(f.F)
       var xs = f.F.filter((x, i) => f.E[i] > f.E[0] + .2 * (f.E[f.E.length - 1] - f.E[0]) && f.E[i] < f.E[0] + .8 * (f.E[f.E.length - 1] - f.E[0]))
       if (xs.length > 1) c.plot.append('path').at({d: line(d3.extent(xs).map(x => [x, f.slope * Math.log10(x) + f.c])), stroke: '#1d3557', strokeDasharray: '5 3', strokeWidth: 1, fill: 'none'})
     }
   })
-  hoverDots(c, pts, d => d.train_flops, d => d.elo, 2.2, d => SIZE_COLORS[sizes.indexOf(sizeLabel(d))], agentTip)
+  hoverDots(c, pts.filter(mine), d => d.train_flops, d => d.elo, 2.2, d => SIZE_COLORS[sizes.indexOf(sizeLabel(d))], agentTip)
   // Jones's 510 Elo per decade, through the middle of the mean frontier
   var fs = D.frontier_slope
-  var f0 = D.frontier[Object.keys(D.frontier)[0]]
+  var f0 = D.frontier[S.seed]
   if (f0){
     var mid = f0.F[Math.floor(f0.F.length / 2)], em = f0.E[Math.floor(f0.F.length / 2)]
     var xj = [mid / 10, mid * 10].map(x => Math.max(c.x.domain()[0], Math.min(c.x.domain()[1], x)))
@@ -111,7 +112,7 @@ window.drawFrontier = function(D){
     lg.append('text.ann').text(s + ' (blocks×width)').at({x: 14, y: i * 15 + 9})
   })
   lg.append('line').at({x1: 0, x2: 10, y1: sizes.length * 15 + 5, y2: sizes.length * 15 + 5, stroke: '#1d3557', strokeWidth: 2})
-  lg.append('text.ann').text(D.seeds.length > 1 ? 'frontier, one per seed' : 'frontier (best so far)').at({x: 14, y: sizes.length * 15 + 9})
+  lg.append('text.ann').text(D.seeds.length > 1 ? 'frontier (best so far), seed ' + S.seed : 'frontier (best so far)').at({x: 14, y: sizes.length * 15 + 9})
 }
 
 window.drawTest = function(D){
@@ -123,7 +124,7 @@ window.drawTest = function(D){
   drawAnchors(c, D)
   var line = d3.line().x(d => c.x(d.test_flops)).y(d => c.y(d.elo))
   d3.nestBy(pts, d => d.run).forEach(run => {
-    var steps = d3.set(run.map(d => d.step)).values().map(Number).sort(d3.ascending)
+    var steps = d3.set(run.filter(d => d.sims == 128).map(d => d.step)).values().map(Number).sort(d3.ascending)
     var show = [steps[Math.round((steps.length - 1) / 3)], steps[Math.round(2 * (steps.length - 1) / 3)], steps[steps.length - 1]]
     var col = SIZE_COLORS[S.sizes.indexOf(sizeLabel(run[0]))]
     show.forEach((st, k) => {
@@ -132,7 +133,7 @@ window.drawTest = function(D){
       hoverDots(c, l, d => d.test_flops, d => d.elo, 2.2, col, agentTip)
       if (k == 2){
         var last = l[l.length - 1]
-        c.plot.append('text.ann').text(sizeLabel(last)).at({x: c.x(last.test_flops) + 5, y: c.y(last.elo), dy: '.33em'}).st({fill: col})
+        c.plot.append('text.ann').text(sizeLabel(last)).at({x: c.x(last.test_flops) - 4, y: c.y(last.elo) + 14, textAnchor: 'end'}).st({fill: col})
       }
     })
   })
@@ -153,12 +154,14 @@ window.drawTrade = function(D){
   var col = d3.scaleSequential(d3.interpolateViridis).domain([levels[0], levels[levels.length - 1]])
   var line = d3.line().x(d => c.x(Math.pow(10, d.log_train))).y(d => c.y(Math.pow(10, d.log_test)))
   var par = t.points.filter(d => d.pareto)
+  var fitLv = d3.set(par.filter(d => d.fit).map(d => d.elo))
   var placed = []   // label positions, to skip overlapping labels
   d3.nestBy(par, d => d.elo).forEach(lv => {
     lv.sort((a, b) => a.log_test - b.log_test)
-    c.plot.append('path').at({d: line(lv), fill: 'none', stroke: col(lv[0].elo), strokeWidth: 1.5})
+    var inFit = fitLv.has(lv[0].elo)
+    c.plot.append('path').at({d: line(lv), fill: 'none', stroke: col(lv[0].elo), strokeWidth: 1.5, opacity: inFit ? 1 : .3})
     var f = t.fit
-    if (f){   // fitted iso-Elo line: log test = a log train + b elo + c
+    if (f && inFit){   // fitted iso-Elo line: log test = a log train + b elo + c
       var xs = d3.extent(lv, d => d.log_train)
       var seg = xs.map(x => ({log_train: x, log_test: f.a * x + f.b * lv[0].elo + f.c}))
       c.plot.append('path').at({d: line(seg), fill: 'none', stroke: col(lv[0].elo), strokeWidth: 1, strokeDasharray: '4 3', opacity: .8, clipPath: c.clip})
@@ -173,7 +176,7 @@ window.drawTrade = function(D){
   hoverDots(c, par, d => Math.pow(10, d.log_train), d => Math.pow(10, d.log_test), 2.6, d => col(d.elo),
     d => `Elo ${fmtE(d.elo)} reached by <b>${d.run}</b> at ${d.sims} sims<br>train ${fmtF(Math.pow(10, d.log_train))} · test ${fmtF(Math.pow(10, d.log_test))} FLOPs/move`)
   var f = D.tradeoff_fit
-  if (f.a_mean != null){
-    d3.select('.c-trade .note').text(`solid: least training compute that reaches each Elo (labels) at each play-time budget · dashed: fit, slope ${d3.format('.2f')(t.fit ? t.fit.a : NaN)}`)
+  {
+    d3.select('.c-trade .note').text(`solid: least training compute that reaches each Elo (labels) at each play-time budget; faint: levels only one size reaches, left out of the fit · dashed: Jones's form fitted to seed ${S.seed}, slope ${t.fit ? d3.format('.2f')(t.fit.a) : '–'}`)
   }
 }
