@@ -1,7 +1,7 @@
 // shared state, the seed buttons, the summary table and the tooltip (hold shift to freeze, click to lock)
 window.S = {seed: null, shift: false, locked: null}
 
-fetch('curves.json?v=2').then(r => r.json()).then(D => {
+fetch('curves.json?v=3').then(r => r.json()).then(D => {
   S.D = D
   S.seed = D.seeds[0]
   S.sizes = d3.nestBy(D.agents, a => a.blocks + '×' + a.width)
@@ -29,27 +29,29 @@ fetch('curves.json?v=2').then(r => r.json()).then(D => {
   var directLog = D.seeds.map((s, i) => frontier[i] && test[i] ? frontier[i] / test[i] : null)
   var rows = [
     ['Elo per 10× training compute (frontier)', frontier, f0, pm(ok(frontier), f0), J.frontier_slope],
-    ['Elo per 10× play-time compute (final nets)', test, f0, pm(ok(test), f0), '≈' + Math.round(1 / J.b)],
+    ['Elo per 10× play-time compute (final nets)', test, f0, pm(ok(test), f0), '–'],
     ['Iso-Elo slope, d log test / d log train', iso, f2, pm(ok(iso), f2), J.a],
     ['10× training compute replaces (iso-Elo fit)', isoLog, l => f1(Math.pow(10, l)) + '×', mult(isoLog), '≈' + J.test_per_10x_train + '×'],
     ['… (frontier slope ÷ play-time slope)', directLog, l => f1(Math.pow(10, l)) + '×', mult(directLog), ''],
   ]
   d3.select('.summary').html(`
     <table>
-      <tr><th></th>${D.seeds.map(s => `<th class='seed-col'>seed ${s}</th>`).join('')}<th>mean ± sd</th><th>Jones, 9×9 Hex</th></tr>
+      <tr><th></th>${D.seeds.map(s => `<th class='seed-col'>seed ${s}</th>`).join('')}<th>mean ± sd</th><th>Jones, Hex</th></tr>
       ${rows.map(r => `<tr><td>${r[0]}</td>${r[1].map(v => `<td class='seed-col'>${cell(v, r[2])}</td>`).join('')}<td><b>${r[3]}</b></td><td>${r[4]}</td></tr>`).join('')}
     </table>`)
 
   var big = D.seeds.map(s => D.agents.filter(a => a.run == 'bps-w256b3-s' + s && a.sims == 32).sort((a, b) => a.step - b.step))
   d3.select('.diff').html(`Where the numbers differ from Jones's.
-    The frontier climbs ${f0(mean(ok(frontier)))} Elo per 10× of training compute, not 510: the nets are small
-    (27k to 650k parameters) and each run stopped after 45 minutes, so the frontier spans
-    only about three decades of compute and the biggest net is still improving when its time runs out rather than levelling
-    off at its size limit. Search is worth more here: at fixed training, 10× more play-time compute buys
-    about ${f0(mean(ok(test)))} Elo, against roughly 250 implied by Jones's fit, so 10× of training stands in for fewer multiples
-    of search (${mult(isoLog)} rather than 15×). And the game is different: Bark Park is a 6×6 shoving game with about 37 moves a game,
-    and Jones's 510 is one slope fitted across Hex board sizes 3×3 to 9×9; nothing ties it to another game. Elo here is anchored at random play = 0
-    and to a ladder of alpha-beta bots, so only the slopes, not the Elo levels, compare with Jones's.`)
+    The frontier climbs ${f0(mean(ok(frontier)))} Elo per 10× of training compute, not 510. The nets are small
+    (27k to 650k parameters) and each run stopped after 45 minutes, so the frontier spans only about three decades of
+    compute, and the biggest net is still climbing when its time runs out instead of levelling off at its size limit.
+    The iso-Elo fit says 10× of training replaces ${mult(isoLog)} of play-time compute, near Jones's 15×, but it swings
+    from seed to seed. Dividing the frontier slope by the play-time slope of the final nets
+    (${f0(mean(ok(test)))} Elo per 10× of search) gives a smaller ${mult(directLog)}; the fit compares the cheapest net
+    of any size that reaches each Elo, the ratio only the last checkpoints, and three seeds don't settle which is right.
+    The game is different too: Bark Park is a 6×6 shoving game of about 37 moves, and Jones's 510 is one slope fitted
+    across Hex boards from 3×3 to 9×9, so nothing ties it to another game. Elo here is anchored at random play = 0 and to
+    a ladder of alpha-beta bots, so only the slopes, not the Elo levels, compare with Jones's.`)
 
   render()
   window.addEventListener('resize', d3.throttle ? d3.throttle(render, 200) : render)
