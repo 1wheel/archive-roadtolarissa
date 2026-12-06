@@ -48,6 +48,7 @@ body{
 .tooltip-hidden{ visibility: hidden; }
 .bps section .note{ font-size: 12px; color: #777; line-height: 1.4; min-height: 51px; margin: 0 0 6px; }
 .bps .diff{ font-size: 13px; line-height: 1.5; color: #555; max-width: 720px; margin: 10px 0 0; }
+.bps .update{ font-size: 13px; line-height: 1.5; color: #444; max-width: 720px; margin: 0 0 16px; }
 @media (max-width: 600px){
   .summary .seed-col{ display: none; }
   .bps section .note{ min-height: 85px; }

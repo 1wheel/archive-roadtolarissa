@@ -1,7 +1,7 @@
 // shared state, the seed buttons, the summary table and the tooltip (hold shift to freeze, click to lock)
 window.S = {seed: null, shift: false, locked: null}
 
-fetch('curves.json?v=3').then(r => r.json()).then(D => {
+fetch('curves.json?v=4').then(r => r.json()).then(D => {
   S.D = D
   S.seed = D.seeds[0]
   S.sizes = d3.nestBy(D.agents, a => a.blocks + '×' + a.width)
@@ -40,11 +40,20 @@ fetch('curves.json?v=3').then(r => r.json()).then(D => {
       ${rows.map(r => `<tr><td>${r[0]}</td>${r[1].map(v => `<td class='seed-col'>${cell(v, r[2])}</td>`).join('')}<td><b>${r[3]}</b></td><td>${r[4]}</td></tr>`).join('')}
     </table>`)
 
+  d3.select('.update').html(`<b>Update, Dec 6.</b> The first version stopped every run at 45 minutes, and the 3×256 net
+    was still climbing steeply at the cutoff in every seed, so the top of the frontier was set by the clock.
+    The three 3×256 runs now continue from their 45-minute checkpoints to 3 hours (with a fresh optimizer and replay
+    buffer, which costs a dip of a few hundred Elo right after the restart), and a bigger 4×512 net (2.7M parameters)
+    trains for 3 hours at two seeds. The frontier slope moved from 391 ± 21 to ${pm(ok(frontier), f0)} Elo per 10×
+    (Jones 510), the iso-Elo slope from -1.34 ± 0.20 to ${pm(ok(iso), f2)} (Jones -1.2), and 10× of training now
+    replaces ${mult(isoLog)} of play-time compute by the fit (was 22×) and ${mult(directLog)} by the slope ratio (was 11×).`)
+
   var big = D.seeds.map(s => D.agents.filter(a => a.run == 'bps-w256b3-s' + s && a.sims == 32).sort((a, b) => a.step - b.step))
   d3.select('.diff').html(`Where the numbers differ from Jones's.
     The frontier climbs ${f0(mean(ok(frontier)))} Elo per 10× of training compute, not 510. The nets are small
-    (27k to 650k parameters) and each run stopped after 45 minutes, so the frontier spans only about three decades of
-    compute, and the biggest net is still climbing when its time runs out instead of levelling off at its size limit.
+    (27k to 2.7M parameters) and the frontier spans only about four decades of compute. With 3 hours the 3×256 net
+    starts to level off, and the 4×512 net, still climbing when it stops, stays below the 3×256 runs at equal compute,
+    so the top of the frontier still belongs to 3×256.
     The iso-Elo fit says 10× of training replaces ${mult(isoLog)} of play-time compute, near Jones's 15×, but it swings
     from seed to seed. Dividing the frontier slope by the play-time slope of the final nets
     (${f0(mean(ok(test)))} Elo per 10× of search) gives a smaller ${mult(directLog)}; the fit compares the cheapest net
