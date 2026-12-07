@@ -1,7 +1,7 @@
 // shared state, the seed buttons, the summary table and the tooltip (hold shift to freeze, click to lock)
 window.S = {seed: null, shift: false, locked: null}
 
-fetch('curves.json?v=4').then(r => r.json()).then(D => {
+fetch('curves.json?v=5').then(r => r.json()).then(D => {
   S.D = D
   S.seed = D.seeds[0]
   S.sizes = d3.nestBy(D.agents, a => a.blocks + '×' + a.width)
@@ -27,40 +27,52 @@ fetch('curves.json?v=4').then(r => r.json()).then(D => {
   var mult = logs => { logs = ok(logs); return logs.length ? f1(Math.pow(10, mean(logs))) + '×' + (logs.length > 1 ? ' (' + f1(Math.pow(10, mean(logs) - sd(logs))) + '–' + f1(Math.pow(10, mean(logs) + sd(logs))) + '×)' : '') : '–' }
   var isoLog = iso.map(a => a == null ? null : -a)
   var directLog = D.seeds.map((s, i) => frontier[i] && test[i] ? frontier[i] / test[i] : null)
+  var clamp = D.seeds.map(s => D.frontier_clamp_slope ? D.frontier_clamp_slope.per_seed[D.seeds.indexOf(s)] : null)
+  // 1×32–4×512, 32-sim checkpoints from step 140, both pools fitted together on one Elo scale (bpscale notes, Dec 7)
+  var like = [416, 507, 410]
+  // mean ± sd, then the 95% t interval over the 3 seeds
+  var pmt = (v, fmt) => { v = ok(v); var m = mean(v), h = 4.303 * sd(v) / Math.sqrt(v.length)
+    return fmt(m) + ' ± ' + fmt(sd(v)) + ` <span class='ci'>[${fmt(m - h)}, ${fmt(m + h)}]</span>` }
   var rows = [
-    ['Elo per 10× training compute (frontier)', frontier, f0, pm(ok(frontier), f0), J.frontier_slope],
-    ['Elo per 10× play-time compute (final nets)', test, f0, pm(ok(test), f0), '–'],
-    ['Iso-Elo slope, d log test / d log train', iso, f2, pm(ok(iso), f2), J.a],
-    ['10× training compute replaces (iso-Elo fit)', isoLog, l => f1(Math.pow(10, l)) + '×', mult(isoLog), '≈' + J.test_per_10x_train + '×'],
-    ['… (frontier slope ÷ play-time slope)', directLog, l => f1(Math.pow(10, l)) + '×', mult(directLog), ''],
+    ['Elo per 10× training compute, frontier fitted over 20–80% of its rise', frontier, f0, pmt(frontier, f0), `412 ± 42 <span class='ci'>[307, 517]</span>`, J.frontier_slope],
+    ['… same, 1×32 to 4×512 only, both pools on one Elo scale', like, f0, pmt(like, f0), `420 ± 19 <span class='ci'>[374, 467]</span>`, ''],
+    ['… Jones\'s change-point fit (misses the points by 80–100 Elo rms)', clamp, f0, pm(ok(clamp), f0), '470 ± 24', J.frontier_slope],
+    ['Elo per 10× play-time compute (final nets)', test, f0, pmt(test, f0), `362 ± 5 <span class='ci'>[351, 374]</span>`, '–'],
+    ['Iso-Elo slope, d log test / d log train', iso, f2, pm(ok(iso), f2), '−1.18 ± 0.25', J.a],
+    ['10× training compute replaces (iso-Elo fit)', isoLog, l => f1(Math.pow(10, l)) + '×', mult(isoLog), '15×', '≈' + J.test_per_10x_train + '×'],
+    ['… (frontier slope ÷ play-time slope)', directLog, l => f1(Math.pow(10, l)) + '×', mult(directLog), '14×', ''],
   ]
   d3.select('.summary').html(`
     <table>
-      <tr><th></th>${D.seeds.map(s => `<th class='seed-col'>seed ${s}</th>`).join('')}<th>mean ± sd</th><th>Jones, Hex</th></tr>
-      ${rows.map(r => `<tr><td>${r[0]}</td>${r[1].map(v => `<td class='seed-col'>${cell(v, r[2])}</td>`).join('')}<td><b>${r[3]}</b></td><td>${r[4]}</td></tr>`).join('')}
-    </table>`)
+      <tr><th></th>${D.seeds.map(s => `<th class='seed-col'>seed ${s}</th>`).join('')}<th>mean ± sd <span class='ci'>[95%]</span></th><th>Dec 6 runs</th><th>Jones, Hex</th></tr>
+      ${rows.map(r => `<tr><td>${r[0]}</td>${r[1].map(v => `<td class='seed-col'>${cell(v, r[2])}</td>`).join('')}<td><b>${r[3]}</b></td><td class='old'>${r[4]}</td><td>${r[5]}</td></tr>`).join('')}
+    </table>
+    <div class='note'>95% intervals are t intervals over the three seeds. Dec 6 runs: seeds 0–2, refitted on their full pool.</div>`)
 
-  d3.select('.update').html(`<b>Update, Dec 6.</b> The first version stopped every run at 45 minutes, and the 3×256 net
-    was still climbing steeply at the cutoff in every seed, so the top of the frontier was set by the clock.
-    The three 3×256 runs now continue from their 45-minute checkpoints to 3 hours (with a fresh optimizer and replay
-    buffer, which costs a dip of a few hundred Elo right after the restart), and a bigger 4×512 net (2.7M parameters)
-    trains for 3 hours at two seeds. The frontier slope moved from 391 ± 21 to ${pm(ok(frontier), f0)} Elo per 10×
-    (Jones 510), the iso-Elo slope from -1.34 ± 0.20 to ${pm(ok(iso), f2)} (Jones -1.2), and 10× of training now
-    replaces ${mult(isoLog)} of play-time compute by the fit (was 22×) and ${mult(directLog)} by the slope ratio (was 11×).`)
+  d3.select('.update').html(`<b>Update, Dec 7: a clean rerun.</b> The Dec 6 version (seeds 0–2) let the clock set each
+    run's length, so the seed that got more of the machine trained on up to 2.3× the games; it resumed the 3×256 runs at
+    45 minutes, which cost a dip of about 300 Elo after each restart; and it rated each checkpoint from 128–160 games.
+    This version is 18 fresh runs on fixed game budgets with no restarts, a sixth and smaller size (1×16), and 512 games
+    per checkpoint. The headline slope fell from 424 ± 38 Elo per 10× of training (412 ± 42 once that pool finished)
+    to ${pm(ok(frontier), f0)}. The cleanup didn't cause the drop: on the same sizes, 1×32 to 4×512, with both pools rated
+    on one Elo scale, the Dec 6 runs give 420 and these 444. It comes from 1×16, which leads the frontier from
+    10<sup>10.6</sup> to 10<sup>12.4</sup> FLOPs while climbing only 230–270 Elo per 10×, inside the stretch the slope
+    is fitted over.`)
 
-  var big = D.seeds.map(s => D.agents.filter(a => a.run == 'bps-w256b3-s' + s && a.sims == 32).sort((a, b) => a.step - b.step))
   d3.select('.diff').html(`Where the numbers differ from Jones's.
-    The frontier climbs ${f0(mean(ok(frontier)))} Elo per 10× of training compute, not 510. The nets are small
-    (27k to 2.7M parameters) and the frontier spans only about four decades of compute. With 3 hours the 3×256 net
-    starts to level off, and the 4×512 net, still climbing when it stops, stays below the 3×256 runs at equal compute,
-    so the top of the frontier still belongs to 3×256.
-    The iso-Elo fit says 10× of training replaces ${mult(isoLog)} of play-time compute, near Jones's 15×, but it swings
-    from seed to seed. Dividing the frontier slope by the play-time slope of the final nets
-    (${f0(mean(ok(test)))} Elo per 10× of search) gives a smaller ${mult(directLog)}; the fit compares the cheapest net
-    of any size that reaches each Elo, the ratio only the last checkpoints, and three seeds don't settle which is right.
-    The game is different too: Bark Park is a 6×6 shoving game of about 37 moves, and Jones's 510 is one slope fitted
-    across Hex boards from 3×3 to 9×9, so nothing ties it to another game. Elo here is anchored at random play = 0 and to
-    a ladder of alpha-beta bots, so only the slopes, not the Elo levels, compare with Jones's.`)
+    The frontier isn't one straight line, so its slope depends on where it's measured. Per 10× of training compute it
+    climbs 230–270 Elo while 1×16 leads (below 10<sup>12.4</sup> FLOPs), 550–610 where 1×32, 2×64 and 2×128 hand over
+    (10<sup>12.4</sup> to 10<sup>14</sup>), more than Jones's 510, and about 250 at the top. Fitted over one fixed range
+    without 1×16 (10<sup>11</sup> to 10<sup>14.7</sup>) the three seeds agree closely, 433 ± 2, so most of the seed spread
+    in the table comes from where each seed's 20–80% window lands. Jones's change-point form gives
+    ${f0(mean(ok(clamp)))} here but misses the points by 80–100 Elo rms, against about 21 Elo of rating error.
+    The flat top is where training stopped, not a ceiling: over their last four checkpoints every run from 2×64 up was
+    still climbing 330–650 Elo per 10×. 4×512 ends 160–240 Elo below 3×256 in every seed, with more compute.
+    The play-time slope is the steady number, ${f0(mean(ok(test)))} ± ${f0(sd(ok(test)))} Elo per 10× of search, within
+    10 of the Dec 6 runs. The iso-Elo fit says 10× of training replaces ${mult(isoLog)} of play-time compute against
+    Jones's 15×, and that figure moves with which sizes go into the fit.
+    Jones's 510 is one slope fitted across Hex boards from 3×3 to 9×9; Bark Park is a single 6×6 game of about 37 moves,
+    and Elo here is anchored at random play = 0 and a ladder of alpha-beta bots, so only the slopes compare.`)
 
   render()
   window.addEventListener('resize', d3.throttle ? d3.throttle(render, 200) : render)

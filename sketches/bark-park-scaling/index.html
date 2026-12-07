@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
-<link rel='stylesheet' href='style.css'>
+<link rel='stylesheet' href='style.css?v=6'>
 <link rel='icon' href='data:,'>
 <title>Bark Park scaling laws</title>
 
@@ -16,10 +16,11 @@
     each player has eight puppies; a piece placed on an empty square shoves its eight neighbours one square
     outward (puppies can't shove dogs, pieces shoved off the edge go home), three of your pieces in a row
     go home as dogs, and three dogs in a row wins.
-    Five sizes of residual MLP (1&times;32 to 4&times;512, 27k to 2.7M parameters), trained by self-play with
-    32-simulation Gumbel search on one shared laptop: the four smaller sizes for 45 minutes each with three seeds,
-    3&times;256 for 3 hours with three seeds, and 4&times;512 for 3 hours with two seeds. Every checkpoint then plays at 0, 2, 8, 32 and 128
-    simulations (512 at every fourth checkpoint and the last) in one Elo pool anchored at uniform random play&nbsp;=&nbsp;0,
+    Six sizes of residual MLP (1&times;16 to 4&times;512, 13k to 2.7M parameters), three seeds each, trained by
+    self-play with 32-simulation Gumbel search on one shared laptop. Each run trains in one go to a fixed number of
+    self-play games (80k for 1&times;16 up to 200k for 3&times;256 and 150k for 4&times;512), whatever else the machine is doing.
+    Every checkpoint then plays at 32 simulations (512 games each), about half of them also at 0, 2 and 8,
+    every third or fourth at 128 and the last at 512, all in one Elo pool anchored at uniform random play&nbsp;=&nbsp;0,
     alongside a ladder of alpha-beta bots.
     Compute is counted in FLOPs, as Jones does.
   </p>
@@ -56,5 +57,5 @@
 </div>
 
 <script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
-<script src='draw.js'></script>
-<script src='init.js'></script>
+<script src='draw.js?v=6'></script>
+<script src='init.js?v=6'></script>

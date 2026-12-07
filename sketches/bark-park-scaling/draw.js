@@ -1,6 +1,6 @@
 // Three charts from curves.json (bpscale/analyze.py): the train-compute frontier, Elo against
 // play-time search for fixed nets, and the iso-Elo train/test tradeoff.
-var SIZE_COLORS = ['#4daf4a', '#ff7f00', '#377eb8', '#984ea3', '#e41a1c']
+var SIZE_COLORS = ['#a6761d', '#4daf4a', '#ff7f00', '#377eb8', '#984ea3', '#e41a1c']
 var fmtE = d3.format(',.0f')
 var fmtF = d => {
   var e = Math.floor(Math.log10(d)), m = d / Math.pow(10, e)
@@ -102,7 +102,7 @@ window.drawFrontier = function(D){
     var mid = f0.F[Math.floor(f0.F.length / 2)], em = f0.E[Math.floor(f0.F.length / 2)]
     var xj = [mid / 10, mid * 10].map(x => Math.max(c.x.domain()[0], Math.min(c.x.domain()[1], x)))
     c.plot.append('path').at({d: line(xj.map(x => [x, em + 510 * Math.log10(x / mid)])), stroke: '#999', strokeWidth: 1.5, strokeDasharray: '1 3', fill: 'none', clipPath: c.clip})
-    var xl = Math.min(c.x(xj[1]), c.width - 4), yl = Math.max(c.narrow ? 62 : 12, c.y(em + 510 * Math.log10(c.x.invert(xl) / mid)))
+    var xl = Math.min(c.x(xj[1]), c.width - 4), yl = Math.max(c.narrow ? S.sizes.length * 15 + 34 : 12, c.y(em + 510 * Math.log10(c.x.invert(xl) / mid)))
     c.plot.append('text.ann').text('Jones: 510 Elo per 10×').at({x: xl, y: yl, dy: '.33em', textAnchor: 'end'})
   }
   // legend
