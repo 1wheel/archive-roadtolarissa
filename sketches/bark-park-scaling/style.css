@@ -8,18 +8,20 @@ body{
 .bps{ max-width: 900px; margin: 0 auto; padding: 28px 14px 60px; position: relative; }
 .bps h1{ font-size: 26px; margin: 0 0 10px; }
 .bps h3{ font-size: 15px; margin: 30px 0 6px; font-weight: 600; }
-.bps .intro{ font-size: 14px; line-height: 1.5; color: #444; max-width: 720px; margin: 0 0 16px; }
+.bps .intro, .bps .diff{ font-size: 14px; line-height: 1.45; color: #444; max-width: 720px; margin: 0 0 16px; padding-left: 18px; }
+.bps .intro li, .bps .diff li{ margin: 0 0 4px; }
 .bps a{ color: #1d3557; }
 .bps .sources{ font-size: 11px; color: #999; margin: 26px 0 0; }
 .bps .sources a{ color: #888; }
 
-.summary{ overflow-x: auto; }
-.summary .ci{ font-weight: 400; color: #999; font-size: 11px; }
-.summary .old{ color: #777; white-space: nowrap; }
-.summary td b{ white-space: nowrap; }
-.summary table{ border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; margin: 4px 0 6px; }
-.summary th{ text-align: left; font-weight: 600; color: #666; padding: 3px 14px 3px 0; border-bottom: 1px solid #ddd; }
-.summary td{ padding: 3px 14px 3px 0; border-bottom: 1px solid #f0f0f0; }
+.summary, .sizes{ overflow-x: auto; }
+.sizes{ margin: 12px 0 14px; }
+.summary .ci, .sizes .ci{ font-weight: 400; color: #999; font-size: 11px; }
+.summary .old, .sizes .old{ color: #777; white-space: nowrap; }
+.summary td b, .sizes td b{ white-space: nowrap; }
+.summary table, .sizes table{ border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; margin: 4px 0 6px; }
+.summary th, .sizes th{ text-align: left; font-weight: 600; color: #666; padding: 3px 14px 3px 0; border-bottom: 1px solid #ddd; }
+.summary td, .sizes td{ padding: 3px 14px 3px 0; border-bottom: 1px solid #f0f0f0; }
 .summary .note{ font-size: 12px; color: #777; max-width: 720px; line-height: 1.45; }
 
 .controls{ display: flex; align-items: center; gap: 10px; margin: 18px 0 0; height: 26px; }
@@ -51,8 +53,6 @@ body{
 }
 .tooltip-hidden{ visibility: hidden; }
 .bps section .note{ font-size: 12px; color: #777; line-height: 1.4; min-height: 51px; margin: 0 0 6px; }
-.bps .diff{ font-size: 13px; line-height: 1.5; color: #555; max-width: 720px; margin: 10px 0 0; }
-.bps .update{ font-size: 13px; line-height: 1.5; color: #444; max-width: 720px; margin: 0 0 16px; }
 @media (max-width: 600px){
   .summary .seed-col, .summary .ci{ display: none; }
   .summary .old, .summary td b{ white-space: normal; }

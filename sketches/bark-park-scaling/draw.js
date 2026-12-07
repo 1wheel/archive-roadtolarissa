@@ -141,42 +141,42 @@ window.drawTest = function(D){
 }
 
 window.drawTrade = function(D){
-  var t = D.tradeoff[S.seed]
+  // A few Elo levels that at least three sizes reach (in two seeds or more), as in Jones's figure:
+  // per level, the least training compute that reaches it at each play-time budget, and the fit.
+  if (!S.levels){
+    var count = {}
+    Object.values(D.tradeoff).forEach(t => d3.nestBy(t.points.filter(d => d.fit), d => d.elo).forEach(lv => {
+      if (d3.set(lv.map(d => d.size)).size() >= 3) count[lv.key] = (count[lv.key] || 0) + 1
+    }))
+    var ok = Object.keys(count).filter(k => count[k] >= 2).map(Number).sort(d3.descending)
+    S.levels = []   // from the top down, at least 250 Elo apart, at most four
+    ok.forEach(L => { if (S.levels.length < 4 && S.levels.every(x => x - L >= 250)) S.levels.push(L) })
+    S.levels.sort(d3.ascending)
+  }
   var all = []
-  Object.values(D.tradeoff).forEach(v => all = all.concat(v.points))
+  Object.values(D.tradeoff).forEach(v => all = all.concat(v.points.filter(d => d.fit && S.levels.includes(d.elo))))
   var c = panel(d3.select('.c-trade .chart'), {
     xlog: true, ylog: true,
-    x: d3.extent(all, d => Math.pow(10, d.log_train)).map((v, i) => v * [.7, 1.4][i]),
-    y: d3.extent(all, d => Math.pow(10, d.log_test)).map((v, i) => v * [.6, 1.6][i]),
+    x: d3.extent(all, d => Math.pow(10, d.log_train)).map((v, i) => v * [.5, 2][i]),
+    y: d3.extent(all, d => Math.pow(10, d.log_test)).map((v, i) => v * [.5, 2][i]),
     xlabel: 'training compute (FLOPs)', ylabel: 'play-time compute per move (FLOPs)'})
-  if (!t) return
-  var levels = d3.set(all.map(d => d.elo)).values().map(Number).sort(d3.ascending)
-  var col = d3.scaleSequential(d3.interpolateViridis).domain([levels[0], levels[levels.length - 1]])
+  var t = D.tradeoff[S.seed]
+  var col = d3.scaleOrdinal().domain(S.levels).range(['#8fb3d9', '#4a7fb5', '#1d3557', '#0b1626'])
   var line = d3.line().x(d => c.x(Math.pow(10, d.log_train))).y(d => c.y(Math.pow(10, d.log_test)))
-  var par = t.points.filter(d => d.pareto)
-  var fitLv = d3.set(par.filter(d => d.fit).map(d => d.elo))
-  var placed = []   // label positions, to skip overlapping labels
-  d3.nestBy(par, d => d.elo).forEach(lv => {
-    lv.sort((a, b) => a.log_test - b.log_test)
-    var inFit = fitLv.has(lv[0].elo)
-    c.plot.append('path').at({d: line(lv), fill: 'none', stroke: col(lv[0].elo), strokeWidth: 1.5, opacity: inFit ? 1 : .3})
-    var f = t.fit
-    if (f && inFit){   // fitted iso-Elo line: log test = a log train + b elo + c
-      var xs = d3.extent(lv, d => d.log_train)
-      var seg = xs.map(x => ({log_train: x, log_test: f.a * x + f.b * lv[0].elo + f.c}))
-      c.plot.append('path').at({d: line(seg), fill: 'none', stroke: col(lv[0].elo), strokeWidth: 1, strokeDasharray: '4 3', opacity: .8, clipPath: c.clip})
+  var f = t && t.fit
+  S.levels.forEach(L => {
+    var lv = t ? t.points.filter(d => d.fit && d.elo == L).sort((a, b) => a.log_test - b.log_test) : []
+    if (!lv.length) return
+    if (f){   // Jones's form, log test = a log train + b elo + c, across the level's points
+      var xs = d3.extent(lv, d => d.log_train).map((x, i) => x + [-.15, .15][i])
+      var seg = xs.map(x => ({log_train: x, log_test: f.a * x + f.b * L + f.c}))
+      c.plot.append('path').at({d: line(seg), fill: 'none', stroke: col(L), strokeWidth: 2, clipPath: c.clip})
     }
-    var top = lv[0]
-    if (levels.length > 6 && top.elo % 200) return
-    var lx = c.x(Math.pow(10, top.log_train)) + 4, ly = c.y(Math.pow(10, top.log_test)) + 10
-    if (placed.some(p => Math.abs(p[0] - lx) < 34 && Math.abs(p[1] - ly) < 12)) return
-    placed.push([lx, ly])
-    c.plot.append('text.ann').text(fmtE(top.elo)).at({x: c.x(Math.pow(10, top.log_train)) + 4, y: c.y(Math.pow(10, top.log_test)) + 10}).st({fill: col(top.elo)})
+    hoverDots(c, lv, d => Math.pow(10, d.log_train), d => Math.pow(10, d.log_test), 3, col(L),
+      d => `Elo ${fmtE(d.elo)}: <b>${d.size.replace(/w(\d+)b(\d+)/, '$2×$1')}</b> at ${d.sims} sims<br>train ${fmtF(Math.pow(10, d.log_train))} · test ${fmtF(Math.pow(10, d.log_test))} FLOPs/move`)
+    var x0 = d3.min(lv, d => d.log_train) - .15, y0 = f ? f.a * x0 + f.b * L + f.c : d3.max(lv, d => d.log_test)   // label the upper-left end of the line
+    var px = c.x(Math.pow(10, x0)), inside = px > 70   // too near the axis: label to the right, just above the line
+    c.plot.append('text.ann').text(fmtE(L) + ' Elo').at({x: inside ? px - 4 : px + 8, y: c.y(Math.pow(10, y0)) - (inside ? 0 : 8), dy: '.33em', textAnchor: inside ? 'end' : 'start'}).st({fill: col(L), fontWeight: 600})
   })
-  hoverDots(c, par, d => Math.pow(10, d.log_train), d => Math.pow(10, d.log_test), 2.6, d => col(d.elo),
-    d => `Elo ${fmtE(d.elo)} reached by <b>${d.run}</b> at ${d.sims} sims<br>train ${fmtF(Math.pow(10, d.log_train))} · test ${fmtF(Math.pow(10, d.log_test))} FLOPs/move`)
-  var f = D.tradeoff_fit
-  {
-    d3.select('.c-trade .note').text(`solid: least training compute that reaches each Elo (labels) at each play-time budget; faint: levels only one size reaches, left out of the fit · dashed: Jones's form fitted to seed ${S.seed}, slope ${t.fit ? d3.format('.2f')(t.fit.a) : '–'}`)
-  }
+  d3.select('.c-trade .note').html(`dots: the least training that reaches each Elo at 2, 8, 32, 128 or 512 sims (seed ${S.seed}) · lines: Jones's form fitted to every level, slope ${f ? d3.format('.2f')(f.a) : '–'} (Jones −1.2)`)
 }

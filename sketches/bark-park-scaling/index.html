@@ -1,33 +1,24 @@
 <!doctype html>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
-<link rel='stylesheet' href='style.css?v=6'>
+<link rel='stylesheet' href='style.css?v=7'>
 <link rel='icon' href='data:,'>
 <title>Bark Park scaling laws</title>
 
 <div class='bps'>
   <h1>Bark Park scaling laws</h1>
 
-  <p class='intro'>
-    A rerun of Andy Jones's <a href='https://arxiv.org/abs/2104.03113'>Scaling Scaling Laws with Board Games</a>
-    (2021; <a href='https://github.com/andyljones/boardlaw'>code</a>), which trained AlphaZero on Hex and found that
-    each 10&times; of training compute buys about 500 Elo, and that 10&times; more training compute
-    can stand in for about 15&times; more search at play time. Here the game is Bark Park: a 6&times;6 lawn,
-    each player has eight puppies; a piece placed on an empty square shoves its eight neighbours one square
-    outward (puppies can't shove dogs, pieces shoved off the edge go home), three of your pieces in a row
-    go home as dogs, and three dogs in a row wins.
-    Six sizes of residual MLP (1&times;16 to 4&times;512, 13k to 2.7M parameters), three seeds each, trained by
-    self-play with 32-simulation Gumbel search on one shared laptop. Each run trains in one go to a fixed number of
-    self-play games (80k for 1&times;16 up to 200k for 3&times;256 and 150k for 4&times;512), whatever else the machine is doing.
-    Every checkpoint then plays at 32 simulations (512 games each), about half of them also at 0, 2 and 8,
-    every third or fourth at 128 and the last at 512, all in one Elo pool anchored at uniform random play&nbsp;=&nbsp;0,
-    alongside a ladder of alpha-beta bots.
-    Compute is counted in FLOPs, as Jones does.
-  </p>
+  <ul class='intro'>
+    <li>A rerun of Andy Jones's <a href='https://arxiv.org/abs/2104.03113'>Scaling Scaling Laws with Board Games</a> (2021; <a href='https://github.com/andyljones/boardlaw'>code</a>). On Hex, each 10&times; of training compute bought about 510 Elo, and 10&times; more training stood in for about 15&times; more search at play time.</li>
+    <li>The game is Bark Park: a 6&times;6 lawn where each placed piece shoves its neighbours outward. Three in a row turn into dogs; three dogs in a row wins.</li>
+    <li>Six residual MLPs, 1&times;16 to 4&times;512 (blocks&times;width, 13k to 2.7M parameters), seeds 10, 11 and 12, trained by AlphaZero self-play with 32-simulation Gumbel search.</li>
+    <li>Each run trains in one go, never resumed, to a fixed number of self-play games: 80k for 1&times;16, 100k for 1&times;32, then 600k, 500k, 400k and 320k for 2&times;64 to 4&times;512 (about 7 hours each).</li>
+    <li>One Elo pool: random play = 0, a ladder of alpha-beta bots, 512 games per checkpoint at 32 sims. Compute is in FLOPs, as in Jones.</li>
+  </ul>
 
-  <p class='update'></p>
   <div class='summary'></div>
-  <p class='diff'></p>
+  <div class='sizes'></div>
+  <ul class='diff'></ul>
 
   <div class='controls'>
     <span class='ctl-label'>seed</span>
@@ -47,7 +38,7 @@
   </section>
 
   <section class='c-trade'>
-    <h3>Training compute vs play-time compute at equal Elo</h3>
+    <h3>Training vs play-time compute at equal Elo</h3>
     <div class='note'></div>
     <div class='chart'></div>
   </section>
@@ -57,5 +48,5 @@
 </div>
 
 <script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
-<script src='draw.js?v=6'></script>
-<script src='init.js?v=6'></script>
+<script src='draw.js?v=7'></script>
+<script src='init.js?v=7'></script>
