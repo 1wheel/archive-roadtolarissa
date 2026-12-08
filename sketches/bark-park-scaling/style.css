@@ -44,7 +44,7 @@ body{
 .chart .axis-label{ font-size: 11px; fill: #777; }
 .chart .ann{ font-size: 11px; fill: #333; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
 .chart .anchor-line{ stroke: #9a9a9a; stroke-dasharray: 2 3; }
-.chart .anchor-label{ font-size: 10px; fill: #888; paint-order: stroke; stroke: #EAECED; stroke-width: 3px; }
+.chart .anchor-label{ font-size: 10px; fill: #888; }
 
 .tooltip{
   position: absolute; z-index: 10; pointer-events: none; top: 0; left: 0;
