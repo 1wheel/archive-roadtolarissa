@@ -1,0 +1,60 @@
+<!doctype html>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<link rel='stylesheet' href='style.css'>
+<title>Most Expensive Films and UK Filings</title>
+
+<div class='page'>
+  <h1>The most expensive films are the ones with public accounts</h1>
+
+  <section class='c-rank'>
+    <h3>Wikipedia's most expensive films, inflation-adjusted</h3>
+    <div class='controls'>
+      <button class='on' data-k='listed'>as listed</button>
+      <button data-k='scaled'>press estimates × <span class='mult'>1.38</span></button>
+      <span class='legend'><i class='k k-filing'></i>from UK company accounts <i class='k k-press'></i>press estimate</span>
+    </div>
+    <div class='chart'></div>
+  </section>
+
+  <section class='c-gap'>
+    <h3>Press budget at release vs. cost in company accounts</h3>
+    <div class='legend'><i class='k k-range'></i>press figure <i class='k k-filing'></i>filed cost, net of tax credit <i class='k k-tick'></i>gross</div>
+    <div class='chart'></div>
+  </section>
+
+  <section class='c-year'>
+    <h3>Every film on the list, by release year</h3>
+    <div class='chart'></div>
+  </section>
+
+  <section class='verdict'>
+    <h3>Verdict</h3>
+    <p>The tweet's pattern is real, its explanation isn't. Seven of the inflation-adjusted top eight were shot wholly or partly at UK studios, and every one of those seven figures comes from the accounts of a UK production company. But no UK law requires budgets to be published. The 2007 Film Tax Relief (and AVEC, which replaced it in 2024) requires one UK "film production company" per film, and the Companies Act requires every UK company to file annual accounts at Companies House. Put those together and each studio blockbuster shot in Britain gets a single-purpose company whose accounts show the whole production cost. Forbes writers (Christian Sylt from 2014, Caroline Reid since) add those accounts up, and Wikipedia cites them.</p>
+    <p>Those filed costs run well above the budgets printed at release: across 34 UK-shot films, the median net cost is 1.38× the press figure (1.67× gross), and only Spectre came in under. Films made elsewhere have no such filings, so their list figures are still the studio's number. In the few cases where a real cost leaked out (the Hobbit's New Zealand accounts, Warner's figure in the Mad Max court case, the Russos' "$500 million plus" for each Avengers film, Superman's Ohio tax-credit application), those budgets were understated too. So the list mostly measures which films have public accounts. Scale every press estimate by the UK median and the ranking reshuffles (top chart, second button): At World's End, Endgame, Infinity War, Spider-Man 3 and Titanic move into the top ten, and half of it is films shot outside the UK.</p>
+    <p>Caveats: filed costs include spending booked after release, and the dollar totals use our own period-average exchange rates. For seven films the UK company was matched by timing and working title, not by name. Wicked's two films and the two Mission: Impossible films each share one company, and Infinity War and Endgame share one too, though both were shot in Atlanta. The non-UK comparison rests on only five cases.</p>
+  </section>
+
+  <section class='sources'>
+    <h3>Sources</h3>
+    <ul>
+      <li>List: <a href='https://en.wikipedia.org/wiki/List_of_most_expensive_films'>Wikipedia, List of most expensive films</a> (rev. 1389901731). It ranks by net cost, after the tax credit, and notes "Where budget estimates conflict … lower-bound estimates."</li>
+      <li>Tweets: <a href='https://x.com/TerwillikerInst/status/2130139537972375739'>@TerwillikerInst</a> quoting <a href='https://x.com/SignalNewtype/status/2129816042553679895'>@SignalNewtype</a>.</li>
+      <li>One company per film: <a href='https://www.gov.uk/hmrc-internal-manuals/film-production-company-manual/fpc10110'>HMRC FPC10110</a>, "There can be no more than one FPC for any film"; each film is a separate trade, <a href='https://www.legislation.gov.uk/ukpga/2009/4/section/1188'>CTA 2009 s1188</a>.</li>
+      <li>AVEC from 1 Jan 2024, mandatory from 1 Apr 2025: <a href='https://www.gov.uk/hmrc-internal-manuals/creative-industries-expenditure-credit-manual/crec091000'>HMRC CREC091000</a>. Film Tax Relief closes for all productions on 1 Apr 2027: <a href='https://www.gov.uk/guidance/claiming-film-tax-relief-for-corporation-tax'>GOV.UK</a>.</li>
+      <li>Forbes: <a href='https://www.forbes.com/sites/csylt/2014/07/22/fourth-pirates-of-the-caribbean-is-most-expensive-movie-ever-with-costs-of-410-million/'>Sylt 2014, On Stranger Tides</a>; <a href='https://www.forbes.com/sites/carolinereid/2023/02/26/star-wars-the-force-awakens-becomes-the-most-expensive-movie-in-history/'>Reid 2023, The Force Awakens</a>, "74% more than the media had estimated"; <a href='https://www.forbes.com/sites/carolinereid/2026/10/06/jurassic-world-dominion-final-cost-soars-to-684-million/'>Reid 2026, Dominion</a>, "most-expensive film of all time based on publicly disclosed production costs"; <a href='https://www.forbes.com/sites/carolinereid/2026/12/03/house-of-the-dragon-season-2-cost-more-than-double-the-estimates-at-53-million-per-episode/'>Reid 2026, House of the Dragon</a>, on AVEC moving costs into the profit and loss account.</li>
+      <li>Stephen Follows: <a href='https://stephenfollows.com/p/how-movies-make-money-hollywood-blockbusters'>2016</a>, films over $100m cost "14.5% more" than Wikipedia states; <a href='https://stephenfollows.com/p/no-one-knows-how-much-movies-cost'>2025</a>, on gross vs net after rebates.</li>
+      <li>Hobbit trilogy, NZ filings: <a href='https://www.hollywoodreporter.com/news/hobbit-trilogy-reportedly-cost-745m'>Hollywood Reporter 2014</a>; we read 3 Foot 7 Ltd's accounts (NZ company 2191809).</li>
+      <li>UK company accounts: <a href='https://find-and-update.company-information.service.gov.uk/'>Companies House</a>. We summed cost of sales and tax credits over every period of each film's company. Hover a row in the middle chart for the company name and number.</li>
+      <li>Data: <a href='data.json'>data.json</a>.</li>
+    </ul>
+  </section>
+</div>
+
+<div class='tooltip tooltip-hidden'></div>
+
+<script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
+<script src='draw-rank.js'></script>
+<script src='draw-gap.js'></script>
+<script src='draw-year.js'></script>
+<script src='init.js'></script>
