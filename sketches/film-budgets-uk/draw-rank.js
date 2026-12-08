@@ -1,7 +1,7 @@
 // Top N of Wikipedia's inflation-adjusted list. Toggle scales every press-estimate figure by the
 // median net-filing / press ratio found for UK-shot films, then re-ranks.
 window.drawRank = function(films){
-  var MULT = 1.38, N = 25, rowH = 19
+  var MULT = 1.25, N = 25, rowH = 19
   var sel = d3.select('.c-rank .chart').html('')
   var W = Math.min(sel.node().getBoundingClientRect().width, 900)
   var mobile = W < 600

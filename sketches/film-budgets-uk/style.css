@@ -25,6 +25,7 @@ text{ font-size: 12px; fill: #444; font-variant-numeric: tabular-nums; }
 .k-press{ background: #b3b9c0; }
 .c-gap .k-filing{ border-radius: 50%; }
 .k-range{ background: #b3b9c0; border-radius: 5px; width: 18px; }
+.k-open{ border: 1.5px solid #1d3557; border-radius: 50%; width: 7px; height: 7px; }
 .k-tick{ width: 2px; background: #1d3557; }
 
 .verdict p{ font-size: 15px; line-height: 1.55; max-width: 720px; }
