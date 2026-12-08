@@ -18,7 +18,7 @@ window.drawRank = function(films){
 
   var gAll = c.svg.append('g')
   function render(mode, animate){
-    all.forEach(d => d.v = (mode == 'scaled' && !d.filing) ? d.adj*MULT : d.adj)
+    all.forEach(d => d.v = mode == 'scaled' && !d.filing ? d.adj*MULT : mode == 'cut' && d.cut12 ? d.adj*d.cut12 : d.adj)
     var top = all.slice().sort((a, b) => b.v - a.v || a.rank - b.rank).slice(0, N)
     top.forEach((d, i) => d.i = i)
     var rows = gAll.selectAll('g.row').data(top, d => d.t)
@@ -32,7 +32,7 @@ window.drawRank = function(films){
     enter.append('text.val').at({y: rowH/2 + 4, dx: 5})
     enter.append('rect.hit').at({x: -c.margin.left, width: c.width + c.margin.left + c.margin.right, height: rowH, fill: 'transparent'})
       .on('mouseover', d => tt.show(`<b>${esc(d.t)}</b> (${d.y})<br>Wikipedia: ${fmt(d.nom)} nominal, ${fmt(d.adj)} adjusted` +
-        (d.gross ? `<br>Gross before UK credit: ${fmt(d.gross)}` : '') +
+        (d.gross ? `<br>Gross before UK credit: ${fmt(d.gross)}` : '') + (d.cut12 ? `<br>${Math.round(d.cut12*100)}% of filed net cost booked within 12 months of release` : '') +
         `<br>Source: ${d.filing ? 'UK company accounts' : 'press estimate'}${d.src ? ' (' + esc(d.src) + ')' : ''}` +
         `<br>Shot: ${d.uk == 'uk' ? 'UK' : d.uk == 'partly' ? 'partly UK' : 'outside UK'}${d.studio ? ', ' + esc(d.studio) : ''}`))
       .on('mousemove', tt.move).on('mouseout', tt.hide)
