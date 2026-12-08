@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
-<link rel='stylesheet' href='style.css?v=7'>
+<link rel='stylesheet' href='style.css?v=8'>
 <link rel='icon' href='data:,'>
 <title>Bark Park scaling laws</title>
 
@@ -13,6 +13,7 @@
     <li>The game is Bark Park: a 6&times;6 lawn where each placed piece shoves its neighbours outward. Three in a row turn into dogs; three dogs in a row wins.</li>
     <li>Six residual MLPs, 1&times;16 to 4&times;512 (blocks&times;width, 13k to 2.7M parameters), seeds 10, 11 and 12, trained by AlphaZero self-play with 32-simulation Gumbel search.</li>
     <li>Each run trains in one go, never resumed, to a fixed number of self-play games: 80k for 1&times;16, 100k for 1&times;32, then 600k, 500k, 400k and 320k for 2&times;64 to 4&times;512 (about 7 hours each).</li>
+    <li>Replay ratio 4 (each self-play position is trained on about 4 times) for every size except 4&times;512, which trains at 2. At 4 it overfit its replay buffer and ended below 3&times;256.</li>
     <li>One Elo pool: random play = 0, a ladder of alpha-beta bots, 512 games per checkpoint at 32 sims. Compute is in FLOPs, as in Jones.</li>
   </ul>
 
@@ -48,5 +49,5 @@
 </div>
 
 <script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
-<script src='draw.js?v=7'></script>
-<script src='init.js?v=7'></script>
+<script src='draw.js?v=8'></script>
+<script src='init.js?v=8'></script>

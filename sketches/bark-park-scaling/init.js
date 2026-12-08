@@ -3,15 +3,16 @@ window.S = {seed: null, shift: false, locked: null}
 // clean-sweep (shorter budgets) final 32-sim Elo per size, mean of seeds, on this pool's joint fit
 var OLD_END = {'2×64': '1,844', '2×128': '2,097', '3×256': '2,246', '4×512': '2,051'}
 var NOTES = [
-  'From 2×64 up, runs now end climbing 140–270 Elo per 10× of their own training, against 485–693 in the clean sweep. Mostly levelled off, not flat.',
-  '4×512 still ends below 3×256: about 2,150 against 2,300, with 3× the FLOPs. More training didn\u2019t close the gap with this recipe (lr 10⁻³, batch 1,024); lr 3×10⁻⁴ was 140 Elo worse.',
-  'The frontier isn\u2019t one straight line, so its slope depends on the fit window: 348 over 20–80% of its rise, 395 over 10¹¹–10¹⁴·⁷ FLOPs, 476 over 10¹²–10¹⁵. Within a window the seeds agree (sd 4–16).',
-  'Iso-Elo slope −0.82 ± 0.08, against −0.83 ± 0.14 in the clean sweep: 10× training replaces about 7× search, against Jones\u2019s 15×.',
-  'Play-time slope 359 ± 6 Elo per 10× of search, within 10 of every earlier version.',
+  '4×512 now ends above 3×256: 2,386 against 2,299, with 3× the FLOPs. At replay ratio 4 it ended at 2,146, below 3×256, with a holdout value loss 0.07–0.09 above its training loss (0.01–0.03 for the smaller nets). Halving the replay ratio fixed that. At 80k games it beat weight decay 0.03, a 60k-game buffer, batch 4,096, lr 3×10⁻⁴ and replay ratio 1.',
+  'Replay ratio 2 didn\u2019t help 3×256 (−4 and −43 Elo at 80k games, and only ~13% fewer FLOPs, since self-play search costs more than training), so the smaller sizes stay at 4.',
+  'From 2×64 to 3×256, runs end climbing 140–250 Elo per 10× of their own training, against 485–693 in the clean sweep. 4×512 is still climbing 330–350, so its end isn\u2019t a plateau.',
+  'The frontier isn\u2019t one straight line, so its slope depends on the fit window: 365 over 20–80% of its rise, 396 over 10¹¹–10¹⁴·⁷ FLOPs, 471 over 10¹²–10¹⁵. Within a window the seeds agree (sd 4–28).',
+  'Iso-Elo slope −0.82 ± 0.08, the same as with 4×512 at replay ratio 4: 10× training replaces about 7× search, against Jones\u2019s 15×.',
+  'Play-time slope 355 ± 9 Elo per 10× of search, within 10 of every earlier version.',
   'Jones fitted one slope across Hex boards from 3×3 to 9×9, anchored at MoHex. Here Elo is anchored at random play, so only slopes compare.',
 ]
 
-fetch('curves.json?v=7').then(r => r.json()).then(D => {
+fetch('curves.json?v=8').then(r => r.json()).then(D => {
   S.D = D
   S.seed = D.seeds[0]
   S.sizes = d3.nestBy(D.agents, a => a.blocks + '×' + a.width)
@@ -47,19 +48,19 @@ fetch('curves.json?v=7').then(r => r.json()).then(D => {
   var climb = D.seeds.map(s => d3.max(big.filter(r => r.key.endsWith('-s' + s)), tail))
   var rng = v => f0(d3.min(v)) + '–' + f0(d3.max(v))
   var rows = [
-    ['Elo per 10× training compute (frontier, 20–80% of its rise)', frontier, f0, pmt(frontier, f0), '334 ± 20', '412 ± 42', J.frontier_slope],
-    ['… Jones\'s change-point fit', clamp, f0, pm(clamp, f0), '531 ± 48', '470 ± 24', J.frontier_slope],
-    ['Elo per 10× play-time compute (final nets)', test, f0, pmt(test, f0), '353 ± 8', '362 ± 5', '–'],
-    ['Iso-Elo slope, d log test / d log train', iso, f2, pm(iso, f2), '−0.83 ± 0.14', '−1.18 ± 0.25', J.a],
-    ['10× training replaces this much search', isoLog, l => f1(Math.pow(10, l)) + '×', mult(isoLog), '6.8×', '15×', '≈' + J.test_per_10x_train + '×'],
-    ['Steepest end of any run from 2×64 up, Elo per 10× over its last 4×', climb, f0, rng(ok(climb)), '485–693', '–', '–'],
+    ['Elo per 10× training compute (frontier, 20–80% of its rise)', frontier, f0, pmt(frontier, f0), '348 ± 16', '334 ± 20', '412 ± 42', J.frontier_slope],
+    ['… Jones\'s change-point fit', clamp, f0, pm(clamp, f0), '517 ± 25', '531 ± 48', '470 ± 24', J.frontier_slope],
+    ['Elo per 10× play-time compute (final nets)', test, f0, pmt(test, f0), '359 ± 6', '353 ± 8', '362 ± 5', '–'],
+    ['Iso-Elo slope, d log test / d log train', iso, f2, pm(iso, f2), '−0.82 ± 0.08', '−0.83 ± 0.14', '−1.18 ± 0.25', J.a],
+    ['10× training replaces this much search', isoLog, l => f1(Math.pow(10, l)) + '×', mult(isoLog), '6.7×', '6.8×', '15×', '≈' + J.test_per_10x_train + '×'],
+    ['Steepest end of any run from 2×64 up, Elo per 10× over its last 4×', climb, f0, rng(ok(climb)), '141–271', '485–693', '–', '–'],
   ]
   d3.select('.summary').html(`
     <table>
-      <tr><th></th>${D.seeds.map(s => `<th class='seed-col'>seed ${s}</th>`).join('')}<th>long runs <span class='ci'>[95%]</span></th><th>clean sweep</th><th>Dec 6</th><th>Jones, Hex</th></tr>
-      ${rows.map(r => `<tr><td>${r[0]}</td>${r[1].map(v => `<td class='seed-col'>${cell(v, r[2])}</td>`).join('')}<td><b>${r[3]}</b></td><td class='old'>${r[4]}</td><td class='old'>${r[5]}</td><td>${r[6]}</td></tr>`).join('')}
+      <tr><th></th>${D.seeds.map(s => `<th class='seed-col'>seed ${s}</th>`).join('')}<th>long runs <span class='ci'>[95%]</span></th><th>4×512 at rr 4</th><th>clean sweep</th><th>Dec 6</th><th>Jones, Hex</th></tr>
+      ${rows.map(r => `<tr><td>${r[0]}</td>${r[1].map(v => `<td class='seed-col'>${cell(v, r[2])}</td>`).join('')}<td><b>${r[3]}</b></td><td class='old'>${r[4]}</td><td class='old'>${r[5]}</td><td class='old'>${r[6]}</td><td>${r[7]}</td></tr>`).join('')}
     </table>
-    <div class='note'>mean ± sd over seeds; 95% t intervals over the three seeds. Clean sweep: the same recipe on shorter budgets (Dec 7, 04:00). Dec 6: seeds 0–2, wall-clock budgets, 3×256 resumed.</div>`)
+    <div class='note'>mean ± sd over seeds; 95% t intervals over the three seeds. 4×512 at rr 4: the same long runs with 4×512 at replay ratio 4 (Dec 7, 13:40). Clean sweep: replay ratio 4 for all sizes, shorter budgets (Dec 7, 04:00). Dec 6: seeds 0–2, wall-clock budgets, 3×256 resumed.</div>`)
 
   // per size: where training ended and whether it had levelled off
   var bySize = d3.nestBy(runs, r => sizeLabel(r[0])).sort((a, b) => a[0][0].params - b[0][0].params)
