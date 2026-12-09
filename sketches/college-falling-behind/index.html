@@ -24,6 +24,23 @@
     <p class='chart-note'></p>
   </section>
 
+  <section class='c-moved'>
+    <h2>Who moved up, 2000 to 2025</h2>
+    <div class='controls'>
+      <span class='seg' data-key='cut'>
+        <button data-v='edu' class='on'>education</button><button data-v='sex'>sex</button><button data-v='race'>race</button><button data-v='age'>age</button><button data-v='sexdeg'>sex &times; degree</button><button data-v='racedeg'>race &times; degree</button>
+      </span>
+      <span class='moved-key'><svg width='14' height='10'><circle cx='5' cy='5' r='3.2' fill='#fff' stroke='#555' stroke-width='1.5'/></svg>2000 <svg width='22' height='10'><path d='M2,5H14' stroke='#555' stroke-width='2'/><path d='M20,5L13,0.5L13,9.5Z' fill='#555'/></svg>2025</span>
+    </div>
+    <div class='chart'></div>
+    <p class='chart-note'>Every education group&rsquo;s average rank fell, yet the average worker stayed at 50: the workforce shifted into the higher-ranked groups. CPS; 2025 is 11 months (no October survey).</p>
+    <div class='moved-tbl-wrap'><table class='moved-tbl'>
+      <colgroup><col class='c-g'><col><col><col><col><col></colgroup>
+      <thead><tr><th>Group</th><th>Share 2000</th><th>Share 2025</th><th>Pctile 2000</th><th>Pctile 2025</th><th>Change</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </section>
+
   <section class='c-gender'>
     <h2>Men and women in the same job</h2>
     <div class='controls'>
@@ -119,6 +136,7 @@
 <script src='draw-share.js'></script>
 <script src='draw-geo.js'></script>
 <script src='draw-companions.js'></script>
+<script src='draw-moved.js'></script>
 <script src='draw-teachers.js'></script>
 <script src='draw-text.js'></script>
 <script src='init.js'></script>

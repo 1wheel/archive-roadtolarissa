@@ -120,3 +120,24 @@ table.verify th{ font-weight: 600; color: #666; font-size: 11px; border-bottom: 
   .c-teachers .grid{ grid-template-columns: 1fr; }
   .c-teachers #t-pct .chart-note{ min-height: 70px; }
 }
+
+/* who moved up */
+.moved-key{ font-size: 11px; color: #666; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.moved-key svg{ margin-left: 6px; }
+.c-moved .chart-note{ min-height: 36px; }
+.moved-tbl-wrap{ margin-top: 10px; }
+table.moved-tbl{ border-collapse: collapse; table-layout: fixed; width: 100%; max-width: 560px; font-size: 12.5px; }
+table.moved-tbl col.c-g{ width: 34%; }
+table.moved-tbl th{ font-weight: 600; color: #666; font-size: 11px; text-align: right; border-bottom: 1px solid #ddd; height: 28px; padding: 0 6px; vertical-align: bottom; line-height: 1.2; }
+table.moved-tbl td{ height: 22px; padding: 0 6px; text-align: right; white-space: nowrap; overflow: hidden; border-bottom: 1px solid #f2f2f2; }
+table.moved-tbl th:first-child, table.moved-tbl td:first-child{ text-align: left; padding-left: 0; }
+table.moved-tbl tr[data-k=tot] td{ font-weight: 600; box-shadow: inset 0 1px 0 #bbb; }
+table.moved-tbl tr[data-k=empty] td{ border-bottom-color: transparent; }
+table.moved-tbl td[data-s=neg]{ color: #1d3557; }
+table.moved-tbl td[data-s=pos]{ color: #d1603d; }
+@media (max-width: 640px){
+  .c-moved .chart-note{ min-height: 52px; }
+  table.moved-tbl{ font-size: 11.5px; }
+  table.moved-tbl col.c-g{ width: 30%; }
+  table.moved-tbl th, table.moved-tbl td{ padding: 0 3px; }
+}
