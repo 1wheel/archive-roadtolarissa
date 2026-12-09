@@ -1,6 +1,6 @@
 var FILES = {occ: 'occupations', gender: 'occupations-gender', teachers: 'teachers', metro: 'metro-teachers',
   premium: 'college-premium', penalty: 'teacher-penalty', gradPct: 'grad-percentile', ventiles: 'grad-ventiles', nondegree: 'nondegree-jobs', geo: 'geo-teachers', us: 'states-10m',
-  tAnnual: 'teachers-annual', tAcs: 'teachers-acs-annual', tStates: 'teachers-states', spending: 'school-spending'}
+  tAnnual: 'teachers-annual', tAcs: 'teachers-acs-annual', tStates: 'teachers-states', spending: 'school-spending', naep: 'naep'}
 
 var data = null
 Promise.all(Object.keys(FILES).map(k => fetch('data/' + FILES[k] + '.json').then(r => r.json()).then(d => [k, d])))

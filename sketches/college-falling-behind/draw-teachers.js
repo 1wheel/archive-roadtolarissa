@@ -114,6 +114,20 @@ window.drawTeachers = function(data){
       defaultIndex: iy.indexOf(2023), spreadLabels: true,
       roExtra: i => iy[i] == 2026 ? ' <span class="ro-note">NEA estimate</span>' : iy[i] >= 2021 && iy[i] <= 2023 ? ' <span class="ro-note">COVID aid</span>' : ''})
 
+  // NAEP long-term trend: scale-point change since each series' first test (reading 1971, math 1973)
+  var N = data.naep.subjects, ny = [], sg = d => (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d)
+  var ns = [['math', ['#9fb6d3', LIGHT, util.navy]], ['reading', ['#e9a15a', ORANGE, '#7a2e1a']]].map(([subj, cols]) =>
+    ['9', '13', '17'].map((age, k) => {
+      var d = N[subj][age]; ny = ny.concat(d.years)
+      return {name: subj + ' ' + age, label: (subj == 'math' ? 'math ' : 'read ') + age, color: cols[k], noReadout: true, d}
+    })).reduce((a, b) => a.concat(b))
+  ny = Array.from(new Set(ny)).sort()
+  ns.forEach(s => s.values = ny.map(y => { var j = s.d.years.indexOf(y); return j < 0 ? null : s.d.score[j] - s.d.score[0] }))
+  lineChart('t-naep', ny, ns, {y: [-4, 28], yTicks: [0, 10, 20], yFmt: sg, xTicks: [1971, 1990, 2012], zero: true,
+    defaultIndex: ny.indexOf(2012), spreadLabels: true,
+    roExtra: i => ' ' + ns.map(s => '<span class="ro-item"><i style="background:' + s.color + '"></i>' + s.name + ' <b>' +
+      (s.values[i] == null ? '–' : sg(s.values[i])) + '</b></span>').join(' ')})
+
   var O = P.object
   lineChart('t-benefits', O.years, [
     {name: 'salaries', label: 'salaries', values: O.salaries, color: util.navy},
