@@ -1,0 +1,77 @@
+<!doctype html>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<link rel='stylesheet' href='style.css'>
+<title>College grads, falling behind</title>
+
+<div class='cfb'>
+  <h1>College grads, falling behind</h1>
+
+  <p class='intro'>A rebuild of the occupation chart in the New York Times Upshot story <a href='https://www.nytimes.com/2026/12/07/upshot/college-educated-workers-falling-behind.html?unlocked_article_code=1.WVE.eKSB.xlAgzZ7omrLt'>&ldquo;Why Even College-Educated Workers Are Falling Behind&rdquo;</a> (Gebeloff, Badger and Robinson, Dec. 7, 2026). Each full-time worker&rsquo;s weekly earnings are ranked against all full-time workers in the country; an occupation&rsquo;s number is the median rank of its workers with a bachelor&rsquo;s degree or more. The data is Census Bureau microdata: the 2000 decennial census 5% sample and the 2020&ndash;24 American Community Survey, with occupations matched through the <a href='https://usa.ipums.org/usa-action/variables/OCC2010'>IPUMS OCC2010</a> crosswalks. The long-run charts use the CPS outgoing rotation groups from <a href='https://microdata.epi.org/'>EPI&rsquo;s extracts</a>. <a href='#papers'>Sources and related work</a> are summarized at the bottom.</p>
+
+  <section class='c-scatter'>
+    <h2>Where each job&rsquo;s college grads rank, 2000 and 2024</h2>
+    <div class='controls'>
+      <span class='seg' data-key='mode'>
+        <button data-v='level' class='on'>2000 vs 2024</button><button data-v='change'>change</button>
+      </span>
+      <span class='legend'></span>
+    </div>
+    <div class='chart'></div>
+  </section>
+
+  <section class='c-gender'>
+    <h2>Men and women in the same job</h2>
+    <div class='controls'>
+      <span class='seg' data-key='mode'>
+        <button data-v='level' class='on'>2000 vs 2024</button><button data-v='change'>change</button>
+      </span>
+      <span class='seg' data-key='sex'>
+        <button data-v='both' class='on'>both</button><button data-v='men'>men</button><button data-v='women'>women</button>
+      </span>
+    </div>
+    <div class='chart'></div>
+  </section>
+
+  <section class='c-share'>
+    <h2>More college grads in the job, lower rank?</h2>
+    <div class='controls'>
+      <span class='seg' data-key='mode'>
+        <button data-v='arrows' class='on'>arrows</button><button data-v='delta'>change vs change</button>
+      </span>
+      <span class='legend'></span>
+    </div>
+    <div class='chart'></div>
+  </section>
+
+  <section class='c-companions'>
+    <h2>The longer run, from the CPS</h2>
+    <div class='grid'>
+      <div class='comp' id='comp-premium'><h3>College wage premium over high school <a class='h3-src' href='https://data.epi.org/wage_gaps/hourly_wage_premium_college/line/year/national/wage_premium_mean_reg_college/gender'>EPI series</a></h3><div class='readout'></div><div class='chart'></div></div>
+      <div class='comp' id='comp-pctile'><h3>Median earnings percentile, full-time wage earners</h3><div class='readout'></div><div class='chart'></div></div>
+      <div class='comp' id='comp-penalty'><h3>Public school teacher weekly pay gap vs other college grads</h3><div class='readout'></div><div class='chart'></div></div>
+      <div class='comp' id='comp-nondegree'><h3>College grads in jobs that don&rsquo;t require a degree</h3><div class='readout'></div><div class='chart'></div></div>
+      <div class='comp wide' id='comp-ventiles'><h3>College share of each twentieth of the earnings distribution</h3><div class='readout'></div><div class='chart'></div></div>
+      <div class='comp wide' id='comp-teachers'><h3>Teachers with a degree, by group <span class='h3-src'>2000 census and ACS 2020&ndash;24, not CPS</span></h3><div class='readout'></div><div class='chart'></div></div>
+    </div>
+  </section>
+
+  <section class='c-papers' id='papers'>
+    <h2>Sources and related work</h2>
+    <div class='papers'></div>
+  </section>
+
+  <section class='c-methods'>
+    <h2>Methods and checks</h2>
+    <div class='methods'></div>
+  </section>
+</div>
+
+<script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
+<script src='util.js'></script>
+<script src='draw-scatter.js'></script>
+<script src='draw-gender.js'></script>
+<script src='draw-share.js'></script>
+<script src='draw-companions.js'></script>
+<script src='draw-text.js'></script>
+<script src='init.js'></script>
