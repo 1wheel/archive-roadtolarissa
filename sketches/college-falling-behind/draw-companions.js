@@ -5,7 +5,7 @@ var GRAY = '#8d8d8d', LIGHT = '#6f8fb8', ORANGE = '#d1603d'
 
 function lineChart(id, years, series, opts){
   var box = d3.select('#' + id), chartSel = box.select('.chart'), readSel = box.select('.readout')
-  var w = util.width(chartSel, 460), mobile = w < 400
+  var w = util.width(chartSel, opts.maxW || 460), mobile = w < 400
   var margin = {top: 10, right: mobile ? 14 : 70, bottom: 26, left: 40}
   var c = util.conv(chartSel, w, opts.height || 200, margin)
   c.x.domain(d3.extent(years))
@@ -26,9 +26,14 @@ function lineChart(id, years, series, opts){
     if (gap.length) c.svg.append('path').at({d: d3.line().x(d => c.x(d[0])).y(d => c.y(d[1]))(pts.filter(d => d[0] >= gap[0] - 1 && d[0] <= gap[gap.length - 1] + 1)),
       stroke: s.color, strokeWidth: 1.3, strokeDasharray: '2 2', fill: 'none'})
     var last = pts[pts.length - 1]
-    if (!mobile && s.label) c.svg.append('text.annotation.end-label')
+    if (!mobile && s.label) s.endLabel = c.svg.append('text.annotation.end-label')
       .at({x: c.x(last[0]) + 4, y: c.y(last[1]) + 4 + (s.labelDy || 0), fill: s.color}).text(s.label)
   })
+  // end labels that would touch: push apart, top to bottom
+  if (opts.spreadLabels){
+    var labs = series.filter(s => s.endLabel).map(s => s.endLabel).sort((a, b) => a.attr('y') - b.attr('y'))
+    labs.forEach((l, i) => { if (i && l.attr('y') - labs[i - 1].attr('y') < 12) l.attr('y', +labs[i - 1].attr('y') + 12) })
+  }
   ;(opts.marks || []).forEach(m => {
     c.svg.append('circle').at({cx: c.x(m.x), cy: c.y(m.y), r: 3.5, fill: '#fff', stroke: '#111', strokeWidth: 1.3})
   })
