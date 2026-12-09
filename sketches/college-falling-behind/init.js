@@ -1,5 +1,5 @@
 var FILES = {occ: 'occupations', gender: 'occupations-gender', teachers: 'teachers', metro: 'metro-teachers',
-  premium: 'college-premium', penalty: 'teacher-penalty', gradPct: 'grad-percentile', ventiles: 'grad-ventiles', nondegree: 'nondegree-jobs'}
+  premium: 'college-premium', penalty: 'teacher-penalty', gradPct: 'grad-percentile', ventiles: 'grad-ventiles', nondegree: 'nondegree-jobs', geo: 'geo-teachers', us: 'states-10m'}
 
 var data = null
 Promise.all(Object.keys(FILES).map(k => fetch('data/' + FILES[k] + '.json').then(r => r.json()).then(d => [k, d])))
@@ -13,7 +13,7 @@ Promise.all(Object.keys(FILES).map(k => fetch('data/' + FILES[k] + '.json').then
 
 function drawAll(){
   if (!data) return
-  ;['drawScatter', 'drawGender', 'drawShare', 'drawCompanions', 'drawText'].forEach(name => {
+  ;['drawScatter', 'drawGender', 'drawShare', 'drawGeo', 'drawCompanions', 'drawText'].forEach(name => {
     try { window[name](data) } catch (e){ console.error(name, e) }
   })
 }

@@ -15,9 +15,13 @@
       <span class='seg' data-key='mode'>
         <button data-v='level' class='on'>2000 vs 2024</button><button data-v='change'>change</button>
       </span>
+      <span class='seg' data-key='who'>
+        <button data-v='col' class='on'>college grads</button><button data-v='all'>all workers</button>
+      </span>
       <span class='legend'></span>
     </div>
     <div class='chart'></div>
+    <p class='chart-note'></p>
   </section>
 
   <section class='c-gender'>
@@ -44,6 +48,23 @@
     <div class='chart'></div>
   </section>
 
+  <section class='c-geo'>
+    <h2>Where teachers rank, by state and metro</h2>
+    <div class='controls'>
+      <span class='seg' data-key='rank'>
+        <button data-v='loc' class='on'>vs local workers</button><button data-v='nat'>vs all US workers</button>
+      </span>
+      <span class='seg' data-key='period'>
+        <button data-v='2000'>2000</button><button data-v='2024' class='on'>2024</button><button data-v='change'>change</button>
+      </span>
+      <span class='legend map-legend'></span>
+    </div>
+    <div class='chart map'></div>
+    <h3 class='geo-h3'>Metros, 2000 vs 2024</h3>
+    <div class='controls'><span class='legend sc-legend'></span></div>
+    <div class='chart mscatter'></div>
+  </section>
+
   <section class='c-companions'>
     <h2>The longer run, from the CPS</h2>
     <div class='grid'>
@@ -68,10 +89,12 @@
 </div>
 
 <script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
+<script src='https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js'></script>
 <script src='util.js'></script>
 <script src='draw-scatter.js'></script>
 <script src='draw-gender.js'></script>
 <script src='draw-share.js'></script>
+<script src='draw-geo.js'></script>
 <script src='draw-companions.js'></script>
 <script src='draw-text.js'></script>
 <script src='init.js'></script>

@@ -87,17 +87,17 @@ window.util = (function(){
 
   // place labels at [px, py] + offset, flipping sides so text stays inside the plot
   // labels that would collide with an already placed one step down/up a line until clear
-  function placeLabels(labelSel, c, pos, animate){
-    var placed = []
+  function placeLabels(labelSel, c, pos, animate, avoid){
+    var placed = (avoid || []).slice()
     labelSel.each(function(d){
       var el = d3.select(this), p = pos(d), dx = p[2], anchor = p[3] || 'start'
       var len = this.getComputedTextLength()
       if (anchor == 'start' && p[0] + dx + len > c.width + c.margin.right - 2){ anchor = 'end'; dx = -Math.abs(dx) }
       if (anchor == 'end' && p[0] + dx - len < -c.margin.left + 2){ anchor = 'start'; dx = Math.abs(dx) }
       var x0 = anchor == 'end' ? p[0] + dx - len : p[0] + dx, y = p[1] + p[4]
-      var hits = y => placed.some(b => x0 < b[1] + 2 && x0 + len > b[0] - 2 && y - 10 < b[3] && y + 2 > b[2])
-      for (var k = 1; hits(y) && k < 8; k++) y = p[1] + p[4] + (k % 2 ? 1 : -1)*Math.ceil(k/2)*12
-      placed.push([x0, x0 + len, y - 10, y + 2])
+      var hits = y => placed.some(b => x0 < b[1] + 2 && x0 + len > b[0] - 2 && y - 11 < b[3] && y + 3 > b[2])
+      for (var k = 1; hits(y) && k < 10; k++) y = p[1] + p[4] + (k % 2 ? 1 : -1)*Math.ceil(k/2)*13
+      placed.push([x0, x0 + len, y - 11, y + 3])
       el.at({textAnchor: anchor})
       ;(animate ? el.transition().duration(600) : el).at({x: p[0] + dx, y})
     })

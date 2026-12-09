@@ -100,3 +100,12 @@ table.verify th{ font-weight: 600; color: #666; font-size: 11px; border-bottom: 
 }
 .cfb h3 .h3-src{ font-weight: 400; font-size: 11px; color: #888; margin-left: 4px; }
 .tooltip .tt-warn{ color: #b4532a; }
+.c-geo .geo-h3{ margin: 18px 0 6px; }
+.c-geo .state, .c-geo .metro{ cursor: crosshair; }
+.c-geo .hl{ pointer-events: none; }
+.tooltip .tt-tab tr.tt-on td{ font-weight: 600; color: #222; }
+.tooltip .tt-tab tr.tt-on td:first-child{ color: #222; }
+.c-geo .tooltip{ width: 290px; }
+.chart-note{ font-size: 12px; line-height: 1.45; color: #666; margin: 6px 0 0; min-height: 36px; }
+.ref-mark{ pointer-events: none; }
+@media (max-width: 640px){ .c-geo .tooltip{ width: 250px; } .chart-note{ min-height: 52px; } }

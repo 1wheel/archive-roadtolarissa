@@ -1,7 +1,7 @@
 // One dot per OCC2010 occupation: median earnings percentile of its BA+ full-time
 // workers in 2000 (x) and 2020-24 (y), colored by the occupation's BA+ share in 2024,
 // sized by full-time workers in 2024. "change" puts the 2000->2024 change on y.
-var scatterState = {mode: 'level'}
+var scatterState = {mode: 'level', who: 'col'}
 
 // occupations that get a permanent label, with label offsets [dx, dy] per mode
 var SCATTER_LABELS = {
@@ -13,9 +13,11 @@ var SCATTER_LABELS = {
   3930: {t: 'Security guards', level: [8, 10], change: [6, 12]},
   4720: {t: 'Cashiers', level: [8, 10], change: [6, 10]},
   3255: {t: 'Registered nurses', level: [-8, -8, 'end'], change: null},
-  230:  {t: 'Education administrators', level: [-4, 18, 'end'], change: [6, 10]},
+  230:  {t: 'Education administrators', level: [-6, -7, 'end'], change: [6, 10]},
   4110: {t: 'Waiters', level: [8, 4], change: [6, 14]},
   2010: {t: 'Social workers', level: [8, 12], change: null},
+  'ref-col': {t: 'all college grads', level: [10, 4], change: [10, 4]},
+  'ref-hs': {t: 'all high school only', level: [10, 4], change: [10, 4]},
 }
 
 window.drawScatter = function(data){
@@ -37,8 +39,15 @@ window.drawScatter = function(data){
   var dotSel = c.svg.append('g.dots').appendMany('circle.dot', dots)
     .at({r: d => r(d.workers[1]), fill: d => util.shareColor(d.col_share[1]), stroke: '#fff', strokeWidth: .6})
   var hl = c.svg.append('circle.hl').at({r: 0, fill: 'none', stroke: '#111', strokeWidth: 1.6})
-  var labeled = dots.filter(d => SCATTER_LABELS[d.occ2010] && (!mobile || [2310, 3060, 3930, 4720, 1020, 230].includes(d.occ2010)))
+  // reference marks: median of all BA+ and of all high-school-only FT workers (data/geo-teachers.json ref)
+  var ref = data.geo.ref, refs = ['col', 'hs'].map(k => ({occ2010: 'ref-' + k, pct_col: [ref['2000'][k], ref['2024'][k]], pct_all: [ref['2000'][k], ref['2024'][k]]}))
+  var refMarks = c.svg.append('g.ref-mark').appendMany('path', refs).at({d: d3.symbol().type(d3.symbolDiamond).size(mobile ? 60 : 80)(), fill: '#111', stroke: '#fff', strokeWidth: 1})
+  sectionSel.select('.chart-note').html('◆ Median of all full-time workers with a bachelor’s or more (' + Math.round(ref['2000'].col*100) + 'th to ' + Math.round(ref['2024'].col*100) +
+    'th percentile) and with only a high school diploma (' + Math.round(ref['2000'].hs*100) + 'th to ' + Math.round(ref['2024'].hs*100) + 'th). Grads went from ' +
+    util.pct(ref['2000'].col_share) + ' to ' + util.pct(ref['2024'].col_share) + ' of full-time workers, so as a group they sit lower in the distribution.')
+  var labeled = dots.filter(d => SCATTER_LABELS[d.occ2010] && (!mobile || [2310, 3060, 3930, 4720, 1020, 230].includes(d.occ2010))).concat(refs)
   var labelSel = c.svg.append('g.labels').appendMany('text.annotation', labeled).text(d => SCATTER_LABELS[d.occ2010].t)
+  c.svg.select('g.ref-mark').raise()   // diamonds above the label halos
 
   function render(animate){
     var change = scatterState.mode == 'change'
@@ -47,7 +56,8 @@ window.drawScatter = function(data){
     var yTicks = change ? [-.2, -.1, 0, .1, .2] : [.2, .4, .6, .8, 1]
     util.chrome(c, [.2, .4, .6, .8, 1], yTicks, d => Math.round(d*100), change ? d => util.signed(d).replace('.0', '') : d => Math.round(d*100))
 
-    var X = d => c.x(d.pct_col[0]), Y = d => c.y(change ? d.pct_col[1] - d.pct_col[0] : d.pct_col[1])
+    var f = 'pct_' + scatterState.who
+    var X = d => c.x(d[f][0]), Y = d => c.y(change ? d[f][1] - d[f][0] : d[f][1])
 
     refSel.html('')
     refSel.append('path').at({
@@ -65,23 +75,25 @@ window.drawScatter = function(data){
 
     var t = animate ? d3.transition().duration(600) : null
     ;(t ? dotSel.transition(t) : dotSel).at({cx: X, cy: Y})
+    ;(t ? refMarks.transition(t) : refMarks).at({transform: d => 'translate(' + X(d) + ',' + Y(d) + ')'})
     var shown = d => SCATTER_LABELS[d.occ2010][scatterState.mode] && !(mobile && change && [230, 3930].includes(d.occ2010))
     labelSel.st({display: d => shown(d) ? null : 'none'})
     util.placeLabels(labelSel.filter(shown), c, d => {
       var o = SCATTER_LABELS[d.occ2010][scatterState.mode]
       return [X(d), Y(d), o[0], o[2], o[1]]
-    }, animate)
+    }, animate, change ? [(b => [b.x, b.x + b.width, b.y, b.y + b.height])(rl.node().getBBox())] : [])
     hl.at({r: 0})
     tt.hide()
 
     util.hover(c, dots, d => [X(d), Y(d)], function(d){
       hl.at({cx: X(d), cy: Y(d), r: r(d.workers[1]) + 2.5})
-      var ch = d.pct_col[1] - d.pct_col[0]
+      var ch = d[f][1] - d[f][0], on = k => scatterState.who == k ? ' class="tt-on"' : ''
       tt.show(
         '<div class="tt-title">' + esc(d.name) + '</div>' +
         '<table class="tt-tab">' +
         '<tr><td></td><td>2000</td><td>2024</td></tr>' +
-        '<tr><td>grads&rsquo; median percentile</td><td>' + util.pt(d.pct_col[0]) + '</td><td>' + util.pt(d.pct_col[1]) + '</td></tr>' +
+        '<tr' + on('col') + '><td>grads&rsquo; median percentile</td><td>' + util.pt(d.pct_col[0]) + '</td><td>' + util.pt(d.pct_col[1]) + '</td></tr>' +
+        '<tr' + on('all') + '><td>all workers&rsquo; median</td><td>' + util.pt(d.pct_all[0]) + '</td><td>' + util.pt(d.pct_all[1]) + '</td></tr>' +
         '<tr><td>share with a degree</td><td>' + util.pct(d.col_share[0]) + '</td><td>' + util.pct(d.col_share[1]) + '</td></tr>' +
         '<tr><td>full-time workers</td><td>' + util.fmtN(d.workers[0]) + '</td><td>' + util.fmtN(d.workers[1]) + '</td></tr>' +
         '</table>' +
