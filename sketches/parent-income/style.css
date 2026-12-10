@@ -1,0 +1,42 @@
+html, body{ margin: 0; background: #fff; }
+html{ overflow-y: scroll; scrollbar-gutter: stable; }
+body{ font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #2a2a2a; -webkit-font-smoothing: antialiased; }
+.page{ max-width: 980px; margin: 0 auto; padding: 28px 16px 60px; }
+.page h1{ font-size: 26px; margin: 0 0 10px; }
+.page .intro{ font-size: 15px; line-height: 1.5; max-width: 700px; margin: 0 0 14px; }
+.page a{ color: #1d3557; }
+.page .caption{ font-size: 13px; line-height: 1.45; color: #777; margin: 4px 0 6px; height: 19px; overflow: hidden; }
+.page .sources{ font-size: 11px; line-height: 1.55; color: #888; margin: 36px 0 0; max-width: 700px; }
+.page .sources table{ border-collapse: collapse; margin: 6px 0 10px; font-variant-numeric: tabular-nums; }
+.page .sources td, .page .sources th{ padding: 1px 12px 1px 0; text-align: right; font-weight: normal; }
+.page .sources td:first-child, .page .sources th:first-child{ text-align: left; }
+
+.controls-row{ display: flex; flex-wrap: wrap; gap: 6px 22px; }
+.page .controls{ margin: 0; white-space: nowrap; }
+.page .controls .cl{ font-size: 12px; color: #777; margin-right: 6px; }
+.page .controls button{ font: inherit; font-size: 12px; color: #000; background: #fff; cursor: pointer; border: 1px solid #000; border-radius: 0; padding: 3px 9px; margin: 0 -1px 0 0; }
+.page .controls button.on{ background: #000; color: #fff; }
+
+.panels{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 28px; }
+@media (max-width: 700px){ .panels{ grid-template-columns: minmax(0, 1fr); } }
+.panel h3{ font-size: 15px; margin: 18px 0 0; white-space: nowrap; }
+.panel h3 .sub{ display: block; height: 16px; margin-top: 1px; font-weight: normal; color: #888; font-size: 12px; font-variant-numeric: tabular-nums; }
+.panel .chart{ position: relative; touch-action: manipulation; }
+.page svg{ overflow: visible; display: block; }
+.page text{ font-size: 11px; fill: #777; font-variant-numeric: tabular-nums; }
+.page .axis text{ fill: #8a8a8a; }
+.page .domain{ display: none; }
+.page .lab{ font-size: 10.5px; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.page .counts text{ font-size: 9px; fill: #999; text-anchor: middle; }
+.dot{ fill: #1d3557; fill-opacity: .45; }
+.dot.rich{ fill: none; stroke: #1d3557; stroke-width: 1.2; stroke-opacity: .8; }
+.dot.hi{ fill: #e63946; fill-opacity: 1; stroke: #000; stroke-width: 1; }
+.dot.gone{ display: none; }
+
+.tooltip{ position: absolute; z-index: 10; pointer-events: none; background: #fff; border: 1px solid #ccc; padding: 6px 8px; font-size: 12px; line-height: 1.45; width: 250px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.tooltip-hidden{ display: none; }
+.tooltip .nm{ font-weight: 600; }
+.tooltip .q{ color: #666; font-style: italic; margin-top: 3px; }
+.tooltip .num{ font-variant-numeric: tabular-nums; }
+@media (hover: none){ .desk{ display: none; } }
+@media (hover: hover){ .touch{ display: none; } }
