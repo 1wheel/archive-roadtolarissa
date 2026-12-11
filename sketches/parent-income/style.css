@@ -40,3 +40,9 @@ body{ font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetic
 .tooltip .num{ font-variant-numeric: tabular-nums; }
 @media (hover: none){ .desk{ display: none; } }
 @media (hover: hover){ .touch{ display: none; } }
+.page h2{ font-size: 19px; margin: 34px 0 8px; }
+.chart50{ position: relative; touch-action: manipulation; margin-top: 6px; }
+.page .sources50{ margin-top: 14px; }
+.tooltip.locked{ pointer-events: auto; }
+.page .caption.key{ height: auto; }
+.page .sources table{ display: block; overflow-x: auto; max-width: 100%; }
