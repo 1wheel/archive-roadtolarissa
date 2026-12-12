@@ -1,18 +1,18 @@
 // shared state, the seed buttons, the summary table and the tooltip (hold shift to freeze, click to lock)
-window.S = {seed: null, shift: false, locked: null}
+window.S = {seed: null, sims: 32, shift: false, locked: null}
 // clean-sweep (shorter budgets) final 32-sim Elo per size, mean of seeds, on this pool's joint fit
-var OLD_END = {'2×64': '1,844', '2×128': '2,097', '3×256': '2,246', '4×512': '2,051'}
+var OLD_END = {'2×64': '1,833', '2×128': '2,080', '3×256': '2,227', '4×512': '2,037'}
 var NOTES = [
-  '4×512 now ends above 3×256: 2,386 against 2,299, with 3× the FLOPs. At replay ratio 4 it ended at 2,146, below 3×256, with a holdout value loss 0.07–0.09 above its training loss (0.01–0.03 for the smaller nets). Halving the replay ratio fixed that. At 80k games it beat weight decay 0.03, a 60k-game buffer, batch 4,096, lr 3×10⁻⁴ and replay ratio 1.',
+  '4×512 now ends above 3×256: 2,355 against 2,278, with 3× the FLOPs. At replay ratio 4 it ended at 2,125, below 3×256, with a holdout value loss 0.07–0.09 above its training loss (0.01–0.03 for the smaller nets). Halving the replay ratio fixed that. At 80k games it beat weight decay 0.03, a 60k-game buffer, batch 4,096, lr 3×10⁻⁴ and replay ratio 1.',
   'Replay ratio 2 didn\u2019t help 3×256 (−4 and −43 Elo at 80k games, and only ~13% fewer FLOPs, since self-play search costs more than training), so the smaller sizes stay at 4.',
-  'From 2×64 to 3×256, runs end climbing 140–250 Elo per 10× of their own training, against 485–693 in the clean sweep. 4×512 is still climbing 330–350, so its end isn\u2019t a plateau.',
-  'The frontier isn\u2019t one straight line, so its slope depends on the fit window: 365 over 20–80% of its rise, 396 over 10¹¹–10¹⁴·⁷ FLOPs, 471 over 10¹²–10¹⁵. Within a window the seeds agree (sd 4–28).',
-  'Iso-Elo slope −0.82 ± 0.08, the same as with 4×512 at replay ratio 4: 10× training replaces about 7× search, against Jones\u2019s 15×.',
-  'Play-time slope 355 ± 9 Elo per 10× of search, within 10 of every earlier version.',
+  'From 2×64 to 3×256, runs end climbing 140–250 Elo per 10× of their own training, against 485–693 in the clean sweep. 4×512 is still climbing 304–314 at 320k games; run on to 1M games it flattens at about 2,400 (charts below).',
+  'The frontier isn\u2019t one straight line, so its slope depends on the fit window: 362 over 20–80% of its rise, 392 over 10¹¹–10¹⁴·⁷ FLOPs, 465 over 10¹²–10¹⁵. Within a window the seeds agree (sd 4–28).',
+  'Iso-Elo slope −0.83 ± 0.07, the same as with 4×512 at replay ratio 4: 10× training replaces about 7× search, against Jones\u2019s 15×.',
+  'Play-time slope 373 ± 9 Elo per 10× of search, over 2 to 128 sims (this fit has no 512-sim games); 353–362 in earlier versions.',
   'Jones fitted one slope across Hex boards from 3×3 to 9×9, anchored at MoHex. Here Elo is anchored at random play, so only slopes compare.',
 ]
 
-fetch('curves.json?v=8').then(r => r.json()).then(D => {
+fetch('curves.json?v=9').then(r => r.json()).then(D => {
   S.D = D
   S.seed = D.seeds[0]
   S.sizes = d3.nestBy(D.agents, a => a.blocks + '×' + a.width)
@@ -22,6 +22,9 @@ fetch('curves.json?v=8').then(r => r.json()).then(D => {
 
   d3.select('.seed-buttons').appendMany('button', D.seeds).text(d => d)
     .on('click', d => { S.seed = d; render() })
+  var simsLong = d3.set(d3.merge(D.long.map(l => l.points.map(d => d.sims)))).values().map(Number).sort(d3.ascending)
+  d3.select('.sims-buttons').appendMany('button', simsLong).text(d => d)
+    .on('click', d => { S.sims = d; render() })
 
   var J = D.jones
   var f0 = d3.format('.0f'), f2 = d3.format('.2f'), f1 = d3.format('.1f')
@@ -82,6 +85,10 @@ fetch('curves.json?v=8').then(r => r.json()).then(D => {
 
 function render(){
   d3.selectAll('.seed-buttons button').classed('on', d => d == S.seed)
+  d3.selectAll('.sims-buttons button').classed('on', d => d == S.sims)
+  drawLong(S.D, d3.select('.c-long .chart-games'), 'games')
+  drawLong(S.D, d3.select('.c-long .chart-zoom'), 'games', true)
+  drawLong(S.D, d3.select('.c-long .chart-flops'), 'train_flops')
   drawFrontier(S.D)
   drawTest(S.D)
   drawTrade(S.D)

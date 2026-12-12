@@ -23,17 +23,17 @@ function panel(sel, opts){
   c.x = (opts.xlog ? d3.scaleLog() : d3.scaleLinear()).domain(opts.x).range([0, c.width])
   c.y = (opts.ylog ? d3.scaleLog() : d3.scaleLinear()).domain(opts.y).range([c.height, 0])
   c.svg.append('rect').at({width: c.width, height: c.height, fill: '#EAECED'})
-  var xt = opts.xlog ? logTicks(c.x.domain()) : c.x.ticks(6)
+  var xt = opts.xticks || (opts.xlog ? logTicks(c.x.domain()) : c.x.ticks(6))
   var yt = opts.ylog ? logTicks(c.y.domain()) : c.y.ticks(6)
   var g = c.svg.append('g.grid')
   g.appendMany('line', xt).at({x1: c.x, x2: c.x, y1: 0, y2: c.height})
   g.appendMany('line', yt).at({y1: c.y, y2: c.y, x1: 0, x2: c.width})
-  c.svg.append('g.axis').translate([0, c.height]).call(d3.axisBottom(c.x).tickValues(xt).tickFormat(opts.xlog ? fmtF : fmtE))
+  c.svg.append('g.axis').translate([0, c.height]).call(d3.axisBottom(c.x).tickValues(xt).tickFormat(opts.xfmt || (opts.xlog ? fmtF : fmtE)))
   c.svg.append('g.axis').call(d3.axisLeft(c.y).tickValues(yt).tickFormat(opts.ylog ? fmtF : fmtE))
   c.svg.append('text.axis-label').text(opts.xlabel).at({x: c.width / 2, y: c.height + 34, textAnchor: 'middle'})
   c.svg.append('text.axis-label').text(opts.ylabel).at({x: -c.height / 2, y: -44, textAnchor: 'middle', transform: 'rotate(-90)'})
   c.plot = c.svg.append('g')
-  var id = 'clip-' + sel.node().parentNode.className
+  var id = 'clip-' + (sel.node().parentNode.className + ' ' + sel.node().className).replace(/\W+/g, '-')
   c.svg.append('clipPath').attr('id', id).append('rect').at({width: c.width, height: c.height})
   c.clip = 'url(#' + id + ')'   // for lines that may run past the panel
   return c
@@ -178,5 +178,75 @@ window.drawTrade = function(D){
     var px = c.x(Math.pow(10, x0)), inside = px > 70   // too near the axis: label to the right, just above the line
     c.plot.append('text.ann').text(fmtE(L) + ' Elo').at({x: inside ? px - 4 : px + 8, y: c.y(Math.pow(10, y0)) - (inside ? 0 : 8), dy: '.33em', textAnchor: inside ? 'end' : 'start'}).st({fill: col(L), fontWeight: 600})
   })
-  d3.select('.c-trade .note').html(`dots: the least training that reaches each Elo at 2, 8, 32, 128 or 512 sims (seed ${S.seed}) · lines: Jones's form fitted to every level, slope ${f ? d3.format('.2f')(f.a) : '–'} (Jones −1.2)`)
+  d3.select('.c-trade .note').html(`dots: the least training that reaches each Elo at ${d3.set(all.map(d => d.sims)).values().join(', ')} sims (seed ${S.seed}) · lines: Jones's form fitted to every level, slope ${f ? d3.format('.2f')(f.a) : '–'} (Jones −1.2)`)
+}
+
+// Runs past the sweep (curves.json `long`, prep.py): Elo at the chosen eval sims against self-play
+// games or training FLOPs. The lr-decay resumes start from their seed's 1M-game 4×512 checkpoint.
+var LONG_STYLE = {
+  '4x512': {color: '#e41a1c'}, '5x768': {color: '#1b9e77'}, '5x768rr1': {color: '#1b9e77', dash: '4 3'},
+  'sims64': {color: '#8a8a8a'}, 'lr1e-4': {color: '#1d3557', width: 2.6}, 'cos': {color: '#1d3557', width: 2.6, dash: '6 3'},
+  'cos500k': {color: '#1d3557', dash: '1 3'},
+}
+var DECAY = ['lr1e-4', 'cos']
+var fmtG = d => d >= 1e6 ? +(d / 1e6).toFixed(2) + 'M' : +(d / 1e3).toFixed(0) + 'k'
+
+window.drawLong = function(D, sel, xKey, zoom){
+  var sims = S.sims
+  var x0 = zoom ? 7.8e5 : xKey == 'games' ? 2e4 : 1.5e14
+  var lines = D.long.map(l => {
+    var p = l.points.filter(d => d.sims == sims)
+    if (DECAY.includes(l.key)){   // start from the 1M-game checkpoint it resumed from
+      var base = D.long.filter(b => b.key == '4x512' && b.seed == l.seed)[0]
+      var b = base && base.points.filter(d => d.sims == sims && d.games >= 999000)[0]
+      if (b && p.length) p = [b].concat(p)
+    }
+    return {l: l, p: p.filter(d => d[xKey] >= x0)}
+  }).filter(d => d.p.length > 1)
+  var all = d3.merge(lines.map(d => d.p))
+  var xmax = d3.max(all, d => d[xKey])
+  var c = panel(sel, {
+    xlog: !zoom, x: [x0, zoom ? xmax + 1e5 : xmax * 1.9], height: zoom ? 260 : 330, y: [Math.floor((d3.min(all, d => d.elo) - 40) / 100) * 100, Math.ceil((d3.max(all, d => d.elo) + 40) / 100) * 100],
+    xticks: zoom ? [8e5, 9e5, 1e6, 1.1e6] : xKey == 'games' ? [2e4, 5e4, 1e5, 2e5, 5e5, 1e6] : [2e14, 5e14, 1e15, 2e15, 5e15, 1e16],
+    xfmt: xKey == 'games' ? fmtG : null,
+    xlabel: xKey == 'games' ? 'self-play games' : 'training compute (FLOPs)', ylabel: 'Elo at ' + sims + ' sims (random = 0)'})
+  drawAnchors(c, D)
+  // the lr-decay stretch, 1M to 1.1M games
+  var dec = d3.merge(lines.filter(d => DECAY.includes(d.l.key)).map(d => d.p))
+  if (dec.length){
+    var dx = d3.extent(dec, d => d[xKey])
+    c.plot.append('rect.decay').at({x: c.x(dx[0]), width: c.x(dx[1]) - c.x(dx[0]), y: 0, height: c.height})
+    c.plot.append('text.ann').text('lr decay').at({x: c.x(dx[0]) - 4, y: c.height - 8, textAnchor: 'end'})
+  }
+  var line = d3.line().x(d => c.x(d[xKey])).y(d => c.y(d.elo))
+  var name = d => d.l.short + ' s' + d.l.seed
+  var g = c.plot.appendMany('g.long', lines.sort((a, b) => DECAY.includes(a.l.key) - DECAY.includes(b.l.key)))
+  var st = d => LONG_STYLE[d.l.key]
+  g.append('path').at({d: d => line(d.p), fill: 'none', stroke: d => st(d).color, strokeWidth: d => st(d).width || 1.4,
+    strokeDasharray: d => st(d).dash || null, opacity: d => DECAY.includes(d.l.key) ? 1 : .75})
+  var tip = (l, d) => `<b>${l.l.label}</b>, seed ${l.l.seed} <span class='dim'>(${d.run})</span><br>` +
+    `${d3.format(',')(d.games)} self-play games · ${fmtF(d.train_flops)} FLOPs<br>` +
+    `${d.sims} sims: Elo <b>${fmtE(d.elo)}</b> ± ${fmtE(d.se)} (${d.n} games)`
+  g.each(function(l){
+    d3.select(this).appendMany('circle', l.p).at({cx: d => c.x(d[xKey]), cy: d => c.y(d.elo), r: 2.4, fill: st(l).color, stroke: '#fff', strokeWidth: .5})
+      .on('mouseover', d => { hl(l); S.tip(d, tip(l, d)) })
+      .on('mouseout', () => { hl(null); S.tip(null) })
+      .on('click', d => S.tip(d, tip(l, d), true))
+  })
+  function hl(l){ g.classed('faded', d => l && d != l) }
+  // end labels for the lr-decay runs, pushed apart top down
+  var ends = lines.filter(d => DECAY.includes(d.l.key)).map(d => ({d: d, e: d.p[d.p.length - 1]}))
+    .sort((a, b) => b.e.elo - a.e.elo)
+  var ly = ends.map(d => c.y(d.e.elo))
+  for (var i = 1; i < ly.length; i++) ly[i] = Math.max(ly[i], ly[i - 1] + 12)
+  ends.forEach((d, i) => c.plot.append('text.ann').text(name(d.d)).at({x: c.x(d.e[xKey]) + 6, y: ly[i], dy: '.33em'}).st({fill: '#1d3557'}))
+  // legend, on the first chart only: one row per family that has a line at these sims
+  if (zoom || xKey != 'games') return
+  var keys = D.long.map(d => d.key).filter((k, i, a) => a.indexOf(k) == i && lines.some(d => d.l.key == k))
+  var lg = c.svg.append('g').translate([8, 8])
+  keys.forEach((k, i) => {
+    var s = LONG_STYLE[k], lab = D.long.filter(d => d.key == k)[0].label
+    lg.append('line').at({x1: 0, x2: 16, y1: i * 15 + 5, y2: i * 15 + 5, stroke: s.color, strokeWidth: s.width || 1.6, strokeDasharray: s.dash || null})
+    lg.append('text.ann').text(lab).at({x: 21, y: i * 15 + 9})
+  })
 }

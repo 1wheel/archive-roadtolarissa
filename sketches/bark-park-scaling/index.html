@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
-<link rel='stylesheet' href='style.css?v=8'>
+<link rel='stylesheet' href='style.css?v=9'>
 <link rel='icon' href='data:,'>
 <title>Bark Park scaling laws</title>
 
@@ -20,6 +20,19 @@
   <div class='summary'></div>
   <div class='sizes'></div>
   <ul class='diff'></ul>
+
+  <section class='c-long'>
+    <h3>4×512 and 5×768 past the sweep: Elo vs self-play games</h3>
+    <div class='controls'>
+      <span class='ctl-label'>eval sims</span>
+      <span class='sims-buttons'></span>
+    </div>
+    <div class='chart chart-games'></div>
+    <h3>… from 800k games</h3>
+    <div class='chart chart-zoom'></div>
+    <h3>… vs training compute</h3>
+    <div class='chart chart-flops'></div>
+  </section>
 
   <div class='controls'>
     <span class='ctl-label'>seed</span>
@@ -49,5 +62,5 @@
 </div>
 
 <script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
-<script src='draw.js?v=8'></script>
-<script src='init.js?v=8'></script>
+<script src='draw.js?v=9'></script>
+<script src='init.js?v=9'></script>

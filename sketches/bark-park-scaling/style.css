@@ -58,3 +58,10 @@ body{
   .summary .old, .summary td b{ white-space: normal; }
   .bps section .note{ min-height: 85px; }
 }
+
+.c-long .controls{ margin: 4px 0 6px; }
+.c-long h3 + .chart, .c-long .chart + h3{ margin-top: 18px; }
+.chart .decay{ fill: #d6dde8; opacity: .6; }
+.chart .long{ transition: opacity .1s; }
+.chart .long.faded{ opacity: .15; }
+.tooltip .dim{ color: #999; }
