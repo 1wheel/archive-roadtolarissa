@@ -31,6 +31,7 @@ text.axis-label{ fill: #444; font-size: 12px; }
 
 /* chart */
 .chart{ position: relative; height: calc(clamp(520px, 100vh - 238px, 760px) + 62px); } /* held before the data loads */
+.chart + .chart{ margin-top: 36px; }
 .chart canvas{ position: absolute; left: 0; top: 0; pointer-events: none; }
 .chart .labels{ position: absolute; left: 0; top: 0; pointer-events: none; }
 .label{ paint-order: stroke; stroke: #EAECED; stroke-width: 3.5px; stroke-linejoin: round; fill: #1d3557; font-weight: 600; }

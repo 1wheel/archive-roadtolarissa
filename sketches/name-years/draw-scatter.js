@@ -1,6 +1,9 @@
-// one dot per name + sex: x total births (log), y share born in the peak year (log)
-window.drawScatter = function(){
-  var sel = d3.select('.chart')
+// one dot per name + sex: x total births (log), y share (log) born in
+// kind 'kl' is different: x share born in the peak decade, y how far the last digits are from all births (KL, bits), size total, color top digit
+// kind 'digit': years ending in the name's top final digit, 'year': its peak year
+window.drawScatter = function(kind){
+  var isDigit = kind == 'digit', isKl = kind == 'kl'
+  var sel = d3.select('.chart.' + kind)
   sel.selectAll('svg, canvas').remove()
 
   var isPhone = innerWidth <= 900
@@ -10,30 +13,37 @@ window.drawScatter = function(){
   var width = totalW - m.left - m.right
   var height = sel.node().offsetHeight - m.top - m.bottom
 
-  var x = d3.scaleLog().domain([280, 6.5e6]).range([0, width])
-  var y = d3.scaleLog().domain([.0112, 1.22]).range([height, 0])
+  var x = isKl ? d3.scaleLinear().domain([.06, 1.04]).range([0, width]) : d3.scaleLog().domain([280, 6.5e6]).range([0, width])
+  var y = d3.scaleLog().domain(isKl ? [.00004, 5.5] : isDigit ? [.097, 1.1] : [.0112, 1.22]).range([height, 0])
 
   var svg = sel.insert('svg', '.panel').at({width: totalW, height: height + m.top + m.bottom})
     .append('g').translate([m.left, m.top])
   svg.append('rect').at({width, height, fill: '#EAECED'})
 
-  var xTicks = [1e3, 1e4, 1e5, 1e6], yTicks = [.02, .05, .1, .2, .5, 1]
+  var xTicks = isKl ? [.2, .4, .6, .8, 1] : [1e3, 1e4, 1e5, 1e6]
+  var yTicks = isKl ? [.0001, .001, .01, .1, 1] : isDigit ? [.1, .2, .3, .5, 1] : [.02, .05, .1, .2, .5, 1]
   svg.appendMany('path', xTicks).at({d: d => 'M' + x(d) + ' 0V' + height, stroke: '#fff'})
   svg.appendMany('path', yTicks).at({d: d => 'M0 ' + y(d) + 'H' + width, stroke: '#fff'})
   svg.append('g.axis').appendMany('text', xTicks)
-    .text(d => d == 1e6 ? '1M' : d/1e3 + 'k').at({x: d => x(d), y: height + 16, textAnchor: 'middle'})
+    .text(d => isKl ? Math.round(d*100) + '%' : d == 1e6 ? '1M' : d/1e3 + 'k').at({x: d => x(d), y: height + 16, textAnchor: 'middle'})
   svg.append('g.axis').appendMany('text', yTicks)
-    .text(d => d*100 + '%').at({x: -7, y: d => y(d), dy: '.33em', textAnchor: 'end'})
-  svg.append('text.axis-label').text('US births with the name, 1880–2025').at({x: width, y: height + 34, textAnchor: 'end'})
-  svg.append('text.axis-label').text('% born in the name’s peak year').at({x: -m.left, y: -9})
+    .text(d => isKl ? d : Math.round(d*100) + '%').at({x: -7, y: d => y(d), dy: '.33em', textAnchor: 'end'})
+  svg.append('text.axis-label').text(isKl ? '% born in the name’s peak decade' : 'US births with the name, 1880–2025').at({x: width, y: height + 34, textAnchor: 'end'})
+  svg.append('text.axis-label').text(isKl ? 'last digit KL, bits' : isDigit ? '% born in years ending in the name’s top digit' : '% born in the name’s peak year').at({x: -m.left, y: -9})
+
+  var digitColor = d => d3.hcl(d*36 + 15, 62, d % 2 ? 46 : 63) + ''
+  if (isKl){
+    var key = svg.append('g.axis').translate([width - 150, -9])
+    key.append('text').text('top digit, size = births').at({x: -8, textAnchor: 'end', opacity: isPhone ? 0 : 1})
+    key.appendMany('text', d3.range(10)).text(d => d).at({x: d => d*15 + 7, textAnchor: 'middle'}).st({fill: digitColor, fontWeight: 700})
+  }
 
   // panel sits in the empty corner on desktop, above the plot on phones
-  var pw = isPhone ? totalW : Math.min(width*.46, 540), ph = isPhone ? panelH : Math.min(224, y(.205) - 10)
-  d3.select('.panel').st({
-    left: isPhone ? 0 : m.left + width - pw - 10, top: isPhone ? 0 : m.top + 10,
+  var pw = isPhone ? totalW : Math.min(width*(isKl ? .37 : .46), 540), ph = isPhone ? panelH : isKl ? Math.min(200, height*.36) : Math.min(224, y(.205) - 10)
+  var panelSel = sel.select('.panel').st({
+    left: isPhone ? 0 : m.left + width - pw - 10, top: isPhone ? 0 : isKl ? m.top + height - ph - 10 : m.top + 10,
     width: pw, height: ph, border: isPhone ? '1px solid #ccc' : '0'
   })
-  drawPanel.size = {width: pw, height: ph}
 
   var dpr = window.devicePixelRatio || 1
   var canvas = sel.insert('canvas', '.panel').at({width: totalW*dpr, height: (height + m.top + m.bottom)*dpr})
@@ -47,11 +57,22 @@ window.drawScatter = function(){
   var labelSel = over.append('g')
   var hoverSel = over.append('g')
 
-  names.forEach(d => { d.px = x(d.total); d.py = y(d.share) })
+  var r = isPhone ? 1 : 1.8
+  // each chart has its own copy of a name, with this chart's share, label and position
+  var nodes = names.map(d => {
+    var n = Object.create(d)
+    n.src = d
+    if (isDigit){ n.share = d.digitShare; n.after = ' ' + d.digit + 's' + (d.cut ? ', cut off' : '') }
+    if (isKl){ n.share = d.kl; n.after = ' ' + d.digit + 's' + (d.cut ? ', cut off' : '') }
+    n.px = x(isKl ? d.decadeShare : n.total); n.py = y(n.share)
+    n.r = isKl ? Math.max(isPhone ? 1.2 : 2, Math.sqrt(d.total/5.3e6)*(isPhone ? 12 : 22)) : r
+    n.color = isKl ? digitColor(d.digit) : d.recent ? '#d9692a' : '#1d3557'
+    return n
+  })
+  var curNode = () => nodes[state.cur.i]
 
   // dots binned on a grid, so label placement can count what it would cover
   var shown, placed, quad, grid, cell = 6, cols = Math.ceil(width/cell) + 1
-  var r = isPhone ? 1 : 1.8
 
   function dotsIn(b){
     var n = 0
@@ -63,7 +84,7 @@ window.drawScatter = function(){
   var hits = (a, b, p) => a.x0 < b.x1 + p && a.x1 > b.x0 - p && a.y0 < b.y1 + p && a.y1 > b.y0 - p
 
   function update(){
-    shown = names.filter(d => state.recent || !d.recent)
+    shown = nodes.filter(d => state.recent || !d.recent)
     quad = d3.quadtree().x(d => d.px).y(d => d.py).addAll(shown)
     grid = {}
     shown.forEach(d => {
@@ -74,21 +95,19 @@ window.drawScatter = function(){
     ctx.clearRect(-m.left, -m.top, totalW, height + m.top + m.bottom)
     // drawn in order of total, so neither color sits on top of the other
     shown.forEach(d => {
-      ctx.fillStyle = d.recent ? 'rgba(217,105,42,.55)' : 'rgba(29,53,87,.42)'
-      ctx.beginPath(); ctx.arc(d.px, d.py, r, 0, 2*Math.PI); ctx.fill()
+      ctx.fillStyle = isKl ? d.color : d.recent ? 'rgba(217,105,42,.55)' : 'rgba(29,53,87,.42)'
+      ctx.globalAlpha = isKl ? .6 : 1
+      ctx.beginPath(); ctx.arc(d.px, d.py, d.r, 0, 2*Math.PI); ctx.fill()
     })
     drawLabels()
-    if (!state.cur) return
-    if (shown.includes(state.cur)) return drawHover()
-    state.locked = null
-    show(names.find(d => d.key == 'Kizzy F'))
+    if (state.cur) drawHover()
   }
 
   // Order: how many names are both more common and more bound to one year (0 = on the edge).
   // Settled and recent names are ranked apart so recent ones don't take the whole edge,
   // but a recent one still has to be near the edge of everything.
   function drawLabels(){
-    var first = ['Christop M', 'Bethzy F', 'Kizzy F', 'Kunta M', 'Deneen F', 'Katina F', 'Ailany F', 'Debbie F', 'Brittany F', 'Debra F', 'Linda F']
+    var first = ['Christop M', 'Bethzy F', 'Kizzy F', 'Kunta M', 'Deneen F', 'Katina F', 'Ailany F', 'Debbie F', 'Brittany F', 'Debra F', 'Linda F'].concat(isDigit ? ['Jaime F', 'Ashanti F', 'Marquita F'] : [])
     var cands = [], nearEdge = new Set(), topAll = []
     shown.forEach(d => {
       if (topAll.length == 20 && d.share <= topAll[19]) return
@@ -113,7 +132,8 @@ window.drawScatter = function(){
 
     ctx.font = '600 ' + (isPhone ? 11 : 12) + 'px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif'
     var h = isPhone ? 10 : 11
-    var panel = {x0: width - pw - 10, x1: width, y0: 0, y1: isPhone ? -1 : ph + 10}
+    var panel = {x0: width - pw - 10, x1: width, y0: isKl ? height - ph - 10 : 0, y1: isPhone ? -1 : isKl ? height : ph + 10}
+    if (isPhone) panel.y0 = -1
 
     // [dx, dy, anchor (0 start, .5 middle, 1 end), cost]
     var spots = [
@@ -125,9 +145,12 @@ window.drawScatter = function(){
     cands.forEach(c => {
       var d = c.d, w = ctx.measureText(d.label + d.after).width
       c.value = c.first ? 60 : (2 + 40/Math.pow(1 + c.rank, 1.5))*(d.recent ? .35 : 1)
-      c.dot = {x0: d.px - r, x1: d.px + r, y0: d.py - r, y1: d.py + r}
+      c.dot = {x0: d.px - d.r, x1: d.px + d.r, y0: d.py - d.r, y1: d.py + d.r}
       c.spots = []
       spots.forEach(([dx, dy, a, cost]) => {
+        // step out past big circles
+        if (dx) dx += Math.sign(dx)*(d.r - r)
+        if (dy && a == .5) dy += Math.sign(dy)*(d.r - r)
         var x0 = d.px + dx - a*w, yc = d.py + dy
         var box = {x0, x1: x0 + w, y0: yc - h/2, y1: yc + h/2}
         if (box.x0 < 3 || box.x1 > width - 3 || box.y0 < 3 || box.y1 > height - 3) return
@@ -175,44 +198,44 @@ window.drawScatter = function(){
       var score = d3.sum(set, p => p.gain)
       if (score > bestScore){ bestScore = score; placed = set }
     })
-    drawScatter.placed = placed
+    chart.placed = placed
 
     labelSel.html('')
     labelSel.appendMany('path.leader', placed.filter(p => p.line))
-      .at({d: p => 'M' + p.d.px + ' ' + (p.d.py - r - 1) + 'L' + p.line.lx + ' ' + p.line.y0})
+      .at({d: p => 'M' + p.d.px + ' ' + (p.d.py - p.d.r - 1) + 'L' + p.line.lx + ' ' + p.line.y0})
     var text = labelSel.appendMany('text.label', placed)
       .at({x: p => p.tx, y: p => p.ty, dy: '.34em', textAnchor: p => ['start', 'middle', 'end'][p.a*2]})
-      .classed('is-recent', p => p.d.recent)
+      .classed('is-recent', p => p.d.recent && !isKl)
     text.append('tspan').text(p => p.d.label)
     text.append('tspan.yr').text(p => p.d.after)
     labelSel.appendMany('circle', placed)
-      .at({r: r + .6, cx: p => p.d.px, cy: p => p.d.py, fill: p => p.d.recent ? '#d9692a' : '#1d3557'})
+      .at({r: p => p.d.r + (p.d.r > 4 ? 0 : .6), cx: p => p.d.px, cy: p => p.d.py, fill: p => p.d.color, stroke: p => p.d.r > 4 ? '#fff' : 'none', strokeWidth: .7})
   }
 
   function drawHover(){
-    var d = state.cur
+    var d = curNode()
     hoverSel.html('')
-    labelSel.selectAll('text, path').st({opacity: 1})
-    var locked = state.locked == d
-    hoverSel.append('circle').at({cx: d.px, cy: d.py, r: 5.5, fill: locked ? '#000' : '#fff', stroke: '#000', strokeWidth: 2})
+    drawPanel(d, kind, panelSel, {width: pw, height: ph})
+    var locked = state.locked == d.src
 
-    var str = d.label + d.after, w = ctx.measureText(str).width + 12
-    // right, left, above, below: whichever covers the least
-    var [bx, by] = [[10, -9], [-10 - w, -9], [8, -27], [8, 9], [-8 - w, -27], [-8 - w, 9], [8, -Math.min(27, d.py)]]
-      .map(([dx, dy]) => [d.px + dx, d.py + dy])
-      .filter(([x0, y0]) => x0 >= 0 && x0 + w <= width && y0 >= 0 && y0 + 18 <= height)
-      .map(([x0, y0]) => [x0, y0, d3.sum(placed.filter(p => p.d != d), p => { var b = {x0, x1: x0 + w, y0, y1: y0 + 18}; return 2*hits(p.dot, b, 5) + hits(p.box, b, 1) + (p.line ? hits(p.line, b, 0) : 0) })])
-      .sort((a, b) => a[2] - b[2])[0]
-    hoverSel.append('rect').at({x: bx, y: by, width: w, height: 18, fill: '#000'})
-    hoverSel.append('text').text(str).at({x: bx + 6, y: by + 9, dy: '.34em'}).st({fill: '#fff', fontWeight: 600, fontSize: isPhone ? 11 : 12})
-    // a label half under the box reads badly, so fade it out
-    labelSel.selectAll('text, path').filter(p => p.d == d || hits(p.box, {x0: bx, x1: bx + w, y0: by, y1: by + 18}, 1)).st({opacity: 0})
+    // a labeled name lights up in place; any other goes right of its dot, left only at the right edge
+    var p = placed.find(p => p.d == d), h = 18
+    var w = ctx.measureText(d.label + d.after).width
+    var left = !p && d.px + 13 + d.r - r + w + 5 > width
+    var tx = p ? p.box.x0 : left ? d.px - 13 - d.r + r - w : d.px + 13 + d.r - r
+    var ty = p ? p.ty : Math.max(h/2, Math.min(height - h/2, d.py))
+    hoverSel.append('rect').at({x: tx - 5, y: ty - h/2, width: w + 10, height: h, fill: '#000'})
+    var text = hoverSel.append('text').at({x: p ? p.tx : tx, y: ty, dy: '.34em', textAnchor: ['start', 'middle', 'end'][p ? p.a*2 : 0]}).st({fill: '#fff', fontWeight: 600, fontSize: isPhone ? 11 : 12})
+    text.append('tspan').text(d.label)
+    text.append('tspan').text(d.after).st({fontWeight: 400})
+    hoverSel.append('circle').at({cx: d.px, cy: d.py, r: Math.max(4, d.r + 1), fill: locked ? '#000' : '#fff', stroke: '#000', strokeWidth: 2})
   }
 
   // the nearest dot, or the name whose label is under the pointer
   function at([px, py], radius){
     var label = !quad.find(px, py, 4) && placed.find(p => px > p.box.x0 - 2 && px < p.box.x1 + 2 && py > p.box.y0 - 2 && py < p.box.y1 + 2)
-    return label ? label.d : quad.find(px, py, radius)
+    var d = label ? label.d : quad.find(px, py, radius)
+    return d && d.src
   }
 
   // mouse: hover shows, click locks or unlocks. touch: tap locks
@@ -228,7 +251,7 @@ window.drawScatter = function(){
       show(d || state.cur)
     })
 
-  drawScatter.update = update
-  drawScatter.hover = drawHover
+  var chart = {kind, nodes, update, hover: drawHover}
   update()
+  return chart
 }
