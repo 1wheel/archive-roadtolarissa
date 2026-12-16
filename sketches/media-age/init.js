@@ -1,27 +1,136 @@
-var state = {age: 10, src: 'listenbrainz', mode: 'share', x: 'age', shift: false, locked: false}
-var pct = d => d3.format('.1%')(d), charts = [], data, dist
-var PH = matchMedia('(max-width: 619px)')
+// the top half: one stacked bar per year, drawn at the same width per calendar year and in the same age colours in every chart
+var state = {age: 10, shift: false, locked: false}
+var pct = d => d3.format('.1%')(d), charts = [], stacks = []
+var Y0 = 1992, NY = 35, H = 120, mar = {l: 32, r: 16, t: 14, b: 20}
+var STEP = [0, 1, 2, 5, 10, 20, 40, 60], NAME = ['0', '1', '2–4', '5–9', '10–19', '20–39', '40–59', '60+']
+var COL = ['#fdeaa8', '#fbcb6b', '#f5a04a', '#e2703f', '#bd4353', '#86306f', '#4c2a72', '#17123a']   // each step darker than the last
+var WIDE = [1, 2, 3, 4, 5, 6], WNAME = ['0–1', '2–4', '5–9', '10–19', '20–39', '40+']   // sources with only six age groups
+var TWO = ['#a9d5cc', '#2c7a70'], ONE = '#8b959c'
+var dpr = Math.max(1, Math.round(window.devicePixelRatio || 1)), TOUCH = matchMedia('(pointer: coarse)').matches
+var step = a => { var i = 7; while (STEP[i] > a) i--; return i }
 
-Promise.all(['data.json?v=10', 'dist.json?v=10'].map(u => fetch(u).then(r => r.json()))).then(([d, h]) => {
-  data = d; dist = h.src
+Promise.all(['data.json?v=11', 'dist.json?v=11'].map(u => fetch(u).then(r => r.json()))).then(([d, dist]) => {
   d3.select('.status').text('Everything here has been independently rechecked except the IMDb votes, which are provisional.')
   var lines = () => { charts = []; d3.selectAll('.media, .libs, .hits, .longer').html(''); panels('.media', d.media, [1999, 2026]); panels('.libs', d.libs, [2005, 2026]); panels('.hits', d.hits, [1992, 2026]); panels('.longer', d.longer) }
-  controls(); years(); pairs(); lines(); credit()
+  cards(dist); stacks.forEach(stack); lines(); credit(); rest()
   d3.selectAll('.age button').on('click', function(){
     state.age = +this.dataset.a; state.locked = false
     d3.selectAll('.age button').classed('on', function(){ return +this.dataset.a == state.age })
     d3.selectAll('.cut').text(state.age + '+'); charts.forEach(c => c.draw()); rest()
   })
   var w = innerWidth
-  addEventListener('resize', () => { if (innerWidth == w) return; w = innerWidth; pairMarks = []; years(); pairs(); lines(); rest() })
+  addEventListener('resize', () => { if (innerWidth == w) return; w = innerWidth; state.locked = false; stacks.forEach(stack); lines(); rest() })
 })
 addEventListener('keydown', e => { if (e.key == 'Shift') state.shift = true })
 addEventListener('keyup', e => { if (e.key == 'Shift') state.shift = false })
 addEventListener('blur', () => state.shift = false)
 var frozen = () => state.shift || state.locked
 
-function say(a, b){ d3.select('.which').text(a); d3.select('.read').text(b) }
-function rest(){ charts.forEach(c => c.mark(null)); say('', '') }
+function say(a, b){ d3.select('.which').text(a); d3.select('.note').text(b); cells() }
+function rest(){ charts.forEach(c => c.mark(null)); stacks.forEach(g => g.mark(null)); say('Share by age in years', TOUCH ? 'tap a bar to lock, tap again to release' : 'hold shift to freeze') }
+
+// the key, with the shares of the bar under the pointer below it; six-group sources fill the first and last pair of slots as one
+var slots = d3.select('.key').appendMany('div', NAME).html((d, i) => `<b style='background:${COL[i]}'></b><i>${d}</i><span></span>`)
+function cells(v, on){
+  slots.select('span').text((d, i) => !v ? '' : v[i] == null ? '' : pct(v[i]))
+  slots.select('i').text((d, i) => v && v.length == 8 && v.six ? (i == 0 ? '0–1' : i == 6 ? '40+' : i == 1 || i == 7 ? '' : d) : d)
+  slots.classed('on', (d, i) => i === on)
+}
+
+function cards(dist){
+  var grid
+  dist.forEach(g => {
+    if (g.sec != null){
+      if (g.sec) d3.select('.stacks').append('h2').text(g.sec)
+      if (g.head) d3.select('.stacks').append('h4').text(g.head)
+      grid = d3.select('.stacks').append('div').attr('class', 'grid')
+    }
+    var el = grid.append('div').attr('class', 'panel' + (g.id == 'eighteenth' ? ' wide' : ''))
+    el.append('h3').text(g.t); el.append('div').attr('class', 'sub').text(g.sub)
+    if (g.kind == 'two') el.select('.sub').html(`<b style='background:${TWO[0]}'></b>edition out for under about 12 months <b style='background:${TWO[1]}'></b>older edition. Counts editions, not original years`)
+    g.el = el.append('div').attr('class', 'bars').node()
+    g.ys.forEach(q => {
+      if (g.kind == 'two') q.s = [[1 - q.old, TWO[0]], [q.old, TWO[1]]]
+      else if (g.kind == 'count') q.s = [[q.v/80, ONE]]
+      else if (g.bands) q.s = q.b.map((v, i) => [v/1e5, COL[WIDE[i]], WIDE[i]])
+      else q.s = q.a.concat(q.t).map((v, a) => [v/1e5, COL[step(a)], step(a), a])   // one slice per single year of age; the last is 130 and over
+      var c = 0; q.s = q.s.map(d => ({v: d[0], c0: c, c1: c += d[0], color: d[1], k: d[2], a: d[3]})).filter(d => d.v)
+      if (!g.kind){ q.v8 = d3.range(8).map(i => g.bands && (i == 1 || i == 7) ? null : d3.sum(q.s, d => d.k == i || g.bands && i == 0 && d.k == 1 ? d.v : 0)); q.v8.six = g.bands }
+    })
+    stacks.push(g); touchable(g)
+  })
+}
+
+// one chart: g.ys get their place, x and w across, or y and h for the sideways bars of the old libraries
+function stack(g){
+  var side = g.id == 'eighteenth', apart = g.id == 'shakespeare-co', node = g.el, W = node.clientWidth, m = side ? {l: Math.min(230, W*.42), r: 8, t: 14, b: 4} : mar
+  var px = Math.floor((d3.min(stacks, s => s.el.clientWidth) - mar.l - mar.r)*dpr/NY)/dpr, y0 = g.id == 'muncie' ? 1891 : g.id == 'dutch-cinemas' ? 1913 : Y0
+  var w = side ? W - m.l - m.r : px*NY, h = side ? g.ys.length*16 : H, T = h + m.t + m.b
+  g.ys.forEach((q, i) => { if (side) q.r = [0, i*16, w, 13]; else if (apart) q.r = [i*Math.floor(w/6), 0, Math.floor(w/6) - 6, h]; else q.r = [(q.y - y0)*px, 0, (q.y1 - q.y + 1)*px, h] })
+  node.innerHTML = ''; node.style.height = T + 'px'
+  var cv = d3.select(node).append('canvas').attr('width', W*dpr).attr('height', T*dpr).style('width', W + 'px').style('height', T + 'px').node(), ctx = cv.getContext('2d'), R = v => Math.round(v*dpr)
+  var svg = d3.select(node).append('svg').attr('width', W).attr('height', T).append('g').attr('transform', `translate(${m.l},${m.t})`)
+  var fill = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(R(m.l + x), R(m.t + y), R(m.l + x + w) - R(m.l + x), R(m.t + y + h) - R(m.t + y)) }
+  var text = (x, y, t, at) => svg.append('text').attr('x', x).attr('y', y).attr('text-anchor', at || 'middle').text(t)
+  var first = g.ys[0], last = g.ys[g.ys.length - 1]
+  if (!side && !apart && g.kind != 'count') fill(first.r[0], 0, last.r[0] + last.r[2] - first.r[0], h, '#EAECED')
+  if (!side) d3.range(1, 5).forEach(i => fill(first.r[0], h - i/4*h, last.r[0] + last.r[2] - first.r[0], 1, g.kind == 'count' ? '#e2e4e5' : '#fff'))
+  g.ys.forEach(q => q.s.forEach(d => side ? fill(d.c0*w, q.r[1], d.c1*w - d.c0*w, 13, d.color) : fill(q.r[0], h - d.c1*h, q.r[2], d.c1*h - d.c0*h, d.color)))
+  if (side){
+    ;[0, .25, .5, .75, 1].forEach(t => text(t*w, -4, t*100 + '%', t == 1 ? 'end' : t ? 'middle' : 'start'))
+    g.ys.forEach(q => text(-6, q.r[1] + 10, q.l, 'end'))
+  } else {
+    (g.kind == 'count' ? [0, 20, 40, 60, 80] : [0, 25, 50, 75, 100]).forEach((t, i) => text(-5, h - i/4*h + 3.5, g.kind == 'count' ? t : t + '%', 'end'))
+    if (apart) g.ys.forEach(q => text(q.r[0] + q.r[2]/2, h + 13, q.l))
+    else d3.range(Math.ceil(y0/10)*10, Math.min(y0 + NY, y0 == 1891 ? 1903 : 3000), 10).forEach(y => text((y - y0 + .5)*px, h + 16, y))
+    g.ys.filter(q => q.p).forEach(q => svg.append('circle').attr('cx', q.r[0] + q.r[2]/2).attr('cy', h + 4).attr('r', 1.9).attr('fill', '#fff').attr('stroke', '#555'))
+    if (/^seattle/.test(g.id)){
+      var old = g.ys.filter(q => q.y < 2012)
+      if (old.length){ var x0 = old[0].r[0], x1 = old[old.length - 1].r[0] + px; svg.append('path').attr('d', `M${x0} -2.5H${x1}`).attr('stroke', '#999'); text(x0, -5, 'approx.', 'start') }
+      if (/ebook|audio/.test(g.id)){ var x = (2024 - y0 + .2)*px; svg.append('path').attr('d', `M${x - 3},-7h6l-3,5z`).attr('fill', '#777'); text(x - 5, -3, 'holds limit cut', 'end') }
+    }
+    g.ys.filter(q => g.id == 'imdb' && q.y1 > q.y).forEach(q => text(q.r[0] + q.r[2]/2, -4, 'two-year window'))
+    // where 10, 20 and so on begin, beside the last bar, dropped where they would collide
+    var used = []
+    if (!g.kind) [10, 20, 40, 5, 2].forEach(a => { var c = d3.sum(last.s, d => STEP[d.k] < a ? d.v : 0), y = h - c*h; if (c > .999 || used.some(u => Math.abs(u - y) < 10)) return; used.push(y); text(last.r[0] + last.r[2] + 3, y + 3.5, a, 'start') })
+  }
+  var hl = svg.append('rect').attr('class', 'hl').style('display', 'none'), hs = svg.append('rect').attr('class', 'hl').style('display', 'none')
+  var put = (el, b) => el.style('display', null).attr('x', b[0]).attr('y', b[1]).attr('width', b[2]).attr('height', b[3])
+  g.mark = h => {   // the hovered bar, and the same year in every other chart
+    hl.style('display', 'none'); hs.style('display', 'none')
+    if (!h) return
+    var q = h.g == g ? h.q : !side && !apart && h.y && g.ys.filter(q => q.y <= h.y && q.y1 >= h.y)[0]; if (!q) return
+    var top = g.kind == 'count' ? H - q.s[0].c1*H : 0, r = q.r
+    put(hl, [r[0] - .5, r[1] + top - .5, r[2] + 1, r[3] - top + 1])
+    if (h.g != g || !h.s || g.kind) return
+    var same = q.s.filter(d => d.k == h.s.k), c0 = same[0].c0, c1 = same[same.length - 1].c1   // the age group under the pointer
+    put(hs, side ? [c0*w - .5, r[1] - 2.5, (c1 - c0)*w + 1, 18] : [r[0] - 3.5, H - c1*H - .5, r[2] + 7, (c1 - c0)*H + 1])
+  }
+  g.at = (X, Y) => {
+    X -= m.l; Y -= m.t
+    var q = g.ys.filter(q => side ? Y >= q.r[1] - 1.5 && Y < q.r[1] + 14.5 : X >= q.r[0] && X < q.r[0] + q.r[2])[0], c = side ? X/w : 1 - Y/H
+    return {g, q, y: side || apart ? null : q ? q.y : X >= 0 && X < w ? y0 + Math.floor(X/px) : null, s: q && (q.s.filter(d => Math.max(0, c) < d.c1)[0] || q.s[q.s.length - 1])}
+  }
+}
+
+function touchable(g){
+  var at = ev => { var r = g.el.getBoundingClientRect(); show(g.at(ev.clientX - r.left, ev.clientY - r.top)) }, still = ev => ev.pointerType == 'touch' || ev.shiftKey || frozen()
+  g.el.addEventListener('pointermove', ev => { if (!still(ev)) at(ev) })
+  g.el.addEventListener('pointerleave', ev => { if (!still(ev)) rest() })
+  g.el.addEventListener('click', ev => { if (state.shift) return; state.locked = !state.locked; state.locked ? at(ev) : rest() })
+}
+
+function show(h){
+  var g = h.g, q = h.q, n = v => pct(v)
+  charts.forEach(c => c.mark(null)); stacks.forEach(s => s.mark(h))
+  if (!q) return say(g.t + (h.y ? ', ' + h.y + ': no data' : ''), '')
+  var name = `${g.t}, ${q.l}`
+  if (g.kind == 'two') return say(`${name}: ${d3.format('.0%')(q.old)} older editions`, `${d3.format('.0%')(1 - q.old)} had been out for under about 12 months`)
+  if (g.kind == 'count') return say(`${name}: ${q.v} of 200 songs`, q.n)
+  var a = h.s.a, age = a == null ? '' : a == 130 ? `130 or more years old: ${n(h.s.v)} of ${g.what}` : `${a} ${a == 1 ? 'year' : 'years'} old: ${n(h.s.v)} of ${g.what}`
+  say(name, [age, q.n].filter(t => t).join(' · ')); cells(q.v8, g.bands && h.s.k == 1 ? 0 : h.s.k)
+}
+
 var share = (p, age) => p.b ? d3.sum(p.b.slice(age == 10 ? 3 : 4)) : age == 10 ? p.s10 : p.s20
 
 function panels(sel, list, range){
@@ -86,109 +195,6 @@ function listen(rect, look, out){
     .on('click', function(){ if (!touch) return; state.locked ? (state.locked = false, out()) : (look(d3.mouse(this)), state.locked = true) })
 }
 
-// ---- histograms
-var full = s => ({'Seattle library': 'Seattle '}[s.group] || '') + s.label
-var OPEN = {'spotify-us': 70, 'spotify-global': 70, muncie: 90, eighteenth: 120}   // the last, open-ended bin starts here; 60 for the rest
-var fmt = v => v >= .0995 ? d3.format('.0%')(v) : v >= .001 ? d3.format('.1%')(v) : v ? '<0.1%' : '0%'
-
-// share in each bin: ages 0 to top-1 and then top+, or release years from r0 and one bin for everything older
-function bins(q, s, r0, r1){
-  var top = s.bands ? 40 : OPEN[s.id] || 60, a = q.a.map(v => v/1e5), all = d3.sum(a) + q.t/1e5, v
-  if (byAge(s)){ v = d3.range(top).map(k => a[k] || 0); v.push(Math.max(0, all - d3.sum(v))) }
-  else { v = d3.range(r0, r1 + 1).map(r => a[q.y - r] || 0); v.unshift(Math.max(0, all - d3.sum(v))) }
-  return v
-}
-var byAge = s => state.x == 'age' || s.id == 'eighteenth' || s.bands   // neither has a single year of use and of release to subtract
-var EDGE = [0, 2, 5, 10, 20, 40, 41], group = k => { var i = 0; while (EDGE[i + 1] <= k) i++; return [EDGE[i], EDGE[i + 1] - 1] }
-function cum(v, s){ var t = 0; return v.map(d => t += d) }
-
-// one histogram in a box; sets of bins drawn as bars or as a line
-function box(sel, W, H, s, sets, o){
-  var m = {l: o.left ? 34 : 6, r: 4, t: 15, b: o.foot ? 18 : 4}, w = Math.max(10, W - m.l - m.r), h = H - m.t - m.b, n = sets[0].v.length, gap = 4, bw = (w - gap)/n
-  var old = byAge(s) ? n - 1 : 0, x = k => k*bw + (byAge(s) ? (k == old ? gap : 0) : (k ? gap : 0)), y = d3.scaleLinear().domain([0, o.max]).range([h, 0])
-  var g = sel.append('g').attr('transform', `translate(${o.x + m.l},${o.y + m.t})`)
-  g.append('rect').attr('width', w).attr('height', h).attr('fill', '#EAECED')
-  var ticks = state.mode == 'cum' ? [0, .5, 1] : y.ticks(h > 90 ? 4 : 2)
-  ticks.forEach(t => { g.append('path').attr('d', `M0 ${y(t)}H${w}`).attr('stroke', '#fff'); if (o.left) g.append('text').attr('x', -5).attr('y', y(t)).attr('dy', '.33em').attr('text-anchor', 'end').text(Math.round(t*1e4)/100 + '%') })
-  var lab = byAge(s) ? d3.range(0, n - 1, n > 100 ? 20 : 10).filter(k => k < n - 4).map(k => [k, k]).concat([[n - 1, n - 1 + '+']]) : d3.range(Math.ceil(o.r0/10)*10, o.r1 + 1, o.r1 - o.r0 > 70 || w < 220 ? 20 : 10).filter(r => r - o.r0 > (o.r1 - o.r0)*.14).map(r => [r - o.r0 + 1, r]).concat([[0, '<' + o.r0]])
-  lab.forEach(d => { var X = x(d[0]) + bw/2; g.append('path').attr('d', `M${X} 0V${h}`).attr('stroke', '#fff').attr('opacity', .7); if (o.foot) g.append('text').attr('x', d[0] == old ? (byAge(s) ? w : 0) : X).attr('y', h + 12).attr('text-anchor', d[0] == old ? (byAge(s) ? 'end' : 'start') : 'middle').text(d[1]) })
-  sets.forEach(q => {
-    if (q.line){
-      var p = ''; q.v.forEach((v, k) => p += (k ? 'L' : 'M') + x(k) + ' ' + y(Math.min(v, o.max)) + 'H' + (x(k) + bw)); g.append('path').attr('d', p).attr('fill', 'none').attr('stroke', q.color).attr('stroke-width', 1.5)
-    } else g.append('path').attr('d', q.v.map((v, k) => v ? `M${x(k)} ${h}V${y(Math.min(v, o.max))}h${bw - (s.bands ? EDGE.indexOf(k + 1) > 0 ? .7 : -.2 : bw > 3 ? .7 : .15)}V${h}z` : '').join('')).attr('fill', q.color)
-  })
-  // bars cut off by the zoom are named, never just clipped
-  var cut = []; if (state.mode == 'tail') sets[sets.length - 1].v.forEach((v, k) => { if (v > o.max*1.0001) cut.push([k, v]) })
-  if (cut.length){
-    var name = k => byAge(s) ? (k == n - 1 ? k + '+' : k) : k ? o.r0 + k - 1 : '<' + o.r0, top = d3.max(cut, d => d[1])
-    g.append('path').attr('d', cut.map(d => `M${x(d[0]) - 1} 5l${bw + 2} -3`).join('')).attr('stroke', '#fff').attr('stroke-width', 2)
-    g.append('text').attr('class', 'halo cutoff').attr('x', byAge(s) ? w - 3 : bw + 8).attr('y', 11).attr('text-anchor', byAge(s) ? 'end' : 'start').text(`cut: ${cut.length > 2 ? name(cut[0][0]) + ' to ' + name(cut[cut.length - 1][0]) : cut.map(d => name(d[0])).join(', ')}, up to ${fmt(top)}`)
-  }
-  var hl = g.append('rect').attr('width', Math.max(bw, 1.5)).attr('height', h).attr('fill', '#e8702a').attr('opacity', .45).style('display', 'none')
-  return {g, w, h, n, x, bw, mark: k => k == null ? hl.style('display', 'none') : hl.style('display', null).attr('x', x(s.bands ? group(k)[0] : k)).attr('width', s.bands ? (group(k)[1] - group(k)[0] + 1)*bw : Math.max(bw, 1.5)), at: X => { var b = 0, best = 1e9; for (var k = 0; k < n; k++){ var e = Math.abs(x(k) + bw/2 - X); if (e < best){ best = e; b = k } } return b }}
-}
-function binName(s, k, n, q, r0){
-  if (s.bands && k < n - 1) return (state.mode == 'cum' ? group(k)[1] : group(k).join(' to ')) + ' years old'
-  if (byAge(s)) return k == n - 1 ? k + ' or more years old' : (k == 1 ? '1 year old' : k + ' years old') + (q && s.id != 'eighteenth' && q.l == q.y ? ', released ' + (q.y - k) : '')
-  return k ? 'released in ' + (r0 + k - 1) : 'released before ' + r0
-}
-// the share to read out: one bin, or the whole age group where only groups are known
-function val(s, raw, V, k){ var g = group(k); return !s.bands ? V[k] : state.mode == 'cum' ? V[g[1]] : d3.sum(raw.slice(g[0], g[1] + 1)) }
-function rows(){ return PH.matches ? 2 : innerWidth < 960 ? 2 : 3 }
-function years(){
-  var s = dist.find(d => d.id == state.src), el = d3.select('.years').html(''), W = el.node().clientWidth, C = rows(), RH = Math.ceil(22/C), T = RH*(PH.matches ? 74 : 88) + 20
-  el.style('height', T + 'px')
-  d3.select('.name').text(`${full(s)}: share of ${s.what} by ${byAge(s) ? 'age' : 'release year'}`)
-  d3.select('.info').text([s.ok ? 'rechecked' : 'provisional', s.note, s.edition ? 'dated by edition, which makes old works look newer' : 'dated by first release'].filter(t => t).join(' · '))
-  if (!W) return
-  var n = s.ys.length, cols = Math.min(C, Math.ceil((n + (s.gap ? 1 : 0))/4) || 1), N = n + (s.gap ? 1 : 0), R = Math.ceil(N/cols), h = Math.min(150, (T - 20)/R), w = W/C*(cols == 1 ? Math.min(C, 2) : 1)
-  var r1 = d3.max(s.ys, q => q.y), r0 = d3.min(s.ys, q => q.y) - 50; r0 = Math.floor(r0/10)*10
-  var raw = s.ys.map(q => bins(q, s, r0, r1)), V = raw.map(v => state.mode == 'cum' ? (byAge(s) ? cum(v) : cum(v.slice().reverse()).reverse()) : v)
-  var max = state.mode == 'cum' ? 1 : scale(raw, s, s.ys, r0)
-  var svg = el.append('svg').attr('width', W).attr('height', T), B = s.ys.map((q, i) => {
-    var j = i + (s.gap && i >= s.gap[0] ? 1 : 0), c = Math.floor(j/R), r = j % R, foot = r == R - 1 || i == n - 1 || s.gap && i == s.gap[0] - 1
-    var b = box(svg, w - (PH.matches ? 4 : 14), h + (foot ? 14 : 0), s, [{v: V[i], color: '#1d3557'}], {x: c*w, y: r*h, left: c == 0 || !PH.matches, foot, max, r0, r1})
-    b.g.append('text').attr('class', 'yl').attr('x', 0).attr('y', -4).text(q.l + (q.p ? ' ' + (q.n.length < 17 ? q.n : 'part') : /^approx/.test(q.n) ? ' approx.' : ''))
-    return b
-  })
-  if (s.gap) s.gap.slice(1).forEach((t, i) => svg.append('text').attr('class', i ? '' : 'yl').attr('x', Math.floor(s.gap[0]/R)*w + (PH.matches && s.gap[0] >= R ? 6 : 34)).attr('y', s.gap[0] % R*h + 28 + i*15).text(t))
-  var tip = (i, k) => { B.forEach(b => b.mark(k)); var q = s.ys[i], o = i && i == n - 1 ? 0 : n - 1
-    say(`${full(s)}, ${q.l}: ${fmt(val(s, raw[i], V[i], k))} of ${s.what} ${binName(s, k, B[i].n, q, r0)}${state.mode == 'cum' ? (byAge(s) ? ' or newer' : ' or later') : ''}`, `${[q.n, s.id == 'eighteenth' ? '' : `same bin in ${s.ys[o].l}: ${fmt(val(s, raw[o], V[o], k))}`].filter(t => t).join(' · ')}`) }
-  B.forEach((b, i) => listen(b.g.append('rect').attr('y', -14).attr('width', b.w).attr('height', b.h + 14).attr('fill', 'none').attr('pointer-events', 'all'), p => tip(i, b.at(p[0])), () => { B.forEach(b => b.mark(null)); say('', '') }))
-}
-// full height, or for the tail the tallest bin from age 5 on (by release year, the same ages are skipped)
-function scale(vs, s, ys, r0){
-  if (state.mode == 'share') return d3.max(vs, v => d3.max(v))*1.04
-  return d3.max(vs, (v, i) => d3.max(byAge(s) ? v.slice(5, -1) : v.slice(1, Math.max(2, ys[i].y - 5 - r0 + 2))))*1.12
-}
-
-function pairs(){
-  var el = d3.select('.pairs').html('')
-  dist.filter(s => s.cmp).forEach(s => {
-    var p = s.cmp.map(c => c < 100 ? s.ys[c] : s.ys.find(q => q.y == c)), d = el.append('div').attr('class', 'panel')
-    d.append('h3').text(full(s)).append('span').text(s.ok ? 'rechecked' : 'provisional')
-    var sub = d.append('div').attr('class', 'sub'); sub.append('b').style('color', '#8b959c').text(p[0].l); sub.append('span').text(' and '); sub.append('b').style('color', '#c8324a').text(p[1].l); sub.append('span').text(', ' + s.what + (s.edition ? ', by edition' : '') + (s.hits ? ', hits only' : '') + (p[0].p ? `, ${p[0].l} is ${p[0].n}` : '') + (s.id.slice(0, 3) == 'spo' ? ', to Dec 14' : '') + (/^approx/.test(p[0].n) ? ', ' + p[0].l + ' approximate' : ''))
-    var node = d.append('div').attr('class', 'pair').node(), W = node.clientWidth, r1 = p[1].y, r0 = Math.floor((p[0].y - 50)/10)*10, raw = p.map(q => bins(q, s, r0, r1))
-    if (!W) return
-    var V = raw.map(v => state.mode == 'cum' ? (byAge(s) ? cum(v) : cum(v.slice().reverse()).reverse()) : v)
-    var b = box(d3.select(node).append('svg').attr('width', W).attr('height', 170), W, 170, s, [{v: V[0], color: '#b9c1c6'}, {v: V[1], color: '#c8324a', line: true}], {x: 0, y: -8, left: true, foot: true, max: state.mode == 'cum' ? 1 : scale(raw, s, p, r0), r0, r1})
-    listen(b.g.append('rect').attr('width', b.w).attr('height', b.h).attr('fill', 'none').attr('pointer-events', 'all'), q => { var k = b.at(q[0]); pairMarks.forEach(f => f()); b.mark(k)
-      say(`${full(s)}, ${binName(s, k, b.n, null, r0)}${state.mode == 'cum' ? (byAge(s) ? ' or newer' : ' or later') : ''}`, `${p[0].l}: ${fmt(val(s, raw[0], V[0], k))} · ${p[1].l}: ${fmt(val(s, raw[1], V[1], k))} of ${s.what}`) }, () => { b.mark(null); say('', '') })
-    pairMarks.push(() => b.mark(null))
-  })
-}
-var pairMarks = []
-
-function controls(){
-  d3.nest().key(d => d.group).entries(dist).forEach(g => {
-    var el = d3.select('.srcs').append('div'); el.append('i').text(g.key)
-    g.values.forEach(s => el.append('button').text(s.label).classed('on', s.id == state.src).on('click', function(){ state.src = s.id; d3.selectAll('.srcs button').classed('on', false); d3.select(this).classed('on', true); reset(); years() }))
-  })
-  var set = (cls, key, at) => d3.selectAll(cls + ' button').on('click', function(){ state[key] = this.dataset[at]; d3.selectAll(cls + ' button').classed('on', false); d3.select(this).classed('on', true); reset(); pairMarks = []; years(); pairs() })
-  set('.mode', 'mode', 'm'); set('.axis', 'x', 'x')
-}
-function reset(){ state.locked = false; say('', '') }
-
 function credit(){
   var a = (t, u) => `<a href='${u}'>${t}</a>`
   d3.select('.credit').html('Sources: ' + [
@@ -196,5 +202,5 @@ function credit(){
     'F. Maxwell Harper and Joseph A. Konstan, 2015, ' + a('The MovieLens Datasets: History and Context', 'https://doi.org/10.1145/2827872'), 'MovieTweetings', a('The Seattle Public Library', 'https://data.seattle.gov/resource/tmmm-ytt6'), a('Brisbane City Council', 'https://data.brisbane.qld.gov.au') + ' (CC BY 4.0)', a('Comune di Milano', 'https://dati.comune.milano.it') + ' (CC BY)', 'Ministère de la Culture, ' + a('Baromètre des prêts et des acquisitions', 'https://www.culture.gouv.fr') + ' (Licence Ouverte)',
     'Origen de los datos: Comunidad de Madrid y Ayuntamiento de Madrid (files dated to October 2025), dates from CSUC and Open Library', a('COBISS / IZUM', 'https://reading.cobiss.net'), 'University of British Columbia Library, Borealis, ' + a('doi:10.5683/SP2/DLKGZV', 'https://doi.org/10.5683/SP2/DLKGZV') + ' (CC BY 4.0)', a('Ville de Montréal', 'https://donnees.montreal.ca') + ' (CC BY 4.0)', 'National Library of Korea, ' + a('data4library.kr', 'https://www.data4library.kr') + ' (CC BY)', a('Bibliothèque de Toulouse', 'https://data.toulouse-metropole.fr') + ' (Licence Ouverte 2.0)',
     'UK lists compiled by ' + a('Public Lending Right', 'https://www.bl.uk/plr'), a('Stichting CPNB', 'https://www.cpnb.nl'), 'What Middletown Read project team, ' + a('What Middletown Read', 'https://lib.bsu.edu/wmr') + ', Center for Middletown Studies & Ball State University Libraries, 2015 (ODC-BY)', a('Shakespeare and Company Project', 'https://doi.org/10.34770/pe9w-x904') + ', Center for Digital Humanities, Princeton University (CC BY 4.0)', a('Books and Borrowing: An Analysis of Scottish Borrowers’ Registers, 1750–1830', 'https://borrowing.stir.ac.uk') + ', 2026, University of Stirling (CC BY-NC-SA 4.0)', 'Towsey, Jones and Skjonsberg, 2025, ' + a('Eighteenth-Century Libraries Online', 'https://doi.org/10.17638/datacat.liverpool.ac.uk/3058') + ', accessed December 2026 (CC BY-NC-SA 4.0)',
-    a('Cinema Context', 'https://www.cinemacontext.nl') + ' (CC0)', 'CNC, Les films de patrimoine', 'Amazon yearly best sellers'].join('; ') + '. Age is the year of use minus the year of release.')
+    a('Cinema Context', 'https://www.cinemacontext.nl') + ' (CC0)', 'CNC, Les films de patrimoine', 'Amazon yearly best sellers', 'NPD and Circana BookScan as reported by ' + a('Publishers Weekly', 'https://www.publishersweekly.com/pw/print/20220419/89040-book-sales-in-the-u-s-are-stronger-than-ever.html')].join('; ') + '. Age is the year of use minus the year of release.')
 }
