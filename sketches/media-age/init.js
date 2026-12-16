@@ -2,7 +2,7 @@ var state = {age: 10, src: 'listenbrainz', mode: 'share', x: 'age', shift: false
 var pct = d => d3.format('.1%')(d), charts = [], data, dist
 var PH = matchMedia('(max-width: 619px)')
 
-Promise.all(['data.json?v=8', 'dist.json?v=8'].map(u => fetch(u).then(r => r.json()))).then(([d, h]) => {
+Promise.all(['data.json?v=9', 'dist.json?v=9'].map(u => fetch(u).then(r => r.json()))).then(([d, h]) => {
   data = d; dist = h.src
   d3.select('.status').text('Everything here has been independently rechecked except the IMDb votes, which are provisional.')
   var lines = () => { charts = []; d3.selectAll('.media, .libs, .hits, .longer').html(''); panels('.media', d.media, [2000, 2026]); panels('.libs', d.libs, [2005, 2026]); panels('.hits', d.hits, [1992, 2026]); panels('.longer', d.longer) }
