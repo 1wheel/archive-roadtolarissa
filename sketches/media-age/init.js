@@ -9,7 +9,7 @@ var TWO = ['#a9d5cc', '#2c7a70'], ONE = '#8b959c'
 var dpr = Math.max(1, Math.round(window.devicePixelRatio || 1)), TOUCH = matchMedia('(pointer: coarse)').matches
 var step = a => { var i = 7; while (STEP[i] > a) i--; return i }
 
-Promise.all(['data.json?v=11', 'dist.json?v=11'].map(u => fetch(u).then(r => r.json()))).then(([d, dist]) => {
+Promise.all(['data.json?v=12', 'dist.json?v=12'].map(u => fetch(u).then(r => r.json()))).then(([d, dist]) => {
   d3.select('.status').text('Everything here has been independently rechecked except the IMDb votes, which are provisional.')
   var lines = () => { charts = []; d3.selectAll('.media, .libs, .hits, .longer').html(''); panels('.media', d.media, [1999, 2026]); panels('.libs', d.libs, [2005, 2026]); panels('.hits', d.hits, [1992, 2026]); panels('.longer', d.longer) }
   cards(dist); stacks.forEach(stack); lines(); credit(); rest()
@@ -45,7 +45,7 @@ function cards(dist){
       if (g.head) d3.select('.stacks').append('h4').text(g.head)
       grid = d3.select('.stacks').append('div').attr('class', 'grid')
     }
-    var el = grid.append('div').attr('class', 'panel' + (g.id == 'eighteenth' ? ' wide' : ''))
+    var el = grid.append('div').attr('class', 'panel' + (g.id == 'eighteenth' || g.long ? ' wide' : ''))
     el.append('h3').text(g.t); el.append('div').attr('class', 'sub').text(g.sub)
     if (g.kind == 'two') el.select('.sub').html(`<b style='background:${TWO[0]}'></b>edition out for under about 12 months <b style='background:${TWO[1]}'></b>older edition. Counts editions, not original years`)
     g.el = el.append('div').attr('class', 'bars').node()
@@ -65,25 +65,31 @@ function cards(dist){
 function stack(g){
   var side = g.id == 'eighteenth', apart = g.id == 'shakespeare-co', node = g.el, W = node.clientWidth, m = side ? {l: Math.min(230, W*.42), r: 8, t: 14, b: 4} : mar
   var px = Math.floor((d3.min(stacks, s => s.el.clientWidth) - mar.l - mar.r)*dpr/NY)/dpr, y0 = g.id == 'muncie' ? 1891 : g.id == 'dutch-cinemas' ? 1913 : Y0
-  var w = side ? W - m.l - m.r : px*NY, h = side ? g.ys.length*16 : H, T = h + m.t + m.b
-  g.ys.forEach((q, i) => { if (side) q.r = [0, i*16, w, 13]; else if (apart) q.r = [i*Math.floor(w/6), 0, Math.floor(w/6) - 6, h]; else q.r = [(q.y - y0)*px, 0, (q.y1 - q.y + 1)*px, h] })
+  if (g.long) y0 = g.ys[0].y
+  // a series from before 1992 has as many years as it needs, on more than one row where the screen is too narrow
+  var span = g.long ? g.ys[g.ys.length - 1].y1 - y0 + 1 : NY, per = g.long ? Math.min(span, Math.floor((W - m.l - m.r)/px)) : NY, RH = H + m.t + m.b, rows = side || apart ? 1 : Math.ceil(span/per)
+  var w = side ? W - m.l - m.r : px*per, h = side ? g.ys.length*16 : H, T = (h + m.t + m.b)*rows
+  g.ys.forEach((q, i) => { if (side) q.r = [0, i*16, w, 13]; else if (apart) q.r = [i*Math.floor(w/6), 0, Math.floor(w/6) - 6, h]; else q.r = [(q.y - y0) % per*px, Math.floor((q.y - y0)/per)*RH, (q.y1 - q.y + 1)*px, h] })
   node.innerHTML = ''; node.style.height = T + 'px'
   var cv = d3.select(node).append('canvas').attr('width', W*dpr).attr('height', T*dpr).style('width', W + 'px').style('height', T + 'px').node(), ctx = cv.getContext('2d'), R = v => Math.round(v*dpr)
   var svg = d3.select(node).append('svg').attr('width', W).attr('height', T).append('g').attr('transform', `translate(${m.l},${m.t})`)
   var fill = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(R(m.l + x), R(m.t + y), R(m.l + x + w) - R(m.l + x), R(m.t + y + h) - R(m.t + y)) }
   var text = (x, y, t, at) => svg.append('text').attr('x', x).attr('y', y).attr('text-anchor', at || 'middle').text(t)
   var first = g.ys[0], last = g.ys[g.ys.length - 1]
-  if (!side && !apart && g.kind != 'count') fill(first.r[0], 0, last.r[0] + last.r[2] - first.r[0], h, '#EAECED')
-  if (!side) d3.range(1, 5).forEach(i => fill(first.r[0], h - i/4*h, last.r[0] + last.r[2] - first.r[0], 1, g.kind == 'count' ? '#e2e4e5' : '#fff'))
-  g.ys.forEach(q => q.s.forEach(d => side ? fill(d.c0*w, q.r[1], d.c1*w - d.c0*w, 13, d.color) : fill(q.r[0], h - d.c1*h, q.r[2], d.c1*h - d.c0*h, d.color)))
+  if (!side) d3.range(rows).forEach(r => {
+    var x0 = r ? 0 : first.r[0], x1 = r == rows - 1 ? last.r[0] + last.r[2] : w
+    if (!apart && g.kind != 'count') fill(x0, r*RH, x1 - x0, h, '#EAECED')
+    d3.range(1, 5).forEach(i => fill(x0, r*RH + h - i/4*h, x1 - x0, 1, g.kind == 'count' ? '#e2e4e5' : '#fff'))
+  })
+  g.ys.forEach(q => q.s.forEach(d => side ? fill(d.c0*w, q.r[1], d.c1*w - d.c0*w, 13, d.color) : fill(q.r[0], q.r[1] + h - d.c1*h, q.r[2], d.c1*h - d.c0*h, d.color)))
   if (side){
     ;[0, .25, .5, .75, 1].forEach(t => text(t*w, -4, t*100 + '%', t == 1 ? 'end' : t ? 'middle' : 'start'))
     g.ys.forEach(q => text(-6, q.r[1] + 10, q.l, 'end'))
   } else {
-    (g.kind == 'count' ? [0, 20, 40, 60, 80] : [0, 25, 50, 75, 100]).forEach((t, i) => text(-5, h - i/4*h + 3.5, g.kind == 'count' ? t : t + '%', 'end'))
+    (g.kind == 'count' ? [0, 20, 40, 60, 80] : [0, 25, 50, 75, 100]).forEach((t, i) => d3.range(rows).forEach(r => text(-5, r*RH + h - i/4*h + 3.5, g.kind == 'count' ? t : t + '%', 'end')))
     if (apart) g.ys.forEach(q => text(q.r[0] + q.r[2]/2, h + 13, q.l))
-    else d3.range(Math.ceil(y0/10)*10, Math.min(y0 + NY, y0 == 1891 ? 1903 : 3000), 10).forEach(y => text((y - y0 + .5)*px, h + 16, y))
-    g.ys.filter(q => q.p).forEach(q => svg.append('circle').attr('cx', q.r[0] + q.r[2]/2).attr('cy', h + 4).attr('r', 1.9).attr('fill', '#fff').attr('stroke', '#555'))
+    else d3.range(Math.ceil(y0/10)*10, y0 == 1891 ? 1903 : y0 + span, 10).forEach(y => text(((y - y0) % per + .5)*px, Math.floor((y - y0)/per)*RH + h + 16, y))
+    g.ys.filter(q => q.p).forEach(q => svg.append('circle').attr('cx', q.r[0] + q.r[2]/2).attr('cy', q.r[1] + h + 4).attr('r', 1.9).attr('fill', '#fff').attr('stroke', '#555'))
     if (/^seattle/.test(g.id)){
       var old = g.ys.filter(q => q.y < 2012)
       if (old.length){ var x0 = old[0].r[0], x1 = old[old.length - 1].r[0] + px; svg.append('path').attr('d', `M${x0} -2.5H${x1}`).attr('stroke', '#999'); text(x0, -5, 'approx.', 'start') }
@@ -92,7 +98,7 @@ function stack(g){
     g.ys.filter(q => g.id == 'imdb' && q.y1 > q.y).forEach(q => text(q.r[0] + q.r[2]/2, -4, 'two-year window'))
     // where 10, 20 and so on begin, beside the last bar, dropped where they would collide
     var used = []
-    if (!g.kind) [10, 20, 40, 5, 2].forEach(a => { var c = d3.sum(last.s, d => STEP[d.k] < a ? d.v : 0), y = h - c*h; if (c > .999 || used.some(u => Math.abs(u - y) < 10)) return; used.push(y); text(last.r[0] + last.r[2] + 3, y + 3.5, a, 'start') })
+    if (!g.kind) [10, 20, 40, 5, 2].forEach(a => { var c = d3.sum(last.s, d => STEP[d.k] < a ? d.v : 0), y = h - c*h; if (c > .999 || used.some(u => Math.abs(u - y) < 10)) return; used.push(y); text(last.r[0] + last.r[2] + 3, last.r[1] + y + 3.5, a, 'start') })
   }
   var hl = svg.append('rect').attr('class', 'hl').style('display', 'none'), hs = svg.append('rect').attr('class', 'hl').style('display', 'none')
   var put = (el, b) => el.style('display', null).attr('x', b[0]).attr('y', b[1]).attr('width', b[2]).attr('height', b[3])
@@ -104,12 +110,13 @@ function stack(g){
     put(hl, [r[0] - .5, r[1] + top - .5, r[2] + 1, r[3] - top + 1])
     if (h.g != g || !h.s || g.kind) return
     var same = q.s.filter(d => d.k == h.s.k), c0 = same[0].c0, c1 = same[same.length - 1].c1   // the age group under the pointer
-    put(hs, side ? [c0*w - .5, r[1] - 2.5, (c1 - c0)*w + 1, 18] : [r[0] - 3.5, H - c1*H - .5, r[2] + 7, (c1 - c0)*H + 1])
+    put(hs, side ? [c0*w - .5, r[1] - 2.5, (c1 - c0)*w + 1, 18] : [r[0] - 3.5, r[1] + H - c1*H - .5, r[2] + 7, (c1 - c0)*H + 1])
   }
   g.at = (X, Y) => {
     X -= m.l; Y -= m.t
-    var q = g.ys.filter(q => side ? Y >= q.r[1] - 1.5 && Y < q.r[1] + 14.5 : X >= q.r[0] && X < q.r[0] + q.r[2])[0], c = side ? X/w : 1 - Y/H
-    return {g, q, y: side || apart ? null : q ? q.y : X >= 0 && X < w ? y0 + Math.floor(X/px) : null, s: q && (q.s.filter(d => Math.max(0, c) < d.c1)[0] || q.s[q.s.length - 1])}
+    var row = side ? 0 : Math.max(0, Math.min(rows - 1, Math.floor((Y + m.t)/RH)))
+    var q = g.ys.filter(q => side ? Y >= q.r[1] - 1.5 && Y < q.r[1] + 14.5 : q.r[1] == row*RH && X >= q.r[0] && X < q.r[0] + q.r[2])[0], c = side ? X/w : 1 - (Y - row*RH)/H
+    return {g, q, y: side || apart ? null : q ? q.y : X >= 0 && X < w ? y0 + row*per + Math.floor(X/px) : null, s: q && (q.s.filter(d => Math.max(0, c) < d.c1)[0] || q.s[q.s.length - 1])}
   }
 }
 
