@@ -2,9 +2,9 @@ var state = {age: 10, src: 'listenbrainz', mode: 'share', x: 'age', shift: false
 var pct = d => d3.format('.1%')(d), charts = [], data, dist
 var PH = matchMedia('(max-width: 619px)')
 
-Promise.all(['data.json?v=3', 'dist.json?v=3'].map(u => fetch(u).then(r => r.json()))).then(([d, h]) => {
+Promise.all(['data.json?v=4', 'dist.json?v=4'].map(u => fetch(u).then(r => r.json()))).then(([d, h]) => {
   data = d; dist = h.src
-  var names = {'film-tv': 'Netflix and film ratings', spotify: 'Spotify Top 200', 'music-longrun': 'ListenBrainz', 'seattle-library': 'Seattle, Brisbane and France', 'modern-libraries': 'Milan, Slovenia, Montreal and the most-borrowed lists', 'historic-libraries': 'historic libraries'}
+  var names = {'film-tv': 'Netflix, MovieLens and Tweeted ratings', spotify: 'Spotify Top 200', 'music-longrun': 'ListenBrainz', 'seattle-library': 'Seattle, Brisbane and France', 'modern-libraries': 'Milan, Slovenia, Montreal and the most-borrowed lists', 'historic-libraries': 'historic libraries'}
   d3.select('.status').text('Provisional data. Independently rechecked so far: ' + (d.checked.map(k => names[k]).filter(t => t).join(', ') || 'none') + '. Everything else may change.')
   var lines = () => { charts = []; d3.selectAll('.media, .libs, .hits').html(''); panels('.media', d.media, [2000, 2026]); panels('.libs', d.libs, [2005, 2026]); panels('.hits', d.hits, [1992, 2026]) }
   controls(); years(); pairs(); lines(); credit()
@@ -48,9 +48,10 @@ function panels(sel, list, years){
           var v = s.pts.filter(q => share(q) != null && q.y >= years[0]).map(q => ({q, s, x: x(q.y), y: y(share(q)), v: share(q)}))
           if (!v.length) return
           pts = pts.concat(v)
-          if (!s.dots) body.append('path').attr('d', d3.line().x(d => d.x).y(d => d.y)(v)).attr('fill', 'none').attr('stroke', s.color).attr('stroke-width', 1.8).attr('stroke-dasharray', s.edition ? '4 3' : null)
+          var runs = []; v.forEach((d, i) => { if (!i || d.q.y - v[i - 1].q.y > 4) runs.push([]); runs[runs.length - 1].push(d); d.run = runs[runs.length - 1] })   // no line across a gap of over four years
+          if (!s.dots) body.append('path').attr('d', runs.map(r => d3.line().x(d => d.x).y(d => d.y)(r)).join('')).attr('fill', 'none').attr('stroke', s.color).attr('stroke-width', 1.8).attr('stroke-dasharray', s.edition ? '4 3' : null)
           if (state.age == 10) v.filter(d => d.q.lo).forEach(d => body.append('path').attr('d', `M${d.x} ${y(d.q.lo)}V${y(d.q.hi)}`).attr('stroke', s.color))
-          v.filter(d => d.q.p || s.dots || v.length < 5).forEach(d => body.append('circle').attr('cx', d.x).attr('cy', d.y).attr('r', 2.8).attr('fill', d.q.p ? '#fff' : s.color).attr('stroke', s.color).attr('stroke-width', 1.5))
+          v.filter(d => d.q.p || s.dots || d.run.length < 5).forEach(d => body.append('circle').attr('cx', d.x).attr('cy', d.y).attr('r', 2.8).attr('fill', d.q.p ? '#fff' : s.color).attr('stroke', s.color).attr('stroke-width', 1.5))
           var e = v[v.length - 1]; ends.push({s, x: e.x, y: e.y, ly: e.y})
         })
         ends.sort((a, b) => a.y - b.y)
@@ -133,16 +134,17 @@ function years(){
   d3.select('.name').text(`${full(s)}: share of ${s.what} by ${byAge(s) ? 'age' : 'release year'}`)
   d3.select('.info').text([s.ok ? 'rechecked' : 'provisional', s.note, s.edition ? 'dated by edition, which makes old works look newer' : /partly/.test(s.note) ? '' : 'dated by first release'].filter(t => t).join(' · '))
   if (!W) return
-  var n = s.ys.length, cols = Math.min(C, Math.ceil(n/4) || 1), R = Math.ceil(n/cols), h = Math.min(150, (T - 20)/R), w = W/C*(cols == 1 ? Math.min(C, 2) : 1)
+  var n = s.ys.length, cols = Math.min(C, Math.ceil((n + (s.gap ? 1 : 0))/4) || 1), N = n + (s.gap ? 1 : 0), R = Math.ceil(N/cols), h = Math.min(150, (T - 20)/R), w = W/C*(cols == 1 ? Math.min(C, 2) : 1)
   var r1 = d3.max(s.ys, q => q.y), r0 = d3.min(s.ys, q => q.y) - 50; r0 = Math.floor(r0/10)*10
   var raw = s.ys.map(q => bins(q, s, r0, r1)), V = raw.map(v => state.mode == 'cum' ? (byAge(s) ? cum(v) : cum(v.slice().reverse()).reverse()) : v)
   var max = state.mode == 'cum' ? 1 : scale(raw, s, s.ys, r0)
   var svg = el.append('svg').attr('width', W).attr('height', T), B = s.ys.map((q, i) => {
-    var c = Math.floor(i/R), r = i % R, foot = r == R - 1 || i == n - 1
+    var j = i + (s.gap && i >= s.gap[0] ? 1 : 0), c = Math.floor(j/R), r = j % R, foot = r == R - 1 || i == n - 1 || s.gap && i == s.gap[0] - 1
     var b = box(svg, w - (PH.matches ? 4 : 14), h + (foot ? 14 : 0), s, [{v: V[i], color: '#1d3557'}], {x: c*w, y: r*h, left: c == 0 || !PH.matches, foot, max, r0, r1})
     b.g.append('text').attr('class', 'yl').attr('x', 0).attr('y', -4).text(q.l + (q.p ? ' ' + (q.n.length < 17 ? q.n : 'part') : ''))
     return b
   })
+  if (s.gap) s.gap.slice(1).forEach((t, i) => svg.append('text').attr('class', i ? '' : 'yl').attr('x', Math.floor(s.gap[0]/R)*w + (PH.matches && s.gap[0] >= R ? 6 : 34)).attr('y', s.gap[0] % R*h + 28 + i*15).text(t))
   var tip = (i, k) => { B.forEach(b => b.mark(k)); var q = s.ys[i], o = i && i == n - 1 ? 0 : n - 1
     say(`${full(s)}, ${q.l}: ${fmt(V[i][k])} of ${s.what} ${binName(s, k, B[i].n, q, r0)}${state.mode == 'cum' ? (byAge(s) ? ' or newer' : ' or later') : ''}`, `${[q.n, s.id == 'eighteenth' ? '' : `same bin in ${s.ys[o].l}: ${fmt(V[o][k])}`].filter(t => t).join(' · ')}`) }
   B.forEach((b, i) => listen(b.g.append('rect').attr('y', -14).attr('width', b.w).attr('height', b.h + 14).attr('fill', 'none').attr('pointer-events', 'all'), p => tip(i, b.at(p[0])), () => { B.forEach(b => b.mark(null)); say('', '') }))
