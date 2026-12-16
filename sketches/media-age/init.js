@@ -9,8 +9,8 @@ var TWO = ['#a9d5cc', '#2c7a70'], ONE = '#8b959c'
 var dpr = Math.max(1, Math.round(window.devicePixelRatio || 1)), TOUCH = matchMedia('(pointer: coarse)').matches
 var step = a => { var i = 7; while (STEP[i] > a) i--; return i }
 
-Promise.all(['data.json?v=13', 'dist.json?v=13'].map(u => fetch(u).then(r => r.json()))).then(([d, dist]) => {
-  d3.select('.status').text('Everything here has been independently rechecked except the IMDb votes and the Amazon reviews, which are provisional.')
+Promise.all(['data.json?v=14', 'dist.json?v=14'].map(u => fetch(u).then(r => r.json()))).then(([d, dist]) => {
+  d3.select('.status').text('Everything here has been independently rechecked except the IMDb votes, the Amazon reviews and the Nielsen TV ratings, which are provisional.')
   var lines = () => { charts = []; d3.selectAll('.media, .libs, .hits, .longer').html(''); panels('.media', d.media, [1999, 2026]); panels('.libs', d.libs, [2005, 2026]); panels('.hits', d.hits, [1992, 2026]); panels('.longer', d.longer) }
   cards(dist); stacks.forEach(stack); lines(); credit(); rest()
   d3.selectAll('.age button').on('click', function(){
@@ -95,7 +95,10 @@ function stack(g){
       if (old.length){ var x0 = old[0].r[0], x1 = old[old.length - 1].r[0] + px; svg.append('path').attr('d', `M${x0} -2.5H${x1}`).attr('stroke', '#999'); text(x0, -5, 'approx.', 'start') }
       if (/ebook|audio/.test(g.id)){ var x = (2024 - y0 + .2)*px; svg.append('path').attr('d', `M${x - 3},-7h6l-3,5z`).attr('fill', '#777'); text(x - 5, -3, 'holds limit cut', 'end') }
     }
-    if (g.est){ var e1 = last.r[0] + px; svg.append('path').attr('d', `M${(g.est - y0)*px} -2.5H${e1}`).attr('stroke', '#999'); text(e1, -5, 'more years estimated', 'end') }
+    if (g.est){
+      var e0 = g.ys.filter(q => q.y >= g.est[0])[0].r, e1 = last.r[0] + px, fits = e1 > 170   // the text runs back from the last bar, or on from the first where there is no room
+      svg.append('path').attr('d', `M${last.r[1] == e0[1] ? e0[0] : 0} ${last.r[1] - 2.5}H${e1}`).attr('stroke', '#999'); text(fits ? e1 : e0[0], last.r[1] - 5, g.est[1], fits ? 'end' : 'start')
+    }
     g.ys.filter(q => g.id == 'imdb' && q.y1 > q.y).forEach(q => text(q.r[0] + q.r[2]/2, -4, 'two-year window'))
     // where 10, 20 and so on begin, beside the last bar, dropped where they would collide
     var used = []
@@ -131,11 +134,11 @@ function touchable(g){
 function show(h){
   var g = h.g, q = h.q, n = v => pct(v)
   charts.forEach(c => c.mark(null)); stacks.forEach(s => s.mark(h))
-  if (!q) return say(g.t + (h.y ? ', ' + h.y + ': no data' : ''), '')
+  if (!q) return say(g.t + (h.y ? ', ' + h.y + (g.season ? '–' + String(h.y + 1).slice(2) : '') + ': no data' : ''), '')
   var name = `${g.t}, ${q.l}`
   if (g.kind == 'two') return say(`${name}: ${d3.format('.0%')(q.old)} older editions`, `${d3.format('.0%')(1 - q.old)} had been out for under about 12 months`)
   if (g.kind == 'count') return say(`${name}: ${q.v} of 200 songs`, q.n)
-  var a = h.s.a, age = a == null ? '' : a == 130 ? `130 or more years old: ${n(h.s.v)} of ${g.what}` : `${a} ${a == 1 ? 'year' : 'years'} old: ${n(h.s.v)} of ${g.what}`
+  var a = h.s.a, age = a == null ? '' : a == 130 ? `130 or more years old: ${n(h.s.v)} of ${g.what}` : `${a} ${a == 1 ? 'year' : 'years'} ${g.season ? 'since premiere' : 'old'}: ${n(h.s.v)} of ${g.what}`
   say(name, [age, q.n].filter(t => t).join(' · ')); cells(q.v8, g.bands && h.s.k == 1 ? 0 : h.s.k)
 }
 
@@ -167,7 +170,7 @@ function panels(sel, list, range){
           var v = s.pts.filter(q => share(q, age()) != null && q.y >= years[0]).map(q => ({q, s, x: x(q.y), y: y(share(q, age())), v: share(q, age())}))
           if (!v.length) return
           pts = pts.concat(v)
-          var runs = []; v.forEach((d, i) => { if (!i || d.q.y - v[i - 1].q.y > (s.join || 4) || d.q.t || v[i - 1].q.t || p.brk && p.brk.indexOf(d.q.y) > -1) runs.push([]); runs[runs.length - 1].push(d); d.run = runs[runs.length - 1] })   // no line across a gap of over four years (IMDb: any missing year)
+          var runs = []; v.forEach((d, i) => { if (!i || d.q.y - v[i - 1].q.y > (s.join || 4) || d.q.t || d.q.cut || v[i - 1].q.t || p.brk && p.brk.indexOf(d.q.y) > -1) runs.push([]); runs[runs.length - 1].push(d); d.run = runs[runs.length - 1] })   // no line across a gap of over four years (IMDb: any missing year)
           if (!s.dots) body.append('path').attr('d', runs.map(r => d3.line().x(d => d.x).y(d => d.y)(r)).join('')).attr('fill', 'none').attr('stroke', s.color).attr('stroke-width', 1.8).attr('stroke-dasharray', s.edition ? '4 3' : null)
           if (state.age == 10) v.filter(d => d.q.lo).forEach(d => body.append('path').attr('d', `M${d.x} ${y(d.q.lo)}V${y(d.q.hi)}`).attr('stroke', s.color))
           v.filter(d => d.q.p || s.dots || d.run.length < 5).forEach(d => body.append('circle').attr('cx', d.x).attr('cy', d.y).attr('r', 2.8).attr('fill', d.q.p ? '#fff' : s.color).attr('stroke', s.color).attr('stroke-width', 1.5))
@@ -188,7 +191,7 @@ function panels(sel, list, range){
       var b = null, best = Infinity
       pts.forEach(d => { var e = Math.pow((d.x - m2[0])*1.6, 2) + Math.pow(d.y - m2[1], 2); if (e < best){ best = e; b = d } })
       charts.forEach(o => o.mark(o == c ? b : null))
-      if (b) say(`${p.t}, ${b.s.label}, ${b.q.y}: ${pct(b.v)} of ${b.s.what} ${age()}+ years old`, [b.q.n, b.s.edition ? 'dated by edition' : '', b.q.u ? pct(b.q.u) + ' undated' : '', b.q.lo && state.age == 10 ? `95% interval ${pct(b.q.lo)} to ${pct(b.q.hi)}` : ''].filter(t => t).join(' · '))
+      if (b) say(`${p.t}, ${b.s.label}, ${b.q.l || b.q.y}: ${pct(b.v)} of ${b.s.what} ${age()}+ years old`, [b.q.n, b.s.edition ? 'dated by edition' : '', b.q.u ? pct(b.q.u) + ' undated' : '', b.q.lo && state.age == 10 ? `95% interval ${pct(b.q.lo)} to ${pct(b.q.hi)}` : ''].filter(t => t).join(' · '))
     }
     listen(svg.append('rect').attr('width', w + m.r - 6).attr('height', h).attr('fill', 'none').attr('pointer-events', 'all'), look, rest)
   })
@@ -206,7 +209,7 @@ function listen(rect, look, out){
 function credit(){
   var a = (t, u) => `<a href='${u}'>${t}</a>`
   d3.select('.credit').html('Sources: ' + [
-    'Information courtesy of IMDb (' + a('https://www.imdb.com', 'https://www.imdb.com') + '). Used with permission', a('ListenBrainz', 'https://listenbrainz.org/data/') + ' and ' + a('MusicBrainz', 'https://musicbrainz.org/'), 'Hou, Li, He, Yan, Chen and McAuley, 2024, ' + a('Bridging Language and Items for Retrieval and Recommendation', 'https://arxiv.org/abs/2403.03952') + ' (Amazon reviews), with original years from Goodreads data in the ' + a('UCSD Book Graph', 'https://cseweb.ucsd.edu/~jmcauley/datasets/goodreads.html'), 'Last.fm histories from ' + a('MLHD+', 'https://musicbrainz.org/doc/MLHD+') + ', the Music Listening Histories Dataset', a('Spotify Charts', 'https://charts.spotify.com/'), a('Netflix engagement reports', 'https://about.netflix.com/en/news/what-we-watched-the-second-half-of-2025') + ' and the Netflix Prize data',
+    'Information courtesy of IMDb (' + a('https://www.imdb.com', 'https://www.imdb.com') + '). Used with permission', a('ListenBrainz', 'https://listenbrainz.org/data/') + ' and ' + a('MusicBrainz', 'https://musicbrainz.org/'), 'Hou, Li, He, Yan, Chen and McAuley, 2024, ' + a('Bridging Language and Items for Retrieval and Recommendation', 'https://arxiv.org/abs/2403.03952') + ' (Amazon reviews), with original years from Goodreads data in the ' + a('UCSD Book Graph', 'https://cseweb.ucsd.edu/~jmcauley/datasets/goodreads.html'), 'US TV ratings from Nielsen, via ' + a('Wikipedia season lists', 'https://en.wikipedia.org/wiki/Top-rated_United_States_television_programs_by_season') + ' (CC BY-SA 4.0), after Brooks and Marsh, The Complete Directory to Prime Time Network and Cable TV Shows, and from ' + a('TV Series Finale', 'https://tvseriesfinale.com') + ', ' + a('The Futon Critic', 'http://www.thefutoncritic.com') + ', ' + a('TVB', 'https://www.tvb.org') + ' and ' + a('Programming Insider', 'https://programminginsider.com') + ', with premiere years from IMDb', 'Last.fm histories from ' + a('MLHD+', 'https://musicbrainz.org/doc/MLHD+') + ', the Music Listening Histories Dataset', a('Spotify Charts', 'https://charts.spotify.com/'), a('Netflix engagement reports', 'https://about.netflix.com/en/news/what-we-watched-the-second-half-of-2025') + ' and the Netflix Prize data',
     'F. Maxwell Harper and Joseph A. Konstan, 2015, ' + a('The MovieLens Datasets: History and Context', 'https://doi.org/10.1145/2827872'), 'MovieTweetings', a('The Seattle Public Library', 'https://data.seattle.gov/resource/tmmm-ytt6'), a('Brisbane City Council', 'https://data.brisbane.qld.gov.au') + ' (CC BY 4.0)', a('Comune di Milano', 'https://dati.comune.milano.it') + ' (CC BY)', 'Ministère de la Culture, ' + a('Baromètre des prêts et des acquisitions', 'https://www.culture.gouv.fr') + ' (Licence Ouverte)',
     'Origen de los datos: Comunidad de Madrid y Ayuntamiento de Madrid (files dated to October 2025), dates from CSUC and Open Library', a('COBISS / IZUM', 'https://reading.cobiss.net'), 'University of British Columbia Library, Borealis, ' + a('doi:10.5683/SP2/DLKGZV', 'https://doi.org/10.5683/SP2/DLKGZV') + ' (CC BY 4.0)', a('Ville de Montréal', 'https://donnees.montreal.ca') + ' (CC BY 4.0)', 'National Library of Korea, ' + a('data4library.kr', 'https://www.data4library.kr') + ' (CC BY)', a('Bibliothèque de Toulouse', 'https://data.toulouse-metropole.fr') + ' (Licence Ouverte 2.0)',
     'UK lists compiled by ' + a('Public Lending Right', 'https://www.bl.uk/plr'), a('Stichting CPNB', 'https://www.cpnb.nl'), 'What Middletown Read project team, ' + a('What Middletown Read', 'https://lib.bsu.edu/wmr') + ', Center for Middletown Studies & Ball State University Libraries, 2015 (ODC-BY)', a('Shakespeare and Company Project', 'https://doi.org/10.34770/pe9w-x904') + ', Center for Digital Humanities, Princeton University (CC BY 4.0)', a('Books and Borrowing: An Analysis of Scottish Borrowers’ Registers, 1750–1830', 'https://borrowing.stir.ac.uk') + ', 2026, University of Stirling (CC BY-NC-SA 4.0)', 'Towsey, Jones and Skjonsberg, 2025, ' + a('Eighteenth-Century Libraries Online', 'https://doi.org/10.17638/datacat.liverpool.ac.uk/3058') + ', accessed December 2026 (CC BY-NC-SA 4.0)',
