@@ -2,9 +2,9 @@ var state = {age: 10, src: 'listenbrainz', mode: 'share', x: 'age', shift: false
 var pct = d => d3.format('.1%')(d), charts = [], data, dist
 var PH = matchMedia('(max-width: 619px)')
 
-Promise.all(['data.json?v=4', 'dist.json?v=4'].map(u => fetch(u).then(r => r.json()))).then(([d, h]) => {
+Promise.all(['data.json?v=5', 'dist.json?v=5'].map(u => fetch(u).then(r => r.json()))).then(([d, h]) => {
   data = d; dist = h.src
-  var names = {'film-tv': 'Netflix, MovieLens and Tweeted ratings', spotify: 'Spotify Top 200', 'music-longrun': 'ListenBrainz', 'seattle-library': 'Seattle, Brisbane and France', 'modern-libraries': 'Milan, Slovenia, Montreal and the most-borrowed lists', 'historic-libraries': 'historic libraries'}
+  var names = {'film-tv': 'Netflix, MovieLens and Tweeted ratings', spotify: 'Spotify Top 200', 'music-longrun': 'ListenBrainz', 'seattle-library': 'Seattle library', 'modern-libraries': 'Milan, Slovenia, Montreal and the most-borrowed lists'}
   d3.select('.status').text('Provisional data. Independently rechecked so far: ' + (d.checked.map(k => names[k]).filter(t => t).join(', ') || 'none') + '. Everything else may change.')
   var lines = () => { charts = []; d3.selectAll('.media, .libs, .hits').html(''); panels('.media', d.media, [2000, 2026]); panels('.libs', d.libs, [2005, 2026]); panels('.hits', d.hits, [1992, 2026]) }
   controls(); years(); pairs(); lines(); credit()
@@ -38,6 +38,8 @@ function panels(sel, list, years){
     svg.append('rect').attr('width', w).attr('height', h).attr('fill', '#EAECED')
     svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${h})`).call(d3.axisBottom(x).tickValues(d3.range(Math.ceil(years[0]/10)*10, years[1] + 1, 10).concat(years[0] == 2005 ? [2005, 2015, 2025] : []).sort()).tickFormat(d => d).tickSize(-h).tickPadding(6))
     svg.append('g').attr('class', 'axis').call(d3.axisLeft(y).tickValues([0, .2, .4, .6]).tickFormat(d3.format('.0%')).tickSize(-w).tickPadding(5))
+    if (p.rough){ svg.append('rect').attr('width', x(p.rough - .5)).attr('height', h).attr('fill', '#fff').attr('opacity', .5); svg.append('text').attr('x', x(p.rough - .5) - 3).attr('y', 11).attr('text-anchor', 'end').text('approximate') }
+    if (p.mark){ svg.append('path').attr('d', `M${x(p.mark[0])} 0V${h}`).attr('stroke', '#777').attr('stroke-dasharray', '2 2'); svg.append('text').attr('x', x(p.mark[0]) - 3).attr('y', 11).attr('text-anchor', 'end').text(p.mark[1]) }
     var body = svg.append('g'), hot = svg.append('circle').attr('r', 5).attr('fill', 'none').attr('stroke', '#000').attr('stroke-width', 1.5).style('display', 'none')
     var none = svg.append('text').attr('x', w/2).attr('y', h/2).attr('text-anchor', 'middle').text('no 20+ figure').style('display', 'none'), pts = []
     var c = {
@@ -141,7 +143,7 @@ function years(){
   var svg = el.append('svg').attr('width', W).attr('height', T), B = s.ys.map((q, i) => {
     var j = i + (s.gap && i >= s.gap[0] ? 1 : 0), c = Math.floor(j/R), r = j % R, foot = r == R - 1 || i == n - 1 || s.gap && i == s.gap[0] - 1
     var b = box(svg, w - (PH.matches ? 4 : 14), h + (foot ? 14 : 0), s, [{v: V[i], color: '#1d3557'}], {x: c*w, y: r*h, left: c == 0 || !PH.matches, foot, max, r0, r1})
-    b.g.append('text').attr('class', 'yl').attr('x', 0).attr('y', -4).text(q.l + (q.p ? ' ' + (q.n.length < 17 ? q.n : 'part') : ''))
+    b.g.append('text').attr('class', 'yl').attr('x', 0).attr('y', -4).text(q.l + (q.p ? ' ' + (q.n.length < 17 ? q.n : 'part') : /^approx/.test(q.n) ? ' approx.' : ''))
     return b
   })
   if (s.gap) s.gap.slice(1).forEach((t, i) => svg.append('text').attr('class', i ? '' : 'yl').attr('x', Math.floor(s.gap[0]/R)*w + (PH.matches && s.gap[0] >= R ? 6 : 34)).attr('y', s.gap[0] % R*h + 28 + i*15).text(t))
@@ -160,7 +162,7 @@ function pairs(){
   dist.filter(s => s.cmp).forEach(s => {
     var p = s.cmp.map(c => c < 100 ? s.ys[c] : s.ys.find(q => q.y == c)), d = el.append('div').attr('class', 'panel')
     d.append('h3').text(full(s)).append('span').text(s.ok ? 'rechecked' : 'provisional')
-    var sub = d.append('div').attr('class', 'sub'); sub.append('b').style('color', '#8b959c').text(p[0].l); sub.append('span').text(' and '); sub.append('b').style('color', '#c8324a').text(p[1].l); sub.append('span').text(', ' + s.what + (s.edition ? ', by edition' : '') + (s.hits ? ', hits only' : '') + (s.id == 'slovenia' ? ', October' : '') + (s.id.slice(0, 3) == 'spo' ? ', to Dec 14' : ''))
+    var sub = d.append('div').attr('class', 'sub'); sub.append('b').style('color', '#8b959c').text(p[0].l); sub.append('span').text(' and '); sub.append('b').style('color', '#c8324a').text(p[1].l); sub.append('span').text(', ' + s.what + (s.edition ? ', by edition' : '') + (s.hits ? ', hits only' : '') + (s.id == 'slovenia' ? ', October' : '') + (s.id.slice(0, 3) == 'spo' ? ', to Dec 14' : '') + (/^approx/.test(p[0].n) ? ', ' + p[0].l + ' approximate' : ''))
     var node = d.append('div').attr('class', 'pair').node(), W = node.clientWidth, r1 = p[1].y, r0 = Math.floor((p[0].y - 50)/10)*10, raw = p.map(q => bins(q, s, r0, r1))
     if (!W) return
     var V = raw.map(v => state.mode == 'cum' ? (byAge(s) ? cum(v) : cum(v.slice().reverse()).reverse()) : v)
