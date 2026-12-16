@@ -9,8 +9,8 @@ var TWO = ['#a9d5cc', '#2c7a70'], ONE = '#8b959c'
 var dpr = Math.max(1, Math.round(window.devicePixelRatio || 1)), TOUCH = matchMedia('(pointer: coarse)').matches
 var step = a => { var i = 7; while (STEP[i] > a) i--; return i }
 
-Promise.all(['data.json?v=12', 'dist.json?v=12'].map(u => fetch(u).then(r => r.json()))).then(([d, dist]) => {
-  d3.select('.status').text('Everything here has been independently rechecked except the IMDb votes, which are provisional.')
+Promise.all(['data.json?v=13', 'dist.json?v=13'].map(u => fetch(u).then(r => r.json()))).then(([d, dist]) => {
+  d3.select('.status').text('Everything here has been independently rechecked except the IMDb votes and the Amazon reviews, which are provisional.')
   var lines = () => { charts = []; d3.selectAll('.media, .libs, .hits, .longer').html(''); panels('.media', d.media, [1999, 2026]); panels('.libs', d.libs, [2005, 2026]); panels('.hits', d.hits, [1992, 2026]); panels('.longer', d.longer) }
   cards(dist); stacks.forEach(stack); lines(); credit(); rest()
   d3.selectAll('.age button').on('click', function(){
@@ -95,6 +95,7 @@ function stack(g){
       if (old.length){ var x0 = old[0].r[0], x1 = old[old.length - 1].r[0] + px; svg.append('path').attr('d', `M${x0} -2.5H${x1}`).attr('stroke', '#999'); text(x0, -5, 'approx.', 'start') }
       if (/ebook|audio/.test(g.id)){ var x = (2024 - y0 + .2)*px; svg.append('path').attr('d', `M${x - 3},-7h6l-3,5z`).attr('fill', '#777'); text(x - 5, -3, 'holds limit cut', 'end') }
     }
+    if (g.est){ var e1 = last.r[0] + px; svg.append('path').attr('d', `M${(g.est - y0)*px} -2.5H${e1}`).attr('stroke', '#999'); text(e1, -5, 'more years estimated', 'end') }
     g.ys.filter(q => g.id == 'imdb' && q.y1 > q.y).forEach(q => text(q.r[0] + q.r[2]/2, -4, 'two-year window'))
     // where 10, 20 and so on begin, beside the last bar, dropped where they would collide
     var used = []
@@ -205,7 +206,7 @@ function listen(rect, look, out){
 function credit(){
   var a = (t, u) => `<a href='${u}'>${t}</a>`
   d3.select('.credit').html('Sources: ' + [
-    'Information courtesy of IMDb (' + a('https://www.imdb.com', 'https://www.imdb.com') + '). Used with permission', a('ListenBrainz', 'https://listenbrainz.org/data/') + ' and ' + a('MusicBrainz', 'https://musicbrainz.org/'), 'Last.fm histories from ' + a('MLHD+', 'https://musicbrainz.org/doc/MLHD+') + ', the Music Listening Histories Dataset', a('Spotify Charts', 'https://charts.spotify.com/'), a('Netflix engagement reports', 'https://about.netflix.com/en/news/what-we-watched-the-second-half-of-2025') + ' and the Netflix Prize data',
+    'Information courtesy of IMDb (' + a('https://www.imdb.com', 'https://www.imdb.com') + '). Used with permission', a('ListenBrainz', 'https://listenbrainz.org/data/') + ' and ' + a('MusicBrainz', 'https://musicbrainz.org/'), 'Hou, Li, He, Yan, Chen and McAuley, 2024, ' + a('Bridging Language and Items for Retrieval and Recommendation', 'https://arxiv.org/abs/2403.03952') + ' (Amazon reviews), with original years from Goodreads data in the ' + a('UCSD Book Graph', 'https://cseweb.ucsd.edu/~jmcauley/datasets/goodreads.html'), 'Last.fm histories from ' + a('MLHD+', 'https://musicbrainz.org/doc/MLHD+') + ', the Music Listening Histories Dataset', a('Spotify Charts', 'https://charts.spotify.com/'), a('Netflix engagement reports', 'https://about.netflix.com/en/news/what-we-watched-the-second-half-of-2025') + ' and the Netflix Prize data',
     'F. Maxwell Harper and Joseph A. Konstan, 2015, ' + a('The MovieLens Datasets: History and Context', 'https://doi.org/10.1145/2827872'), 'MovieTweetings', a('The Seattle Public Library', 'https://data.seattle.gov/resource/tmmm-ytt6'), a('Brisbane City Council', 'https://data.brisbane.qld.gov.au') + ' (CC BY 4.0)', a('Comune di Milano', 'https://dati.comune.milano.it') + ' (CC BY)', 'Ministère de la Culture, ' + a('Baromètre des prêts et des acquisitions', 'https://www.culture.gouv.fr') + ' (Licence Ouverte)',
     'Origen de los datos: Comunidad de Madrid y Ayuntamiento de Madrid (files dated to October 2025), dates from CSUC and Open Library', a('COBISS / IZUM', 'https://reading.cobiss.net'), 'University of British Columbia Library, Borealis, ' + a('doi:10.5683/SP2/DLKGZV', 'https://doi.org/10.5683/SP2/DLKGZV') + ' (CC BY 4.0)', a('Ville de Montréal', 'https://donnees.montreal.ca') + ' (CC BY 4.0)', 'National Library of Korea, ' + a('data4library.kr', 'https://www.data4library.kr') + ' (CC BY)', a('Bibliothèque de Toulouse', 'https://data.toulouse-metropole.fr') + ' (Licence Ouverte 2.0)',
     'UK lists compiled by ' + a('Public Lending Right', 'https://www.bl.uk/plr'), a('Stichting CPNB', 'https://www.cpnb.nl'), 'What Middletown Read project team, ' + a('What Middletown Read', 'https://lib.bsu.edu/wmr') + ', Center for Middletown Studies & Ball State University Libraries, 2015 (ODC-BY)', a('Shakespeare and Company Project', 'https://doi.org/10.34770/pe9w-x904') + ', Center for Digital Humanities, Princeton University (CC BY 4.0)', a('Books and Borrowing: An Analysis of Scottish Borrowers’ Registers, 1750–1830', 'https://borrowing.stir.ac.uk') + ', 2026, University of Stirling (CC BY-NC-SA 4.0)', 'Towsey, Jones and Skjonsberg, 2025, ' + a('Eighteenth-Century Libraries Online', 'https://doi.org/10.17638/datacat.liverpool.ac.uk/3058') + ', accessed December 2026 (CC BY-NC-SA 4.0)',
