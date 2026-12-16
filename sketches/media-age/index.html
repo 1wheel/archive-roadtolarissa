@@ -1,0 +1,49 @@
+<!doctype html>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<link rel='stylesheet' href='style.css?v=3'>
+<link rel='icon' href='data:,'>
+<title>Age of the media people consume</title>
+
+<div class='page'>
+  <h1>Age of the media people consume</h1>
+  <p class='status'></p>
+
+  <div class='srcs'></div>
+
+  <div class='bar'>
+    <div class='row'>
+      <div class='toggle mode'><button class='on' data-m='share'>share</button><button data-m='tail'>zoom on tail</button><button data-m='cum'>cumulative</button></div>
+      <div class='toggle axis'><button class='on' data-x='age'>age</button><button data-x='rel'>release year</button></div>
+      <div class='hint'><span class='mouse'>hold shift to freeze</span><span class='touch'>tap to lock, tap again to release</span></div>
+    </div>
+    <div class='now'><div class='which'></div><div class='read'></div></div>
+  </div>
+
+  <h2 class='first'><span class='name'></span></h2>
+  <div class='sub info'></div>
+  <div class='years'></div>
+
+  <h2>First year against latest full year</h2>
+  <div class='sub'>grey bars: first year · line: latest year · each chart has its own scale</div>
+  <div class='grid pairs'></div>
+
+  <h2 class='sum'>Summary: share <span class='cut'>10+</span> years old</h2>
+  <div class='toggle age'><button class='on' data-a='10'>10+ years</button><button data-a='20'>20+ years</button></div>
+  <div class='grid media'></div>
+
+  <h2>Library loans <span class='cut'>10+</span> years old, by library</h2>
+  <div class='grid libs'></div>
+
+  <div class='hitbox'>
+    <h2>Most-borrowed lists only, <span class='cut'>10+</span> years old</h2>
+    <div class='grid hits'></div>
+  </div>
+
+  <p class='key'><span><svg width='26' height='8'><path d='M0 4H26'/></svg>original year</span><span><svg width='26' height='8'><path d='M0 4H26' stroke-dasharray='4 3'/></svg>edition year, which makes old works look newer</span><span><svg width='10' height='10'><circle cx='5' cy='5' r='3'/></svg>part of a year</span></p>
+
+  <p class='credit'></p>
+</div>
+
+<script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
+<script src='init.js?v=3'></script>

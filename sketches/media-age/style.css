@@ -1,0 +1,53 @@
+html{ overflow-y: scroll; scrollbar-gutter: stable; }
+body{ margin: 0; background: #fff; color: #222; font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; overflow-anchor: none; font-variant-numeric: tabular-nums; }
+.page{ max-width: 1180px; margin: 0 auto; padding: 24px 20px 60px; box-sizing: border-box; }
+h1{ font-size: 26px; margin: 0 0 6px; }
+h2{ font-size: 18px; margin: 34px 0 12px; }
+h2.first{ margin: 16px 0 2px; line-height: 22px; height: 22px; overflow: hidden; } h2 + .sub{ margin: -8px 0 12px; } h2.first + .sub{ margin: 0 0 8px; }
+.sum + .toggle{ margin: 0 0 16px; }
+.status{ font-size: 12px; line-height: 17px; color: #777; margin: 0 0 8px; min-height: 17px; }
+
+.bar{ position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid #ddd; padding: 8px 0 6px; }
+.row{ display: flex; align-items: center; gap: 20px; }
+.toggle{ white-space: nowrap; flex: none; }
+button{ font: inherit; font-size: 12px; line-height: 16px; color: #000; background: #fff; cursor: pointer; border: 1px solid #000; border-radius: 0; padding: 3px 9px; margin: 0 -1px 0 0; }
+button.on{ background: #000; color: #fff; }
+.hint{ font-size: 11px; color: #888; margin-left: auto; white-space: nowrap; }
+.hint .touch{ display: none; }
+@media (pointer: coarse){ .hint .mouse{ display: none; } .hint .touch{ display: inline; } }
+.now{ height: 34px; margin-top: 6px; font-size: 13px; line-height: 17px; }
+.now div{ height: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.which{ font-weight: 600; }
+.read{ color: #555; font-size: 12px; }
+
+.grid{ display: grid; gap: 22px 24px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 620px){ .grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 960px){ .grid{ grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+h3{ font-size: 13px; line-height: 17px; margin: 0; font-weight: 600; white-space: nowrap; }
+h3 span{ font-weight: 400; color: #999; font-size: 11px; margin-left: 6px; }
+.sub{ font-size: 11px; line-height: 15px; height: 15px; color: #777; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chart{ height: 210px; }
+.hitbox{ margin-top: 34px; padding: 1px 16px 18px; background: #f7f7f5; }
+.hitbox h2{ margin-top: 16px; }
+text.yl{ font-size: 11px; fill: #222; font-weight: 600; }
+text.cutoff{ font-size: 9.5px; }
+.years{ overflow: hidden; } .pair{ height: 170px; } .pair svg{ overflow: hidden; }
+.chart, .years, .pair{ -webkit-user-select: none; user-select: none; touch-action: pan-y; }
+svg{ display: block; overflow: visible; }
+text{ font-size: 10px; fill: #777; font-variant-numeric: tabular-nums; }
+.domain{ display: none; }
+.axis line{ stroke: #fff; shape-rendering: crispEdges; }
+.halo{ paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.end{ font-size: 11px; }
+.key{ font-size: 11px; color: #777; margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.key svg{ display: inline-block; margin-right: 6px; } .key path{ stroke: #555; stroke-width: 1.5; fill: none; } .key circle{ fill: #fff; stroke: #555; stroke-width: 1.5; }
+
+.srcs{ display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 14px; }
+.srcs > div{ display: flex; flex-wrap: wrap; align-items: center; row-gap: 4px; }
+.srcs i{ font-style: normal; font-size: 11px; color: #777; width: 100%; margin-bottom: 3px; }
+.credit{ font-size: 11px; line-height: 16px; color: #999; margin: 30px 0 0; max-width: 860px; } .credit a{ color: #777; }
+@media (max-width: 619px){
+  .page{ padding: 16px 12px 50px; } h2.first{ height: 44px; }
+  .toggle button{ padding: 7px 8px; } .row{ flex-wrap: wrap; gap: 6px 10px; } .hint{ display: none; } .srcs button{ padding: 6px 8px; }
+  .hitbox{ padding: 1px 10px 14px; margin-left: -10px; margin-right: -10px; }
+}
