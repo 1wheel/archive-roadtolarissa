@@ -1,0 +1,71 @@
+html{ overflow-y: scroll; }
+html, body{ margin: 0; background: #fff; }
+body{ font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #2a2a2a; -webkit-font-smoothing: antialiased; }
+.page{ max-width: 1240px; margin: 0 auto; padding: 18px 16px 24px; }
+h1{ font-size: 24px; margin: 0 0 12px; line-height: 1.2; }
+svg{ display: block; overflow: visible; }
+text{ font-size: 12px; fill: #444; font-variant-numeric: tabular-nums; }
+.axis text{ fill: #777; font-size: 12px; }
+.domain{ display: none; }
+text.axis-label{ fill: #444; font-size: 12px; }
+
+/* controls */
+.controls{ display: flex; gap: 12px; align-items: center; height: 30px; margin-bottom: 10px; font-size: 13px; }
+.controls input, .controls button{ font: inherit; box-sizing: border-box; height: 30px; margin: 0; border: 1px solid #000; border-radius: 0; background: #fff; color: #000; padding: 0 10px; -webkit-appearance: none; appearance: none; }
+.controls button{ cursor: pointer; white-space: nowrap; }
+.controls input:focus-visible, .controls button:focus-visible{ outline: 2px solid #000; outline-offset: 1px; }
+.recent i{ display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; border: 1.5px solid #d9692a; box-sizing: border-box; }
+.recent.on i{ background: #d9692a; }
+.recent:not(.on){ color: #888; }
+.hint{ margin-left: auto; color: #8a8a8a; font-size: 12px; white-space: nowrap; }
+.hint.frozen{ color: #000; }
+.search{ position: relative; width: 200px; }
+.search input{ width: 100%; }
+.search input::placeholder{ color: #777; opacity: 1; }
+.results{ position: absolute; z-index: 5; top: 29px; left: 0; width: 100%; min-width: 230px; box-sizing: border-box; background: #fff; border: 1px solid #000; }
+.results div{ display: flex; padding: 0 10px; line-height: 28px; cursor: pointer; font-variant-numeric: tabular-nums; }
+.results div span{ margin-left: auto; color: #777; }
+.results .none{ cursor: default; color: #777; }
+.results .cur{ background: #000; color: #fff; }
+.results .cur span{ color: #bbb; }
+
+/* chart */
+.chart{ position: relative; height: calc(clamp(520px, 100vh - 238px, 760px) + 62px); } /* held before the data loads */
+.chart canvas{ position: absolute; left: 0; top: 0; pointer-events: none; }
+.chart .labels{ position: absolute; left: 0; top: 0; pointer-events: none; }
+.label{ paint-order: stroke; stroke: #EAECED; stroke-width: 3.5px; stroke-linejoin: round; fill: #1d3557; font-weight: 600; }
+.label .yr{ font-weight: 400; fill: #5d6b80; }
+.label.is-recent{ fill: #a8480f; }
+.label.is-recent .yr{ fill: #b06a3f; }
+.leader{ stroke: #8794a5; stroke-width: 1; }
+.hit{ fill: none; pointer-events: all; cursor: pointer; touch-action: manipulation; }
+
+/* panel */
+.panel{ position: absolute; z-index: 1; background: #fff; color: #777; font-size: 13px; box-sizing: border-box; padding: 10px 12px 6px; pointer-events: none; overflow: hidden; }
+.panel .top{ display: flex; justify-content: space-between; align-items: baseline; line-height: 24px; white-space: nowrap; }
+.panel .name{ font-size: 20px; font-weight: 700; color: #2a2a2a; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.panel .name span{ font-size: 13px; font-weight: 400; color: #777; margin-left: 6px; }
+.panel .share{ color: #2a2a2a; margin-left: 8px; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.panel .share span{ font-size: 13px; font-weight: 400; color: #444; }
+.panel .sub{ display: flex; justify-content: space-between; font-size: 13px; color: #555; line-height: 18px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.panel .settle{ color: #a8480f; }
+.panel .sub a{ color: inherit; pointer-events: auto; text-decoration-color: #aaa; text-underline-offset: 2px; }
+.panel text{ font-size: 11px; fill: #777; }
+.panel .peak-label{ fill: #222; font-weight: 600; }
+
+.source{ font-size: 12px; line-height: 1.45; color: #777; margin-top: 10px; }
+.source a{ color: inherit; }
+
+@media (max-width: 900px){
+  .page{ padding: 12px 10px 20px; }
+  h1{ font-size: 21px; margin-bottom: 8px; }
+  .controls{ gap: 8px; margin-bottom: 8px; }
+  .controls input{ font-size: 16px; } /* iOS zooms into smaller inputs */
+  .search{ flex: 1; min-width: 0; max-width: 300px; }
+  .chart{ height: 696px; }
+  .hint{ display: none; }
+  .label{ font-size: 11px; }
+  .axis text{ font-size: 11px; }
+}
+@media (max-width: 370px){ .panel .name, .panel .share{ font-size: 16px; } .panel .sub{ font-size: 12px; } }
+@media (hover: none){ .hint{ display: none; } }

@@ -1,0 +1,30 @@
+<!doctype html>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<link rel='icon' href='data:,'>
+<link rel='stylesheet' href='style.css'>
+<title>One-year names</title>
+
+<div class='page'>
+  <h1>One-year names</h1>
+
+  <div class='controls'>
+    <div class='search'>
+      <input type='text' placeholder='find a name' aria-label='find a name' autocomplete='off' autocapitalize='words' autocorrect='off' spellcheck='false'>
+      <div class='results' hidden></div>
+    </div>
+    <button class='recent on' aria-pressed='true'><i></i>peaked 2016–25, not settled</button>
+    <span class='hint'>click to lock, hold shift to freeze</span>
+  </div>
+
+  <div class='chart'>
+    <div class='panel'>loading</div>
+  </div>
+
+  <div class='source'><a href='https://www.ssa.gov/oact/babynames/limits.html'>SSA baby names</a>, names with 300+ births. Years with under 5 births aren’t published. Causes: mostly <a href='https://www.nancy.cc/'>nancy.cc</a></div>
+</div>
+
+<script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
+<script src='draw-scatter.js'></script>
+<script src='draw-panel.js'></script>
+<script src='init.js'></script>
