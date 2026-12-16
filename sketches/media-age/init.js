@@ -9,8 +9,8 @@ var TWO = ['#a9d5cc', '#2c7a70'], ONE = '#8b959c'
 var dpr = Math.max(1, Math.round(window.devicePixelRatio || 1)), TOUCH = matchMedia('(pointer: coarse)').matches
 var step = a => { var i = 7; while (STEP[i] > a) i--; return i }
 
-Promise.all(['data.json?v=14', 'dist.json?v=14'].map(u => fetch(u).then(r => r.json()))).then(([d, dist]) => {
-  d3.select('.status').text('Everything here has been independently rechecked except the IMDb votes, the Amazon reviews and the Nielsen TV ratings, which are provisional.')
+Promise.all(['data.json?v=15', 'dist.json?v=15'].map(u => fetch(u).then(r => r.json()))).then(([d, dist]) => {
+  d3.select('.status').text('Everything here has been independently rechecked except the IMDb votes, the Amazon reviews, the Nielsen TV ratings and the figures for all of Spotify, which are provisional.')
   var lines = () => { charts = []; d3.selectAll('.media, .libs, .hits, .longer').html(''); panels('.media', d.media, [1999, 2026]); panels('.libs', d.libs, [2005, 2026]); panels('.hits', d.hits, [1992, 2026]); panels('.longer', d.longer) }
   cards(dist); stacks.forEach(stack); lines(); credit(); rest()
   d3.selectAll('.age button').on('click', function(){
@@ -52,6 +52,7 @@ function cards(dist){
     g.ys.forEach(q => {
       if (g.kind == 'two') q.s = [[1 - q.old, TWO[0]], [q.old, TWO[1]]]
       else if (g.kind == 'count') q.s = [[q.v/80, ONE]]
+      else if (g.kind == 'line') q.s = []
       else if (g.bands) q.s = q.b.map((v, i) => [v/1e5, COL[WIDE[i]], WIDE[i]])
       else q.s = q.a.concat(q.t).map((v, a) => [v/1e5, COL[step(a)], step(a), a])   // one slice per single year of age; the last is 130 and over
       var c = 0; q.s = q.s.map(d => ({v: d[0], c0: c, c1: c += d[0], color: d[1], k: d[2], a: d[3]})).filter(d => d.v)
@@ -78,15 +79,15 @@ function stack(g){
   var first = g.ys[0], last = g.ys[g.ys.length - 1]
   if (!side) d3.range(rows).forEach(r => {
     var x0 = r ? 0 : first.r[0], x1 = r == rows - 1 ? last.r[0] + last.r[2] : w
-    if (!apart && g.kind != 'count') fill(x0, r*RH, x1 - x0, h, '#EAECED')
-    d3.range(1, 5).forEach(i => fill(x0, r*RH + h - i/4*h, x1 - x0, 1, g.kind == 'count' ? '#e2e4e5' : '#fff'))
+    if (!apart && g.kind != 'count' && g.kind != 'line') fill(x0, r*RH, x1 - x0, h, '#EAECED')
+    d3.range(1, 5).forEach(i => fill(x0, r*RH + h - i/4*h, x1 - x0, 1, g.kind == 'count' || g.kind == 'line' ? '#e2e4e5' : '#fff'))
   })
   g.ys.forEach(q => q.s.forEach(d => side ? fill(d.c0*w, q.r[1], d.c1*w - d.c0*w, 13, d.color) : fill(q.r[0], q.r[1] + h - d.c1*h, q.r[2], d.c1*h - d.c0*h, d.color)))
   if (side){
     ;[0, .25, .5, .75, 1].forEach(t => text(t*w, -4, t*100 + '%', t == 1 ? 'end' : t ? 'middle' : 'start'))
     g.ys.forEach(q => text(-6, q.r[1] + 10, q.l, 'end'))
   } else {
-    (g.kind == 'count' ? [0, 20, 40, 60, 80] : [0, 25, 50, 75, 100]).forEach((t, i) => d3.range(rows).forEach(r => text(-5, r*RH + h - i/4*h + 3.5, g.kind == 'count' ? t : t + '%', 'end')))
+    (g.kind == 'count' ? [0, 20, 40, 60, 80] : g.kind == 'line' ? [0, 10, 20, 30, 40] : [0, 25, 50, 75, 100]).forEach((t, i) => d3.range(rows).forEach(r => text(-5, r*RH + h - i/4*h + 3.5, g.kind == 'count' ? t : t + '%', 'end')))
     if (apart) g.ys.forEach(q => text(q.r[0] + q.r[2]/2, h + 13, q.l))
     else d3.range(Math.ceil(y0/10)*10, y0 == 1891 ? 1903 : y0 + span, 10).forEach(y => text(((y - y0) % per + .5)*px, Math.floor((y - y0)/per)*RH + h + 16, y))
     g.ys.filter(q => q.p).forEach(q => svg.append('circle').attr('cx', q.r[0] + q.r[2]/2).attr('cy', q.r[1] + h + 4).attr('r', 1.9).attr('fill', '#fff').attr('stroke', '#555'))
@@ -100,15 +101,24 @@ function stack(g){
       svg.append('path').attr('d', `M${last.r[1] == e0[1] ? e0[0] : 0} ${last.r[1] - 2.5}H${e1}`).attr('stroke', '#999'); text(fits ? e1 : e0[0], last.r[1] - 5, g.est[1], fits ? 'end' : 'start')
     }
     g.ys.filter(q => g.id == 'imdb' && q.y1 > q.y).forEach(q => text(q.r[0] + q.r[2]/2, -4, 'two-year window'))
+    if (g.kind == 'line'){   // a line through the years and single dots that are not joined to anything
+      var at = (x, v) => [(x - y0)*px, h - v/.4*h]
+      g.pts = g.ys.map(q => ({q, p: at(q.y + .5, q.v)})).concat(g.dots.map(o => ({o, p: at(o.x, o.v)})))
+      svg.append('path').attr('d', 'M' + g.pts.filter(d => d.q).map(d => d.p).join('L')).attr('fill', 'none').attr('stroke', '#555').attr('stroke-width', 1.8)
+      text(g.pts[0].p[0] - 6, g.pts[0].p[1] - 1, 'US Top 200', 'end')
+      g.pts.filter(d => d.o).forEach(d => { svg.append('circle').attr('cx', d.p[0]).attr('cy', d.p[1]).attr('r', 3.5).attr('fill', TWO[1]); d.o.l.forEach((t, i) => text(d.p[0] - 8, d.p[1] + (d.o.v > .3 ? -13 : 3) + i*12, t, 'end').style('fill', TWO[1])) })
+    }
     // where 10, 20 and so on begin, beside the last bar, dropped where they would collide
     var used = []
     if (!g.kind) [10, 20, 40, 5, 2].forEach(a => { var c = d3.sum(last.s, d => STEP[d.k] < a ? d.v : 0), y = h - c*h; if (c > .999 || used.some(u => Math.abs(u - y) < 10)) return; used.push(y); text(last.r[0] + last.r[2] + 3, last.r[1] + y + 3.5, a, 'start') })
   }
   var hl = svg.append('rect').attr('class', 'hl').style('display', 'none'), hs = svg.append('rect').attr('class', 'hl').style('display', 'none')
   var put = (el, b) => el.style('display', null).attr('x', b[0]).attr('y', b[1]).attr('width', b[2]).attr('height', b[3])
+  var ring = svg.append('circle').attr('r', 5.5).attr('fill', 'none').attr('stroke', '#000').style('display', 'none')
   g.mark = h => {   // the hovered bar, and the same year in every other chart
-    hl.style('display', 'none'); hs.style('display', 'none')
+    hl.style('display', 'none'); hs.style('display', 'none'); ring.style('display', 'none')
     if (!h) return
+    if (g.kind == 'line'){ var d = h.g == g ? h.d : g.pts.filter(d => d.q && d.q.y == h.y)[0]; if (d) ring.style('display', null).attr('cx', d.p[0]).attr('cy', d.p[1]); return }
     var q = h.g == g ? h.q : !side && !apart && h.y && g.ys.filter(q => q.y <= h.y && q.y1 >= h.y)[0]; if (!q) return
     var top = g.kind == 'count' ? H - q.s[0].c1*H : 0, r = q.r
     put(hl, [r[0] - .5, r[1] + top - .5, r[2] + 1, r[3] - top + 1])
@@ -119,6 +129,7 @@ function stack(g){
   g.at = (X, Y) => {
     X -= m.l; Y -= m.t
     var row = side ? 0 : Math.max(0, Math.min(rows - 1, Math.floor((Y + m.t)/RH)))
+    if (g.kind == 'line'){ var d = g.pts.slice().sort((a, b) => Math.hypot(a.p[0] - X, (a.p[1] - Y)*.6) - Math.hypot(b.p[0] - X, (b.p[1] - Y)*.6))[0]; return {g, d, q: d.q, y: d.q && d.q.y} }
     var q = g.ys.filter(q => side ? Y >= q.r[1] - 1.5 && Y < q.r[1] + 14.5 : q.r[1] == row*RH && X >= q.r[0] && X < q.r[0] + q.r[2])[0], c = side ? X/w : 1 - (Y - row*RH)/H
     return {g, q, y: side || apart ? null : q ? q.y : X >= 0 && X < w ? y0 + row*per + Math.floor(X/px) : null, s: q && (q.s.filter(d => Math.max(0, c) < d.c1)[0] || q.s[q.s.length - 1])}
   }
@@ -134,6 +145,7 @@ function touchable(g){
 function show(h){
   var g = h.g, q = h.q, n = v => pct(v)
   charts.forEach(c => c.mark(null)); stacks.forEach(s => s.mark(h))
+  if (h.d) return h.d.o ? say(h.d.o.t, h.d.o.n) : say(`US Top 200, ${q.l}: ${n(q.v)} of plays 10+ years old`, q.n)
   if (!q) return say(g.t + (h.y ? ', ' + h.y + (g.season ? '–' + String(h.y + 1).slice(2) : '') + ': no data' : ''), '')
   var name = `${g.t}, ${q.l}`
   if (g.kind == 'two') return say(`${name}: ${d3.format('.0%')(q.old)} older editions`, `${d3.format('.0%')(1 - q.old)} had been out for under about 12 months`)
@@ -209,7 +221,7 @@ function listen(rect, look, out){
 function credit(){
   var a = (t, u) => `<a href='${u}'>${t}</a>`
   d3.select('.credit').html('Sources: ' + [
-    'Information courtesy of IMDb (' + a('https://www.imdb.com', 'https://www.imdb.com') + '). Used with permission', a('ListenBrainz', 'https://listenbrainz.org/data/') + ' and ' + a('MusicBrainz', 'https://musicbrainz.org/'), 'Hou, Li, He, Yan, Chen and McAuley, 2024, ' + a('Bridging Language and Items for Retrieval and Recommendation', 'https://arxiv.org/abs/2403.03952') + ' (Amazon reviews), with original years from Goodreads data in the ' + a('UCSD Book Graph', 'https://cseweb.ucsd.edu/~jmcauley/datasets/goodreads.html'), 'US TV ratings from Nielsen, via ' + a('Wikipedia season lists', 'https://en.wikipedia.org/wiki/Top-rated_United_States_television_programs_by_season') + ' (CC BY-SA 4.0), after Brooks and Marsh, The Complete Directory to Prime Time Network and Cable TV Shows, and from ' + a('TV Series Finale', 'https://tvseriesfinale.com') + ', ' + a('The Futon Critic', 'http://www.thefutoncritic.com') + ', ' + a('TVB', 'https://www.tvb.org') + ' and ' + a('Programming Insider', 'https://programminginsider.com') + ', with premiere years from IMDb', 'Last.fm histories from ' + a('MLHD+', 'https://musicbrainz.org/doc/MLHD+') + ', the Music Listening Histories Dataset', a('Spotify Charts', 'https://charts.spotify.com/'), a('Netflix engagement reports', 'https://about.netflix.com/en/news/what-we-watched-the-second-half-of-2025') + ' and the Netflix Prize data',
+    'Information courtesy of IMDb (' + a('https://www.imdb.com', 'https://www.imdb.com') + '). Used with permission', a('ListenBrainz', 'https://listenbrainz.org/data/') + ' and ' + a('MusicBrainz', 'https://musicbrainz.org/'), 'Hou, Li, He, Yan, Chen and McAuley, 2024, ' + a('Bridging Language and Items for Retrieval and Recommendation', 'https://arxiv.org/abs/2403.03952') + ' (Amazon reviews), with original years from Goodreads data in the ' + a('UCSD Book Graph', 'https://cseweb.ucsd.edu/~jmcauley/datasets/goodreads.html'), 'US TV ratings from Nielsen, via ' + a('Wikipedia season lists', 'https://en.wikipedia.org/wiki/Top-rated_United_States_television_programs_by_season') + ' (CC BY-SA 4.0), after Brooks and Marsh, The Complete Directory to Prime Time Network and Cable TV Shows, and from ' + a('TV Series Finale', 'https://tvseriesfinale.com') + ', ' + a('The Futon Critic', 'http://www.thefutoncritic.com') + ', ' + a('TVB', 'https://www.tvb.org') + ' and ' + a('Programming Insider', 'https://programminginsider.com') + ', with premiere years from IMDb', 'Last.fm histories from ' + a('MLHD+', 'https://musicbrainz.org/doc/MLHD+') + ', the Music Listening Histories Dataset', a('Spotify Charts', 'https://charts.spotify.com/'), 'totals for all of Spotify: the Mechanical Licensing Collective’s ' + a('June 2026 rate sheets', 'https://app.crb.gov/document/download/79515') + ' and Spotify’s ' + a('2025 annual report', 'https://www.sec.gov/Archives/edgar/data/1639920/000162828026006874/ck0001639920-20251231.htm'), 'Way, Gil, Anderson and Clauset, 2019, ' + a('Environmental Changes and the Dynamics of Musical Identity', 'https://arxiv.org/abs/1904.04948'), 'the Wall Street Journal ' + a('on old hits', 'https://www.tovima.com/wsj/the-biggest-hits-on-spotify-right-now-are-a-blast-from-the-past/') + ', republished by To Vima', a('Netflix engagement reports', 'https://about.netflix.com/en/news/what-we-watched-the-second-half-of-2025') + ' and the Netflix Prize data',
     'F. Maxwell Harper and Joseph A. Konstan, 2015, ' + a('The MovieLens Datasets: History and Context', 'https://doi.org/10.1145/2827872'), 'MovieTweetings', a('The Seattle Public Library', 'https://data.seattle.gov/resource/tmmm-ytt6'), a('Brisbane City Council', 'https://data.brisbane.qld.gov.au') + ' (CC BY 4.0)', a('Comune di Milano', 'https://dati.comune.milano.it') + ' (CC BY)', 'Ministère de la Culture, ' + a('Baromètre des prêts et des acquisitions', 'https://www.culture.gouv.fr') + ' (Licence Ouverte)',
     'Origen de los datos: Comunidad de Madrid y Ayuntamiento de Madrid (files dated to October 2025), dates from CSUC and Open Library', a('COBISS / IZUM', 'https://reading.cobiss.net'), 'University of British Columbia Library, Borealis, ' + a('doi:10.5683/SP2/DLKGZV', 'https://doi.org/10.5683/SP2/DLKGZV') + ' (CC BY 4.0)', a('Ville de Montréal', 'https://donnees.montreal.ca') + ' (CC BY 4.0)', 'National Library of Korea, ' + a('data4library.kr', 'https://www.data4library.kr') + ' (CC BY)', a('Bibliothèque de Toulouse', 'https://data.toulouse-metropole.fr') + ' (Licence Ouverte 2.0)',
     'UK lists compiled by ' + a('Public Lending Right', 'https://www.bl.uk/plr'), a('Stichting CPNB', 'https://www.cpnb.nl'), 'What Middletown Read project team, ' + a('What Middletown Read', 'https://lib.bsu.edu/wmr') + ', Center for Middletown Studies & Ball State University Libraries, 2015 (ODC-BY)', a('Shakespeare and Company Project', 'https://doi.org/10.34770/pe9w-x904') + ', Center for Digital Humanities, Princeton University (CC BY 4.0)', a('Books and Borrowing: An Analysis of Scottish Borrowers’ Registers, 1750–1830', 'https://borrowing.stir.ac.uk') + ', 2026, University of Stirling (CC BY-NC-SA 4.0)', 'Towsey, Jones and Skjonsberg, 2025, ' + a('Eighteenth-Century Libraries Online', 'https://doi.org/10.17638/datacat.liverpool.ac.uk/3058') + ', accessed December 2026 (CC BY-NC-SA 4.0)',
