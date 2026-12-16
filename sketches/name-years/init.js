@@ -63,9 +63,7 @@ Promise.all([
       noName.includes(d.name) ? 'probably no name given' :
       d.recent ? 'not settled' : ''
     d.cause = !d.note && causeOf[d.key]
-    // say which sex when it's the less common one for the name
-    var other = byKey[d.name + (d.sex == 'F' ? ' M' : ' F')]
-    d.label = d.name + (other && other.total > d.total ? ' ' + d.sex : '')
+    d.label = d.name
     d.after = ' ' + d.peakYear + (d.cut ? ', cut off' : '')
   })
 
