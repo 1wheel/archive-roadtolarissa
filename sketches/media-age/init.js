@@ -2,7 +2,7 @@ var state = {age: 10, src: 'listenbrainz', mode: 'share', x: 'age', shift: false
 var pct = d => d3.format('.1%')(d), charts = [], data, dist
 var PH = matchMedia('(max-width: 619px)')
 
-Promise.all(['data.json?v=7', 'dist.json?v=7'].map(u => fetch(u).then(r => r.json()))).then(([d, h]) => {
+Promise.all(['data.json?v=8', 'dist.json?v=8'].map(u => fetch(u).then(r => r.json()))).then(([d, h]) => {
   data = d; dist = h.src
   d3.select('.status').text('Everything here has been independently rechecked except the IMDb votes, which are provisional.')
   var lines = () => { charts = []; d3.selectAll('.media, .libs, .hits, .longer').html(''); panels('.media', d.media, [2000, 2026]); panels('.libs', d.libs, [2005, 2026]); panels('.hits', d.hits, [1992, 2026]); panels('.longer', d.longer) }
@@ -50,10 +50,11 @@ function panels(sel, list, range){
           var v = s.pts.filter(q => share(q, age()) != null && q.y >= years[0]).map(q => ({q, s, x: x(q.y), y: y(share(q, age())), v: share(q, age())}))
           if (!v.length) return
           pts = pts.concat(v)
-          var runs = []; v.forEach((d, i) => { if (!i || d.q.y - v[i - 1].q.y > 4 || p.brk && p.brk.indexOf(d.q.y) > -1) runs.push([]); runs[runs.length - 1].push(d); d.run = runs[runs.length - 1] })   // no line across a gap of over four years
+          var runs = []; v.forEach((d, i) => { if (!i || d.q.y - v[i - 1].q.y > (s.join || 4) || d.q.t || v[i - 1].q.t || p.brk && p.brk.indexOf(d.q.y) > -1) runs.push([]); runs[runs.length - 1].push(d); d.run = runs[runs.length - 1] })   // no line across a gap of over four years (IMDb: any missing year)
           if (!s.dots) body.append('path').attr('d', runs.map(r => d3.line().x(d => d.x).y(d => d.y)(r)).join('')).attr('fill', 'none').attr('stroke', s.color).attr('stroke-width', 1.8).attr('stroke-dasharray', s.edition ? '4 3' : null)
           if (state.age == 10) v.filter(d => d.q.lo).forEach(d => body.append('path').attr('d', `M${d.x} ${y(d.q.lo)}V${y(d.q.hi)}`).attr('stroke', s.color))
           v.filter(d => d.q.p || s.dots || d.run.length < 5).forEach(d => body.append('circle').attr('cx', d.x).attr('cy', d.y).attr('r', 2.8).attr('fill', d.q.p ? '#fff' : s.color).attr('stroke', s.color).attr('stroke-width', 1.5))
+          v.filter(d => d.q.t).forEach(d => body.append('text').attr('class', 'halo').attr('x', d.x).attr('y', d.y + 17).attr('text-anchor', 'middle').text(d.q.t))
           var e = v[v.length - 1]; ends.push({s, x: e.x, y: e.y, ly: e.y})
         })
         ends.sort((a, b) => a.y - b.y)
