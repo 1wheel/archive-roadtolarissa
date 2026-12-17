@@ -9,7 +9,7 @@ var TWO = ['#a9d5cc', '#2c7a70'], ONE = '#8b959c'
 var dpr = Math.max(1, Math.round(window.devicePixelRatio || 1)), TOUCH = matchMedia('(pointer: coarse)').matches
 var step = a => { var i = 7; while (STEP[i] > a) i--; return i }
 
-Promise.all(['data.json?v=17', 'dist.json?v=17'].map(u => fetch(u).then(r => r.json()))).then(([d, dist]) => {
+Promise.all(['data.json?v=18', 'dist.json?v=18'].map(u => fetch(u).then(r => r.json()))).then(([d, dist]) => {
   var gr = dist.some(g => /goodreads/.test(g.id))
   d3.select('.status').text(`Everything here has been independently rechecked except the IMDb votes, Amazon reviews, Nielsen TV ratings, ${gr ? 'Goodreads and ' : ''}LibraryThing logs, Steam reviews, Wikipedia page views and figures for all of Spotify, which are provisional.`)
   var lines = () => { charts = []; d3.selectAll('.media, .libs, .hits, .longer').html(''); panels('.media', d.media, [1999, 2026]); panels('.libs', d.libs, [2005, 2026]); panels('.hits', d.hits, [1992, 2026]); panels('.longer', d.longer) }
@@ -43,11 +43,11 @@ function cards(dist){
   dist.forEach(g => {
     if (g.sec != null){
       if (g.sec) d3.select('.stacks').append('h2').text(g.sec)
-      if (g.lede) d3.select('.stacks').append('p').attr('class', 'lede').text(g.lede)
       if (g.head) d3.select('.stacks').append('h4').text(g.head)
+      if (g.lede) d3.select('.stacks').append('p').attr('class', 'lede').text(g.lede)
       grid = d3.select('.stacks').append('div').attr('class', 'grid')
     }
-    var el = grid.append('div').attr('class', 'panel' + (g.id == 'eighteenth' || g.long ? ' wide' : ''))
+    var el = grid.append('div').attr('class', 'panel' + (g.id == 'eighteenth' || g.long ? ' wide' : '') + (g.t.length > 55 ? ' two' : ''))
     el.append('h3').text(g.t); el.append('div').attr('class', 'sub').text(g.sub)
     if (g.kind == 'two') el.select('.sub').html(`<b style='background:${TWO[0]}'></b>edition out for under about 12 months <b style='background:${TWO[1]}'></b>older edition. Counts editions, not original years`)
     g.el = el.append('div').attr('class', 'bars').node()
@@ -107,9 +107,9 @@ function stack(g){
     if (g.kind == 'line'){   // a line through the years and single dots that are not joined to anything
       var at = (x, v) => [(x - y0)*px, h - v/.4*h]
       g.pts = g.ys.map(q => ({q, p: at(q.y + .5, q.v)})).concat(g.dots.map(o => ({o, p: at(o.x, o.v)})))
-      svg.append('path').attr('d', 'M' + g.pts.filter(d => d.q).map(d => d.p).join('L')).attr('fill', 'none').attr('stroke', '#555').attr('stroke-width', 1.8)
+      svg.append('path').attr('d', 'M' + g.pts.filter(d => d.q).map(d => d.p).join('L')).attr('fill', 'none').attr('stroke', '#aab0b4').attr('stroke-width', 1.3)
       text(g.pts[0].p[0] - 6, g.pts[0].p[1] - 1, 'US Top 200', 'end')
-      g.pts.filter(d => d.o).forEach(d => { svg.append('circle').attr('cx', d.p[0]).attr('cy', d.p[1]).attr('r', 3.5).attr('fill', TWO[1]); d.o.l.forEach((t, i) => text(d.p[0] - 8, d.p[1] + (d.o.v > .3 ? -13 : 3) + i*12, t, 'end').style('fill', TWO[1])) })
+      g.pts.filter(d => d.o).forEach(d => { svg.append('circle').attr('cx', d.p[0]).attr('cy', d.p[1]).attr('r', 6).attr('fill', TWO[1]).attr('stroke', '#fff'); d.o.l.forEach((t, i) => text(d.p[0] - 10, d.p[1] + (d.o.v > .3 ? -13 : 3) + i*12, t, 'end').style('fill', TWO[1]).style('font-weight', 600)) })
     }
     // where 10, 20 and so on begin, beside the last bar, dropped where they would collide
     var used = []
@@ -121,7 +121,7 @@ function stack(g){
   g.mark = h => {   // the hovered bar, and the same year in every other chart
     hl.style('display', 'none'); hs.style('display', 'none'); ring.style('display', 'none')
     if (!h) return
-    if (g.kind == 'line'){ var d = h.g == g ? h.d : g.pts.filter(d => d.q && d.q.y == h.y)[0]; if (d) ring.style('display', null).attr('cx', d.p[0]).attr('cy', d.p[1]); return }
+    if (g.kind == 'line'){ var d = h.g == g ? h.d : g.pts.filter(d => d.q && d.q.y == h.y)[0]; if (d) ring.style('display', null).attr('r', d.o ? 8 : 5.5).attr('cx', d.p[0]).attr('cy', d.p[1]); return }
     var q = h.g == g ? h.q : !side && !apart && h.y && g.ys.filter(q => q.y <= h.y && q.y1 >= h.y)[0]; if (!q) return
     var top = g.kind == 'count' ? H - q.s[0].c1*H : 0, r = q.r
     put(hl, [r[0] - .5, r[1] + top - .5, r[2] + 1, r[3] - top + 1])
