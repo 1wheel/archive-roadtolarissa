@@ -9,7 +9,7 @@ var TWO = ['#a9d5cc', '#2c7a70'], ONE = '#8b959c'
 var dpr = Math.max(1, Math.round(window.devicePixelRatio || 1)), TOUCH = matchMedia('(pointer: coarse)').matches
 var step = a => { var i = 7; while (STEP[i] > a) i--; return i }
 
-Promise.all(['data.json?v=18', 'dist.json?v=18'].map(u => fetch(u).then(r => r.json()))).then(([d, dist]) => {
+Promise.all(['data.json?v=19', 'dist.json?v=19'].map(u => fetch(u).then(r => r.json()))).then(([d, dist]) => {
   var gr = dist.some(g => /goodreads/.test(g.id))
   d3.select('.status').text(`Everything here has been independently rechecked except the IMDb votes, Amazon reviews, Nielsen TV ratings, ${gr ? 'Goodreads and ' : ''}LibraryThing logs, Steam reviews, Wikipedia page views and figures for all of Spotify, which are provisional.`)
   var lines = () => { charts = []; d3.selectAll('.media, .libs, .hits, .longer').html(''); panels('.media', d.media, [1999, 2026]); panels('.libs', d.libs, [2005, 2026]); panels('.hits', d.hits, [1992, 2026]); panels('.longer', d.longer) }
