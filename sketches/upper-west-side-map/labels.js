@@ -20,7 +20,7 @@ window.makeLabels = function(canvas, data){
   function width(font, t, sp, s){ var k = font + t; if (meas[k] == null){ ctx.font = font; meas[k] = ctx.measureText(t).width } return meas[k] + (sp || 0)*s*t.length }
 
   function place(c, id){
-    var out = [], grid = [], old = new Map(placed.map(d => [d.key, d]))
+    var out = [], grid = [...document.querySelectorAll('header, #controls')].map(d => { var b = d.getBoundingClientRect(); return [b.left - 6, b.top - 6, b.right + 6, b.bottom + 6] }), old = new Map(placed.map(d => [d.key, d]))
     var hit = b => grid.some(g => b[0] < g[2] && b[2] > g[0] && b[1] < g[3] && b[3] > g[1]), inside = b => b[2] > 0 && b[0] < c.w && b[3] > 0 && b[1] < c.h
     var sx = id.w/c.w, sy = id.h/c.h, open = (x, y) => { var i = Math.floor(x*sx), j = id.h - 1 - Math.floor(y*sy); return i < 0 || j < 0 || i >= id.w || j >= id.h ? 0 : [0, 1, .45][id.m[j*id.w + i]] }
     var order = data.labels.map((d, i) => Object.assign({i}, d)).sort((a, b) => a.p - b.p)

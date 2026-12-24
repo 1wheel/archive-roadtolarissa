@@ -56,7 +56,7 @@ void main(){
   }
   float t = smoothstep(-.14, .14, dot(n, uR));
   col = mix(DIM[tone], LIT[tone], t)*(1. - .05*(sd - .5));
-  vec2 ax = vec2(-n.y, n.x); float u = dot(vP.xy, ax) - b.x, z = vP.z, W = b.y, top = b.z, bot = b.w, fh = c.x, bw = c.y, dk = .5 + .06*t, ink = 0.;
+  vec2 ax = vec2(-n.y, n.x); float u = dot(vP.xy, ax) - b.x, z = vP.z, W = b.y, top = b.z, bot = b.w, fh = c.x, bw = abs(c.y), dk = .5 + .06*t, ink = 0.;
   float sp = 3.2*px, hatch = fract(z/sp);
   if (st == 7){
     if (px < .9 && (fract(u/1.1) < .3 || abs(mod(z - bot, 4.) - 2.) < .25)) ink = .35;
@@ -95,8 +95,8 @@ void main(){
     }
     if (front && px < 1.6 && (st == 1 || st == 6)){
       if (top > 28. && abs(z - fh*1.08) < max(.25, px*.3)) ink = max(ink, .42);
-      if (bot < 5. && topc > 2.4 && topc < 2.4 + max(.4, px*.5)) ink = max(ink, .6);
-      if (bot < 5. && topc < 2.4 && px < .6 && fract(u/1.6) < .4) ink = max(ink, .28);
+      if (c.y > 0. && bot < 5. && topc > 2.4 && topc < 2.4 + max(.4, px*.5)) ink = max(ink, .6);
+      if (c.y > 0. && bot < 5. && topc < 2.4 && px < .6 && fract(u/1.6) < .4) ink = max(ink, .28);
     }
     if (t < .5 && !iw && px < 1.6 && hatch < .26) ink = max(ink, .12);
   }
@@ -106,13 +106,13 @@ void main(){
 layout(location=0) in vec2 aQ; layout(location=1) in vec4 aT; out vec2 vQ; flat out vec4 vT; flat out float vS;
 void main(){
   vec3 v = view(vec3(aT.xy, 0.)); float h = aT.z*uZE*uCP, r = aT.w; vS = fract(aT.x*7.13 + aT.y*3.7);
-  float y0 = 0., y1 = h + r*.3; vQ = vec2(aQ.x*r*1.15, mix(y0, y1, aQ.y*.5 + .5)); vT = vec4(h, r, 0., 0.);
+  float y0 = 0., y1 = max(h + r*.3, r*2.2); vQ = vec2(aQ.x*r*1.15, mix(y0, y1, aQ.y*.5 + .5)); vT = vec4(h, r, 0., 0.);
   v.xy += vQ; v.z += vQ.y*uSP/uCP + r*1.15; gl_Position = clip(v);
 }`
   var treeFS = head + `
 in vec2 vQ; flat in vec4 vT; flat in float vS; layout(location=0) out vec4 oC; layout(location=1) out uint oF;
 void main(){
-  float r = vT.y, cy = vT.x - r*.72; vec2 p = vec2(vQ.x, vQ.y - cy)/r; float q = length(p), an = atan(p.y, p.x), nl = 7. + floor(vS*4.);
+  float r = vT.y, cy = max(vT.x - r*.72, r*1.15); vec2 p = vec2(vQ.x, vQ.y - cy)/r; float q = length(p), an = atan(p.y, p.x), nl = 7. + floor(vS*4.);
   float e = .93 + .1*abs(sin(an*nl*.5 + vS*9.)) - .04*sin(an*3. + vS*20.); vec3 c;
   if (q < e){
     float l = p.x*.75 - p.y*.65, t = hs(floor(vec2((vQ.x + vS*50.)/.9 + .6*sin(vQ.y*2.), (vQ.y + vQ.x*.35)/.8)) + 500.);
