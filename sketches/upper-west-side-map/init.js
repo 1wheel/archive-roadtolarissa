@@ -30,7 +30,7 @@
     requestAnimationFrame(() => {
       need = false; clamp(); var c = camera(); left = R.stream(c, index); R.render(c, dpr, 1, lw()); L.draw(c, dpr)
       document.querySelector('#north svg').style.transform = `rotate(${-st.a}deg)`
-      clearTimeout(idle); idle = setTimeout(settle, 140)
+      clearTimeout(idle); idle = setTimeout(settle, window.lowest && !left ? 0 : 140)
     })
   }
   function settle(){
