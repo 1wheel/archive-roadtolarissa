@@ -1,0 +1,21 @@
+@font-face{font-family:Franklin;src:url(fonts/franklin.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:Caslon;src:url(fonts/caslon.woff2) format('woff2');font-weight:400}
+@font-face{font-family:Caslon;src:url(fonts/caslon-italic.woff2) format('woff2');font-style:italic}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#fdfcf8;font-family:Franklin,sans-serif;color:#2b2620;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block}
+#gl{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#gl.drag{cursor:grabbing}
+#labels{pointer-events:none}
+#loading{position:fixed;inset:0;display:grid;place-items:center;font:italic 18px Caslon,serif;color:#8a7f70;pointer-events:none}
+header{position:fixed;left:16px;top:14px;pointer-events:none;text-shadow:0 0 4px #fdfcf8,0 0 4px #fdfcf8,0 0 8px #fdfcf8}
+h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em;color:#b9824f;line-height:1}
+header p{margin:5px 0 0;font:italic 13px Caslon,serif}
+header a{color:inherit;pointer-events:auto}
+#controls{position:fixed;right:14px;bottom:14px;bottom:calc(14px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,36px);gap:4px}
+#controls button{width:36px;height:36px;border:0;border-radius:0;background:#1a1a1a;color:#fff;font:18px/1 Franklin,sans-serif;padding:0;cursor:pointer;display:grid;place-items:center;touch-action:manipulation}
+#controls button:hover{background:#444}
+#controls svg{width:20px;fill:#fff}
+#controls .ln{fill:none;stroke:#fff;stroke-width:2.4}
+#in{grid-column:1}
+@media(max-width:600px){h1{font-size:21px}header p{font-size:12px}#controls{grid-template-columns:repeat(3,40px)}#controls button{width:40px;height:40px}}

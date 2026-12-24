@@ -1,0 +1,27 @@
+<!doctype html>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
+<title>Bird’s-eye view of the Upper West Side</title>
+<link rel='icon' href='data:,'>
+<link rel='stylesheet' href='style.css'>
+
+<canvas id='gl'></canvas>
+<canvas id='labels'></canvas>
+<div id='loading'>Drawing…</div>
+
+<header>
+  <h1>Upper West Side</h1>
+  <p>A bird’s-eye view after <a href='https://x.com/youwillmakemaps/status/1919136702721110114'>Bill Marsh’s Philadelphia</a></p>
+</header>
+
+<div id='controls'>
+  <button id='ccw' title='Turn left (Q)' aria-label='Turn left'><svg viewBox='-12 -12 24 24'><path class='ln' d='M7,5A8,8 0 1 0 -7,4'/><path d='M-11,2L-2.5,1L-6,9Z'/></svg></button>
+  <button id='north' title='Back to the first view' aria-label='Reset view'><svg viewBox='-12 -12 24 24'><path d='M0,-10L5,8L0,4.5L-5,8Z'/></svg></button>
+  <button id='cw' title='Turn right (E)' aria-label='Turn right'><svg viewBox='-12 -12 24 24'><path class='ln' d='M-7,5A8,8 0 1 1 7,4'/><path d='M11,2L2.5,1L6,9Z'/></svg></button>
+  <button id='in' title='Zoom in' aria-label='Zoom in'>+</button>
+  <button id='out' title='Zoom out' aria-label='Zoom out'>−</button>
+</div>
+
+<script src='gl.js'></script>
+<script src='labels.js'></script>
+<script src='init.js'></script>
