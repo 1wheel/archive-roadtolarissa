@@ -1,6 +1,6 @@
 // Lettering on a 2d canvas over the map. place() runs when the view settles: it picks what fits,
 // biggest names first, and puts street names on stretches of street that aren't hidden by buildings.
-window.makeLabels = function(canvas, data){
+window.makeLabels = function(canvas, data, height){
   var ctx = canvas.getContext('2d'), placed = [], meas = {}
   var KIND = { // size in feet on the drawing, min and max css px, ink
     area: {ft: 95, min: 13, max: 44, font: s => `${s}px Caslon`, sp: .32, c: '#5c7f6c', caps: 1},
@@ -12,15 +12,16 @@ window.makeLabels = function(canvas, data){
     pk: {ft: 20, min: 9, max: 14, hide: 6, font: s => `700 ${s}px Franklin`, c: '#3f7a5c'},
     sub: {ft: 26, min: 10, max: 15, hide: 3, font: s => `700 ${s}px Franklin`, c: '#1f1a15'}
   }
-  var BUL = {B: '#e8702a', C: '#2a5caa', 1: '#d8372c', 2: '#d8372c', 3: '#d8372c'}
+  var BUL = {A: '#2a5caa', B: '#e8702a', C: '#2a5caa', D: '#e8702a', 1: '#d8372c', 2: '#d8372c', 3: '#d8372c'}
+  // z is height above the ground there
   function project(c, x, y, z){
-    var f = x*c.f[0] + y*c.f[1]
-    return [c.w/2 + (x*c.r[0] + y*c.r[1] - c.cx)/c.px, c.h/2 - (f*c.sp + (z || 0)*c.ze*c.cp - c.cy)/c.px]
+    var f = x*c.f[0] + y*c.f[1]; z = (z || 0) + height(x, y)
+    return [c.w/2 + (x*c.r[0] + y*c.r[1] - c.cx)/c.px, c.h/2 - (f*c.sp + z*c.ze*c.cp - c.cy)/c.px]
   }
   function width(font, t, sp, s){ var k = font + t; if (meas[k] == null){ ctx.font = font; meas[k] = ctx.measureText(t).width } return meas[k] + (sp || 0)*s*t.length }
 
   function place(c, id){
-    var out = [], grid = [...document.querySelectorAll('header, #controls')].map(d => { var b = d.getBoundingClientRect(); return [b.left - 6, b.top - 6, b.right + 6, b.bottom + 6] }), old = new Map(placed.map(d => [d.key, d]))
+    var out = [], grid = [...document.querySelectorAll('#info, #panel:not([hidden])')].map(d => { var b = d.getBoundingClientRect(); return [b.left - 6, b.top - 6, b.right + 6, b.bottom + 6] }), old = new Map(placed.map(d => [d.key, d]))
     var hit = b => grid.some(g => b[0] < g[2] && b[2] > g[0] && b[1] < g[3] && b[3] > g[1]), inside = b => b[2] > 0 && b[0] < c.w && b[3] > 0 && b[1] < c.h
     var sx = id.w/c.w, sy = id.h/c.h, open = (x, y) => { var i = Math.floor(x*sx), j = id.h - 1 - Math.floor(y*sy); return i < 0 || j < 0 || i >= id.w || j >= id.h ? 0 : [0, 1, .45][id.m[j*id.w + i]] }
     var order = data.labels.map((d, i) => Object.assign({i}, d)).sort((a, b) => a.p - b.p)
@@ -59,7 +60,7 @@ window.makeLabels = function(canvas, data){
       })
       cand.sort((a, b) => b.sc - a.sc); var got = []
       for (var q of cand){
-        if (got.some(g => Math.hypot(g[0] - q.m[0], g[1] - q.m[1]) < 430)) continue
+        if (got.some(g => Math.hypot(g[0] - q.m[0], g[1] - q.m[1]) < Math.max(430, c.w*.42))) continue
         var bs = []; for (var i = 0; i < 7; i++){ var u = (i/6 - .5)*(w - s); bs.push([q.m[0] + u*Math.cos(q.ang) - s/2, q.m[1] + u*Math.sin(q.ang) - s/2, q.m[0] + u*Math.cos(q.ang) + s/2, q.m[1] + u*Math.sin(q.ang) + s/2]) }
         if (bs.some(hit)) continue
         got.push(q.m); grid.push(...bs); out.push({key: 's' + si + '_' + got.length, st, s, font, ls: [st.n], ang: q.ang, dir: 1, x: q.m[2], y: q.m[3], z: 0, ox: 0, oy: 0, w, a0: q.ang})

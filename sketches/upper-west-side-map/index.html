@@ -9,17 +9,20 @@
 <canvas id='labels'></canvas>
 <div id='loading'>Drawing…</div>
 
-<header>
+<button id='info' title='About and controls (I)' aria-label='About and controls' aria-expanded='false' aria-controls='panel'>i</button>
+<div id='panel' hidden>
   <h1>Upper West Side</h1>
   <p>A bird’s-eye view after <a href='https://x.com/youwillmakemaps/status/1919136702721110114'>Bill Marsh’s Philadelphia</a></p>
-</header>
-
-<div id='controls'>
-  <button id='ccw' title='Turn left (Q)' aria-label='Turn left'><svg viewBox='-12 -12 24 24'><path class='ln' d='M7,5A8,8 0 1 0 -7,4'/><path d='M-11,2L-2.5,1L-6,9Z'/></svg></button>
-  <button id='north' title='Back to the first view' aria-label='Reset view'><svg viewBox='-12 -12 24 24'><path d='M0,-10L5,8L0,4.5L-5,8Z'/></svg></button>
-  <button id='cw' title='Turn right (E)' aria-label='Turn right'><svg viewBox='-12 -12 24 24'><path class='ln' d='M-7,5A8,8 0 1 1 7,4'/><path d='M11,2L2.5,1L6,9Z'/></svg></button>
-  <button id='in' title='Zoom in' aria-label='Zoom in'>+</button>
-  <button id='out' title='Zoom out' aria-label='Zoom out'>−</button>
+  <div id='controls'>
+    <button id='ccw' title='Turn left (Q)' aria-label='Turn left'><svg viewBox='-12 -12 24 24'><path class='ln' d='M7,5A8,8 0 1 0 -7,4'/><path d='M-11,2L-2.5,1L-6,9Z'/></svg></button>
+    <button id='north' title='Back to the first view (0)' aria-label='Reset view'><svg viewBox='-12 -12 24 24'><path d='M0,-10L5,8L0,4.5L-5,8Z'/></svg></button>
+    <button id='cw' title='Turn right (E)' aria-label='Turn right'><svg viewBox='-12 -12 24 24'><path class='ln' d='M-7,5A8,8 0 1 1 7,4'/><path d='M11,2L2.5,1L6,9Z'/></svg></button>
+    <button id='in' title='Zoom in (+)' aria-label='Zoom in'>+</button>
+    <button id='out' title='Zoom out (−)' aria-label='Zoom out'>−</button>
+    <button id='full' title='Full screen (F)' aria-label='Full screen'><svg viewBox='-12 -12 24 24'><path class='ln' d='M-8,-3V-8H-3M3,-8H8V-3M8,3V8H3M-3,8H-8V3'/></svg></button>
+  </div>
+  <dl><dt>Drag</dt><dd>move</dd><dt>Scroll or pinch</dt><dd>zoom</dd><dt>Shift-drag or twist</dt><dd>turn and tilt</dd></dl>
+  <p class='src'>Buildings from the <a href='https://www.nyc.gov/content/planning/pages/resources'>city’s 3D model</a>, tax lots and <a href='https://data.cityofnewyork.us/d/gpmc-yuvp'>landmarks records</a>. Heights and trees from 2017 LiDAR. Streets and paths © <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors.</p>
 </div>
 
 <script src='gl.js'></script>
