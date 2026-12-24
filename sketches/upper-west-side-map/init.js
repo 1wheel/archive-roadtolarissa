@@ -1,9 +1,10 @@
 (async function(){
+  var v = document.currentScript.src.split('?')[1] || ''
   var gz = async u => { var r = await fetch(u); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() }
-  var [hdr, index, buf, places] = await Promise.all([fetch('scene.json').then(r => r.json()), fetch('tiles/index.json').then(r => r.json()), gz('scene.bin.gz'), fetch('labels.json').then(r => r.json()), document.fonts.load('700 14px Franklin'), document.fonts.load('14px Caslon'), document.fonts.load('italic 14px Caslon')])
+  var [hdr, index, buf, places] = await Promise.all([fetch('scene.json?' + v).then(r => r.json()), fetch('tiles/index.json', {cache: 'no-cache'}).then(r => r.json()), gz('scene.bin.gz?' + v), fetch('labels.json?' + v).then(r => r.json()), document.fonts.load('700 14px Franklin'), document.fonts.load('14px Caslon'), document.fonts.load('italic 14px Caslon')])
   var glc = document.getElementById('gl'), lab = document.getElementById('labels'), R = makeGL(glc, hdr, buf)
   document.getElementById('loading').remove()
-  var L = makeLabels(lab, places, R.height)
+  R.addSites(index); var L = makeLabels(lab, places, R.height)
 
   // view: x, y = ground point at the centre (ft), px = ft per css pixel, a = compass bearing at the top, p = tilt
   var HOME = {a: 73.9, p: 50}, st = {x: 0, y: 0, px: 4, a: HOME.a, p: HOME.p}, W, H, dpr
@@ -88,6 +89,12 @@
   var panel = document.getElementById('panel'), info_ = document.getElementById('info'), show = v => { panel.hidden = !v; info_.setAttribute('aria-expanded', v); info_.textContent = v ? '×' : 'i'; draw() }
   var full = () => document.fullscreenElement ? document.exitFullscreen() : (document.documentElement.requestFullscreen || (() => 0)).call(document.documentElement)
   on('info', () => show(panel.hidden)); on('full', full); if (!document.fullscreenEnabled) document.getElementById('full').disabled = true
+  // the map takes over pull-to-refresh, so there's a button, and coming back to the page picks up a newer version (the view is in the url)
+  on('reload', () => location.reload())
+  document.addEventListener('visibilitychange', async () => {
+    if (document.hidden) return; var t = await fetch(location.pathname, {cache: 'no-cache'}).then(r => r.text()).catch(() => ''), m = t.match(/init\.js\?(v=\w+)/)
+    if (m && m[1] != v && !pts.size) location.reload()
+  })
   addEventListener('keydown', e => {
     if (e.key == 'i') show(panel.hidden); if (e.key == 'Escape') show(false); if (e.key == 'f' && !e.metaKey && !e.ctrlKey) full(); if (e.key == '0') document.getElementById('north').click()
     var s = 90*st.px, c = camera(), mv = (x, y) => { st.x += c.r[0]*x + c.f[0]*y; st.y += c.r[1]*x + c.f[1]*y; draw() }

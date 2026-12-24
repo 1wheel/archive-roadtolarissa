@@ -7,7 +7,7 @@ window.makeGL = function(canvas, hdr, buf){
   // --- unpack
   var o = 0, nv = hdr.verts, nf = hdr.faces, nt = hdr.trees
   var take = (T, n) => { var a = new T(buf, o, n); o += Math.ceil(n*T.BYTES_PER_ELEMENT/4)*4; return a }
-  var vp = take(Int16Array, nv*3), cnt = take(Uint16Array, nf), di = take(Int32Array, hdr.idx), fd = take(Float32Array, nf*12), tr = take(Int16Array, nt*4)
+  var vp = take(Int16Array, nv*3), cnt = take(Uint16Array, nf), di = take(Int32Array, hdr.idx), fd = take(Float32Array, nf*12), tr = take(Int16Array, nt*5)
   var verts = new Int16Array(nv*4), vf = new Uint32Array(nv)
   for (var f = 0, v = 0; f < nf; f++) for (var k = 0; k < cnt[f]; k++, v++) vf[v] = f
   for (var i = 0; i < nv; i++) for (var c = 0; c < 3; c++) verts[i*4 + c] = vp[c*nv + i]
@@ -25,7 +25,7 @@ window.makeGL = function(canvas, hdr, buf){
     var u = Math.max(0, Math.min(tnx - 1.001, (x - tx0)/tD)), v = Math.max(0, Math.min(tny - 1.001, (y - ty0)/tD)), i = u|0, j = v|0, k = j*tnx + i, a = ter[k], b = ter[k+1], c = ter[k+tnx], d = ter[k+tnx+1]; u -= i; v -= j
     return u + v <= 1 ? a + u*(b - a) + v*(c - a) : d + (1 - u)*(c - d) + (1 - v)*(b - d)
   }
-  var solid = hdr.solid, gv = [], gi = [], gf = [], bz = new Float32Array(nt)
+  var solid = hdr.solid, gv = [], gi = [], gf = [], bz = new Float32Array(nt*2)
   ;(function(){
     // keep the part of polygon P (x, y pairs) where a*x + b*y <= c
     var cut = (P, a, b, c) => { var out = [], n = P.length; for (var i = 0; i < n; i += 2){ var j = (i + 2)%n, d0 = a*P[i] + b*P[i+1] - c, d1 = a*P[j] + b*P[j+1] - c; if (d0 <= 0) out.push(P[i], P[i+1]); if (d0*d1 < 0){ var t = d0/(d0 - d1); out.push(P[i] + (P[j] - P[i])*t, P[i+1] + (P[j+1] - P[i+1])*t) } } return out }
@@ -47,7 +47,7 @@ window.makeGL = function(canvas, hdr, buf){
         }
       }
     }
-    for (i = 0; i < nt; i++) bz[i] = height(trees[i*4], trees[i*4 + 1])
+    for (i = 0; i < nt; i++){ bz[i*2] = height(trees[i*4], trees[i*4 + 1]); bz[i*2 + 1] = tr[4*nt + i]/8 }
   })()
 
   var head = `#version 300 es
@@ -68,7 +68,7 @@ flat in uint vF; in vec3 vP; in vec4 vU; layout(location=0) out vec4 oC; layout(
 const vec3 ROOF[11] = vec3[11](vec3(252,250,244),vec3(236,199,160),vec3(240,226,241),vec3(226,205,176),vec3(250,249,246),vec3(190,182,168),vec3(178,203,187),vec3(214,229,226),vec3(116,106,94),vec3(246,240,226),vec3(62,96,150));
 const vec3 LIT[11] = vec3[11](vec3(238,230,214),vec3(222,172,124),vec3(224,200,226),vec3(205,176,140),vec3(236,233,226),vec3(190,182,168),vec3(150,182,163),vec3(196,216,214),vec3(116,106,94),vec3(232,223,205),vec3(62,96,150));
 const vec3 DIM[11] = vec3[11](vec3(205,194,176),vec3(184,134,92),vec3(190,162,194),vec3(172,142,108),vec3(210,206,198),vec3(190,182,168),vec3(118,152,133),vec3(162,188,188),vec3(100,91,80),vec3(204,194,175),vec3(62,96,150));
-const vec3 GRD[21] = vec3[21](vec3(203,222,240),vec3(255),vec3(240,233,219),vec3(248,245,237),vec3(216,235,219),vec3(203,229,209),vec3(196,225,206),vec3(226,222,212),vec3(247,229,203),vec3(236,226,205),vec3(226,238,214),vec3(240,229,211),vec3(226,205,229),vec3(255,253,247),vec3(233,156,150),vec3(150,175,213),vec3(236,226,205),vec3(255),vec3(234,230,221),vec3(240,207,120),vec3(240,178,130));
+const vec3 GRD[33] = vec3[33](vec3(203,222,240),vec3(255),vec3(240,233,219),vec3(248,245,237),vec3(216,235,219),vec3(203,229,209),vec3(196,225,206),vec3(226,222,212),vec3(247,229,203),vec3(236,226,205),vec3(226,238,214),vec3(240,229,211),vec3(226,205,229),vec3(255,253,247),vec3(233,156,150),vec3(150,175,213),vec3(236,226,205),vec3(255),vec3(234,230,221),vec3(240,207,120),vec3(240,178,130),vec3(211,234,214),vec3(176,212,184),vec3(236,196,206),vec3(247,233,204),vec3(222,205,190),vec3(238,232,218),vec3(238,233,223),vec3(222,196,160),vec3(236,206,176),vec3(255),vec3(228,221,208),vec3(226,219,207));
 const vec3 INK = vec3(62,54,44);
 uniform sampler2D uH;
 vec2 sg(ivec2 p){ p = clamp(p, ivec2(1), ivec2(${tnx - 2},${tny - 2})); return vec2(texelFetch(uH, p + ivec2(1,0), 0).r - texelFetch(uH, p - ivec2(1,0), 0).r, texelFetch(uH, p + ivec2(0,1), 0).r - texelFetch(uH, p - ivec2(0,1), 0).r)/${(2*tD).toFixed(1)}; }
@@ -104,10 +104,18 @@ void main(){
   oF = vF; vec4 a = F(vF,0), b = F(vF,1), c = F(vF,2);
   int code = int(a.x+.5), kind = code & 3, ex = (code>>2) & 3, st = (code>>4) & 15, tone = (code>>8) & 31; float px = uPx;
   if (kind == 2){
-    int gs = code>>4; vec3 gc = GRD[gs]; if (gs == 0 || gs == 2 || gs == 16 || gs > 17){ oC = vec4(gc/255., 1.); return; }
+    int gs = code>>4; vec3 gc = GRD[gs]; if (gs == 0 || gs == 2 || gs == 16 || gs > 17 && gs < 21 || gs == 30){ oC = vec4(gc/255., 1.); return; }
     // slope: shaded like the buildings are, plus a contour every 10 ft in the parks
+    if (px < .9 && gs >= 21){ vec2 q = vec2(vP.x*.8755 - vP.y*.4833, vP.x*.4833 + vP.y*.8755); float jw = max(.12, px*.35), k = 0.;
+      if (gs == 21){ vec2 c0 = floor(q/2.4); k = hs(c0 + 900.) > .86 && abs(fract(q.x/2.4) - .5) < .12 && fract(q.y/2.4) < .5 ? .16 : 0.; }
+      else if (gs == 22 || gs == 23){ vec2 c0 = floor(q/1.3), o = fract(q/1.3) - .5; float r = hs(c0 + 400.); k = length(o + (r - .5)*.4) < .22 + r*.12 ? .32 : 0.; }
+      else if (gs == 27){ k = min(fract(q.x/4.)*4., fract(q.y/4. + .5*mod(floor(q.x/4.), 2.))*4.) < jw ? .16 : 0.; }
+      else if (gs == 28){ k = fract(q.y/.9)*.9 < jw ? .24 : 0.; }
+      else if (gs == 31){ vec2 u = vec2(q.x/3., q.y/2.6); u.x += .5*mod(floor(u.y), 2.); vec2 o = abs(fract(u) - .5); k = max(o.x, o.y*.6 + o.x*.6) > .5 - jw*.4 ? .22 : 0.; }
+      else if (gs == 32){ vec2 u = vec2(q.x/1.1 + .5*mod(floor(q.y/.8), 2.), q.y/.8); vec2 o = fract(u); k = min(o.x*1.1, o.y*.8) < jw ? .18 : 0.; }
+      gc = mix(gc, gs == 21 || gs == 22 ? vec3(92,146,120) : INK, k); }
     vec2 g = slope(vP.xy); float sl = length(g); gc *= 1. + clamp(dot(g, uFw*.75 - uR*.75), -.32, .16)*(gs == 1 ? .30 : .62);
-    if (gs >= 4 && gs <= 10 && gs != 8 || gs == 13){ float q = (vP.z + 1.)/10., d = abs(q - floor(q + .5))*10./max(sl, .004)*1.; if (sl > .035) gc = mix(gc, vec3(112,158,132), .55*(1. - smoothstep(.35 + uPx*.35, .35 + uPx*1.0, d))*clamp(1.7 - uPx*.22, 0., 1.)); }
+    if (gs >= 4 && gs <= 10 && gs != 8 || gs == 13 || gs == 21){ float q = (vP.z + 1.)/10., d = abs(q - floor(q + .5))*10./max(sl, .004)*1.; if (sl > .035) gc = mix(gc, vec3(112,158,132), .55*(1. - smoothstep(.35 + uPx*.35, .35 + uPx*1.0, d))*clamp(1.7 - uPx*.22, 0., 1.)); }
     oC = vec4(gc/255., 1.); return;
   }
   vec2 n = vec2(cos(a.y), sin(a.y)); if (kind == 1 && dot(n, uFw) > 0.) n = -n; float sd = c.w; vec3 col; tone = min(tone, 10);
@@ -183,16 +191,21 @@ void main(){
   oC = vec4(mix(col, INK, min(.85, ink))/255., 1.);
 }`
   var treeVS = head + `
-layout(location=0) in vec2 aQ; layout(location=1) in vec4 aT; layout(location=2) in float aB; out vec2 vQ; flat out vec4 vT; flat out float vS;
+layout(location=0) in vec2 aQ; layout(location=1) in vec4 aT; layout(location=2) in vec2 aB; out vec2 vQ; flat out vec4 vT; flat out float vS;
 void main(){
-  vec3 v = view(vec3(aT.xy, aB)); float h = aT.z*uZE*uCP, r = aT.w; vS = fract(aT.x*7.13 + aT.y*3.7);
-  float y0 = 0., y1 = max(h + r*.3, r*2.2); vQ = vec2(aQ.x*r*1.15, mix(y0, y1, aQ.y*.5 + .5)); vT = vec4(h, r, 0., 0.);
+  vec3 v = view(vec3(aT.xy, aB.x)); float h = aT.z*uZE*uCP, r = aT.w; vS = fract(aT.x*7.13 + aT.y*3.7);
+  float y0 = 0., y1 = max(h + r*.3, r*2.2); vQ = vec2(aQ.x*r*1.15, mix(y0, y1, aQ.y*.5 + .5)); vT = vec4(h, r, aB.y, 0.);
   v.xy += vQ; v.z += vQ.y*uSP/uCP + r*1.15; gl_Position = clip(v);
 }`
   var treeFS = head + `
 in vec2 vQ; flat in vec4 vT; flat in float vS; layout(location=0) out vec4 oC; layout(location=1) out uint oF;
 void main(){
-  float r = vT.y, cy = max(vT.x - r*.72, r*1.15); vec2 p = vec2(vQ.x, vQ.y - cy)/r; float q = length(p), an = atan(p.y, p.x), nl = 7. + floor(vS*4.);
+  float r = vT.y, cy = max(vT.x - r*.72, r*1.15); int kd = int(vT.z + .5); vec2 p = vec2(vQ.x, vQ.y - cy)/r;
+  if (kd == 1) p.x *= 1.05 - .22*clamp(p.y, -1., 1.);                                  // elm: wider at the top
+  if (kd == 2){ cy = vT.x*.55; float k = clamp((vQ.y - vT.x*.12)/(vT.x*.9), 0., 1.); p = vec2(vQ.x/(r*.95*(1.02 - k)*(.82 + .18*fract(k*4.5))), (vQ.y - cy)/(vT.x*.47)); p.y = clamp(p.y, -2., 2.)*.98; if (abs(p.x) < 1.) p = p*vec2(.98, .7); } // conifer
+  if (kd == 3){ p.x *= 2.1; p.y *= .72; }                                               // columnar
+  if (kd == 4){ cy = r*.55; p = vec2(vQ.x, (vQ.y - cy)*1.5)/r; }                          // shrub
+   float q = length(p), an = atan(p.y, p.x), nl = 7. + floor(vS*4.);
   float e = .93 + .1*abs(sin(an*nl*.5 + vS*9.)) - .04*sin(an*3. + vS*20.); vec3 c;
   if (q < e){
     float l = p.x*.75 - p.y*.65, t = hs(floor(vec2((vQ.x + vS*50.)/.9 + .6*sin(vQ.y*2.), (vQ.y + vQ.x*.35)/.8)) + 500.);
@@ -271,7 +284,7 @@ void main(){ vec2 d = uS*.25; oC = (texture(uT, vU + d) + texture(uT, vU - d) + 
   var vaoT = gl.createVertexArray(); gl.bindVertexArray(vaoT)
   buffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
   buffer(gl.ARRAY_BUFFER, trees); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(1, 1)
-  buffer(gl.ARRAY_BUFFER, bz); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(2, 1)
+  buffer(gl.ARRAY_BUFFER, bz); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(2, 1)
   var vaoG = gl.createVertexArray(); gl.bindVertexArray(vaoG)
   buffer(gl.ARRAY_BUFFER, new Float32Array(gv)); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0)
   buffer(gl.ARRAY_BUFFER, new Uint32Array(gf)); gl.enableVertexAttribArray(1); gl.vertexAttribIPointer(1, 1, gl.UNSIGNED_INT, 0, 0)
@@ -288,7 +301,10 @@ void main(){ vec2 d = uS*.25; oC = (texture(uT, vU + d) + texture(uT, vU - d) + 
 
   // --- detailed blocks, streamed in when close enough to see them
   var tiles = new Map(), busy = 0, clock = 0, onTile = null, FAR = 1.5
-  var blocks = hdr.blocks.map(b => ({id: b[0], i0: b[1], i1: b[2], x0: b[3], y0: b[4], x1: b[5], y1: b[6], h: b[7] + 110}))
+  var sites = [], blocks = hdr.blocks.map(b => ({id: b[0], i0: b[1], i1: b[2], x0: b[3], y0: b[4], x1: b[5], y1: b[6], h: b[7] + 110}))
+  // parks, yards and street furniture: extra tiles with nothing to hide in the base scene
+  function addSites(index){ for (var k in index) if (Array.isArray(index[k])){ var q = index[k]; blocks.push({id: k, site: 1, i0: 0, i1: 0, x0: q[1], y0: q[2], x1: q[3], y1: q[4], h: q[5], far: q[6] || FAR}); index[k] = q[0] } }
+  var far = b => b.far || FAR, FARMOST = 4
   async function load(b, v){
     busy++; var t = {state: 'load', used: clock}; tiles.set(b.id, t)
     try {
@@ -323,9 +339,9 @@ void main(){ vec2 d = uS*.25; oC = (texture(uT, vU + d) + texture(uT, vU - d) + 
   }
   // ask for what this view needs, nearest the middle first. Returns how many blocks are still on their way
   function stream(cam, index){
-    if (cam.px > FAR) return 0
+    if (cam.px > FARMOST) return 0
     clock++; var D = b => Math.hypot((b.x0 + b.x1)/2*cam.r[0] + (b.y0 + b.y1)/2*cam.r[1] - cam.cx, ((b.x0 + b.x1)/2*cam.f[0] + (b.y0 + b.y1)/2*cam.f[1])*cam.sp - cam.cy)
-    var v = blocks.filter(b => index[b.id] && seen(cam, b)); v.forEach(b => { var t = tiles.get(b.id); if (t) t.used = clock })
+    var v = blocks.filter(b => cam.px <= far(b) && index[b.id] && seen(cam, b)); v.forEach(b => { var t = tiles.get(b.id); if (t) t.used = clock })
     var w = v.filter(b => !tiles.has(b.id)).sort((a, b) => D(a) - D(b)); w.slice(0, Math.max(0, 5 - busy)).forEach(b => load(b, index[b.id]))
     return w.length + busy
   }
@@ -359,9 +375,9 @@ void main(){ vec2 d = uS*.25; oC = (texture(uT, vU + d) + texture(uT, vU - d) + 
     gl.clearBufferfv(gl.COLOR, 0, [253/255, 252/255, 248/255, 1]); gl.clearBufferuiv(gl.COLOR, 1, [0xFFFFFFFF, 0, 0, 0]); gl.clearBufferfv(gl.DEPTH, 0, [1])
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tF)
     gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, tH); gl.useProgram(pf.p); common(pf.u, cam); gl.uniform1i(pf.u.uH, 4); gl.uniform3f(pf.u.uOrg, hdr.O[0], hdr.O[1], 0); gl.uniform1f(pf.u.uScl, .125); gl.uniform1ui(pf.u.uBase, 0)
-    var near = cam.px <= FAR && !cam.plain, det = near ? blocks.filter(b => (tiles.get(b.id) || 0).state == 'ok') : [], from = 0
+    var det = blocks.filter(b => cam.px <= far(b) && (tiles.get(b.id) || 0).state == 'ok'), from = 0
     gl.bindVertexArray(vaoF); gl.vertexAttrib4f(2, 0, 0, 0, 0)
-    if (cam.only) det = det.filter(b => cam.only.includes(b.id)); else det.concat({i0: solid, i1: 0}).forEach(b => { if (b.i0 > from) gl.drawElements(gl.TRIANGLES, b.i0 - from, gl.UNSIGNED_INT, from*4); from = b.i1 })
+    if (cam.only) det = det.filter(b => cam.only.includes(b.id)); else det.filter(b => !b.site).concat({i0: solid, i1: 0}).forEach(b => { if (b.i0 > from) gl.drawElements(gl.TRIANGLES, b.i0 - from, gl.UNSIGNED_INT, from*4); from = b.i1 })
     gl.uniform1f(pf.u.uScl, 1); gl.uniform3f(pf.u.uOrg, 0, 0, 0); gl.bindVertexArray(vaoG); gl.drawElements(gl.TRIANGLES, gn, gl.UNSIGNED_INT, 0)
     gl.uniform1f(pf.u.uScl, 1/32)
     det.forEach(b => { if (!seen(cam, b)) return; var t = tiles.get(b.id); gl.uniform3f(pf.u.uOrg, ...t.org); gl.uniform1ui(pf.u.uBase, t.base); gl.bindVertexArray(t.vao); gl.drawElements(gl.TRIANGLES, t.n, gl.UNSIGNED_INT, 0) })
@@ -390,5 +406,5 @@ void main(){ vec2 d = uS*.25; oC = (texture(uT, vU + d) + texture(uT, vU - d) + 
     var m = new Uint8Array(w*h); for (var i = 0; i < a.length; i++) m[i] = a[i] >= 0xFFFFFFFE ? 2 : a[i] >= nf ? 0 : (Math.round(ft[a[i]*12]) & 3) == 2 ? 1 : 0
     return {w, h, m}
   }
-  return {gl, height, drop, render, ids, stream, tiles, blocks, set onTile(f){ onTile = f }}
+  return {gl, height, drop, addSites, render, ids, stream, tiles, blocks, set onTile(f){ onTile = f }}
 }

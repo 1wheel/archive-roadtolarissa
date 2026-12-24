@@ -18,6 +18,7 @@ h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em;color:#b9824f;l
 #panel a{color:inherit}
 #controls{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:12px 0}
 #controls button{height:36px}
+#controls #reload{grid-column:1/-1;font-size:14px;font-weight:600}
 #controls svg{width:20px;fill:#fff}
 #controls .ln{fill:none;stroke:#fff;stroke-width:2.4}
 dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0;font-size:13px}
