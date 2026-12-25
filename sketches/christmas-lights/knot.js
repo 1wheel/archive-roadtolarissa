@@ -13,9 +13,9 @@ let level = Math.max(0, (+Q0.get('house') || 1) - 1)
 // ---- the street around one house (the only place the street comes in)
 const spot = {x: 0, z: 13}
 function goTo(i){      // the middle of the front walk: the paved strip nearest the front of the house
-  let x = Math.round(houses[i].x), best = 0, on = dx => mask[((spot.z + 60)*1280 + x + dx + 640)*4 + 1] > 110
+  spot.z = 13; let x = Math.round(houses[i].x), best = 0, on = dx => mask[((spot.z + 60)*1280 + x + dx + 640)*4 + 1] > 110
   for (let dx = -14, a = null; dx <= 14; dx++){ if (on(dx) && a == null) a = dx; if (!on(dx) && a != null){ let m = (a + dx)/2; if (!best || Math.abs(m) < Math.abs(best)) best = m || .01; a = null } }
-  spot.x = x + best
+  spot.x = x + best; spot.z = i == 19 ? 17.5 : 13      // a hedge crowds the walk at the first one
 }
 goTo(HOUSES[level % HOUSES.length])
 const look = await openLook(canvas, {side: 'e', at: [spot.x, 5.5, spot.z + 7]}).catch(e => { $('#hint').textContent = e.message; $('#hint').classList.add('on'); throw e })
