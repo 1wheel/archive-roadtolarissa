@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang='en'>
+<meta charset='utf-8'>
+<title>Yank</title>
+<meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no'>
+<meta name='theme-color' content='#0b1226'>
+<link rel='icon' href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" fill="%230b1226"/><circle cx="8" cy="9" r="4" fill="%23ffb454"/></svg>'>
+<link rel='stylesheet' href='style.css'>
+<style>
+#over{pointer-events:none}
+#hud{position:absolute;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));width:374px;margin-left:-187px;height:92px;background:#000}
+#hud .r{display:flex;height:46px}
+#hud .r+.r{border-top:1px solid #333}
+#hud .s{width:74px;padding:7px 0 0 10px;overflow:hidden;white-space:nowrap}
+#hud .s b{display:block;font-weight:400;font-size:11px;color:#999;margin-bottom:3px}
+#hud .s span{font-size:16px}
+#hud button{width:75px;height:46px;border-left:1px solid #333}
+#hud button:disabled{color:#555;cursor:default}
+</style>
+<canvas id='c' aria-label='A house covered in strings of lights. Drag a string to pull it down.'></canvas>
+<canvas id='over'></canvas>
+<div id='hint'></div>
+<div id='hud'></div>
+<script type='module' src='yank.js?1'></script>
+</html>
