@@ -1,0 +1,30 @@
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1226;overscroll-behavior:none}
+body{position:fixed;inset:0;font:14px/1.2 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#fff;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+button{appearance:none;border:0;border-radius:0;background:#000;color:#fff;font:inherit;padding:0;margin:0;cursor:pointer;touch-action:manipulation;display:flex;align-items:center;justify-content:center}
+button svg{width:26px;height:26px;display:block;pointer-events:none}
+button:focus-visible{outline:2px solid #ffb454;outline-offset:-2px}
+#top{position:absolute;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));display:flex;gap:1px}
+#top button{width:44px;height:44px}
+#panel{position:absolute;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));width:min(396px,calc(100vw - 16px));margin-left:calc(min(396px,100vw - 16px)/-2);height:135px;background:#000;transition:opacity .4s,visibility .4s}
+.opts{position:absolute;left:0;right:0;top:0;height:88px;visibility:hidden}
+.opts.on{visibility:visible}
+.row{display:flex;height:44px}
+.row button{flex:1 1 0;min-width:0;height:44px;opacity:.55}
+.big .row,.big{height:88px}
+.big .row button{height:88px}
+.big button svg{width:46px;height:46px}
+.row button[aria-pressed=true]{opacity:1;box-shadow:inset 0 -2px #fff}
+@media (hover:hover){.row button:hover,#tools button:hover{opacity:1}}
+.gap{flex:0 0 1px;background:#333;margin:10px 4px}
+.dots{display:flex;gap:2px}
+.dots i{width:8px;height:8px;border-radius:50%}
+.say{height:88px;display:flex;align-items:center;justify-content:center;color:#bbb}
+#tools{position:absolute;left:0;right:0;bottom:0;height:46px;display:flex;border-top:1px solid #333}
+#tools button{flex:1 1 0;height:45px;color:#999}
+#tools button[aria-pressed=true]{background:#fff;color:#000}
+#tools button:disabled{color:#444;cursor:default}
+#hint{position:absolute;left:0;right:0;top:calc(68px + env(safe-area-inset-top));text-align:center;font-size:16px;text-shadow:0 1px 6px #0b1226,0 0 2px #0b1226;opacity:0;transition:opacity .6s;pointer-events:none}
+#hint.on{opacity:1}
+.quiet #panel{opacity:0;visibility:hidden}
