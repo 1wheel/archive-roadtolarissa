@@ -169,7 +169,7 @@ function step(dt){
     S.wt += dt; while (S.queue.length && S.queue[0].at <= S.wt && S.elves.length < 90){ let q = S.queue.shift(), p = SPAWN[Math.floor(rnd()*S.sides)]; S.elves.push(elf(q.k, p[0] + rnd()*5 - 2.5, p[1] + rnd()*3 - 1.5)) }
     if (!S.queue.length && !S.elves.some(alive)){
       S.wave++; if (S.wave == 6){ S.mode = 'dawn'; S.endAt = S.t; S.door = Math.max(S.door, 1); snd.good(); say(`Dawn. The door held.\n${S.killed} elves down, breaker tripped ${S.trips} ${S.trips == 1 ? 'time' : 'times'}.\n${TOUCH ? 'Tap' : 'Click'} to play again`, 1e9) }
-      else { S.mode = 'prep'; S.left = 45; S.door = Math.min(FULL, S.door + 20); WAVES[S.wave].get.forEach((v, i) => S.stock[i] += v); S.stakes += 2; let g = WAVES[S.wave].get; snd.good(); say(`Quiet, for now. More string: ${g.map((v, i) => v ? `${v} ft ${TYPES[i].k}` : '').filter(Boolean).join(', ')}.\n${['White blinkers stun whatever is near them', 'Broken wire can be mended: stand by it and use', 'Watch the amps: over 15 trips the breaker', 'Low strings trip them, but get pulled down', 'This is the last one'][S.wave - 1]}`, 9) }
+      else { S.mode = 'prep'; S.left = 45; S.door = Math.min(FULL, S.door + 20); WAVES[S.wave].get.forEach((v, i) => S.stock[i] += v); S.stakes += 2; let g = WAVES[S.wave].get; snd.good(); say(`Quiet, for now. More string: ${g.map((v, i) => v ? `${v} ft ${TYPES[i].k}` : '').filter(Boolean).join(', ')}.\n${['White blinkers stun whatever is near them', 'Broken wire can be mended: stand by it and use', 'Over 15 amps trips the breaker, and chewed wire draws 5 or 6 more. Leave room', 'Low strings trip them, but get pulled down', 'This is the last one'][S.wave - 1]}`, 9) }
     }
   }
   for (let e of S.elves) stepElf(e, dt)
@@ -178,7 +178,7 @@ function step(dt){
   if (S.dirty){ S.dirty = false; power(); light(); S.fieldAt = 0 }
   if (S.strings.some(s => s.awake > 0) && (S.lightAt = (S.lightAt || 0) - dt) < 0) S.lightAt = .4, light()
   if ((S.fieldAt = (S.fieldAt || 0) - dt) < 0 && S.mode == 'wave') S.fieldAt = 2, fields()
-  if (S.short > 0) S.short -= dt; let a = S.amps ? S.amps + (S.short > 0 ? 4 : 0) : 0; S.load = a
+  if (S.short > 0) S.short -= dt; let a = S.amps ? S.amps + (S.short > 0 ? 5.5 : 0) : 0; S.load = a
   if (a > LIMIT){ S.heat += dt*(a - LIMIT)*.35 + dt*.15; if ((S.hum = (S.hum || 0) - dt) < 0) S.hum = .3, snd.hum(S.heat); if (S.heat > 1) tripIt() } else S.heat = Math.max(0, S.heat - dt*.5)
   if (S.charge < 3 && S.plug && !S.trip) S.charge = Math.min(3, S.charge + dt/7)
   for (let b of S.bolas){ b.t += dt; if (b.hit){ b.x = b.hit.x; b.y = b.hit.y + 1.3; b.z = b.hit.z; if (b.hit.wrap <= 0 || !alive(b.hit)) b.done = true; continue } b.vy -= 26*dt; b.x += b.vx*dt; b.y += b.vy*dt; b.z += b.vz*dt; for (let e of S.elves) if (alive(e) && Math.hypot(e.x - b.x, e.z - b.z) < 1.25*e.s && b.y > e.y - .2 && b.y < e.y + 3.6*e.s){ b.hit = e; e.wrap = 3.6; if (e.held){ e.held.drag = null; e.held = null } if (e.st != 'climb') e.st = 'walk'; snd.wrap(e); break } if (b.y < floor(b.x, b.z) + .1 && !b.hit){ b.y = floor(b.x, b.z) + .1; b.vx *= .8; b.vz *= .8; b.vy = 0; if (b.t > 2.5) b.done = true } }
