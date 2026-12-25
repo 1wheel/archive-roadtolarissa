@@ -14,14 +14,14 @@ html,body{background:#000}
 #bar div:last-child{flex:1.5 1 0;border-left:1px solid #333}
 #bar small{font-size:11px;color:#999;margin-bottom:2px}
 #bar .now{box-shadow:inset 0 -2px #fff}
-canvas{cursor:crosshair}
+canvas{cursor:crosshair;touch-action:none}
 #aim{pointer-events:none}
 </style>
-<canvas id='c' aria-label='A real street at night. Pull back and let go to throw a string of lights at the house.'></canvas>
+<canvas id='c' aria-label='A real street at night. Look at a hook on the house and click to throw a string of lights at it.'></canvas>
 <canvas id='aim'></canvas>
 <div id='say'>Loading</div>
 <div id='top'></div>
 <div id='bar'></div>
-<script type='module' src='fling.js?3'></script>
+<script type='module' src='fling.js?5'></script>
 <script type='module' src='./tries.js'></script>
 </html>

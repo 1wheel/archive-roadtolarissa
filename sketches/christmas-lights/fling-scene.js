@@ -1,12 +1,12 @@
 // Everything fling.js takes from the street: the picture (street-look.js) and the solid things a string can hit, in game feet.
 import * as THREE from './three.module.min.js'
 import {loadStreet, loadHouse, houses, runs} from './street.js?5'
-import {openLook} from './street-look.js?3'
+import {openLook} from './street-look.js?6'
 export {THREE, houses, runs}
 export const START = 19
 await loadStreet('e')
 export const canvas = document.getElementById('c')
-export const look = await openLook(canvas, {side: 'e', mood: 'eve', at: [houses[START].x, 9, 58]}), V3 = (x, y, z) => new THREE.Vector3(x, y, z)
+export const look = await openLook(canvas, {side: 'e', mood: 'eve', at: [houses[START].x, 7, 30]}), V3 = (x, y, z) => new THREE.Vector3(x, y, z)
 const {lamps} = await fetch('street/e.json?5').then(r => r.json()), got = {}
 
 // the walls and roofs of a house and its neighbors, bare: kind 4 is the snow the other game lays on top
