@@ -7,6 +7,18 @@
 //   look.mood('fog')                                            // any of MOODS below, any time; look.air holds its numbers and may be changed
 //   look.frame(camera, moving)                                        // every frame, any centred THREE.PerspectiveCamera; moving = something changed since the last one
 //
+// For games (none of these need calling; each may be called at any time):
+//   side-on     look.clear(20): leaves out trees, lamp posts, cars and the houses opposite (and their lights) that stand nearer the camera than z = 20 (the parkway trees are at 26 to 34).
+//               look.clear(20, {yard: true}) leaves out the trees in the front yards too; look.clear(null) puts all back. One house fills the picture from about 45 ft, three from about 110,
+//               and the camera may stand where the opposite houses are: cam.position.set(243, 12, 100). The other side of the street: look.clear(79), camera at z = 0 or so.
+//   own things  anything three.js draws, InstancedMesh too, may move every frame: pass moving = true, and set frustumCulled = false on an InstancedMesh whose parts wander. MeshBasicMaterial only, no lights.
+//   bulbs       look.bulbs(list, {moving: true}) every frame, for a thousand or so. Colours may be [r, g, b] (0 to 1). In list order every 6 share one lamp, so keep the order and keep neighbours together.
+//               Only the 28 (phone 12) lamps that matter most to the picture light the street; {lamps: false} for bulbs that only glow.
+//   both sides  both are always there. look.across([x, y, z], 'w') turns a point in the other side's own numbers (street/w.json) into this side's.
+//   houses      look.house(19, {lights: false, windows: false}) turns off what really hung on house 19 and its windows; look.house('all', {...}) every house; {side: 'w'} the other side's. Numbers as in street.js.
+//   readable    look.bright(1.6): lifts the dark (1 is the real night, 1.5 to 2.5 for play); keeps through mood changes
+//   phones      noticed by itself (fewer lamps, less detail); openLook(canvas, {phone: true, sharp: 1.25}) is the cheapest: sharp is the most device pixels drawn per CSS pixel (2, phones 1.5)
+//
 // Before (three.js, own street): renderer.render(scene, cam). A lens shift (projectionMatrix.elements[8 or 9]) is not supported: point the camera instead.
 import * as THREE from './three.module.min.js'
 
@@ -26,7 +38,7 @@ vec3 W(vec3 p){ return uR*p.x + uU*p.y + uF*p.z; }
 vec3 soft(vec2 u, float l){ vec2 e = exp2(l)*.5/vec2(textureSize(uC, 0)); return (textureLod(uC, u + e, l).rgb + textureLod(uC, u - e, l).rgb + textureLod(uC, u + e*vec2(1, -1), l).rgb + textureLod(uC, u - e*vec2(1, -1), l).rgb)*.25; }
 void main(){
   vec2 u = vU; vec3 c = texture(uC, u).rgb; vec3 p = V(u), w = W(p) + uEye; float base = log2(uH/800.);
-  if (uFx.w > 0. && p.z < 130. && w.z < uGround + 1.2){      // a wet road and walk: what stands above them, upside down and drawn out
+  if (uFx.w > 0. && p.z < 130. && w.z < uGround + .45){      // a wet road and walk: what stands above them, upside down and drawn out
     vec2 e = 1.5/uPart.xy; vec3 dx = V(u + vec2(e.x, 0.)) - p, dy = V(u + vec2(0., e.y)) - p, n = normalize(W(cross(dx, dy))); if (n.z < 0.) n = -n;
     float grey = 1. - smoothstep(.10, .30, (max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b)))/(max(c.r, max(c.g, c.b)) + .05)), pud = smoothstep(.30, .62, vn(w.xy*.16) + .25*(vn(w.xy*.9) - .5)), m = smoothstep(.93, .985, n.z)*smoothstep(130., 45., p.z)*uFx.w*mix(.35, 1., grey);
     if (m > .02){
@@ -67,8 +79,8 @@ export const MOODS = {
   toomuch: {over: 1, bloom: .3, fog: .0014, fogC: [.034, .030, .032], halo: .4, grade: [1.05, 1.1, 1.15, .02]}
 }
 
-export async function openLook(canvas, {side = 'e', mood = 'eve', at = [243, 5.5, 24], phone = matchMedia('(hover: none) and (pointer: coarse)').matches && Math.min(screen.width, screen.height) < 700} = {}){
-  if (!window.makeView) await script(HOME + 'walk.js?3')
+export async function openLook(canvas, {side = 'e', mood = 'eve', at = [243, 5.5, 24], phone = matchMedia('(hover: none) and (pointer: coarse)').matches && Math.min(screen.width, screen.height) < 700, sharp = phone ? 1.5 : 2} = {}){
+  if (!window.makeView) await script(HOME + 'walk.js?6')
   const V = window.makeView(canvas, {phone, scene: HOME + 'scene/', tex: HOME + 'tex/'}); if (!V) throw Error('This browser has no WebGL2')
   const gl = V.gl; V.home = HOME; V.plantBase = HOME + 'plants/'; V.air = {...BASE}; V.night = 1
   window.makeTrees(V); window.makeCars(V); window.makeNight(V)
@@ -77,6 +89,9 @@ export async function openLook(canvas, {side = 'e', mood = 'eve', at = [243, 5.5
   const s = side == 'e' ? -1 : 1, O = side == 'e' ? [118.3, 1090] : [89.2, 1090]
   const toWalk = ([x, y, z]) => { let a = s*x - 290, c = s*(z - 35); return [O[0] + a*D[0] + c*E[0], O[1] + a*D[1] + c*E[1], y + G0] }
   const toGame = ([x, y, z]) => { let a = (x - O[0])*D[0] + (y - O[1])*D[1], c = (x - O[0])*E[0] + (y - O[1])*E[1]; return [s*(a + 290), z - G0, s*c + 35] }
+  const other = side == 'e' ? 'w' : 'e', PLACE = {e: [-1, 118.3], w: [1, 89.2]}
+  const placed = (q, x, y) => { let [t, ox] = PLACE[q], a = (x - ox)*D[0] + (y - 1090)*D[1], c = (x - ox)*E[0] + (y - 1090)*E[1]; return [t*(a + 290), t*c + 35] }      // [x, z] in side q's own numbers
+  const across = ([x, y, z], q = other) => { let [t, ox] = PLACE[q], a = t*x - 290, c = t*(z - 35); return toGame([ox + a*D[0] + c*E[0], 1090 + a*D[1] + c*E[1], y + G0]) }
   const turn = ([x, y, z]) => [s*(x*D[0] + z*E[0]), s*(x*D[1] + z*E[1]), y]
   const o = toWalk([0, 0, 0]), M = new THREE.Matrix4().makeBasis(new THREE.Vector3(...turn([1, 0, 0])), new THREE.Vector3(...turn([0, 1, 0])), new THREE.Vector3(...turn([0, 0, 1]))).setPosition(...o)
 
@@ -97,13 +112,15 @@ export async function openLook(canvas, {side = 'e', mood = 'eve', at = [243, 5.5
   // bulbs: a glow each, and one lamp for every few feet of them
   const vbo = gl.createBuffer(), vao = gl.createVertexArray(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vbo)
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 28, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 28, 12); gl.bindVertexArray(null)
-  function bulbs(L){
-    let near = new Map
-    own = L.map(([x, y, z, col, size = .07]) => {
-      let p = toWalk([x, y, z]), c = hex(col), k = [x/5, y/4, z/5].map(Math.round).join(), q = near.get(k) || near.set(k, {n: 0, at: [0, 0, 0], rgb: [0, 0, 0]}).get(k); q.n++; for (let j = 0; j < 3; j++) q.at[j] += p[j], q.rgb[j] += c[j]
-      return [...p, ...c, size]
-    })
-    ownLamps = [...near.values()].map(q => ({at: q.at.map(v => v/q.n), rgb: q.rgb.map(v => v/q.n), power: Math.min(14, q.n*1.4), reach: 22, size: 0, down: false})); light()
+  let own = new Float32Array(0), nOwn = 0, ownLamps = [], room = 0, base = 0; const seen = {}, rgb = c => typeof c == 'string' ? seen[c] ||= hex(c) : c
+  function bulbs(L, {moving = false, lamps = true} = {}){
+    let near = new Map; if (own.length < L.length*7) own = new Float32Array(L.length*7 + 700); let was = nOwn; nOwn = L.length
+    for (let i = 0; i < L.length; i++){
+      let b = L[i], p = toWalk(b), c = rgb(b[3]); own.set(p, i*7); own.set(c, i*7 + 3); own[i*7 + 6] = b[4] ?? .07; if (!lamps) continue
+      let k = moving ? i/6 | 0 : [b[0]/5, b[1]/4, b[2]/5].map(Math.round).join(), q = near.get(k); if (!q) near.set(k, q = {n: 0, at: [0, 0, 0], rgb: [0, 0, 0]}); q.n++; for (let j = 0; j < 3; j++) q.at[j] += p[j], q.rgb[j] += c[j]
+    }
+    ownLamps = [...near.values()].map(q => ({at: q.at.map(v => v/q.n), rgb: q.rgb.map(v => v/q.n), power: Math.min(14, q.n*1.4), reach: 22, size: 0, down: false}))
+    if (base + nOwn > room) light(); else { gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferSubData(gl.ARRAY_BUFFER, base*28, own, 0, nOwn*7); shine() }
   }
 
   // every house overloaded: strings on every edge the game knows, both sides of the street
@@ -119,13 +136,33 @@ export async function openLook(canvas, {side = 'e', mood = 'eve', at = [243, 5.5
     let lamps = new Map; for (let p of L){ let k = [p[0]/9, p[1]/9, p[2]/8].map(Math.round).join(), q = lamps.get(k) || lamps.set(k, {n: 0, s: [0, 0, 0, 0, 0, 0]}).get(k); q.n++; for (let j = 0; j < 6; j++) q.s[j] += p[j] }
     return {L, lamps: [...lamps.values()].map(q => ({at: q.s.slice(0, 3).map(v => v/q.n), rgb: q.s.slice(3).map(v => v/q.n), power: Math.min(30, q.n*.7), reach: 30, size: 0, down: false}))}
   }
-  let own = [], ownLamps = []
   function light(){
-    let more = V.air.over && crowd, L = more ? own.concat(crowd.L) : own; gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(L.flat()), gl.DYNAMIC_DRAW)
-    V.sparks = {vao, n: L.length}; V.lamps = more ? ownLamps.concat(crowd.lamps) : ownLamps; V.dirty()
+    let more = V.air.over && crowd; base = more ? crowd.L.length : 0; room = base + nOwn + 200; gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, room*28, gl.DYNAMIC_DRAW)
+    if (more) gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array(crowd.L.flat())); if (nOwn) gl.bufferSubData(gl.ARRAY_BUFFER, base*28, own, 0, nOwn*7); shine()
   }
+  function shine(){ V.sparks = {vao, n: base + nOwn}; V.lamps = base ? ownLamps.concat(crowd.lamps) : ownLamps; V.dirty() }
+
+  // what really hung there, house by house
+  let real = null, XS = null, off = {}, stale = false, cutBefore = false; const setNight = V.setNight; V.setNight = d => { real = d; stale = true; setNight(d) }
+  const homes = Promise.all(['e', 'w'].map(async q => [q, (await (await fetch(new URL(`street/${q}.json?5`, import.meta.url))).json()).houses.map(h => +h.x)])).then(L => { XS = Object.fromEntries(L); stale = true })
+  function whose(x, y){ let q = placed('e', x, y)[1] < 35 ? 'e' : 'w', [gx, gz] = placed(q, x, y); if (gz > 24) return ''; let L = XS[q], b = 0; L.forEach((h, i) => { if (Math.abs(h - gx) < Math.abs(L[b] - gx)) b = i }); return Math.abs(L[b] - gx) < 32 ? q + b : '' }
+  function house(i, {side: q = side, ...o}){ for (let k of i == 'all' ? XS ? Object.keys(XS).flatMap(q => XS[q].map((_, i) => q + i)) : ['all'] : [q + i]) off[k] = {...off.all, ...off[k], ...o}; stale = true }
+  function relight(){
+    if (!stale || !real || !XS) return; stale = false; if (off.all){ let a = off.all; delete off.all; for (let q in XS) XS[q].forEach((_, i) => off[q + i] = {...a, ...off[q + i]}) } if (!V.cut && !Object.keys(off).length && !cutBefore) return; cutBefore = !!V.cut
+    let on = (k, p) => { let h = off[whose(p[0], p[1])]; return !h || h[k] !== false }, shut = V.cut || (() => false), L = p => !shut(p) && on('lights', p)
+    setNight({...real, lamps: real.lamps.filter(l => l.power >= 100 || L(l.at)).map(l => l.power >= 100 && shut(l.at) ? {...l, size: 0} : l), glow: real.glow.filter(g => L(g.at)), trees: real.trees.filter(t => L(t.at)),
+      bulbs: real.bulbs.map(b => { let at = []; for (let i = 0; i < b.at.length; i += 3) if (L([b.at[i]/20, b.at[i + 1]/20])) at.push(b.at[i], b.at[i + 1], b.at[i + 2]); return {...b, at} }),
+      behind: {...real.behind, list: real.behind.list.filter(r => !shut(r[0]) && on('windows', r[0]))}, dark: {includes: id => { let m = [...V.objs.values()].find(m => m.id == id); if (!m || m.kind != 'house') return false; let c = [(m.lo[0] + m.hi[0])/2, (m.lo[1] + m.hi[1])/2]; return shut(c) || !on('windows', c) }}})
+  }
+
+  // side-on: nothing between the camera and the houses
+  function clear(z, {yard = false} = {}){
+    V.dirty(); stale = true; V.epoch = (V.epoch || 0) + 1; if (z == null){ V.cut = null; V.plantsOff = null; return } let before = p => { let g = toGame([p[0], p[1], 0])[2], e = toGame(V.eye)[2]; return e > z ? g > z : g < z }
+    V.cut = before; V.plantsOff = {skip: t => yard && t.p && t.p.d && (g => g > 4 && g < 95)(toGame(t.o)[2])}
+  }
+  let lift = 1; function bright(k){ lift = k; setMood(look.moodName) }
   async function setMood(name){
-    look.moodName = name in MOODS ? name : 'eve'; Object.assign(V.air, BASE, MOODS[look.moodName]); V.night = V.air.night; light()
+    look.moodName = name in MOODS ? name : 'eve'; Object.assign(V.air, BASE, MOODS[look.moodName]); V.air.amb = V.air.amb.map(v => v*lift**2.2); V.air.grade = V.air.grade.map((v, i) => i ? v : v*lift**.25); V.night = V.air.night; light()
     if (V.air.over && !crowd){ crowd = await overload(); light() }
   }
 
@@ -157,13 +194,13 @@ export async function openLook(canvas, {side = 'e', mood = 'eve', at = [243, 5.5
   await Promise.all([V.load(), V.compiled()])
 
   const p = new THREE.Vector3, d = new THREE.Vector3, up = new THREE.Vector3; let quality = V.phone ? .75 : 1, ready = false, was = '', moved = 0, born = performance.now(), n = 0
-  const look = {V, scene, bulbs, mood: setMood, air: V.air, toWalk, toGame, side, get ready(){ return ready }, get quality(){ return quality }, left: () => V.left(400), stats: V.stats,
+  const look = {V, scene, bulbs, house, clear, bright, across, mood: setMood, air: V.air, toWalk, toGame, side, get ready(){ return ready }, get quality(){ return quality }, left: () => V.left(400), stats: V.stats,
     height: (x, z) => { let q = toWalk([x, 0, z]); return V.height(q[0], q[1]) - G0 },
     frame(camera, moving = false){
-      let now = performance.now(), dpr = Math.min(2, devicePixelRatio || 1), w = Math.max(2, Math.round(canvas.clientWidth*dpr)), h = Math.max(2, Math.round(canvas.clientHeight*dpr))
+      let now = performance.now(), dpr = Math.min(sharp, devicePixelRatio || 1), w = Math.max(2, Math.round(canvas.clientWidth*dpr)), h = Math.max(2, Math.round(canvas.clientHeight*dpr))
       if (canvas.width != w || canvas.height != h){ canvas.width = w; canvas.height = h; V.dirty() } buffers(w, h)
       camera.updateMatrixWorld(); V.eye = toWalk(p.setFromMatrixPosition(camera.matrixWorld).toArray()); V.dir = turn(camera.getWorldDirection(d).toArray()); V.up = turn(up.set(0, 1, 0).transformDirection(camera.matrixWorld).toArray()); V.fov = camera.fov
-      V.stream(ready ? 3 : 12); V.growTrees(750)
+      relight(); V.stream(ready ? 3 : 12); V.growTrees(750)
       if (!ready){      // unseen until the ground and what stands close by are there
         if (V.left(200, ['ground', 'massing']) || V.left(120) && now - born < 6000){ V.frame(w, h, {move: true}); return false }
         V.bake(true); ready = V.live = true; canvas.style.visibility = ''

@@ -467,7 +467,7 @@ void main(){
   // ------------------------------------------------------------------ drawing
   var shown = (o, p) => !V.only || o.kind == 'ground' || V.only.includes(o.id) || (o.kind == 'site' && V.only.some(i => o.id == 'site_' + i)) || (p && p.id != null && V.only.includes(p.id))
   // V.cut (square-on views of a building): leaves out what stands between the camera and the building
-  function cut(o, wide){ return V.cut && o.kind != 'ground' && (wide && o.hi[0] - o.lo[0] + o.hi[1] - o.lo[1] > 400 || V.cut([(o.lo[0] + o.hi[0])/2, (o.lo[1] + o.hi[1])/2])) }
+  function cut(o, wide){ return V.cut && o.kind != 'ground' && (wide && o.hi[0] - o.lo[0] + o.hi[1] - o.lo[1] > 400 ? o.id == 'site_street' : V.cut([(o.lo[0] + o.hi[0])/2, (o.lo[1] + o.hi[1])/2])) }
   // What comes in while one looks appears over a third of a second, in more and more of the samples of a pixel; the plain block it replaces goes from the same ones
   var now = 0, rise = o => Math.min(1, (now - o.born)/350), some = (v, not) => { if (v < 1){ gl.enable(gl.SAMPLE_COVERAGE); gl.sampleCoverage(v, not); fading = true } else gl.disable(gl.SAMPLE_COVERAGE) }, fading = false
   // casting: 0 a picture, 1 the light nearby, 2 the light further out
@@ -1048,7 +1048,7 @@ void main(){ vec4 c = uFlat < 0. ? four() : texture(uA, vU); o = uFlat > 1.5 ? v
     gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); gl.depthMask(false); fine(); fine = null; gl.depthMask(true); gl.disable(gl.BLEND)
   }
   V.drawTrees = function(vp, pl, c){
-    fine = null; fix(); var off = V.plantsOff || {}, see = [...list, ...tiles.values()].filter(t => t.built && V.inside(pl, t.lo, t.hi) && !(V.cut && V.cut(t.o)) && !(off.skip && off.skip(t))), pix = 2*c.ty/c.h, hz = d => 1 - Math.exp(-d/6000), S = V.plantStats = {}, L; if (!see.length) return 0; var mild = soft && !(V.night > 0)
+    fine = null; fix(); var off = V.plantsOff || {}, see = [...list, ...tiles.values()].filter(t => t.built && V.inside(pl, t.lo, t.hi) && !(V.cut && !t.tile && V.cut(t.o)) && !(off.skip && off.skip(t))), pix = 2*c.ty/c.h, hz = d => 1 - Math.exp(-d/6000), S = V.plantStats = {}, L; if (!see.length) return 0; var mild = soft && !(V.night > 0)
     for (var t of see) t.dist = Math.max(1.5, Math.hypot(Math.max(t.lo[0] - V.eye[0], 0, V.eye[0] - t.hi[0]), Math.max(t.lo[1] - V.eye[1], 0, V.eye[1] - t.hi[1]), Math.max(t.lo[2] - V.eye[2], 0, V.eye[2] - t.hi[2]))); see.sort((a, b) => a.dist - b.dist)
     var use = p => { gl.useProgram(p); V.lightUniforms(p); gl.uniformMatrix4fv(p.u.uVP, false, vp); if (p.u.uStill) gl.uniform1f(p.u.uStill, mild && p != P.card ? -1 : c.still); if (p.u.uPart){ gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tTab); gl.uniform1i(p.u.uPart, 2) } }, tris = 0, call = (what, n) => { V.stats.calls++; tris += n; S[what] = (S[what] || 0) + n }
     var slim = t => t.w.nLimb && 2.2*t.dist*pix > .3; if (!off.tube){ use(P.tube);      // limbs thinner than a few pixels: strips too
@@ -1150,7 +1150,7 @@ precision mediump float; void main(){}`, 'car shade')
   V.drawCarsDepth = function(m, pl){ if (!J) return; gl.useProgram(P.dep); gl.uniformMatrix4fv(P.dep.u.uVP, false, m); for (var c of J.cars){ var o = models[c.m]; if (!o || !o.on || !V.inside(pl, c.lo, c.hi)) continue; var l = c.M.lod[1]; place(P.dep, c); gl.bindVertexArray(o.vao); gl.drawElements(gl.TRIANGLES, l[1], gl.UNSIGNED_SHORT, l[0]*2) } gl.bindVertexArray(null) }
   V.drawCars = function(vp, pl, h, ty){
     seen = []; if (!J) return 0; var tris = 0
-    for (var c of J.cars){ var d = Math.hypot(c.x - V.eye[0], c.y - V.eye[1]); if (d > 900) continue; var o = models[c.m] || d < (V.phone ? 130 : 260) ? get(c.m) : 0; if (!o || !o.on || !V.inside(pl, c.lo, c.hi)) continue; c.d = d; c.l = c.M.lod[c.M.size[2]*h/2/ty/Math.max(d, 1) > (V.phone ? 130 : 80) ? 0 : 1]; seen.push(c) }
+    for (var c of J.cars){ var d = Math.hypot(c.x - V.eye[0], c.y - V.eye[1]); if (d > 900 || V.cut && V.cut([c.x, c.y])) continue; var o = models[c.m] || d < (V.phone ? 130 : 260) ? get(c.m) : 0; if (!o || !o.on || !V.inside(pl, c.lo, c.hi)) continue; c.d = d; c.l = c.M.lod[c.M.size[2]*h/2/ty/Math.max(d, 1) > (V.phone ? 130 : 80) ? 0 : 1]; seen.push(c) }
     if (!seen.length) return 0; seen.sort((a, b) => a.d - b.d); gl.useProgram(P.body); V.lightUniforms(P.body); gl.uniformMatrix4fv(P.body.u.uVP, false, vp); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(P.body.u.uPlate, 2)
     for (c of seen){ place(P.body, c); gl.uniform3fv(P.body.u.uPaint, c.paint); gl.uniform3fv(P.body.u.uRim, c.rim); gl.uniform4f(P.body.u.uPl, c.M.plate[0], c.M.plate[1], 0, 0); gl.uniform1f(P.body.u.uCell, c.i); gl.bindVertexArray(models[c.m].vao); gl.drawElements(gl.TRIANGLES, c.l[1], gl.UNSIGNED_SHORT, c.l[0]*2); tris += c.l[1]/3; V.stats.calls++ }
     gl.bindVertexArray(null); return tris

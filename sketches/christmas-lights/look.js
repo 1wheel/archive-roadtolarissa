@@ -1,7 +1,7 @@
 // The real block at eye level: drag to look, arrow keys or the buttons to walk.  ?at=x,z,bearing,pitch  ?side=w  ?mood=fog
 import * as THREE from './three.module.min.js'
 import {loadStreet, runs, houses} from './street.js?5'
-import {openLook, MOODS} from './street-look.js?3'
+import {openLook, MOODS} from './street-look.js?6'
 
 const Q = new URLSearchParams(location.search), side = Q.get('side') == 'w' ? 'w' : 'e', canvas = document.getElementById('c'), busy = document.getElementById('busy')
 const [x0, z0, yaw0, pitch0] = (Q.get('at') || (side == 'e' ? '270,23,-58,3' : '-270,23,58,3')).split(',').map(Number)
