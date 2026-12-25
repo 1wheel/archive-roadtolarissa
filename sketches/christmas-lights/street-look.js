@@ -4,7 +4,7 @@
 //   const look = await openLook(canvas, {side: 'e', mood: 'eve', at: [x, y, z]})   // at: where to load from first
 //   look.scene.add(mesh)                                              // your things: MeshBasicMaterial in their plain daylight colour; the street's lamps light them
 //   look.bulbs([[x, y, z, '#ffd490', size], ...])                     // glowing points, size in feet (a C9 is .07); they throw their light on what is near
-//   look.mood('blizzard')                                            // any of MOODS below, any time; look.air holds its numbers and may be changed
+//   look.mood('fog')                                            // any of MOODS below, any time; look.air holds its numbers and may be changed
 //   look.frame(camera, moving)                                        // every frame, any centred THREE.PerspectiveCamera; moving = something changed since the last one
 //
 // Before (three.js, own street): renderer.render(scene, cam). A lens shift (projectionMatrix.elements[8 or 9]) is not supported: point the camera instead.
@@ -30,19 +30,11 @@ void main(){
     vec2 e = 1.5/uPart.xy; vec3 dx = V(u + vec2(e.x, 0.)) - p, dy = V(u + vec2(0., e.y)) - p, n = normalize(W(cross(dx, dy))); if (n.z < 0.) n = -n;
     float grey = 1. - smoothstep(.10, .30, (max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b)))/(max(c.r, max(c.g, c.b)) + .05)), pud = smoothstep(.30, .62, vn(w.xy*.16) + .25*(vn(w.xy*.9) - .5)), m = smoothstep(.93, .985, n.z)*smoothstep(130., 45., p.z)*uFx.w*mix(.35, 1., grey);
     if (m > .02){
-      vec3 rip = vec3(vn(w.xy*vec2(5., 3.) + uT*.15) - .5, vn(w.xy*vec2(3., 5.) + 9.) - .5, 0.)*mix(.05, .006, pud), E = normalize(w - uEye), R = reflect(E, normalize(vec3(0, 0, 1) + rip)), r = vec3(dot(R, uR), dot(R, uU), dot(R, uF)), hit = vec3(0); float s = .5, j = h1(gl_FragCoord.xy), got = 0.; vec2 q = u;
-      for (int i = 0; i < 34; i++){ vec3 v = p + r*s*(1. + .10*j); if (v.z < .4) break; q = v.xy/(v.z*uTan)*.5 + .5; if (q.x < 0. || q.x > 1. || q.y > 1. || q.y < 0.) break; float z = far(q); if (z < v.z && z > v.z - 2. - s*.25){ got = 1.; break; } if (z > 1000. && s > 90.){ got = 1.; break; } s *= 1.17; }
-      float F = .04 + .96*pow(1. - abs(E.z), 5.), edge = smoothstep(0., .06, min(q.x, 1. - q.x))*smoothstep(0., .08, 1. - q.y); vec3 k = vec3(0); if (got > 0.) for (int i = -2; i < 3; i++) k += textureLod(uC, q + vec2(0., float(i)*mix(.018, .003, pud)), base + mix(3.2, .8, pud)).rgb*.2;
-      k *= k; c = mix(c, c*mix(.62, .45, pud), m); c = sqrt(c*c + k*edge*m*(F*2.2 + .16)*mix(.7, 1.2, pud)); } }
+      vec3 rip = vec3(vn(w.xy*vec2(5., 3.) + uT*.15) - .5, vn(w.xy*vec2(3., 5.) + 9.) - .5, 0.)*mix(.05, .006, pud), E = normalize(w - uEye), R0 = reflect(E, normalize(vec3(0, 0, 1) + rip)), R = normalize(vec3(R0.xy, max(R0.z, .03))), r = vec3(dot(R, uR), dot(R, uU), dot(R, uF)), hit = vec3(0); float s = .5, j = h1(gl_FragCoord.xy), got = 0.; vec2 q = u;
+      for (int i = 0; i < 34; i++){ vec3 v = p + r*s*(1. + .10*j); if (v.z < .4) break; q = v.xy/(v.z*uTan)*.5 + .5; if (q.x < 0. || q.x > 1. || q.y > 1. || q.y < 0.) break; float z = far(q); if (z < v.z - .03 - .004*v.z && z > v.z - 2. - s*.25){ got = 1.; break; } if (z > 1000. && s > 90.){ got = 1.; break; } s *= 1.17; }
+      float F = .04 + .96*pow(1. - abs(E.z), 5.), edge = smoothstep(0., .06, min(q.x, 1. - q.x))*smoothstep(0., .08, 1. - q.y); vec3 sky = soft(vec2(u.x, .92), base + 5.), k = sky; if (got > 0.){ k = vec3(0); for (int i = -2; i < 3; i++) k += textureLod(uC, q + vec2(0., float(i)*mix(.018, .003, pud)), base + mix(3.2, .8, pud)).rgb*.2; k = mix(sky, k, edge); }
+      k *= k; c = mix(c, c*mix(.62, .45, pud), m); c = sqrt(c*c + k*m*(F*2.2 + .16)*mix(.7, 1.2, pud)); } }
   vec3 b = vec3(0); for (int i = 0; i < 6; i++){ vec3 s = soft(u, base + 1.5 + float(i)*1.05); s = max(s - .20, 0.); b += s*s*(.30 - .025*float(i)); } c += b*uFx.x*1.5;
-  if (uFx.y > 0.){
-    vec3 d = normalize(W(vec3((u*2. - 1.)*uTan, 1.))); vec3 air = soft(u, base + 6.)*1.0 + .10; float gust = .55 + .45*vn(vec2(uT*.35, 1.)) + .3*(vn(vec2(uT*1.3, 5.)) - .5);
-    float veil = vn(vec2(atan(d.y, d.x)*3. + uT*.55, d.z*4. + uT*.12))*.6 + vn(vec2(atan(d.y, d.x)*9. + uT*1.5, d.z*11.))*.4; c = mix(c, air*1.25 + .06, uFx.z*gust*smoothstep(.40, .95, veil)*(1. - exp(-p.z/45.))*.55);
-    float drift = p.z < 150. ? vn(vec2(w.y*.10 + uT*1.9, w.x*.5)*vec2(1., 1.6))*vn(w.xy*vec2(1.7, .5) + vec2(0., uT*7.)) : 0.; c = mix(c, air + .12, uFx.z*gust*smoothstep(2.5, 0., w.z - uGround)*smoothstep(.22, .6, drift)*.5*smoothstep(4., 14., p.z));
-    float yaw = atan(d.x, d.y), pit = asin(clamp(d.z, -1., 1.)); vec3 f = vec3(0);
-    for (int i = 0; i < 7; i++){ float r = 1.6*pow(1.75, float(i)), g = .16 + r*.028; if (p.z < r) break; vec2 q = vec2(yaw*r + uEye.x*.7 - uEye.y*.7, pit*r + uEye.z)/g/2.2, v = vec2(-1., -.42); float sp = (11. + 5.*gust)/g/2.2; q -= v*uT*sp*.55; q += .35*vec2(sin(q.y*.7 + uT), sin(q.x*.6)); vec2 k = floor(q), a = fract(q) - .5; vec3 h = h3(k + float(i)*37.); if (h.x > .62) continue; a -= (h.yz - .5)*.7;
-      float px = 2.*uTan.y/uH*r/g/2.2, sz = (.018 + .022*h.y)/g/2.2; vec2 t = normalize(v); float al = dot(a, t), ac = dot(a, vec2(-t.y, t.x)), len = sz + .10; float D = length(vec2(max(abs(al) - len, 0.), ac)), sw = max(sz, px); f += (air*1.5 + .16)*(1. - smoothstep(sw*.4, sw*1.5, D))*min(1., sz/px)*(1. - .55*abs(al)/len)*.75; }
-    c = mix(c, vec3(1), 0.) + f*uFx.y; }
   c *= uGrade.x; float l = dot(c, vec3(.3, .59, .11)); c = mix(vec3(l), c, uGrade.z); c = pow(max(c, 0.), vec3(uGrade.y))*pow(.42, 1. - uGrade.y); c *= vec3(1. + uGrade.w, 1., 1. - uGrade.w); c = mix(c, 1. - exp(-(c - .7)/.3)*.3, step(.7, c)); vec2 q = u - .5; c *= 1. - .35*dot(q, q);
   c += (h1(gl_FragCoord.xy + fract(uT)*611.) - .5)*uGrain*(1.3 - l); oC = vec4(c, 1.);
 }`
@@ -63,21 +55,20 @@ const script = src => new Promise((ok, no) => { let s = document.createElement('
 const hex = s => [1, 3, 5].map(i => parseInt(s.substr(i, 2), 16)/255)
 
 // fog: per foot; low: it lies this deep; halo: how much lamps light the air; town: is there current; torch: a flashlight; amb: the sky's own light
-// post: bloom, grade (exposure, contrast, colour, warmth), flakes, gust, wet, cam, grain. busy: it moves by itself
-const BASE = {night: 1, snow: 0, fog: .0007, fogC: [.030, .030, .029], low: 0, halo: .5, town: 1, torch: 0, amb: [1, 1, 1], moon: [0, 0, 1], moonC: [0, 0, 0], bloom: .30, grade: [1.12, 1.12, 1.05, .02], flakes: 0, gust: 0, wet: 0, cam: 0, grain: .012, over: 0}
+// post: bloom, grade (exposure, contrast, colour, warmth), wet, cam, grain
+const BASE = {night: 1, fog: .0007, fogC: [.030, .030, .029], low: 0, halo: .5, town: 1, torch: 0, amb: [1, 1, 1], moon: [0, 0, 1], moonC: [0, 0, 0], bloom: .30, grade: [1.22, 1.12, 1.05, .02], wet: 0, cam: 0, grain: .012, over: 0}
 const MOON = [.56, -.52, .64]
 export const MOODS = {
   eve: {},                                                                                                      // 24 Dec 2026 as filmed: bare ground, low cloud
-  blizzard: {snow: 1, fog: .016, fogC: [.17, .172, .18], halo: .16, amb: [2.4, 2.5, 2.8], bloom: .35, grade: [1.1, 1, .9, 0], flakes: 1, gust: 1},
-  outage: {fog: .0009, fogC: [.004, .006, .012], town: 0, torch: 90, amb: [.55, .75, 1.25], moon: MOON, moonC: [.050, .064, .100], bloom: .32, grade: [1.25, 1.08, 1, -.02], grain: .02},
-  fog: {fog: .017, fogC: [.034, .035, .036], halo: .22, amb: [1.1, 1.15, 1.2], wet: 0, bloom: .5, grade: [1.15, 1.05, 1.05, 0]},
+  outage: {fog: .0009, fogC: [.004, .006, .012], town: 0, torch: 320, amb: [.55, .75, 1.25], moon: MOON, moonC: [.050, .064, .100], bloom: .32, grade: [1.25, 1.08, 1, -.02], grain: .02},
+  fog: {fog: .017, fogC: [.034, .035, .036], halo: .16, amb: [1.1, 1.15, 1.2], wet: 1, bloom: .6, grade: [1.15, 1.05, 1.05, 0]},
   dusk: {night: .52, fog: .0012, fogC: [.10, .15, .30], halo: .4, amb: [.62, .80, 1.35], bloom: .3, grade: [1.05, 1.08, 1.12, -.01]},
-  camcorder: {bloom: .5, cam: 1, amb: [1.5, 1.4, 1.3], grade: [1.35, 1.15, 1.25, .03], grain: 0},
+  camcorder: {bloom: .6, cam: 1, amb: [1.8, 1.65, 1.5], grade: [1.9, 1.15, 1.25, .03], grain: 0},
   toomuch: {over: 1, bloom: .3, fog: .0014, fogC: [.034, .030, .032], halo: .4, grade: [1.05, 1.1, 1.15, .02]}
 }
 
 export async function openLook(canvas, {side = 'e', mood = 'eve', at = [243, 5.5, 24], phone = matchMedia('(hover: none) and (pointer: coarse)').matches && Math.min(screen.width, screen.height) < 700} = {}){
-  if (!window.makeView) await script(HOME + 'walk.js?2')
+  if (!window.makeView) await script(HOME + 'walk.js?3')
   const V = window.makeView(canvas, {phone, scene: HOME + 'scene/', tex: HOME + 'tex/'}); if (!V) throw Error('This browser has no WebGL2')
   const gl = V.gl; V.home = HOME; V.plantBase = HOME + 'plants/'; V.air = {...BASE}; V.night = 1
   window.makeTrees(V); window.makeCars(V); window.makeNight(V)
@@ -91,11 +82,11 @@ export async function openLook(canvas, {side = 'e', mood = 'eve', at = [243, 5.5
 
   // the game's own things, drawn into the same picture before the lamps light it
   const scene = new THREE.Scene, cam = new THREE.Camera, rt = new THREE.WebGLRenderTarget(4, 4); rt.isXRRenderTarget = true; rt.texture.colorSpace = THREE.SRGBColorSpace; rt.depthBuffer = false
-  let renderer = null
+  let renderer = null, cutBox = [0, 0, 4, 4]; const cutTo = gl.scissor.bind(gl); gl.scissor = (...a) => { cutBox = a; cutTo(...a) }      // asking the chip for it stalls the frame
   V.drawGame = function(fb, w, h, vp){
     if (!scene.children.length) return
     if (!renderer){ renderer = new THREE.WebGLRenderer({canvas, context: gl}); renderer.autoClear = false }
-    let cut = gl.isEnabled(gl.SCISSOR_TEST), box = gl.getParameter(gl.SCISSOR_BOX)
+    let cut = gl.isEnabled(gl.SCISSOR_TEST), box = cutBox
     renderer.resetState(); rt.width = w; rt.height = h; rt.viewport.set(0, 0, w, h); rt.scissor.set(...box); rt.scissorTest = cut
     renderer.setRenderTargetFramebuffer(rt, fb); renderer.setRenderTarget(rt)
     cam.projectionMatrix.fromArray(vp).multiply(M); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); renderer.render(scene, cam); renderer.setRenderTarget(null); renderer.resetState()
@@ -134,7 +125,7 @@ export async function openLook(canvas, {side = 'e', mood = 'eve', at = [243, 5.5
     V.sparks = {vao, n: L.length}; V.lamps = more ? ownLamps.concat(crowd.lamps) : ownLamps; V.dirty()
   }
   async function setMood(name){
-    look.moodName = name in MOODS ? name : 'eve'; Object.assign(V.air, BASE, MOODS[look.moodName]); V.night = V.air.night; V.snow = V.air.snow; V.noTurf = V.snow > .5; light()
+    look.moodName = name in MOODS ? name : 'eve'; Object.assign(V.air, BASE, MOODS[look.moodName]); V.night = V.air.night; light()
     if (V.air.over && !crowd){ crowd = await overload(); light() }
   }
 
@@ -150,10 +141,10 @@ export async function openLook(canvas, {side = 'e', mood = 'eve', at = [243, 5.5
   const put = (u, k, i, t) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u[k], i) }
   function finish(drawn){
     let a = V.air, o = V.last, t = performance.now()/1000 % 3600, u; if (!o) return
-    if (drawn){ gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, B.pic.t); gl.generateMipmap(gl.TEXTURE_2D) } else if (!a.flakes && !a.cam) return
+    if (drawn){ gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, B.pic.t); gl.generateMipmap(gl.TEXTURE_2D) } else if (!a.cam) return
     let [c0, c1] = B.cam; u = use(post, a.cam ? c1.f : null, a.cam ? c1.w : B.w, a.cam ? c1.h : B.h)
     put(u, 'uC', 0, B.pic.t); put(u, 'uD', 1, o.d); gl.uniform4f(u.uPart, o.W1, o.H1, o.near, o.far); gl.uniform2f(u.uTan, o.tx, o.ty); gl.uniform3fv(u.uEye, V.eye); gl.uniform3fv(u.uF, o.f); gl.uniform3fv(u.uR, o.r); gl.uniform3fv(u.uU, o.u); gl.uniform1f(u.uT, t); gl.uniform1f(u.uH, B.h)
-    gl.uniform4f(u.uFx, a.bloom, a.flakes, a.gust, a.wet); gl.uniform4fv(u.uGrade, a.grade); gl.uniform1f(u.uGrain, a.grain); gl.uniform1f(u.uGround, V.height(V.eye[0], V.eye[1])); gl.drawArrays(gl.TRIANGLES, 0, 3)
+    gl.uniform4f(u.uFx, a.bloom, 0, 0, a.wet); gl.uniform4fv(u.uGrade, a.grade); gl.uniform1f(u.uGrain, a.grain); gl.uniform1f(u.uGround, V.height(V.eye[0], V.eye[1])); gl.drawArrays(gl.TRIANGLES, 0, 3)
     if (!a.cam) return
     // the tape: what was there a moment ago lingers, the exposure hunts, colour is coarse and late
     let q = c1; u = use(tape, c0.f, c0.w, c0.h); put(u, 'uC', 0, q.t); put(u, 'uP', 1, B.old || q.t); put(u, 'uM', 2, B.pic.t); gl.uniform1f(u.uT, t); gl.uniform1f(u.uOut, 0); gl.drawArrays(gl.TRIANGLES, 0, 3)

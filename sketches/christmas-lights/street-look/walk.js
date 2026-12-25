@@ -72,7 +72,7 @@ vec3 mirror(vec3 E, vec3 n, vec3 p){ vec3 R = reflect(-E, n); vec2 h = vec2(p.x 
   // Solid surfaces and see-through ones (foliage, lattice, mesh) are two programs: `discard` and alpha to coverage would keep the chip from leaving out what is hidden
   var meshFS = thin => head + light + mirror + `
 in vec3 vP, vN; flat in uint vM; flat in vec4 vC; out vec4 oC;
-uniform float uGuess, uSnow; uniform sampler2D uN, uLawn; uniform vec4 uLawnO, uTurf[7], uPave[3];      // the lawn as site/plants.js lays it out: green, leaves, wear by place; its corner and size; the pictures: colour, layer
+uniform float uGuess; uniform sampler2D uN, uLawn; uniform vec4 uLawnO, uTurf[7], uPave[3];      // the lawn as site/plants.js lays it out: green, leaves, wear by place; its corner and size; the pictures: colour, layer
 float tn(vec2 p){ vec2 i = floor(p), f = fract(p); return textureLod(uN, (i + f*f*(3. - 2.*f) + .5)/256., 0.).r; }      // vn out of a picture: far quicker, but too coarse to take the slope of
 // pictures that repeat (TEXTURE.md): colour, and how far the relief turns the surface to its right and up
 precision highp sampler2DArray; uniform sampler2DArray uMC, uMR, uMC2, uMR2; uniform vec4 uMat[96]; uniform float uFine;      // uFine: under 1 in a still picture, which can stand more detail
@@ -188,7 +188,6 @@ void main(){
   else if (m == 20) emit = 1.;`) + `
   if (m == 10) sh *= min(1. + .80*pow(1. - abs(dot(n, E)), 4.), max(1., .52/max(dot(c, vec3(.333))*sh, .01)));      // worn stone in the road catches the sky when seen from low down
   if (abs(n.z) < .5 && emit == 0.){ float dr = tn(vec2(uv.x*1.9, uv.y*.13)) - .5, bg = tn(uv*.33 + 21.) - .5; sh *= 1. + .13*bg + .09*dr*see(.5, fm) + .05*(tn(uv*3.3) - .5)*see(.3, fm); }      // rain streaks and years on walls and trim
-  if (uSnow > 0. && emit == 0.){ float sn = uSnow*smoothstep(.30, .62, n.z + .5*(tn(uv*1.7) - .5) + .25*(tn(uv*6.) - .5))*(m == 10 ? .30 + .5*tn(uv*.4) : m == 6 && lay ? .22 + .5*smoothstep(.45, .7, tn(uv*.8)) : 1.); c = mix(c, vec3(.80, .82, .85)*(.93 + .14*tn(uv*9.)), sn); nq = mix(nq, n, sn); add *= 1. - sn; sh = mix(sh, 1., sn); }
   if (emit < 2.){ float s = emit > 0. ? 1.12 : shade(vP, n)*sh; if (emit == 0.) c *= mix(vec3(1), vec3(.88, .855, .815), smoothstep(.52, .16, gL.w/uOpen.w)*(.25 + .75*tn(uv*.9 + 3.)));      // grime where rain and light do not reach
     if (pm >= 0){ c += add*mix(1., s, .75)/max(s, .01); s *= tilt(n, nq); } oC = vec4(enc(haze(c*s, dist)), ${thin ? 'al' : '1.'}); }
   if (uGuess > 0. && (vM & 128u) != 0u){ float w = .5; oC.rgb = mix(oC.rgb, vec3(.86, .16, .13), .75*ln(uv.x + uv.y, w, .10, length(f))); }
@@ -601,14 +600,14 @@ void main(){
   V.frame = function(w, h, o){
     o = o || {}; size(w, h); if (T.ix) T.step(); now = performance.now()
     var f = norm(V.dir), r = norm(cross(f, V.up)), u = cross(r, f), ty = Math.tan(V.fov*Math.PI/360), tx = ty*w/h, near = .3, far = 6000, k = o.q || 1, W1 = Math.round(w*k), H1 = Math.round(h*k), aw = W1 + 1 >> 1, ah = H1 + 1 >> 1
-    var key = [w, h, k, V.eye, f, u, V.fov, V.only, V.guess, !!V.cut, V.epoch || 0, V.snow || 0, V.night || 0].join(); if (key != last || o.move || fading){ last = key; still = 0 }
+    var key = [w, h, k, V.eye, f, u, V.fov, V.only, V.guess, !!V.cut, V.epoch || 0, V.night || 0].join(); if (key != last || o.move || fading){ last = key; still = 0 }
     var rest = still >= (o.max || 24); if (rest && !(gale && now - blown > 24)) return false      // at rest only what the wind moves in view is drawn anew, 30 times a second
     V.stats.calls = 0; fading = false
     var jx = halton(still + 1, 2) - .5, jy = halton(still + 1, 3) - .5, pr = new Float32Array([1/tx, 0, 0, 0, 0, 1/ty, 0, 0, still && !rest ? jx*2/W1 : 0, still && !rest ? jy*2/H1 : 0, -(far + near)/(far - near), -1, 0, 0, -2*far*near/(far - near), 0]), vp = mul(pr, lookM(V.eye, r, u, f)), pl = planes(vp), pix = 2*ty/H1
     gale = blow(vp, pix, W1, H1); blown = now; if (rest){ if (!gale) return false; var [gx, gy, gX, gY] = [gale[0] - .12, gale[1] - .12, gale[2] + .12, gale[3] + .12]; pl = planes(mul([2/(gX - gx), 0, 0, 0, 0, 2/(gY - gy), 0, 0, 0, 0, 1, 0, -(gX + gx)/(gX - gx), -(gY + gy)/(gY - gy), 0, 1], vp)) }
     var trim = (w, h) => { if (!rest) return; var [a, b, c, d] = gale.map((v, i) => Math.max(0, Math.round(((v + (i < 2 ? -.04 : .04))*.5 + .5)*(i & 1 ? h : w)))); gl.enable(gl.SCISSOR_TEST); gl.scissor(a, b, c - a, d - b) }; trim(W1, H1)
     gl.bindFramebuffer(gl.FRAMEBUFFER, B.ms); gl.viewport(0, 0, W1, H1); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.depthMask(true); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL)
-    var use = p => { gl.useProgram(p); V.lightUniforms(p); T.bind(p); gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, noise); gl.uniform1i(p.u.uN, 6); gl.uniformMatrix4fv(p.u.uVP, false, vp); gl.uniform1f(p.u.uGuess, V.guess); gl.uniform1f(p.u.uSnow, V.snow || 0); if (V.turf) V.turf(p) }
+    var use = p => { gl.useProgram(p); V.lightUniforms(p); T.bind(p); gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, noise); gl.uniform1i(p.u.uN, 6); gl.uniformMatrix4fv(p.u.uVP, false, vp); gl.uniform1f(p.u.uGuess, V.guess); if (V.turf) V.turf(p) }
     use(P.mesh); V.stats.tris = meshes(pl, 0, pix, () => { gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); use(P.thin) }); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE)
     if (V.drawCars && !V.only){ gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); V.stats.tris += V.drawCars(vp, pl, H1, ty); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE) }
     if (V.drawGame){ gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); V.drawGame(B.ms, W1, H1, vp); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE) }

@@ -1,7 +1,7 @@
-// The real block at eye level: drag to look, arrow keys or the buttons to walk.  ?at=x,z,bearing,pitch  ?side=w  ?mood=blizzard  ?snow=1
+// The real block at eye level: drag to look, arrow keys or the buttons to walk.  ?at=x,z,bearing,pitch  ?side=w  ?mood=fog
 import * as THREE from './three.module.min.js'
 import {loadStreet, runs, houses} from './street.js?5'
-import {openLook, MOODS} from './street-look.js?1'
+import {openLook, MOODS} from './street-look.js?3'
 
 const Q = new URLSearchParams(location.search), side = Q.get('side') == 'w' ? 'w' : 'e', canvas = document.getElementById('c'), busy = document.getElementById('busy')
 const [x0, z0, yaw0, pitch0] = (Q.get('at') || (side == 'e' ? '270,23,-58,3' : '-270,23,58,3')).split(',').map(Number)
@@ -10,7 +10,6 @@ const cam = new THREE.PerspectiveCamera(60, 1, .3, 6000); cam.rotation.order = '
 let x = x0, z = z0, yaw = yaw0 || 0, pitch = pitch0 || 0, vx = 0, vz = 0, keys = {}
 await loadStreet(side)
 const look = await openLook(canvas, {side, mood: Q.get('mood') || 'eve', at: [x, 6, z]}).catch(e => { busy.textContent = e.message; throw e }), V = look.V
-if (Q.has('snow')) V.snow = +Q.get('snow')
 
 // ---- a few strings of our own: wire, sockets, C9 bulbs, hung from the same hooks the game uses
 const wireM = new THREE.MeshBasicMaterial({color: '#16301f'}), sockM = new THREE.MeshBasicMaterial({color: '#1d3a28'}), COL = ['#ff3b20', '#ffb21a', '#35c84a', '#3b6cff', '#ff7a1c']
@@ -44,8 +43,8 @@ for (let [k, label, d] of [['l', 'turn left', 'M14 5L7 12l7 7'], ['b', 'walk bac
 }
 
 // ---- moods
-const NAMES = {eve: 'real night', blizzard: 'blizzard', outage: 'power cut', fog: 'fog', dusk: 'blue hour', camcorder: 'camcorder', toomuch: 'too much'}
-for (let k in NAMES){ let b = document.createElement('button'); b.type = 'button'; b.textContent = NAMES[k]; b.dataset.mood = k; b.onclick = () => { look.mood(k); Q.set('mood', k); Q.delete('snow'); history.replaceState(null, '', '?' + Q.toString().replace(/%2C/g, ',')); press(); b.blur() }; document.getElementById('moods').append(b) }
+const NAMES = {eve: 'real night', outage: 'power cut', fog: 'fog', dusk: 'blue hour', camcorder: 'camcorder', toomuch: 'too much'}
+for (let k in NAMES){ let b = document.createElement('button'); b.type = 'button'; b.textContent = NAMES[k]; b.dataset.mood = k; b.onclick = () => { look.mood(k); Q.set('mood', k); history.replaceState(null, '', '?' + Q.toString().replace(/%2C/g, ',')); press(); b.blur() }; document.getElementById('moods').append(b) }
 function press(){ document.querySelectorAll('#moods button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mood == look.moodName)) }
 press()
 
