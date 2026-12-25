@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang='en'>
+<meta charset='utf-8'>
+<title>Cozy</title>
+<meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no'>
+<meta name='theme-color' content='#0b1226'>
+<link rel='icon' href='data:,'>
+<link rel='stylesheet' href='style.css'>
+<link rel='modulepreload' href='three.module.min.js'>
+<style>
+#next{position:absolute;left:8px;top:calc(45px + env(safe-area-inset-top));width:min(396px,calc(100vw - 16px));height:44px;background:#000;display:flex;align-items:center;pointer-events:none}
+#next div{flex:none;height:44px;line-height:44px}
+#way{width:40px;height:44px;display:flex;align-items:center;justify-content:center}
+#way svg{width:20px;height:20px}
+#next #todo{flex:1 1 0;width:0;font-size:15px;white-space:nowrap;overflow:hidden}
+#far{width:58px;text-align:right;color:#999}
+#lit{width:54px;text-align:right;padding-right:12px}
+#say{position:absolute;left:12px;right:12px;top:calc(102px + env(safe-area-inset-top));height:48px;text-align:center;font-size:18px;line-height:24px;text-shadow:0 1px 6px #0b1226,0 0 2px #0b1226;pointer-events:none}
+#ring{position:absolute;left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;border:2px solid #fff;border-radius:50%;opacity:0;pointer-events:none;will-change:transform}
+#snd{position:absolute;right:8px;top:calc(8px + env(safe-area-inset-top));width:44px;height:36px}
+#act{position:absolute;right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));width:150px;height:56px;font-size:17px}
+#act:disabled{color:#555;cursor:default}
+#pad{position:absolute;left:calc(8px + env(safe-area-inset-left));bottom:calc(8px + env(safe-area-inset-bottom));width:124px;height:124px;background:rgba(0,0,0,.55);touch-action:none;display:none}
+#pad i{position:absolute;left:37px;top:37px;width:50px;height:50px;background:#fff;opacity:.85;pointer-events:none}
+#keys{position:absolute;left:8px;bottom:8px;width:330px;height:56px;padding:9px 0;line-height:19px;color:#ccc;text-shadow:0 1px 4px #0b1226;pointer-events:none}
+@media (hover:none) and (pointer:coarse){#pad{display:block}#keys{display:none}}
+</style>
+<canvas id='c' aria-label='The block at dusk. Pull the wagon, find what is lost under the leaves and light up the houses.'></canvas>
+<div id='next'><div id='way'><svg viewBox='0 0 24 24' fill='#fff'><path d='M12 2l8 18-8-5-8 5z'/></svg></div><div id='todo'></div><div id='far'></div><div id='lit'></div></div>
+<div id='ring'></div>
+<div id='say'></div>
+<button id='snd' type='button' aria-label='sound'></button>
+<div id='keys'>Arrows or WASD to walk, shift to hurry<br>Drag to look, space to use</div>
+<div id='pad' aria-label='walk'><i></i></div>
+<button id='act' type='button' disabled></button>
+<script type='module' src='cozy.js'></script>
+</html>
