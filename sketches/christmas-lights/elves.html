@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang='en'>
+<meta charset='utf-8'>
+<title>Zombie elves</title>
+<meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no'>
+<meta name='theme-color' content='#000'>
+<link rel='icon' href='data:,'>
+<link rel='stylesheet' href='style.css'>
+<link rel='modulepreload' href='three.module.min.js'>
+<style>
+html,body{background:#000}
+#bar{position:absolute;left:8px;top:calc(45px + env(safe-area-inset-top));width:min(396px,calc(100vw - 16px));height:46px;background:#000;display:flex;pointer-events:none}
+#bar div{flex:1 1 0;width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:17px;white-space:nowrap}
+#bar small{font-size:11px;color:#999;margin-bottom:2px}
+#bar .bad{background:#fff;color:#000}
+#bar .bad small{color:#000}
+#say{position:absolute;left:12px;right:12px;top:calc(104px + env(safe-area-inset-top));height:66px;text-align:center;font-size:17px;line-height:22px;text-shadow:0 1px 5px #000,0 0 2px #000;pointer-events:none;white-space:pre-line}
+#dot{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;background:#fff;opacity:.8;pointer-events:none}
+#ring{position:absolute;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid #fff;border-radius:50%;opacity:0;pointer-events:none;will-change:transform}
+#near{position:absolute;left:12px;right:12px;top:calc(50% + 26px);height:22px;text-align:center;font-size:15px;text-shadow:0 1px 5px #000,0 0 2px #000;pointer-events:none}
+#top button{height:36px}
+#go{width:92px!important}
+#top button:disabled{color:#555;cursor:default}
+#tools{left:50%;right:auto;bottom:calc(8px + env(safe-area-inset-bottom));width:min(396px,calc(100vw - 16px));margin-left:calc(min(396px,100vw - 16px)/-2);height:52px;border:0;background:#000}
+#tools button{height:52px;flex-direction:column;color:#bbb;font-size:13px}
+#tools button b{font-weight:400;font-size:16px}
+#keys{position:absolute;left:8px;bottom:8px;width:300px;line-height:19px;color:#ccc;text-shadow:0 1px 4px #000;pointer-events:none}
+#pad,#act,#use{display:none}
+#pad{position:absolute;left:calc(8px + env(safe-area-inset-left));bottom:calc(68px + env(safe-area-inset-bottom));width:124px;height:124px;background:rgba(0,0,0,.45);touch-action:none}
+#pad i{position:absolute;left:37px;top:37px;width:50px;height:50px;background:#fff;opacity:.8;pointer-events:none}
+#act,#use{position:absolute;right:calc(8px + env(safe-area-inset-right));width:84px;height:62px;font-size:16px;touch-action:none}
+#act{bottom:calc(68px + env(safe-area-inset-bottom))}
+#use{bottom:calc(131px + env(safe-area-inset-bottom))}
+@media (max-width:1000px){#keys{display:none}}
+@media (hover:none) and (pointer:coarse){#pad{display:block}#act,#use{display:flex}#keys{display:none}}
+</style>
+<canvas id='c' aria-label='A real street at night. Hang strings of lights to keep zombie elves away from the front door.'></canvas>
+<div id='ring'></div><div id='dot'></div><div id='near'></div>
+<div id='bar'></div>
+<div id='say'>Loading</div>
+<div id='top'></div>
+<div id='keys'>WASD walk, shift run, mouse look<br>Click: clip the string, or throw one at an elf<br>E: use, tie off or mend. 1 2 3 4: pick</div>
+<div id='pad' aria-label='walk'><i></i></div>
+<button id='use' type='button'>use</button>
+<button id='act' type='button'>clip</button>
+<div id='tools'></div>
+<script type='module' src='elves.js?1'></script>
+</html>
