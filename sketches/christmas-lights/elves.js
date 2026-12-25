@@ -48,11 +48,11 @@ const TYPES = [
 // n: how many of each kind. in: the ways in they use
 const WAVES = [
   {n: [5, 0, 0, 0, 0, 0], in: 'AB', over: 30, get: [0, 50, 0], say: 'Here they come'},
-  {n: [8, 0, 0, 0, 0, 0], in: 'ABC', over: 34, get: [40, 20, 0], say: 'Now round the side too'},
-  {n: [8, 3, 0, 0, 0, 0], in: 'ABC', over: 36, get: [0, 20, 30], say: 'Red hats chew through string'},
-  {n: [9, 3, 4, 0, 3, 0], in: 'ABCD', over: 40, get: [30, 20, 0], say: 'Brown hats go for the front window'},
-  {n: [11, 4, 5, 0, 4, 1], in: 'ABCD', over: 44, get: [20, 25, 15], say: 'Watch the amps: over 15 and the breaker trips'},
-  {n: [15, 5, 6, 4, 7, 2], in: 'ABCD', over: 52, get: [20, 20, 15], say: 'Blue hats pull the plug. The last wave'}
+  {n: [6, 0, 0, 0, 0, 0], in: 'ABC', over: 34, get: [40, 20, 0], say: 'Now round the side too'},
+  {n: [6, 2, 0, 0, 0, 0], in: 'ABC', over: 36, get: [0, 20, 30], say: 'Red hats chew through string'},
+  {n: [7, 2, 3, 0, 2, 0], in: 'ABCD', over: 40, get: [30, 20, 0], say: 'Brown hats go for the front window'},
+  {n: [7, 2, 3, 0, 2, 1], in: 'ABCD', over: 44, get: [20, 25, 15], say: 'Watch the amps: over 15 and the breaker trips'},
+  {n: [8, 2, 3, 2, 3, 2], in: 'ABCD', over: 52, get: [20, 20, 15], say: 'Blue hats pull the plug. The last wave'}
 ], AMPS = 4      // the wave the breaker starts to matter
 const KIND = [{hp: 30, v: 2.3}, {hp: 24, v: 2.8}, {hp: 26, v: 2.6}, {hp: 28, v: 3.1}, {hp: 17, v: 5}, {hp: 115, v: 1.7, s: 1.3}]      // shambler, gnawer, climber, plug puller, runner, foreman
 let S, quiet = false
@@ -133,7 +133,7 @@ function fields(){ light(); bars(); let w = ways(); for (let k in G) if (k == 'O
 const shut = k => !!S.tracks[k]?.every(t => t.shut)
 
 // ---- elves
-const elf = (k, x, z) => ({k, x, z, y: floor(x, z), a: 0, hp: KIND[k].hp*(1 + .12*S.wave), s: KIND[k].s || .92 + rnd()*.18, v: KIND[k].v*(.88 + rnd()*.24)*(S.wave ? 1 : .8), ph: rnd()*6, st: 'walk', t: 0, tint: rnd(), gait: rnd(), wob: rnd()*9, trip: 0, hot: 0, bell: rnd()*.8, wrap: 0, stun: 0})
+const elf = (k, x, z) => ({k, x, z, y: floor(x, z), a: 0, hp: KIND[k].hp*(1 + .08*S.wave), s: KIND[k].s || .92 + rnd()*.18, v: KIND[k].v*(.88 + rnd()*.24)*(S.wave ? 1 : .8), ph: rnd()*6, st: 'walk', t: 0, tint: rnd(), gait: rnd(), wob: rnd()*9, trip: 0, hot: 0, bell: rnd()*.8, wrap: 0, stun: 0})
 const alive = e => e.st != 'dead'
 function come(k, way, wait){ let p = FROM[way][Math.floor(rnd()*2)], e = elf(k, p[0] + rnd()*5 - 2.5, p[1] + rnd()*3 - 1.5); e.way = way; e.wait = wait; S.elves.push(e); return e }
 function startWave(){
@@ -150,7 +150,7 @@ function teach(){
 }
 function die(e){ e.st = 'dead'; e.t = 0; S.killed++; snd.heap(e); for (let i = 0; i < 14; i++) puff(e.x, e.y + .4 + vrnd()*1.6, e.z, .5) }
 function cutAt(s, i){ i = clamp(i, 0, s.n - 2); if (s.cut[i]) return; s.cut[i] = 1; s.awake = 4; S.dirty = true; S.short = 3; let p = s.p.subarray(i*3, i*3 + 3); spark(p[0], p[1], p[2], 16); snd.zap(p); s.q[i*3 + 1] -= .3; s.q[i*3 + 4] -= .3 }
-const TOUGH = [6, 8, 6], HURT = [9, 12, 8]
+const TOUGH = [7, 9, 7], HURT = [9, 12, 8]
 function bump(e, w){      // into a lit string: it burns, they reel back, and the string is one hit nearer to breaking
   let [s, i] = w, big = e.k == 5 ? 3 : 1, p = {x: s.p[i*3], y: s.p[i*3 + 1], z: s.p[i*3 + 2]}; e.bumps = (e.bumps || 0) + 1; e.idle = 0; e.st = 'reel'; e.t = 0; e.hp -= HURT[s.type]; e.slow = s.type == 0 ? 7 : 0; e.stay = s.type == 2 ? 3.2 : 1.5; e.back = [e.x - p.x, e.z - p.z]; let d = Math.hypot(...e.back) || 1; e.back = e.back.map(v => v/d); e.a = Math.atan2(-e.back[0], -e.back[1])
   for (let k = 0; k < 9; k++) puff(e.x, e.y + .8 + vrnd()*1.6, e.z, .35, k < 3); spark(p.x, p.y, p.z, 5); snd.sizzle(e); s.awake = Math.max(s.awake, 1.2); s.q[i*3] += e.back[0]*.12; s.q[i*3 + 2] += e.back[1]*.12
@@ -182,7 +182,7 @@ function stepElf(e, dt){
   if (f[c] < 1.2){
     if (f == F.B || f == F.C){ e.st = 'climb'; e.t = 0; e.y0 = e.y; if (f == F.B) e.x = clamp(e.x, 311, 316.6); return }
     if (f == F.O){ e.st = 'pull'; e.a = Math.PI; if ((e.tug = (e.tug || 0) + dt) > 2.2){ e.done = true; e.st = 'walk'; S.plug = false; S.dirty = true; snd.unplug(); say('They pulled the plug. It’s under the front window', 4) } return }
-    if (e.st != 'bang'){ e.st = 'bang'; e.t = 0; e.nb = .3 } let at = f == F.D ? [328, .5] : DOOR; e.a = Math.atan2(at[0] - e.x, at[1] - .6 - e.z); e.nb -= dt; if (e.nb < 0){ e.nb = .8 + rnd()*.5; S.door -= e.k == 5 ? 4 : 1.3; snd.bang(at); if (S.door <= 0) lose() } return
+    if (e.st != 'bang'){ e.st = 'bang'; e.t = 0; e.nb = .3 } let at = f == F.D ? [328, .5] : DOOR; e.a = Math.atan2(at[0] - e.x, at[1] - .6 - e.z); e.nb -= dt; if (e.nb < 0){ e.nb = .8 + rnd()*.5; S.door -= e.k == 5 ? 3 : .8; snd.bang(at); if (S.door <= 0) lose() } return
   }
   if (e.st == 'bang' || e.st == 'pull') e.st = 'walk'
   let n = down(f, c, c % NX, c/NX | 0), bx = n < 0 ? 318 - e.x : X0 + n % NX + .5 - e.x, bz = n < 0 ? 8 - e.z : Z0 + (n/NX | 0) + .5 - e.z
@@ -389,9 +389,9 @@ function act(){
   S.cur.add({pos, kind, stake}); snd.clip(); if (usable(S.cur.type) < 1.5) tieOff(), no('That’s all of that string')
 }
 function mendable(){ let b = 10, r = null; for (let s of S.strings){ for (let i = 0; i < s.n - 1; i++) if (s.cut[i]) for (let k of [i, i + 1]){ let d = Math.hypot(s.p[k*3] - me.x, s.p[k*3 + 2] - me.z); if (d < b) b = d, r = {s, i} } for (let d of s.nodes) if (d.off){ let q = Math.hypot(d.pos.x - me.x, d.pos.z - me.z); if (q < b) b = q, r = {s, d} } } return r }
-function useWhat(){ let d = p => Math.hypot(p.x - me.x, p.z - me.z); if (S.trip && d(PANEL) < 6.5) return ['hold to reset the breaker', 1.1]; if (!S.plug && S.mode != 'lost' && d(OUTLET) < 6) return ['plug it back in', .5]; if (S.mode != 'lost' && mendable()) return ['hold to mend the string', .7]; if (S.cur) return ['done with this string', 0]; return null }
+function useWhat(){ let d = p => Math.hypot(p.x - me.x, p.z - me.z); if (S.trip && d(PANEL) < 10) return ['hold to reset the breaker', 1.1]; if (!S.plug && S.mode != 'lost' && d(OUTLET) < 10) return ['plug it back in', .5]; if (S.mode != 'lost' && mendable()) return ['hold to mend the string', .7]; if (S.cur) return ['done with this string', 0]; return null }
 const quick = () => { let u = useWhat(); if (started && u && !u[1]) usedUp = true, used() }
-function used(){ if (S.trip && Math.hypot(PANEL.x - me.x, PANEL.z - me.z) < 6.5){ S.trip = false; S.heat = 0; S.short = 0; S.dirty = true; snd.reset(); if (S.amps > LIMIT && S.wave >= AMPS) say('Still over 15 amps', 3) } else if (!S.plug && Math.hypot(OUTLET.x - me.x, OUTLET.z - me.z) < 6){ S.plug = true; S.dirty = true; snd.plug() } else { let m = mendable(); if (m) mend(m), snd.clip(); else tieOff() } }
+function used(){ if (S.trip && Math.hypot(PANEL.x - me.x, PANEL.z - me.z) < 10){ S.trip = false; S.heat = 0; S.short = 0; S.dirty = true; snd.reset(); if (S.amps > LIMIT && S.wave >= AMPS) say('Still over 15 amps', 3) } else if (!S.plug && Math.hypot(OUTLET.x - me.x, OUTLET.z - me.z) < 10){ S.plug = true; S.dirty = true; snd.plug() } else { let m = mendable(); if (m) mend(m), snd.clip(); else tieOff() } }
 function mend({s, i, d}){ if (d){ d.off = false; s.pins.set(d.i, {v: d.pos.clone(), hold: d.stake ? 2 : 3.4, stake: d.stake, node: d}) } else { s.cut[i] = 0; let a = i*3; for (let k = 0; k < 3; k++) if (!s.pins.has(i + 1)) s.p[a + 3 + k] = s.q[a + 3 + k] = s.p[a + k]; } s.hits = {}; s.awake = 3; S.dirty = true }
 function restart(){ fresh(); wasDark = null; toOutlet(); bits.length = 0; look.mood('outage'); Object.assign(look.air, NIGHT); prune(); say('') }
 // the four yews round the steps are left out: they hide the way in
