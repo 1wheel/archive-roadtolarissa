@@ -8,7 +8,12 @@ const KEY = 'christmas-lights-2'
 let SIDE = 'e'
 try { SIDE = localStorage[KEY + '-from'] == 'w' ? 'w' : 'e' } catch (e){}
 { let h = location.hash.slice(1); if (/^[ew]\./.test(h)) SIDE = h[0] }
-const {mask} = await loadStreet(SIDE), N = houses.length, START = 21, X1 = 590
+const {mask} = await loadStreet(SIDE), N = houses.length, X1 = 590
+// turning around keeps your spot on the block: x runs the other way on the other side
+let at = null
+try { at = sessionStorage[KEY + '-at']; delete sessionStorage[KEY + '-at'] } catch (e){}
+const AT = at ? +at : SIDE == 'e' ? houses[19].x : -243.5
+const START = houses.map((d, i) => i).filter(i => runs.some(r => r.h == i && r.name == 'gutter') && slots.some(d => d.h == i && (d.type == 'door' || d.type == 'win'))).reduce((a, b) => Math.abs(houses[a].x - AT) <= Math.abs(houses[b].x - AT) ? a : b)
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.max(a, Math.min(b, x))
 const canvas = document.getElementById('c'), $ = s => document.querySelector(s)
@@ -485,7 +490,7 @@ function firstStreet(){
 }
 
 // ---- view
-let W = 1, H = 1, view = {x: houses[START].x, y: 14, w: 46, vx: 0}, stroll = null, mixS = 0
+let W = 1, H = 1, view = {x: at ? AT : houses[START].x, y: 14, w: 46, vx: 0}, stroll = null, mixS = 0
 const zoomMax = () => Math.max(60, Math.min(170, 75*W/H))
 const defaultW = () => Math.max(42, 53*W/H)
 const viewH = (w = view.w) => w*H/W
@@ -725,7 +730,7 @@ const I = {
   hang: '<circle cx="12" cy="12" r="6.500" stroke-width="3" stroke-dasharray="2.200 1.200"/>', walk: '<path d="M8 5l11 7-11 7z" fill="currentColor"/>', stop: '<path d="M6 6h12v12H6z" fill="currentColor"/>',
   undo: '<path d="M8 5L4 9l4 4M4 9h10a5 5 0 010 10H9"/>', off: '<path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13M10 11v5M14 11v5"/>',
   snd: '<path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9q2 3 0 6M18.500 6.500q4 5.500 0 11"/>', mute: '<path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.500 9.500l5 5M21.500 9.500l-5 5"/>',
-  cam: '<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/>', link: '<path d="M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1"/>', ok: '<path d="M4 12l5 6L20 6"/>', cross: '<path d="M7 20V5M7 5L3.500 8.500M7 5l3.500 3.500M17 4v15M17 19l-3.500-3.500M17 19l3.500-3.500"/>', home: '<path d="M3 12l9-8 9 8M6 10v10h12V10"/>'
+  cam: '<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/>', link: '<path d="M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1"/>', ok: '<path d="M4 12l5 6L20 6"/>', cross: '<path d="M7 20V10a5 5 0 0110 0v9M17 19l-3.500-3.500M17 19l3.500-3.500"/>', home: '<path d="M3 12l9-8 9 8M6 10v10h12V10"/>'
 }
 const btn = (label, inner, f) => { let b = document.createElement('button'); b.type = 'button'; b.title = label; b.setAttribute('aria-label', label); b.innerHTML = inner; b.onclick = () => { sound.start(); active = uTime.value; f(b); b.blur() }; return b }
 const div = (cls, ...kids) => { let d = document.createElement('div'); d.className = cls; d.append(...kids); return d }
@@ -751,7 +756,7 @@ const linkB = btn('copy a link to this street', svg(I.link), async b => {
   try { await navigator.clipboard.writeText(url); flash(b, I.link) } catch (e){ if (navigator.share) navigator.share({url}).catch(() => {}); else history.replaceState(null, '', url) }
 })
 const homeB = btn('back to my own street', svg(I.home), () => { history.replaceState(null, '', location.pathname); load() })
-const crossB = btn('cross the street', svg(I.cross), () => { try { localStorage[KEY + '-from'] = SIDE == 'e' ? 'w' : 'e' } catch (e){} let u = location.pathname; if (location.hash) history.replaceState(null, '', u); location.reload() })
+const crossB = btn('turn around', svg(I.cross), () => { try { localStorage[KEY + '-from'] = SIDE == 'e' ? 'w' : 'e'; sessionStorage[KEY + '-at'] = -(stroll || view).x } catch (e){} let u = location.pathname; if (location.hash) history.replaceState(null, '', u); location.reload() })
 $('#top').append(homeB, crossB, walkB, sndB, camB, linkB)
 let shoot = null
 function syncUI(){
@@ -765,7 +770,7 @@ function load(){
   let hash = location.hash.slice(1), next, fresh = false; undos = []; strung = 0; visiting = false
   if (hash) try { next = decode(hash.slice(2)); visiting = true } catch (e){}
   if (!next) try { next = localStorage[KEY + SIDE] && decode(localStorage[KEY + SIDE]) } catch (e){}
-  if (!next || !visiting && !next.strings.length && !next.items.length) next = firstStreet(), fresh = true
+  if (!next || !visiting && !next.real.size && (!next.strings.length && !next.items.length || next.strings.length == 1 && next.items.length < 2 && next.strings[0].loose && next.strings[0].h.length < 5)) next = firstStreet(), fresh = true
   restore(next); hint(next.strings.some(s => s.loose) ? 'Drag the loose end along the roof' : false); syncUI()
 }
 addEventListener('hashchange', () => location.reload())
