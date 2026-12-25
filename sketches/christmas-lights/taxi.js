@@ -24,7 +24,7 @@ void move(inout vec3 q, inout vec3 n, uint m){
 void main(){`, WAS = 'vP = put(vL) + uAt.xyz; vN = put(aN);'
 let makeCars = null
 Object.defineProperty(window, 'makeCars', {configurable: true, get: () => makeCars, set(f){ makeCars = V => { let prog = V.prog; V.prog = (vs, fs, n) => { if (!vs.includes(WAS)) return prog(vs, fs, n); let p = prog(vs.replace('void main(){', LEAN).replace(WAS, 'vec3 q = vL, n = aN; if (uAt.w > 900.) move(q, n, aM); vP = put(q) + uAt.xyz; vN = put(n);'), fs, n); moving.push(p); return p }; f(V); V.prog = prog } }})
-const [, , look, plan, plants] = await Promise.all([east.loadStreet('e'), west.loadStreet('w'), openLook(canvas, {side: 'e', at: [330, 8, 45]}), ...['plan', 'plants'].map(f => fetch(`street-look/scene/${f}.json`).then(r => r.json()))])
+const [, , look, plan, plants] = await Promise.all([east.loadStreet('e'), west.loadStreet('w'), openLook(canvas, {side: 'e', at: [330, 8, 45], sharp: 1.25}), ...['plan', 'plants'].map(f => fetch(`street-look/scene/${f}.json`).then(r => r.json()))])
 const turn = (s, x, z) => s ? [-.93 - x, 99.1 - z] : [x, z], MID = 49.55
 const GH = Float32Array.from({length: 660*140}, (_, i) => look.height(i % 660*2 - 660, Math.floor(i/660)*2 - 90) ?? 0) // every two feet
 const ground = (x, z) => { let u = clamp((x + 660)/2, 0, 658.9), v = clamp((z + 90)/2, 0, 138.9), i = Math.floor(u), j = Math.floor(v), k = j*660 + i; u -= i; v -= j; return (GH[k]*(1 - u) + GH[k + 1]*u)*(1 - v) + (GH[k + 660]*(1 - u) + GH[k + 661]*u)*v }
@@ -49,6 +49,13 @@ const road = (() => { // and where the asphalt is
 })()
 const MASK = await road
 const paved = (x, z) => { let s = z > MID ? 1 : 0, [a, b] = turn(s, x, z), i = Math.floor(a + 640), j = Math.floor(b + 60); if (i < 0 || i > 1279 || j < 0 || j > 159) return 1; let k = (j*1280 + i)*4; return MASK[s][k] > 128 ? 1 : MASK[s][k + 1] > 128 ? .5 : 0 }
+
+// The look is made for walking. At driving speed it would start its sky light over three times a second and rebuild every tuft of grass on the way, which drops frames:
+// so light is worked out for longer stretches and every other frame, the whole block's trees are grown at the start, loose grass and leaves come only between games, and trees lost in the dark aren't drawn
+{ let V = look.V, [near, far] = V.vol.G, bake = V.bake, grow = V.growTrees, n = 0; near.move = 70; near.ahead = 46; far.move = 170; far.ahead = 60
+  V.bake = all => all || n++ % 2 ? bake(all) : 0
+  V.growTrees = () => { if (state != 'go' || n % 8 == 0 && V.trees.some(t => !t.built && !t.bad)) grow(1300) }
+  V.plantsOff = {skip: t => !t.tile && Math.hypot(t.o[0] - V.eye[0], t.o[1] - V.eye[1]) > 600} }
 
 // ---- short sounds
 let ac, out, muted = false
