@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang='en'>
+<meta charset='utf-8'>
+<title>Taxi</title>
+<meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no'>
+<meta name='theme-color' content='#0b1226'>
+<link rel='icon' href='data:,'>
+<link rel='stylesheet' href='style.css'>
+<link rel='modulepreload' href='three.module.min.js'>
+<style>
+.box{position:absolute;background:#000;overflow:hidden;pointer-events:none}
+.box span{display:block;font-size:11px;line-height:13px;color:#999}
+#score{position:absolute;left:8px;top:calc(45px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:1px;pointer-events:none}
+#score .box{position:static;width:92px;height:42px;padding:6px 8px;text-align:right;font-size:18px;line-height:18px}
+#time{left:50%;margin-left:-52px;top:calc(8px + env(safe-area-inset-top));width:104px;height:62px;text-align:center;font-size:44px;line-height:62px;font-weight:700}
+#time.low{background:#e02020}
+#dist{left:50%;margin-left:-52px;top:calc(71px + env(safe-area-inset-top));width:104px;height:22px;text-align:center;font-size:14px;line-height:22px}
+#mult{right:8px;top:calc(45px + env(safe-area-inset-top));width:76px;height:52px;text-align:center;font-size:32px;line-height:48px;font-weight:700}
+#mult i{position:absolute;left:0;bottom:0;height:5px;width:100%;background:#ffb454;transform-origin:0 0}
+#snd{position:absolute;right:8px;top:calc(8px + env(safe-area-inset-top));width:76px;height:36px}
+#arrow{position:absolute;left:50%;margin-left:-44px;top:calc(98px + env(safe-area-inset-top));width:88px;height:70px;perspective:160px;pointer-events:none}
+#arrow svg{width:88px;height:88px;margin-top:-10px;filter:drop-shadow(0 0 3px #000)}
+#mark{position:absolute;left:0;top:0;width:40px;height:30px;margin:-30px 0 0 -20px;pointer-events:none;visibility:hidden}
+#pops{position:absolute;left:0;right:0;top:calc(176px + env(safe-area-inset-top));height:76px;text-align:center;pointer-events:none;font-weight:800;font-style:italic;text-shadow:0 2px 0 #000,0 0 10px #0b1226}
+#pops b{position:absolute;left:0;right:0;font-size:30px;line-height:36px}
+#say{position:absolute;left:50%;top:50%;width:300px;height:236px;margin:-100px 0 0 -150px;background:#000;padding:20px;text-align:center;font-size:17px;line-height:24px;white-space:pre-line;pointer-events:none;visibility:hidden}
+#say b{display:block;font-size:34px;line-height:44px}
+#touch{display:none}
+@media (pointer:coarse){#touch{display:block}}
+#touch div{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));height:88px;background:#000a;display:flex;align-items:center;justify-content:center;font-size:16px;pointer-events:none}
+#pad{left:10px;width:calc(50vw - 20px);max-width:220px}
+#pad i{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;background:#fff}
+#bDrift{right:10px;width:96px}#bBack{right:107px;width:64px}
+#touch .on{background:#fff;color:#000}
+</style>
+<canvas id='c' aria-label='Drive the truck past the flashing house to hang its lights.'></canvas>
+<div id='score'><div class='box'><span>score</span><b id='sc'>0</b></div><div class='box'><span>houses</span><b id='hs'>0</b></div><div class='box'><span>best</span><b id='bs'>0</b></div></div>
+<div id='time' class='box'>45</div><div id='dist' class='box'></div>
+<button id='snd' type='button' aria-label='sound'></button>
+<div id='mult' class='box'><b id='mu'>x1</b><i id='mb'></i></div>
+<svg id='mark' viewBox='0 0 40 30'><path d='M2 2h36L20 28z' fill='#ffd21a' stroke='#000' stroke-width='3'/></svg>
+<div id='arrow'><svg viewBox='-50 -50 100 100'><path d='M0-44L34 0H14v42h-28V0h-20z' fill='#ffd21a' stroke='#000' stroke-width='5'/></svg></div>
+<div id='pops'></div>
+<div id='touch'><div id='pad'><i></i></div><div id='bBack'>back</div><div id='bDrift'>drift</div></div>
+<div id='say'></div>
+<script type='module' src='taxi.js'></script>
+</html>

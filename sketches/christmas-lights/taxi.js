@@ -1,0 +1,249 @@
+// Taxi: hang lights from a moving pickup on the real block, against the clock.
+import * as THREE from './three.module.min.js'
+import * as east from './street.js?5'
+import * as west from './street.js?5w' // a second copy, so both sides' hooks can be up at once
+import {openLook} from './street-look.js?2'
+import './tries.js'
+
+const V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.max(a, Math.min(b, x)), $ = s => document.querySelector(s)
+const canvas = $('#c'), cam = new THREE.PerspectiveCamera(62, 1, .3, 6000), START = 19
+
+// ---- the street: everything that loads it is in this block.
+// World feet are the east side's (x south, y up, z west, road from 35 to 64); the west side is the same thing turned half way round.
+const truck = {m: 'silverado', c: '#8c1c16', r: '#b9bcbf', x: 0, y: 0, z: 0, h: 0}
+const plain = window.fetch // the look draws the cars in cars.json; ours joins the list, and is moved every frame
+window.fetch = async (u, o) => { let r = await plain(u, o); if (!String(u).endsWith('cars.json')) return r; let j = await r.json(); j.cars.push(truck); cars = j; window.fetch = plain; return {json: () => j} }
+let cars = null
+const [, , look, plan, plants] = await Promise.all([east.loadStreet('e'), west.loadStreet('w'), openLook(canvas, {side: 'e', at: [330, 8, 45]}), ...['plan', 'plants'].map(f => fetch(`street-look/scene/${f}.json`).then(r => r.json()))])
+const turn = (s, x, z) => s ? [-.93 - x, 99.1 - z] : [x, z], MID = 49.55
+const GH = Float32Array.from({length: 660*140}, (_, i) => look.height(i % 660*2 - 660, Math.floor(i/660)*2 - 90) ?? 0) // every two feet
+const ground = (x, z) => { let u = clamp((x + 660)/2, 0, 658.9), v = clamp((z + 90)/2, 0, 138.9), i = Math.floor(u), j = Math.floor(v), k = j*660 + i; u -= i; v -= j; return (GH[k]*(1 - u) + GH[k + 1]*u)*(1 - v) + (GH[k + 660]*(1 - u) + GH[k + 661]*u)*v }
+const HOUSES = [east, west].flatMap((st, s) => st.houses.map((h, i) => {
+  let runs = st.runs.filter(r => r.h == i && ['gutter', 'gable', 'rail'].includes(r.name) && r.hooks[0].p.z > -9 && r.hooks[0].p.y < 26).slice(0, 5).map(r => r.hooks.map(k => { let [x, z] = turn(s, k.p.x, k.p.z); return {x, y: k.p.y, z, on: 0} }))
+  let [x, z] = turn(s, h.x, h.f), xs = runs.flat().map(k => k.x); return {s, i, x, z, runs, hooks: runs.flat(), x0: Math.min(...xs), x1: Math.max(...xs), top: Math.max(...runs.flat().map(k => k.y)), n: 0, done: 0, bulbs: []}
+})).filter(h => h.hooks.length > 7)
+const solid = [], HX = 1300, HZ = 260, HX0 = -650, HZ0 = -80
+for (let q of plants.plants){ let [x, , z] = look.toGame([q.x, q.y, 0]); if (Math.abs(x) < 660 && z > -60 && z < 160 && (q.d || q.h > 9)) solid.push({x, z, r: clamp((q.d || .6)/2, .3, 2), kind: 'tree'}) }
+for (let [st, s] of [[east, 0], [west, 1]]) for (let l of st.lights) if (l.h < 0 && l.p.y > 8){ let [x, z] = turn(s, l.p.x, l.p.z - .5); solid.push({x, z, r: .4, kind: 'lamp'}) }
+for (let c of cars.cars) if (c != truck){ let [x, , z] = look.toGame([c.x, c.y, 0]), a = (90 - c.h)*Math.PI/180, [x1, , z1] = look.toGame([c.x + Math.cos(a), c.y + Math.sin(a), 0]); if (Math.abs(x) < 660 && z > -60 && z < 160) for (let k of [-4.7, 0, 4.7]) solid.push({x: x + (x1 - x)*k, z: z + (z1 - z)*k, r: 3, kind: 'car', of: c}) }
+const block = (() => { // where buildings stand, a foot to the pixel
+  let c = document.createElement('canvas'), q = c.getContext('2d'); c.width = HX; c.height = HZ; q.beginPath()
+  for (let [, ring] of plan.b) ring.forEach((p, i) => { let [x, , z] = look.toGame([...p, 0]); q[i ? 'lineTo' : 'moveTo'](x - HX0, z - HZ0) })
+  q.fill('nonzero'); let d = q.getImageData(0, 0, HX, HZ).data; return Uint8Array.from({length: HX*HZ}, (_, i) => d[i*4 + 3] > 100)
+})()
+const road = (() => { // and where the asphalt is
+  let g = []; return Promise.all(['e', 'w'].map(async s => { let i = new Image; i.src = `street/${s}-ground.png?5`; await i.decode(); let c = document.createElement('canvas'); c.width = 1280; c.height = 160; let q = c.getContext('2d'); q.drawImage(i, 0, 0); return q.getImageData(0, 0, 1280, 160).data }))
+})()
+const MASK = await road
+const paved = (x, z) => { let s = z > MID ? 1 : 0, [a, b] = turn(s, x, z), i = Math.floor(a + 640), j = Math.floor(b + 60); if (i < 0 || i > 1279 || j < 0 || j > 159) return 1; let k = (j*1280 + i)*4; return MASK[s][k] > 128 ? 1 : MASK[s][k + 1] > 128 ? .5 : 0 }
+
+// ---- short sounds
+let ac, out, muted = false
+try { muted = !!localStorage['christmas-taxi-mute'] } catch (e){}
+function wakeSound(){ if (!ac){ let A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A; out = ac.createGain(); out.gain.value = .35; out.connect(ac.destination) } if (ac.state != 'running') ac.resume() }
+function beep(f0, f1, dur, vol = .5, type = 'triangle', at = 0){
+  if (!ac || muted) return
+  let o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .004); g.gain.exponentialRampToValueAtTime(.001, t + dur)
+  o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + .02)
+}
+
+
+let motor = null
+function hiss(dur, f, vol){ if (!ac || muted) return; let n = Math.floor(ac.sampleRate*dur), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0), s = ac.createBufferSource(), l = ac.createBiquadFilter(), g = ac.createGain(); for (let i = 0; i < n; i++) d[i] = (Math.random()*2 - 1)*(1 - i/n)**2; s.buffer = b; l.type = 'bandpass'; l.frequency.value = f; g.gain.value = vol; s.connect(l); l.connect(g); g.connect(out); s.start() }
+function engine(){
+  if (!ac) return
+  if (!motor){ let o = ac.createOscillator(), l = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'sawtooth'; l.type = 'lowpass'; g.gain.value = 0; o.connect(l); l.connect(g); g.connect(out); o.start(); motor = {o, l, g} }
+  let v = Math.hypot(car.vx, car.vz), gear = v % 34/34, t = ac.currentTime
+  motor.o.frequency.setTargetAtTime(38 + gear*46 + v*.25, t, .04); motor.l.frequency.setTargetAtTime(160 + v*4, t, .05); motor.g.gain.setTargetAtTime(muted || state != 'go' ? 0 : .11, t, .08)
+}
+
+// ---- the truck: feet and seconds, 120 steps a second
+const STEP = 1/120, GRAV = 32, TOP = 100, car = {}, keys = {}, touch = {steer: 0, drift: 0, back: 0, on: 0}
+let state = 'wait', clock = 45, score = 0, combo = 0, comboT = 0, count = 0, target = null, best = 0, driftT = 0, driftPts = 0, air = 0, hitT = 9, t = 0, shake = 0, passV = 0, passN = 0, tide = 0, slidT = 0, stuck = 0, last = null
+try { best = +localStorage['christmas-taxi-best'] || 0 } catch (e){}
+const mult = () => Math.min(9, 1 + combo)
+function trick(name, pts, up = 1){ combo += up; comboT = 5; let p = Math.round(pts*mult()); score += p; pop(name, p) }
+function reset(){
+  Object.assign(car, {x: 372, z: 43, h: Math.PI, vx: 0, vz: 0, y: ground(372, 43), vy: 0, w: 0, pitch: 0, up: 0, steer: 0, boost: 0, side: 0, road: 1})
+  clock = 45; score = combo = comboT = count = driftPts = driftT = air = slidT = 0; hitT = 9; last = null
+  for (let h of HOUSES){ h.done = h.n = 0; h.bulbs = []; h.hooks.forEach(k => k.on = 0) } nWire = 0
+  target = HOUSES.find(h => !h.s && h.i == START); layRope()
+}
+function next(){
+  let L = HOUSES.filter(h => !h.done && h != target).map(h => { let dx = h.x - car.x, dz = h.z - car.z, d = Math.hypot(dx, dz), a = (dx*Math.cos(car.h) + dz*Math.sin(car.h))/d; return [Math.abs(d - (110 + count*9)) - a*70 + Math.random()*70 + (h.s == target.s ? 25 : 0), h, d] }).sort((a, b) => a[0] - b[0])
+  if (!L.length) return finish('Whole block lit'); target = L[0][1]; last = null; passN = 0
+  return L[0][2]
+}
+function finish(why){ state = 'over'; over = performance.now(); let b = score > best; best = Math.max(best, score); try { localStorage['christmas-taxi-best'] = best } catch (e){} say(`<b>${why}</b>${count} house${count == 1 ? '' : 's'}, ${score.toLocaleString()} points${b ? '\nNew best' : ''}\n\n${coarse ? 'Tap' : 'Press space'} to go again`); beep(300, 80, .6, .5, 'sawtooth') }
+
+function bump(nx, nz, deep, kind, at){
+  car.x += nx*deep; car.z += nz*deep; let vn = car.vx*nx + car.vz*nz; if (vn >= 0) return
+  let hard = -vn; car.vx -= nx*vn*1.35; car.vz -= nz*vn*1.35
+  // glancing blows turn the nose along the wall, so you slide on instead of stopping
+  let c = Math.cos(car.h), s = Math.sin(car.h), side = c*nz - s*nx, lever = at; car.w += clamp(side*hard*.03*lever, -1.6, 1.6)
+  if (hard > 9 && hitT > .25){ hitT = 0; shake = Math.min(1, hard/45); hiss(.22, kind == 'car' ? 900 : 380, Math.min(1.4, hard/28)); beep(120, 45, .16, .6, 'square') }
+  if (hard > 24){ if (combo) pop('COMBO LOST', 0); combo = comboT = driftPts = 0 }
+}
+function step(dt){
+  t += dt; hitT += dt; let go = state == 'go'
+  let steer = clamp((keys.r || 0) - (keys.l || 0) + touch.steer, -1, 1), gas = go ? (touch.on ? !touch.back : keys.u) ? 1 : 0 : 0, back = go && (keys.d || touch.back), drift = go && (keys.s || touch.drift)
+  if (!go) steer = 0
+  car.steer += (steer - car.steer)*Math.min(1, dt*(steer ? 9 : 14))
+  let c = Math.cos(car.h), s = Math.sin(car.h), f = car.vx*c + car.vz*s, l = -car.vx*s + car.vz*c, v = Math.hypot(f, l), on = car.up <= 0
+  car.road = paved(car.x, car.z); let grip = car.road == 1 ? 9 : car.road ? 7 : 3.2, top = (car.road ? TOP : 78) + (car.boost > 0 ? 28 : 0)
+  car.boost = Math.max(0, car.boost - dt)
+  let slip = v > 12 ? Math.abs(Math.atan2(l, Math.abs(f))) : 0, sliding = on && slip > .2 && v > 24
+  if (on){
+    if (drift) grip *= .2
+    if (gas) f += Math.max(0, (car.boost > 0 ? 95 : 62)*(1 - f/top))*dt*(f < 20 ? 1.5 : 1)
+    if (back) f += (f > 1 ? -95 : -34*(1 + f/26))*dt
+    if (!gas && !back) f -= f*.55*dt
+    if (f > top) f -= (f - top)*1.6*dt
+    let was = l; l *= Math.exp(-grip*dt); if (Math.abs(f) > 5) f += Math.sign(f)*(Math.abs(was) - Math.abs(l))*(drift ? .75 : .62) // a slide feeds forward, so corners keep their speed
+    let bite = clamp(f/20, -1, 1)*(1 - .42*clamp((v - 40)/70, 0, 1)), want = car.steer*bite*(drift ? 3.1 : 2.35); if (drift && want*l < 0 && f > 0) want *= clamp(1.5 - slip*1.35, .1, 1) // hold the slide, don't spin
+    car.w += (want - car.w)*Math.min(1, dt*(drift ? 7 : 11))
+  } else car.w *= Math.exp(-dt*.8)
+  car.vx = f*c - l*s; car.vz = f*s + l*c; car.h += car.w*dt; c = Math.cos(car.h); s = Math.sin(car.h) // the nose turns first, the weight follows as the tires bite
+  let x0 = car.x; car.x += car.vx*dt; car.z += car.vz*dt
+
+  let nearby = solid.filter(b => { let dx = car.x - b.x, dz = car.z - b.z; return b.near || dx*dx + dz*dz < 400 })
+  // two round bumpers, front and back, against walls, trunks, posts and parked cars
+  for (let o of [5.6, 0, -5.6]){
+    let r = 3.3, x = car.x + Math.cos(car.h)*o, z = car.z + Math.sin(car.h)*o, px = 0, pz = 0, m = 0
+    if (car.up < 5) for (let b of nearby){ let dx = x - b.x, dz = z - b.z, R = r + b.r; if (dx*dx + dz*dz < R*R && !(b.kind == 'car' && car.up > 3.6)){ let d = Math.hypot(dx, dz) || .01; b.hit = t; if (b.of) b.of.hit = t; bump(dx/d, dz/d, R - d, b.kind, Math.sign(o)) } }
+    let i0 = Math.floor(x - HX0), j0 = Math.floor(z - HZ0)
+    for (let j = j0 - 4; j <= j0 + 4; j++) for (let i = i0 - 4; i <= i0 + 4; i++) if (i >= 0 && i < HX && j >= 0 && j < HZ && block[j*HX + i]){ let dx = x - (i + HX0 + .5), dz = z - (j + HZ0 + .5), d = Math.hypot(dx, dz); if (d < r + .5){ let w = r + .5 - d; px += dx/(d || 1)*w; pz += dz/(d || 1)*w; m = Math.max(m, w) } }
+    let d = Math.hypot(px, pz); if (d > .001) bump(px/d, pz/d, m, 'house', Math.sign(o))
+  }
+  for (let [k, lo, hi, vk] of [['x', -622, 622, 'vx'], ['z', -42, 141, 'vz']]){ if (car[k] < lo) car[k] = lo, car[vk] = Math.abs(car[vk])*.4; if (car[k] > hi) car[k] = hi, car[vk] = -Math.abs(car[vk])*.4 }
+
+  // up and down: curbs and driveway aprons throw it, the faster the higher
+  let gy = ground(car.x, car.z), rd = paved(car.x + c*6, car.z + s*6) == 1
+  if (on && rd != car.wasRoad && v > 26){ let across = Math.abs(car.vz)/v; car.vy = Math.min(20, v*(.1 + .22*across)); car.up = .02; if (car.vy > 9) hiss(.1, 500, .5) } car.wasRoad = rd
+  if (car.up > 0){ car.vy -= GRAV*dt; car.up += car.vy*dt; air += dt; if (car.up <= 0){ car.up = 0; if (air > .5 && go) trick('AIR ' + air.toFixed(1) + 's', 150*air, 1); if (air > .3) shake = .35, hiss(.12, 220, .9); air = 0; car.vy = 0 } }
+  car.y = gy + car.up
+  let gp = Math.atan2(ground(car.x + c*6, car.z + s*6) - ground(car.x - c*6, car.z - s*6), 12), pw = car.up > 0 ? clamp(car.vy*.018, -.22, .22) : gp + (gas && f < 50 ? .025 : 0) - (back && f > 8 ? .035 : 0); car.pitch += (pw - car.pitch)*Math.min(1, dt*9)
+  car.slip = slip; car.v = v; car.sliding = sliding
+  if (!go) return
+
+  // tricks
+  if (sliding && drift || sliding && slip > .35){ driftT += dt; slidT = .25; driftPts += v*slip*dt*9 } else if ((slidT -= dt) <= 0 && driftT){ if (driftT > .45 && driftPts > 40){ trick('DRIFT', driftPts); car.boost = Math.min(1.3, driftT*.8); beep(180, 520, .22, .3, 'sawtooth') } driftT = driftPts = 0 }
+  for (let b of nearby){
+    let dx = car.x - b.x, dz = car.z - b.z, D = dx*dx + dz*dz; if (D > 400 && !b.near) continue
+    let gap = 99; for (let o of [5.6, 0, -5.6]) gap = Math.min(gap, Math.hypot(dx + c*o, dz + s*o) - 3.3 - b.r); let q = b.of || b
+    if (gap < 2.6 && v > 42) b.near = Math.min(b.near || 9, gap); else if (b.near && gap > 6){ if (t - (q.hit ?? -9) > 1 && t - (q.paid ?? -9) > 1.2){ q.paid = t; trick(b.near < .9 ? 'INCHES' : 'NEAR MISS', b.near < .9 ? 140 : 70); beep(900, 500, .1, .22, 'sine') } b.near = 0 }
+  }
+  if (combo && (comboT -= dt) <= 0) combo = 0
+  // wedged: back to the middle of the road, facing the house, for the price of the time it took
+  stuck = v < 5 && gas ? stuck + dt : 0; if (stuck > 1.3){ stuck = 0; Object.assign(car, {z: 49.5, h: target.x < car.x ? Math.PI : 0, vx: 0, vz: 0, w: 0, up: 1.5, vy: 0}); camH = car.h; layRope(); hiss(.2, 600, .6) }
+  hang(x0)
+  let w = Math.ceil(clock); clock -= dt; if (clock < 10 && Math.ceil(clock) < w && clock > 0) beep(880, 860, .07, .35, 'square')
+  if (clock <= 0) clock = 0, finish('Out of time')
+}
+
+// ---- hanging: every hook you drive past, close enough, takes the string
+function hang(x0){
+  let h = target, d = (h.s ? -1 : 1)*(car.z - h.z); if (d > 46 || d < -4 || car.v < 7) return
+  let a = Math.min(x0, car.x) - 3, b = Math.max(x0, car.x) + 3, got = 0
+  for (let r of h.runs) r.forEach((k, i) => { if (!k.on && k.x > a && k.x < b){ k.on = t; h.n++; got++; last = k; for (let o of [r[i - 1], r[i + 1]]) if (o?.on) span(h, o, k) } })
+  if (got){
+    let near = clamp((46 - d)/34, 0, 1); passV += (near*.6 + clamp(car.v/90, 0, 1)*.6)*got; passN += got; score += Math.round(got*10*(1 + near*2)*(car.v/40)*mult()); beep(500 + 700*h.n/h.hooks.length, 480 + 700*h.n/h.hooks.length, .05, .3, 'triangle'); comboT = Math.max(comboT, 3)
+    if (h.n > h.hooks.length*.86){
+      for (let r of h.runs) r.forEach((k, i) => { if (!k.on){ k.on = t; for (let o of [r[i - 1], r[i + 1]]) if (o?.on) span(h, o, k) } })
+      let q = passV/passN, i = q > .95 ? 3 : q > .72 ? 2 : q > .45 ? 1 : 0; passV = passN = 0; h.done = 1; count++
+      let far = next(); if (state != 'go') return; let plus = Math.max(3, Math.round(1 + far/68*Math.max(.3, 1.3 - count*.04) + i*1.8)); clock = Math.min(99, clock + plus)
+      trick(['HUNG', 'NICE', 'CLEAN PASS', 'PERFECT'][i] + '  +' + plus + 's', [100, 250, 500, 1000][i], 1); [523, 659, 784, 1047].slice(0, i + 2).forEach((n, j) => beep(n, n, .13, .35, 'square', j*.07))
+    }
+  }
+}
+const COL = [['#ff3b20', '#ffb21a', '#35c84a', '#3b6cff', '#ff5fc0'], ['#ffd08a'], ['#ff3426', '#fff0e0'], ['#7ab8ff', '#dfeaff']]
+const wireG = new THREE.BufferGeometry, wireP = new THREE.BufferAttribute(new Float32Array(60000*3), 3); let nWire = 0
+wireG.setAttribute('position', wireP); const wires = new THREE.LineSegments(wireG, new THREE.LineBasicMaterial({color: '#1d3a28'})); wires.frustumCulled = false; look.scene.add(wires)
+function span(h, a, b){
+  let L = Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z); if (L > 6) return
+  let n = Math.max(2, Math.round(L/.9)), p = null, c = COL[(h.i*3 + h.s) % 4]
+  for (let i = 0; i <= n; i++){ let u = i/n, q = [a.x + (b.x - a.x)*u, a.y + (b.y - a.y)*u - .5*u*(1 - u), a.z + (b.z - a.z)*u + (h.s ? -.1 : .1)]; if (p && nWire < 59990) wireP.array.set([...p, ...q], nWire*3), nWire += 2; p = q; if (i) h.bulbs.push([...q, c[h.bulbs.length % c.length], .1]) }
+  wireP.needsUpdate = true
+}
+
+// ---- the string that trails from the spool in the bed
+const NR = 26, rp = new Float32Array(NR*3), rq = new Float32Array(NR*3), spool = new THREE.Group, tail = V(0, 0, 0); let ropeL = 30
+{ let wood = new THREE.MeshBasicMaterial({color: '#9a7a50'}), coil = new THREE.MeshBasicMaterial({color: '#24452f'}), cyl = (r, w, m, z) => { let q = new THREE.Mesh(new THREE.CylinderGeometry(r, r, w, 20), m); q.rotation.x = Math.PI/2; q.position.z = z; spool.add(q) }; cyl(1.7, .2, wood, 1.6); cyl(1.7, .2, wood, -1.6); cyl(1.25, 3.2, coil, 0); look.scene.add(spool) }
+const bed = (o, y, q = 0) => { let c = Math.cos(car.h), s = Math.sin(car.h); return [car.x + c*o - s*q, car.y + y + Math.sin(car.pitch)*o, car.z + s*o + c*q] }
+function layRope(){ let a = bed(-5, 5); for (let i = 0; i < NR; i++) rp.set([a[0] + i*1.2, Math.max(a[1] - i, car.y + .1), a[2]], i*3); rq.set(rp) }
+const trailG = new THREE.BufferGeometry, trailP = new THREE.BufferAttribute(new Float32Array(NR*3), 3); trailG.setAttribute('position', trailP); const trail = new THREE.Line(trailG, wires.material); trail.frustumCulled = false; look.scene.add(trail)
+function stepRope(dt){
+  let a = bed(-5, 5), end = last && t - last.on < .3 ? last : null, D = end ? Math.hypot(a[0] - end.x, a[1] - end.y, a[2] - end.z) : 0; ropeL += (Math.max(30, D*1.06) - ropeL)*Math.min(1, dt*(D > ropeL ? 60 : 3)); let seg = ropeL/(NR - 1)
+  for (let i = 1; i < NR; i++){ let k = i*3, gy = ground(rp[k], rp[k + 2]) + .1, low = rp[k + 1] < gy + .15, keep = low ? .95 : .992; for (let j = 0; j < 3; j++){ let v = (rp[k + j] - rq[k + j])*keep; rq[k + j] = rp[k + j]; rp[k + j] += v - (j == 1 ? 32*dt*dt : 0) } if (rp[k + 1] < gy) rp[k + 1] = gy }
+  for (let it = 0; it < 10; it++){
+    rp.set(a, 0); if (end) rp.set([end.x, end.y, end.z], NR*3 - 3)
+    for (let i = 0; i < NR - 1; i++){ let p = i*3, q = p + 3, x = rp[q] - rp[p], y = rp[q + 1] - rp[p + 1], z = rp[q + 2] - rp[p + 2], d = Math.hypot(x, y, z) || 1e-6; if (d < seg) continue; let f = (d - seg)/d, wa = i ? .5 : 0; rp[p] += x*f*wa; rp[p + 1] += y*f*wa; rp[p + 2] += z*f*wa; rp[q] -= x*f*(1 - wa); rp[q + 1] -= y*f*(1 - wa); rp[q + 2] -= z*f*(1 - wa) }
+  }
+}
+
+// ---- controls
+const coarse = matchMedia('(pointer: coarse)').matches, KEY = {ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', Space: 's', ShiftLeft: 's', ShiftRight: 's'}
+let over = 0
+function begin(){ wakeSound(); if (state == 'go' || !look.ready || state == 'over' && performance.now() - over < 700) return; reset(); state = 'go'; say(''); beep(400, 900, .2, .4, 'square') }
+addEventListener('keydown', e => { let k = KEY[e.code]; if (e.code == 'Enter' && !e.repeat) begin(); if (!k || e.metaKey || e.ctrlKey) return; e.preventDefault(); keys[k] = 1; touch.on = 0; if (!e.repeat && (k == 's' || state == 'wait')) begin() })
+addEventListener('keyup', e => { if (KEY[e.code]) keys[KEY[e.code]] = 0 }); addEventListener('blur', () => { for (let k in keys) keys[k] = 0 })
+const fingers = new Map
+function hands(){ touch.steer = touch.drift = touch.back = 0; for (let [x0, x, y] of fingers.values()) if (x0 < innerWidth*.5) touch.steer = clamp((x - Math.min(10 + padW()/2, x0 + 200))/(padW()*.36), -1, 1); else if (x > innerWidth - 107) touch.drift = 1; else touch.back = 1
+  $('#pad i').style.transform = `translateX(${touch.steer*(padW()/2 - 22)}px)`; $('#bDrift').classList.toggle('on', !!touch.drift); $('#bBack').classList.toggle('on', !!touch.back) }
+const padW = () => Math.min(220, innerWidth/2 - 20)
+canvas.addEventListener('pointerdown', e => { e.preventDefault(); begin(); if (e.pointerType == 'mouse') return; touch.on = 1; canvas.setPointerCapture(e.pointerId); fingers.set(e.pointerId, [e.clientX, e.clientX, e.clientY]); hands() })
+canvas.addEventListener('pointermove', e => { let f = fingers.get(e.pointerId); if (f) f[1] = e.clientX, f[2] = e.clientY, hands() })
+for (let n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, e => { fingers.delete(e.pointerId); hands() })
+addEventListener('contextmenu', e => e.preventDefault())
+const icon = v => `<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.6'><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/>${v ? '<path d="M16.5 9.5l5 5M21.5 9.500l-5 5"/>' : '<path d="M16 9q2 3 0 6M18.500 6.500q4 5.500 0 11"/>'}</svg>`
+
+$('#snd').innerHTML = icon(muted); $('#snd').onclick = e => { muted = !muted; try { localStorage['christmas-taxi-mute'] = muted ? 1 : '' } catch (e){} $('#snd').innerHTML = icon(muted); e.currentTarget.blur() }
+
+// ---- the numbers on top
+const text = {}, set = (id, v) => { if (text[id] !== v) $('#' + id).textContent = text[id] = v }
+function say(s){ $('#say').innerHTML = s; $('#say').style.visibility = s ? 'visible' : 'hidden' }
+function pop(s, p){ let b = document.createElement('b'); b.textContent = p ? s + '  ' + p.toLocaleString() : s; let box = $('#pops'); while (box.children.length > 1) box.firstChild.remove(); [...box.children].forEach(d => d.style.top = '36px'); box.append(b); b.animate([{transform: 'scale(1.7)', opacity: 0}, {transform: 'scale(1)', opacity: 1, offset: .12}, {transform: 'scale(1)', opacity: 1, offset: .8}, {transform: 'scale(1)', opacity: 0}], 1300).onfinish = () => b.remove() }
+let arrowA = 0
+function hud(dt){
+  set('time', Math.ceil(clock)); $('#time').classList.toggle('low', clock < 10 && state == 'go'); set('sc', score.toLocaleString()); set('hs', count); set('bs', Math.max(best, score).toLocaleString()); set('mu', 'x' + mult()); $('#mb').style.transform = `scaleX(${combo ? clamp(comboT/5, 0, 1) : 0})`
+  let dx = target.x - car.x, dz = target.z - car.z, a = Math.atan2(dz, dx) - camH; a = Math.atan2(Math.sin(a), Math.cos(a)); arrowA += Math.atan2(Math.sin(a - arrowA), Math.cos(a - arrowA))*Math.min(1, dt*12)
+  $('#arrow svg').style.transform = `rotateX(48deg) rotateZ(${arrowA}rad)`; set('dist', Math.round(Math.hypot(dx, dz)) + ' ft')
+  let p = tail.set(target.x, target.top + 5, target.z).project(cam), m = $('#mark'); if (p.z < 1 && Math.abs(p.x) < 1){ m.style.transform = `translate(${(p.x + 1)*innerWidth/2}px,${Math.max(110, (1 - p.y)*innerHeight/2) + Math.sin(performance.now()/130)*5}px)`; m.style.visibility = 'visible' } else m.style.visibility = 'hidden'
+}
+
+// ---- every frame
+let camH = Math.PI, camD = 28, camX = 0, camY = 0, camZ = 0, fov = 60, acc = 0, was = performance.now(), ms = 0, msN = 0, msMax = 0, held = 0
+function view(dt){
+  let v = car.v || 0, vh = v > 10 && car.vx*Math.cos(car.h) + car.vz*Math.sin(car.h) > 0 ? Math.atan2(car.vz, car.vx) : car.h, mid = car.h + Math.atan2(Math.sin(vh - car.h), Math.cos(vh - car.h))*.5
+  camH += Math.atan2(Math.sin(mid - camH), Math.cos(mid - camH))*(1 - Math.exp(-dt*6.5)); let tall = innerHeight > innerWidth
+  fov += ((tall ? 74 : 58) + clamp(v/110, 0, 1.15)*(tall ? 12 : 20) - fov)*Math.min(1, dt*4); let D = (tall ? 33 : 28) - clamp(v/110, 0, 1)*3, c = Math.cos(camH), s = Math.sin(camH); shake = Math.max(0, shake - dt*2.4)
+  while (D > 8 && block[Math.floor(car.z - s*D - HZ0)*HX + Math.floor(car.x - c*D - HX0)]) D -= 1
+  // a thick trunk between you and the truck, when slow enough to notice: come in past it
+  if (v < 30) for (let b of solid) if (b.kind == 'tree' && b.r > .5){ let k = -((b.x - car.x)*c + (b.z - car.z)*s), off = Math.abs((b.z - car.z)*c - (b.x - car.x)*s); if (k > 11 && k < D + 1 && off < b.r + 2.2) D = Math.max(10, k - b.r - 1.5) }
+  camD += (D - camD)*Math.min(1, dt*(D < camD ? 14 : 3)); let n = performance.now()/1000, q = shake*shake*1.3
+  let x = car.x - c*camD, z = car.z - s*camD, y = Math.max(ground(x, z) + 3, ground(car.x, car.z) + car.up*.6 + (tall ? 12 : 9.6)); camY += (y - camY)*Math.min(1, dt*9)
+  cam.fov = fov; cam.aspect = innerWidth/innerHeight; cam.position.set(x + Math.sin(n*61)*q, camY + Math.sin(n*73)*q, z + Math.sin(n*67)*q); cam.lookAt(car.x + c*14, car.y*.6 + ground(car.x, car.z)*.4 + 5, car.z + s*14); cam.updateProjectionMatrix(); cam.updateMatrixWorld()
+}
+function draw(){
+  let V = look.V, p = look.toWalk([car.x, car.y, car.z]), q = look.toWalk([car.x + Math.cos(car.h), car.y, car.z + Math.sin(car.h)]), a = Math.atan2(q[1] - p[1], q[0] - p[0]); p[2] -= .0
+  if (truck.M){ truck.x = p[0]; truck.y = p[1]; truck.at = [...p, 3]; truck.turn = [Math.cos(a), Math.sin(a), Math.cos(car.pitch), Math.sin(car.pitch)]; truck.lo = p.map(v => v - 11); truck.hi = p.map(v => v + 11) }
+  spool.position.set(...bed(-6, 4.2)); spool.rotation.set(0, -car.h, 0); trailP.array.set(rp); trailP.needsUpdate = true; wireG.setDrawRange(0, nWire)
+  let L = [], blink = Math.floor(t*5) % 2, near = HOUSES.filter(h => h.bulbs.length && Math.abs(h.x - cam.position.x) < 330).sort((a, b) => Math.abs(a.x - car.x) - Math.abs(b.x - car.x))
+  for (let i = 1; i < NR; i++){ let k = i*3; L.push([rp[k], rp[k + 1], rp[k + 2], COL[0][i % 5], .13]); if (i > 1) L.push([(rp[k] + rp[k - 3])/2, (rp[k + 1] + rp[k - 2])/2, (rp[k + 2] + rp[k - 1])/2, COL[0][(i + 2) % 5], .13]) }
+  for (let h of near){ if (L.length > 900) break; for (let b of h.bulbs) L.push(b) }
+  for (let s of [-2.75, 2.75]){ L.push([...bed(-9.7, 3.4, s), '#ff1008', keys.d || touch.back ? .2 : .1]); L.push([...bed(9.7, 2.9, s), '#fff2d8', .24]) }
+  // stakes along the walk of the house that wants its lights
+  for (let x = target.x0 - 3; x <= target.x1 + 3; x += 5) for (let Z of target.s ? [target.z - 1.5, 66.5] : [target.z + 1.5, 32.6]){ L.push([x, ground(x, Z) + 1.3, Z, '#ffc21a', blink ? .22 : .05]) }
+  look.bulbs(L)
+  for (let [o, w, r, y] of [[15, 34, 17, 2.4], [30, 90, 28, 3], [52, 130, 38, 4]]) look.V.lamps.push({at: look.toWalk([car.x + Math.cos(car.h)*o, car.y + y, car.z + Math.sin(car.h)*o]), rgb: [1, .95, .84], power: w, reach: r, size: 0, down: false})
+}
+function frame(now){
+  requestAnimationFrame(frame); let dt = Math.min(.05, (now - was)/1000), t0 = performance.now(); was = now
+  if (!held){ acc += dt; while (acc > STEP){ step(STEP); stepRope(STEP); acc -= STEP } }
+  view(dt); draw(); hud(dt); engine(); let q = performance.now(); if (look.frame(cam, true) && state == 'load') state = 'wait', say(`<b>Taxi</b>Drive past the flashing house to hang its lights. Close and fast is best.\n${coarse ? 'Left thumb steers, right thumb drifts\n\nTap to go' : 'Arrow keys, space to drift\n\nPress space to go'}`)
+  let e = performance.now() - t0; ms += e; msN++; msMax = Math.max(msMax, e); T.sim += q - t0
+}
+const T = {sim: 0}
+reset(); state = 'load'; camY = car.y + 8; view(.01); requestAnimationFrame(frame)
+window.__taxi = {car, keys, touch, solid, HOUSES, look, step, stepRope, begin, reset, STEP, get target(){ return target }, get state(){ return state }, get score(){ return score }, get count(){ return count }, get clock(){ return clock }, get combo(){ return combo }, hold: v => held = v, set clock(v){ clock = v }, ground, paved, block, get ms(){ let r = {all: +(ms/msN).toFixed(2), mine: +(T.sim/msN).toFixed(2), max: +msMax.toFixed(1), n: msN, chip: +(look.V.cost || 0).toFixed(1), quality: +look.quality.toFixed(2), bulbs: look.V.sparks.n, stats: look.stats}; ms = msN = msMax = T.sim = 0; return r }}
