@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang='en'>
+<meta charset='utf-8'>
+<title>Rogue</title>
+<meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no'>
+<meta name='theme-color' content='#000'>
+<link rel='icon' href='data:,'>
+<link rel='stylesheet' href='style.css'>
+<style>
+html,body{background:#000}
+#o{pointer-events:none}
+#hud,#cards,#over{position:absolute;left:50%;width:344px;margin-left:-172px;background:#000}
+#hud{top:calc(52px + env(safe-area-inset-top));height:140px}
+#hud .r{display:flex;align-items:center;white-space:nowrap}
+#hud .r>*{overflow:hidden}
+#a{height:30px;padding:0 10px}
+#a>*{flex:0 0 108px;text-align:center}#a>:first-child{text-align:left}#a>:last-child{text-align:right;color:#aaa}
+#total{font-size:19px}
+#bar{height:4px;background:#333}#bar i{display:block;height:4px;width:100%;background:#ffb454;transform-origin:0 0;transform:scaleX(0)}
+#b{height:58px}
+#glow,#mult{flex:0 0 116px;height:46px;margin-left:8px;display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:600}
+#glow{background:#1f4fa8}#mult{background:#b3261e;margin-left:0}
+#b span{flex:0 0 22px;text-align:center;font-size:18px}
+#amps{flex:0 0 74px;margin-left:8px;text-align:center;line-height:1.35;font-size:13px}
+#amps b{display:block;font-size:14px;line-height:22px;font-weight:600}
+#amps.hot b,#amps.hot{color:#ff6a5a}
+#ups{height:48px;display:flex;border-top:1px solid #333}
+#ups button{flex:0 0 43px;height:47px;font-size:12px;color:#ddd;border-right:1px solid #222}
+#ups button.hit{background:#ffb454;color:#000}
+#say{position:absolute;left:50%;width:344px;margin-left:-172px;top:calc(196px + env(safe-area-inset-top));height:42px;text-align:center;font-size:15px;line-height:1.35;text-shadow:0 0 4px #000,0 0 8px #000,0 0 2px #000;pointer-events:none}
+#cards{bottom:calc(8px + env(safe-area-inset-bottom));height:113px}
+#deal{display:flex;height:64px}
+#deal button{flex:0 0 68.8px;height:64px;flex-direction:column;font-size:11px;line-height:1.35;color:#999;gap:2px;border-right:1px solid #222}
+#deal button[aria-pressed=true]{color:#fff;box-shadow:inset 0 -3px #fff}
+#deal button:disabled{color:#444;cursor:default}#deal button:disabled .dots{opacity:.25}
+#deal .dots{height:9px}
+#go{width:344px;height:48px;background:#fff;color:#000;font-size:17px;border-top:1px solid #000}
+#go:disabled{background:#222;color:#666;cursor:default}
+#go.risk{background:#b3261e;color:#fff}
+#over{bottom:calc(8px + env(safe-area-inset-bottom));height:296px;visibility:hidden}
+#over.on{visibility:visible}
+#over h1{margin:0;height:44px;line-height:44px;padding:0 12px;font-size:17px;font-weight:600}
+#over button{width:344px;height:62px;flex-direction:column;align-items:flex-start;padding:0 12px;border-top:1px solid #333;text-align:left;gap:3px}
+#over button b{font-size:15px;font-weight:600}#over button span{font-size:13px;color:#bbb}
+#over button:disabled b,#over button:disabled span{color:#555}
+@media (hover:hover){#over button:hover:not(:disabled){background:#fff;color:#000}#over button:hover:not(:disabled) span{color:#333}}
+@media (min-width:900px){#hud,#say,#over,#cards{left:8px;margin-left:0}#say{text-align:left}}
+#busy{position:absolute;left:0;right:0;top:50%;text-align:center;pointer-events:none}
+</style>
+<canvas id='c' aria-label='The street at night. Drag along a house to hang a string of lights.'></canvas>
+<canvas id='o'></canvas>
+<div id='busy'>Loading</div>
+<div id='top'></div>
+<div id='hud'>
+  <div id='a' class='r'><div id='house'></div><div id='total'></div><div id='target'></div></div>
+  <div id='bar'><i></i></div>
+  <div id='b' class='r'><div id='glow'></div><span>×</span><div id='mult'></div><div id='amps'></div></div>
+  <div id='ups'></div>
+</div>
+<div id='say'></div>
+<div id='cards'><div id='deal'></div><button id='go' type='button'></button></div>
+<div id='over'></div>
+<script type='module' src='rogue.js?1'></script>
+</html>
