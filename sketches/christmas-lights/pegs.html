@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang='en'>
+<meta charset='utf-8'>
+<title>Pegs</title>
+<meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no'>
+<meta name='theme-color' content='#0b0c0e'>
+<link rel='icon' href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" fill="%230b0c0e"/><circle cx="8" cy="9" r="5" fill="%23e02c20"/></svg>'>
+<link rel='stylesheet' href='style.css'>
+<style>
+html,body{background:#0b0c0e}
+#over{pointer-events:none}
+#hud{position:absolute;left:108px;top:8px;width:336px;height:36px;background:#000;display:flex;align-items:center;pointer-events:none}
+#hud div{flex:0 0 33.33%;text-align:center;white-space:nowrap;overflow:hidden}
+#top button{width:36px;height:36px}
+#say{position:absolute;left:8px;right:8px;bottom:calc(60px + env(safe-area-inset-bottom));height:22px;text-align:center;font-size:16px;line-height:22px;white-space:nowrap;overflow:hidden;text-shadow:0 1px 5px #000,0 0 2px #000;pointer-events:none}
+#bar{position:absolute;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));width:374px;margin-left:-187px;height:44px;display:flex;background:#000}
+#bar button{height:44px;flex:0 0 41px;color:#999}
+#bar button[aria-pressed=true]{color:#fff;box-shadow:inset 0 -2px #fff}
+#bar button.done::after{content:'';position:absolute;margin-top:26px;width:5px;height:5px;background:#ffb21a}
+#bar #go{flex:0 0 128px;background:#fff;color:#000;font-size:16px;visibility:hidden}
+@media (max-width:700px){#hud{left:8px;right:8px;width:auto;top:52px}}
+</style>
+<canvas id='c' style='background:#000' aria-label='A house at night hung with unlit bulbs. Aim and drop the ornament.'></canvas>
+<canvas id='over'></canvas>
+<div id='top'></div>
+<div id='hud'><div id='balls'></div><div id='reds'></div><div id='score'></div></div>
+<div id='say'></div>
+<div id='bar'></div>
+<script type='module' src='pegs.js?1'></script>
+</html>
