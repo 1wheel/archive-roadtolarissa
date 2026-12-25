@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang='en'>
+<meta charset='utf-8'>
+<title>Swing</title>
+<meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no'>
+<meta name='theme-color' content='#0b1226'>
+<link rel='icon' href='data:,'>
+<link rel='stylesheet' href='style.css'>
+<link rel='modulepreload' href='three.module.min.js'>
+<style>
+#score{position:absolute;left:8px;top:calc(45px + env(safe-area-inset-top));display:flex;gap:1px;pointer-events:none}
+#score div{width:74px;height:44px;background:#000;padding:6px 8px;text-align:right;font-size:18px;line-height:18px;overflow:hidden}
+#score span{display:block;font-size:11px;line-height:13px;color:#999}
+#snd{position:absolute;right:8px;top:calc(8px + env(safe-area-inset-top));width:44px;height:36px}
+#say{position:absolute;left:0;right:0;top:118px;height:60px;text-align:center;font-size:20px;line-height:26px;text-shadow:0 1px 6px #0b1226,0 0 2px #0b1226;pointer-events:none;white-space:pre-line}
+</style>
+<canvas id='c' aria-label='Hold to throw a line of lights and swing, let go to fly.'></canvas>
+<div id='score'><div><span>feet</span><b id='ft'>0</b></div><div><span>lights, ft</span><b id='lt'>0</b></div><div><span>score</span><b id='sc'>0</b></div><div><span>best</span><b id='bs'>0</b></div></div>
+<button id='snd' type='button' aria-label='sound'></button>
+<div id='say'></div>
+<script type='module' src='swing.js'></script>
+</html>
