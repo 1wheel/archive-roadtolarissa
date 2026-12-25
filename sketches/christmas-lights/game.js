@@ -1,7 +1,7 @@
 import * as THREE from './three.module.min.js'
 import {buildStreet, hooks, runs, slots, lights, chimneys, groundY, LOT, N} from './street.js'
 import {itemGeo, KINDS} from './items.js'
-import {sound} from './sound.js'
+import {sound} from './sound.js?2'
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.max(a, Math.min(b, x))
 const canvas = document.getElementById('c'), $ = s => document.querySelector(s)

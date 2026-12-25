@@ -18,7 +18,7 @@ const SONGS = [
   `G4:1 C5:1 C5:.5 D5:.5 C5:.5 B4:.5 A4:1 A4:1 A4:1 D5:1 D5:.5 E5:.5 D5:.5 C5:.5 B4:1 G4:1 G4:1 E5:1 E5:.5 F5:.5 E5:.5 D5:.5 C5:1 A4:1 G4:.5 G4:.5 A4:1 D5:1 B4:1 C5:3`
 ].map(parse)
 
-let ctx, out, wind, song = 0, at = 0, timer
+let ctx, out, song = 0, at = 0, timer
 export const sound = {
   muted: false,
   start(){
@@ -31,12 +31,6 @@ export const sound = {
     echo.delayTime.value = .23; fb.gain.value = .38; wet.gain.value = .3; lp.frequency.value = 2400
     out.connect(ctx.destination)
     this.bus = ctx.createGain(); this.bus.connect(out); this.bus.connect(echo); echo.connect(lp); lp.connect(fb); fb.connect(echo); lp.connect(wet); wet.connect(out)
-    let buf = ctx.createBuffer(1, ctx.sampleRate*4, ctx.sampleRate), d = buf.getChannelData(0), q = 0
-    for (let i = 0; i < d.length; i++){ q = q*.985 + (Math.random()*2 - 1)*.015; d[i] = q*6*Math.min(1, i/9000, (d.length - i)/9000) }
-    let s = ctx.createBufferSource(); s.buffer = buf; s.loop = true
-    wind = ctx.createGain(); wind.gain.value = .07
-    let lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = .07; lg.gain.value = .035; lfo.connect(lg); lg.connect(wind.gain); lfo.start()
-    s.connect(wind); wind.connect(out); s.start()
   },
   mute(v){ this.muted = v; if (ctx) out.gain.setTargetAtTime(v ? 0 : .5, ctx.currentTime, .05) },
   note(m, vol = .3, dur = 1.6, t = 0){
