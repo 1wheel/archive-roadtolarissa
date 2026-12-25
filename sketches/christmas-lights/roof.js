@@ -1,7 +1,7 @@
 // First person on the real roofs: hang the string from house to house, and let it catch you when you slip. Units: feet, pounds, seconds.
 import * as THREE from './three.module.min.js'
 import {loadStreet, loadHouse, houses, runs} from './street.js?5'
-import {openLook} from './street-look.js?3'
+import {openLook} from './street-look.js?6'
 const V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.max(a, Math.min(b, x)), $ = s => document.querySelector(s)
 
 // ---- the street: everything that knows how it is drawn
@@ -107,7 +107,7 @@ const marks = []
 for (let r of runs) if (r.h >= FIRST && r.h <= LAST && (r.name == 'gutter' || r.name == 'gable') && r.hooks[0].p.z > -13 && Math.min(...r.hooks.map(h => h.p.y)) > 8){
   let n = r.hooks.length - 1, m = Math.max(1, Math.round(n/3)); for (let i = 0; i <= m; i++){ let p = r.hooks[Math.round(i/m*n)].p; if (!marks.some(d => d.p.distanceTo(p) < 2)) marks.push({h: r.h, p: p.clone(), name: r.name, clip: null}) }
 }
-const byHouse = h => marks.filter(d => d.h == h), COLS = ['#ff3b20', '#ffb21a', '#35c84a', '#3b6cff', '#ff7a1c'], HAVE = 130, MORE = 75
+const byHouse = h => marks.filter(d => d.h == h), COLS = ['#ff3b20', '#ffb21a', '#35c84a', '#3b6cff', '#ff7a1c'], HAVE = 160, MORE = 120
 const POP = {gutter: 820, gable: 820, shingle: 560, peak: 1500}
 
 // ---- state
@@ -154,6 +154,7 @@ const DIRS = Array.from({length: 12}, (_, i) => i%2 ? -(i + 1)/2 : i/2).map(i =>
 // a real edge: open above, and nothing between it and your chest
 function open(e){
   if (Math.abs(topAt(e.p.x, e.p.z, e.p.y + 4.5, e.p.y - .6) - e.p.y) > .5 || Math.abs(topAt(e.to.x, e.to.z, e.to.y + 4.5, e.to.y - .6) - e.to.y) > .3) return false
+  if (topAt(e.to.x, e.to.z, 44, e.to.y + 4.5) > 0) return false      // a window sill: the way over it leads into the house
   ra.set(P.f.x, P.f.y + (P.crawl ? 2 : 4.4), P.f.z); let c = ra.clone(), h = V(e.p.x + Math.sin(e.dir)*.45, e.p.y + .1, e.p.z + Math.cos(e.dir)*.45); return ray(c, h) >= 1
 }
 function findEdge(){
@@ -230,7 +231,8 @@ function step(dt){
   if (live.lock && (firm || P.hold)) live.lock = false
   let L = Math.min(live.lock ? live.L : 1e9, left); live.T = 0; live.tied = left < round + D
   if (jumpHeld && live.lock && !P.on && round + D > L - .3){ live.L = Math.max(round + 1.3, live.L - 4.6*dt); if (D < 5.5 && tick%6 == 0){ let e = findEdge(); if (e){ P.hold = {...e, w: 0, auto: T + .3}; haul() } } }
-  if (keys.KeyC && live.lock && !P.on) live.L += 5*dt
+  if (tick%6 == 0) live.over = live.lock && !P.on && round + D > L - .3 && topAt(P.f.x, P.f.z, P.f.y + .3, P.f.y - 14) > 9      // hanging over a roof: the reel lets you down to it
+  if ((keys.KeyC || live.over && !jumpHeld) && live.lock && !P.on) live.L += 5*dt
   let ext = round + D - L; if (ext > 0){
     let ux = (at.x - b.x)/D, uy = (at.y - b.y)/D, uz = (at.z - b.z)/D, out = -(v.x*ux + v.y*uy + v.z*uz), long = Math.max(3, L), f = EA*ext/long + Math.max(-40, out*26); f = clamp(f, 0, 4000)
     if (live.lock && live.fresh && f > 250){ live.fresh = false; snd.lurch(clamp(f/900, .3, 1)) }
@@ -248,7 +250,7 @@ function step(dt){
   if (!on && P.on && v.y < 10 && !P.slide){      // keep the feet down over a crest
     let y = topAt(P.f.x, P.f.z, P.f.y + .5, P.f.y - .8); if (y > -99 && Math.abs(hitN.y) > .5){ P.f.y = y + R*(1/Math.abs(hitN.y) - 1); on = true; nx = hitN.x; ny = hitN.y; nz = hitN.z; if (ny < 0) nx = -nx, ny = -ny, nz = -nz; let d = v.x*nx + v.y*ny + v.z*nz; v.x -= nx*d; v.y -= ny*d; v.z -= nz*d }
   }
-  let gy = ground(P.f.x, P.f.z), low = on && P.f.y < gy + 6.5 && P.f.y < 9      // the lawn, or a porch floor or step: down is down
+  let gy = ground(P.f.x, P.f.z), low = on && P.f.y < 9 && (P.f.y < gy + 6.5 || live.T < 40 && !P.hold)      // the lawn, or a porch floor or step: down is down
   if (P.f.y < gy || low){ if (!low) P.f.y = gy; let hard = clamp(-vy/40, .25, 1); snd.thud(hard); P.dipV = -14*hard; P.down = 1.5; falls++; P.v.set(0, 0, 0); P.hold = null; live.lock = false; live.T = 0; hint('You fell.', 2.5); hud(); return }
   if (on){
     if (!P.on || P.air > .15){ let hit = vv.x*nx + vv.y*ny + vv.z*nz; if (hit < -4){ P.dipV += Math.max(-9, hit*.35); snd.step(clamp(-hit/12, .5, 2)) } }
@@ -312,9 +314,9 @@ function hang(a, b, len, sag, out, keep){       // a hanging curve of the right 
 function strings(dt){
   let L = [], wn = 0, sn = 0, ix = wireG.index.array, iN = 0, m4 = new THREE.Matrix4
   let draw = (pts, lit, k0) => {      // nothing right in front of the eyes
-    pts = pts.filter(p => p.distanceToSquared(cam.position) > 4.5)
+    pts = pts.filter(p => p.distanceToSquared(cam.position) > 2)
     for (let i = 0; i < pts.length && wn < CAP; i++){
-      let p = pts[i], a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], tx = b.x - a.x, ty = b.y - a.y, tz = b.z - a.z, l = Math.hypot(tx, tz) || 1, sx = -tz/l, sz = tx/l, r = .022
+      let p = pts[i], a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], tx = b.x - a.x, ty = b.y - a.y, tz = b.z - a.z, l = Math.hypot(tx, tz) || 1, sx = -tz/l, sz = tx/l, r = clamp(p.distanceTo(cam.position)*.0016, .009, .022)      // quarter-inch wire, a little fatter far off so it can be seen
       if (l < .05) sx = 1, sz = 0
       wp.set([p.x + sx*r, p.y - r*.6, p.z + sz*r, p.x, p.y + r, p.z, p.x - sx*r, p.y - r*.6, p.z - sz*r], wn*9)
       if (i) for (let j = 0; j < 3; j++){ let A = (wn - 1)*3 + j, B = (wn - 1)*3 + (j + 1)%3; ix.set([A, B, B + 3, A, B + 3, A + 3], iN); iN += 6 } wn++
@@ -354,7 +356,7 @@ function overlay(){
 }
 const goal = () => { for (let i = FIRST; i <= LAST; i++) if (!done.has(i)) return i; return null }
 $('#bar').innerHTML = ['house', 'left', 'string', 'falls', 'time'].map(k => `<div><small>${k}</small><b></b></div>`).join(''); const slot = [...$('#bar').querySelectorAll('b')]; let hudT = 0
-function hud(){ let h = goal() ?? LAST, put = [`${h - FIRST + 1}/${LAST - FIRST + 1}`, byHouse(h).filter(m => !m.clip).length, Math.max(0, Math.round(have - used() - livePath()[0] - livePath()[1].distanceTo(belt()))) + ' ft', falls, time(clock)]; put.forEach((t, i) => { if (slot[i].textContent != t) slot[i].textContent = t }) }
+function hud(){ let h = goal() ?? LAST, put = [`${h - FIRST + 1}/${LAST - FIRST + 1}`, byHouse(h).filter(m => !m.clip).length, Math.max(0, Math.round(have - used() - livePath()[0] - livePath()[1].distanceTo(belt()))) + ' ft', falls, time(clock)]; put.forEach((t, i) => { if (slot[i].textContent !== String(t)) slot[i].textContent = t }) }
 const btn = (label, inner, f) => { let b = document.createElement('button'); b.type = 'button'; b.title = label; b.setAttribute('aria-label', label); b.innerHTML = inner; b.onclick = () => { snd.start(); f(b); b.blur() }; $('#top').append(b) }, svg = d => `<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.6'>${d}</svg>`
 const ON = '<path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9q2 3 0 6M18.500 6.500q4 5.500 0 11"/>', OFF = '<path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.500 9.500l5 5M21.500 9.500l-5 5"/>'
 btn('start over', svg('<path d="M5 12a7 7 0 107-7H7M10 2L7 5l3 3"/>'), () => reset()); btn('sound', svg(ON), b => { snd.off = !snd.off; b.innerHTML = svg(snd.off ? OFF : ON) })
