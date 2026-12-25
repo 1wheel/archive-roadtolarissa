@@ -1,14 +1,14 @@
 import * as THREE from './three.module.min.js'
-import {loadStreet, plantStreet, loadHouse, loadFar, hooks, runs, slots, lights, houses, real, groundY} from './street.js?4'
-import {itemGeo, KINDS} from './items.js?4'
+import {loadStreet, plantStreet, loadHouse, loadFar, hooks, runs, slots, lights, houses, real, groundY} from './street.js?5'
+import {itemGeo, KINDS} from './items.js?5'
 import {sound} from './sound.js?4'
 
 // which side of the street: a link says, else the one looked at last
 const KEY = 'christmas-lights-2'
-let SIDE = 'w'
-try { SIDE = localStorage[KEY + '-side'] == 'e' ? 'e' : 'w' } catch (e){}
-{ let h = location.hash.slice(1); if (/^AQ/.test(h)) location.replace('little/#' + h); if (/^[ew]\./.test(h)) SIDE = h[0] }
-const {mask} = await loadStreet(SIDE), N = houses.length, START = SIDE == 'e' ? 23 : 21, X1 = 590
+let SIDE = 'e'
+try { SIDE = localStorage[KEY + '-from'] == 'w' ? 'w' : 'e' } catch (e){}
+{ let h = location.hash.slice(1); if (/^[ew]\./.test(h)) SIDE = h[0] }
+const {mask} = await loadStreet(SIDE), N = houses.length, START = 21, X1 = 590
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.max(a, Math.min(b, x))
 const canvas = document.getElementById('c'), $ = s => document.querySelector(s)
@@ -751,7 +751,7 @@ const linkB = btn('copy a link to this street', svg(I.link), async b => {
   try { await navigator.clipboard.writeText(url); flash(b, I.link) } catch (e){ if (navigator.share) navigator.share({url}).catch(() => {}); else history.replaceState(null, '', url) }
 })
 const homeB = btn('back to my own street', svg(I.home), () => { history.replaceState(null, '', location.pathname); load() })
-const crossB = btn('cross the street', svg(I.cross), () => { try { localStorage[KEY + '-side'] = SIDE == 'e' ? 'w' : 'e' } catch (e){} let u = location.pathname; if (location.hash) history.replaceState(null, '', u); location.reload() })
+const crossB = btn('cross the street', svg(I.cross), () => { try { localStorage[KEY + '-from'] = SIDE == 'e' ? 'w' : 'e' } catch (e){} let u = location.pathname; if (location.hash) history.replaceState(null, '', u); location.reload() })
 $('#top').append(homeB, crossB, walkB, sndB, camB, linkB)
 let shoot = null
 function syncUI(){

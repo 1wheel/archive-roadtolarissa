@@ -227,8 +227,8 @@ const LIN = Float32Array.from({length: 256}, (_, i) => { i /= 255; return i < .0
 
 export async function loadStreet(s){
   side = s
-  let img = new Image(); img.src = `street/${s}-ground.png`
-  let [d] = await Promise.all([fetch(`street/${s}.json`).then(r => r.json()), img.decode()])
+  let img = new Image(); img.src = `street/${s}-ground.png?5`
+  let [d] = await Promise.all([fetch(`street/${s}.json?5`).then(r => r.json()), img.decode()])
   let c = document.createElement('canvas'); c.width = 1280; c.height = 160; let q = c.getContext('2d', {willReadFrequently: true}); q.drawImage(img, 0, 0); mask = q.getImageData(0, 0, 1280, 160).data
   G = d
   d.houses.forEach((h, i) => {
@@ -265,7 +265,7 @@ export function plantStreet(){
 
 // one house file: header, then positions, normals, colour + kind, size + open to the sky, panes, triangles
 export async function loadHouse(i){
-  let b = await gz(`street/${side}${i}.bin.gz`), L = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, L))), n = h.nv, o = 4 + L
+  let b = await gz(`street/${side}${i}.bin.gz?5`), L = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, L))), n = h.nv, o = 4 + L
   let p = new Int16Array(b, o, n*4), nn = new Int8Array(b, o += n*8, n*4), c = new Uint8Array(b, o += n*4, n*4), s = new Uint8Array(b, o += n*4, n*4), w = new Float32Array(b, o += n*4, h.np*4), ix = new Uint32Array(b, o + h.np*16, h.ni)
   let P = new Float32Array(n*3), C3 = new Float32Array(n*3), A = new Float32Array(n*3), E = new Float32Array(n), WW = new Float32Array(n*4); WW.set(w)
   for (let k = 0; k < n; k++){
@@ -278,7 +278,7 @@ export async function loadHouse(i){
   return g
 }
 export async function loadFar(){
-  let b = await gz(`street/${side}-far.bin.gz`), n = new DataView(b).getUint32(0, true), p = new Int16Array(b, 4, n*4), nn = new Int8Array(b, 4 + n*8, n*4), g = new THREE.BufferGeometry(), P = new Float32Array(n*3), C3 = new Float32Array(n*3), A = new Float32Array(n*3)
+  let b = await gz(`street/${side}-far.bin.gz?5`), n = new DataView(b).getUint32(0, true), p = new Int16Array(b, 4, n*4), nn = new Int8Array(b, 4 + n*8, n*4), g = new THREE.BufferGeometry(), P = new Float32Array(n*3), C3 = new Float32Array(n*3), A = new Float32Array(n*3)
   for (let k = 0; k < n; k++){ for (let j = 0; j < 3; j++) P[k*3 + j] = p[k*4 + j]*.05; let up = nn[k*4 + 1] > 40; C3.set(up ? [.8, .85, .95] : [.12, .11, .13], k*3); A[k*3] = up ? K.snow : 0 }
   g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nn, 4, true)); g.setAttribute('color', new THREE.BufferAttribute(C3, 3)); g.setAttribute('aK', new THREE.BufferAttribute(A, 3))
   return g
