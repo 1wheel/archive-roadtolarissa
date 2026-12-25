@@ -1,0 +1,25 @@
+// Grasses in clumps, dry unless said otherwise. A clump is several fans of blades from a foot a hand wide, stalks with plumes above them.
+
+// a fan grows along +x, which is its middle, so that its picture from afar shows it from the side. blades: how many in one fan; e: degrees off level, from the outer to the inner ones; bow: how far they arch over
+var fanOf = (n, len, w, e, bow, col, foot) => ({n: 6, view: 'lines', make(m, R, c){ for (var i = 0; i < n; i++){ var a = R()*6.283, k = Math.sqrt(R()), f = (e[1] - (e[1] - e[0])*k)*D + (R() - .5)*.2, l = len*(.55 + .6*R()), r = foot*k, C = Math.cos(a), S = Math.sin(a); m.leaf([-.02, r*C, r*S], [Math.sin(f), C*Math.cos(f), S*Math.cos(f)], [Math.cos(f), -C*Math.sin(f), -S*Math.sin(f)], {l, w: w*(.7 + .6*R()), shape: 'strap', curl: bow*(.25 + 1.1*R())*(.5 + .7*k), color: c.leaf, light: R(), gloss: .15}) } }})
+var stalkOf = (n, len, r, e) => ({n: 6, view: 'lines', make(m, R, c){ for (var i = 0; i < n; i++){ var a = R()*6.283, k = Math.sqrt(R()), f = (90 - e*k)*D, C = Math.cos(a), S = Math.sin(a), l = len*(.85 + .25*R()), p = t => [.12*k*C + l*t*C*Math.cos(f) + .05*l*t*t*C*k, .12*k*S + l*t*S*Math.cos(f) + .05*l*t*t*S*k, l*t*Math.sin(f)]; m.stem([p(0), p(.33), p(.66), p(1)], r, r*.5, c.stem, R()) } }})
+// a plume: a drooping brush of fine hairs along the last foot of a stalk
+var plume = (L, w, col, lie) => ({n: 6, view: 'round', px: 150, thru: .5, bend: [0, .5], make(m, R, c){ m.stem([[0, 0, 0], [L, 0, 0]], .004, .002, c.head); for (var i = 0; i < 230; i++){ var t = i/230, a = i*2.4, b = lie*D*(.6 + .8*R()), l = w*(1.15 - .8*t)*(.6 + .7*R()); m.leaf([L*t*.95, 0, 0], [Math.cos(b), Math.cos(a)*Math.sin(b), Math.sin(a)*Math.sin(b)], [0, 0, 1], {l, w: .006, shape: [.7, 1, .8, .2], color: c.head, light: clamp(.3 + .5*R() + .2*t, 0, 1), curl: .4*(R() - .5)}) } }})
+function grass(names, o, colors, parts){
+  kind(names, {h: o.h, r: o.r, thick: .25, cells: 1500, colors, parts, grow(p, g, R){
+    var s = p.h/o.h, W = Math.max(p.r, p.w || 0), foot = o.foot*Math.max(p.r, .2)/o.r, n = Math.max(1, Math.round(o.fans*Math.pow(p.r*W/(o.r*o.r), .8)*(p.density || 1)*(g.phone ? .7 : 1)))
+    for (var i = 0; i < n; i++){ var a = i*2.4 + R(), k = Math.sqrt((i + .3)/n)*foot; g.put('fan', [k*Math.cos(a), k*Math.sin(a), 0], [Math.cos(a)*k*.35 + (R() - .5)*.12, Math.sin(a)*k*.35 + (R() - .5)*.12, 1], {up: [Math.cos(a*3), Math.sin(a*3), 0], size: s*(.8 + .35*R()), light: R()}) }
+    if (o.stalks) for (i = 0; i < o.stalks*Math.pow(p.r/o.r, 1.4)*(p.density || 1); i++){ var b = R()*360, l = p.h*(.86 + .2*R()), P = g.path([foot*(R() - .5), foot*(R() - .5), 0], heading(b, 90 - o.open*Math.sqrt(R())), l - (o.head || 0)*.7*s, {n: 5, wild: .05, sag: .18*(o.nod || 0)}), e = P[P.length - 1], d = unit([0, 1, 2].map(j => e[j] - P[P.length - 2][j])); g.wood(P, [.013*Math.sqrt(s), .007]); if (parts.plume) g.put('plume', e, unit([d[0] + (o.nod || 0)*Math.sin(b*D)*.35, d[1] + (o.nod || 0)*Math.cos(b*D)*.35, d[2]]), {size: s*(.8 + .4*R()), light: R()}) }
+  }})
+}
+var STRAW = ['#93794f', '#dcc698']
+grass('miscanthus', {h: 6, r: 2.2, foot: .9, fans: 16, stalks: 26, open: 16, head: .9, nod: .6}, {leaf: STRAW, stem: '#b59a6c', head: ['#a59078', '#e0d4c2']}, {fan: fanOf(46, 3.8, .042, [48, 88], 1.7, 0, .16), plume: plume(.85, .32, 0, 26)})
+grass('reedgrass', {h: 5, r: 1.2, foot: .55, fans: 9, stalks: 34, open: 9, head: .8}, {leaf: STRAW, stem: '#c0a272', head: ['#a88758', '#d9bf8c']}, {fan: fanOf(46, 2.4, .022, [48, 88], 1.6, 0, .12), plume: plume(.8, .10, 0, 14)})
+grass('fountaingrass', {h: 3, r: 1.8, foot: .5, fans: 12, stalks: 20, open: 42, head: .35, nod: .8}, {leaf: STRAW, stem: '#b59a6c', head: ['#8a7358', '#c9b494']}, {fan: fanOf(54, 2.4, .017, [25, 88], 2.0, 0, .12), plume: plume(.36, .10, 0, 48)})
+grass('sedge', {h: 1.0, r: .9, foot: .25, fans: 6}, {leaf: ['#5c6a36', '#a9a665'], stem: '#8a8a58'}, {fan: fanOf(54, 1.15, .014, [18, 85], 2.0, 0, .08)})
+grass('liriope', {h: .9, r: .7, foot: .2, fans: 4}, {leaf: ['#2f4022', '#7b8a4c'], stem: '#6b7048'}, {fan: fanOf(44, 1.05, .030, [20, 85], 1.9, 0, .08)})
+// a tussock stands up when it is higher than wide (blades arching over at the ends) or lies matted when it is wider than high
+kind('tussock', {h: .8, r: .7, thick: .25, cells: 1500, colors: {leaf: ['#8e744f', '#e2c99a'], stem: '#a58a5c'}, parts: {fan: fanOf(70, 1.0, .013, [38, 88], 1.5, 0, .14), low: fanOf(76, 1.05, .015, [22, 84], 1.25, 0, .20)}, grow(p, g, R){
+  var flat = p.r > 1.15*p.h, W = Math.max(p.r, p.w || 0), s = flat ? Math.min(p.r/.95, p.h*1.35/.8) : p.h/.8*.92, n = Math.max(2, Math.round((flat ? 8 : 5)*Math.pow(p.r*W/.49, .8)*(p.density || 1)*(g.phone ? .7 : 1)/(p.h > 1.2 ? 1.6 : 1))), foot = (flat ? .5 : .28)*p.r
+  for (var i = 0; i < n; i++){ var a = i*2.4 + R(), k = Math.sqrt((i + .3)/n)*foot, t = .82 + .36*R(); g.put(flat ? 'low' : 'fan', [k*Math.cos(a), k*Math.sin(a)*W/p.r, 0], [Math.cos(a)*k*.35 + (R() - .5)*.12, Math.sin(a)*k*.35 + (R() - .5)*.12, 1], {up: [Math.cos(a*3), Math.sin(a*3), 0], size: s*(.75 + .4*R()), light: R(), tint: [t, t, t]}) }
+}})
