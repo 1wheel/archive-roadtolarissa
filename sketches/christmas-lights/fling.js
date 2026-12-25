@@ -1,36 +1,25 @@
-import {THREE, houses, runs, lights, groundY, view, meshes, setDpr, START, V, clamp, canvas, $, renderer, dpr, scene, cam, PCOL, XW, uX, frontRT, groundRT, splatG, splatM, splatScene, flat, sP, sC, sD, uTime, uOn, moon, sky, snow, bulbG, bulbM, bP, bC, bD, wireG, wP, swept, sweptAt, SW, SWF} from './fling-scene.js?1'
+import {THREE, houses, runs, START, canvas, look, V3 as V, solidHouses, solidPlants} from './fling-scene.js?2'
 import {Geo, K, C} from './street.js?5'
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), $ = s => document.querySelector(s), COLS = [['#ff3b20', '#ffb21a', '#35c84a', '#3b6cff', '#ff7a1c'], ['#ffd08a'], ['#ff3426', '#fff0d8'], ['#3b6cff', '#7ab8ff'], ['#dfeaff']]
 
 // ---- what the string can hit: triangles of the house and its neighbors, branches as capsules, in 1 ft cells. Units are feet.
 const R = .16, NX = 100, NY = 56, NZ = 90, box = {x: 0, y: 0, z: -48}
-const SNOWY = 1, WOOD = 2, BARK = 3, LEAF = 4, STONE = 5, LEDGE = 6, GROUND = 7
-const MU = [0, .2, .55, .8, 1, .8, 1.4, .9]      // bulbs and sockets drag more than bare cord; snow barely holds
-let T, tk, nT, Q, qk, nQ, cs, cl, ledge, gh, col = -1
-function buildCollider(h){
-  box.x = Math.round(houses[h].x) - NX/2; box.y = Math.floor(groundY(houses[h].x, 20)) - 5
-  let tris = [], kinds = [], caps = [], inside = (a, b, c, k, lo, n) => a[k] < lo && b[k] < lo && c[k] < lo || a[k] > lo + n && b[k] > lo + n && c[k] > lo + n
-  let add = g => {
-    let p = g.attributes.position.array, ks = g.attributes.aK.array, E = g.attributes.aE?.array, ix = g.index?.array, n = ix ? ix.length : p.length/3, at = i => { let k = ix ? ix[i] : i; return [p[k*3], p[k*3 + 1], p[k*3 + 2], k] }
-    for (let i = 0; i < n; i += 3){
-      let a = at(i), kd = Math.round(ks[a[3]*3]); if (kd == 11) continue
-      if (kd == 5 && !ix){     // a branch: walk round the tube's faces to get its two ends and thickness
-        let A = [0, 0, 0], B = [0, 0, 0], m = 0, j = i, first = a
-        for (;; j += 6){
-          let q = at(j), b = at(j + 5); m++; for (let k = 0; k < 3; k++) A[k] += q[k], B[k] += b[k]
-          let nx = at(j + 1); if (m > 2 && Math.hypot(nx[0] - first[0], nx[1] - first[1], nx[2] - first[2]) < 1e-4 || m > 10) break
-        }
-        i = j + 3; A = A.map(d => d/m); B = B.map(d => d/m); let b0 = at(j + 5)
-        if (!inside(A, B, B, 0, box.x, NX) && !inside(A, B, B, 1, box.y, NY) && !inside(A, B, B, 2, box.z, NZ)) caps.push([...A, ...B, Math.hypot(first[0] - A[0], first[1] - A[1], first[2] - A[2]), Math.hypot(b0[0] - B[0], b0[1] - B[1], b0[2] - B[2])])
-        continue
-      }
-      let b = at(i + 1), c = at(i + 2); if (inside(a, b, c, 0, box.x, NX) || inside(a, b, c, 1, box.y, NY) || inside(a, b, c, 2, box.z, NZ)) continue
-      let ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2], x = uy*vz - uz*vy, y = uz*vx - ux*vz, z = ux*vy - uy*vx, l = Math.hypot(x, y, z); if (l < 1e-6) continue
-      tris.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2], x/l, y/l, z/l)
-      kinds.push(kd == 9 ? LEAF : kd == 5 ? BARK : Math.abs(y/l) > .5 && (kd == 4 || kd == 8 || E && E[a[3]] > .4) ? SNOWY : kd == 3 || kd == 6 ? STONE : WOOD)
-    }
+const SHINGLE = 1, WOOD = 2, BARK = 3, LEAF = 4, STONE = 5, LEDGE = 6, GROUND = 7
+const MU = [0, .7, .5, .8, 1, .7, 1.4, .8]      // shingle grit holds on a low slope and lets go on a steep one; sockets hook over gutters
+let T, tk, nT, Q, nQ, cs, cl, ledge, gh, col = -1, asked = 0
+async function buildCollider(h){
+  let ask = ++asked; col = -1
+  let geos = await solidHouses(h), near; for (let t0 = performance.now();;){ near = solidPlants(houses[h].x - NX/2, houses[h].x + NX/2); if (ask != asked) return; if (near.ok || performance.now() - t0 > 12000) break; await new Promise(f => setTimeout(f, 250)) }
+  box.x = Math.round(houses[h].x) - NX/2; box.y = Math.floor(look.height(houses[h].x, 20)) - 5
+  let tris = [], kinds = [], caps = [], out = (a, b, c, k, lo, n) => a[k] < lo && b[k] < lo && c[k] < lo || a[k] > lo + n && b[k] > lo + n && c[k] > lo + n, away = (a, b, c) => out(a, b, c, 0, box.x, NX) || out(a, b, c, 1, box.y, NY) || out(a, b, c, 2, box.z, NZ)
+  let tri = (a, b, c, kind) => {
+    if (away(a, b, c)) return
+    let ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2], x = uy*vz - uz*vy, y = uz*vx - ux*vz, z = ux*vy - uy*vx, l = Math.hypot(x, y, z); if (l < 1e-6) return
+    tris.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2], x/l, y/l, z/l); kinds.push(kind(Math.abs(y/l)))
   }
-  for (let i = h - 1; i <= h + 1; i++) if (meshes.houses[i]) add(meshes.houses[i])
-  meshes.plants.forEach(add)
+  for (let {p, k, e, ix} of geos) for (let i = 0; i < ix.length; i += 3){ let at = j => [p[j*3], p[j*3 + 1], p[j*3 + 2]], v = ix[i], kd = Math.round(k[v*3]); tri(at(v), at(ix[i + 1]), at(ix[i + 2]), up => up > .5 && (kd == 8 || e[v] > .4) ? SHINGLE : kd == 3 || kd == 6 ? STONE : WOOD) }
+  for (let b of near.blobs){ let m = 12, n = 7, at = (i, j) => { let u = j/n, a = i/m*Math.PI*2, r = b.cone ? 1 - u : Math.sin(Math.PI*(.12 + .88*u)); return [b.x + Math.cos(a)*b.rx*r, b.y0 + (b.y1 - b.y0)*u*.97, b.z + Math.sin(a)*b.rz*r] }; for (let j = 0; j < n; j++) for (let i = 0; i < m; i++) tri(at(i, j), at(i + 1, j), at(i + 1, j + 1), () => LEAF), tri(at(i, j), at(i + 1, j + 1), at(i, j + 1), () => LEAF) }
+  for (let c of near.rods){ let a = c.slice(0, 3), b = c.slice(3, 6); if (!away(a, b, b)) caps.push(c) }
   T = Float64Array.from(tris); tk = Uint8Array.from(kinds); nT = kinds.length; nQ = caps.length; Q = Float64Array.from(caps.flat())
   let cells = Array.from({length: NX*NY*NZ}), far = R + .25 + .87, put = (i, x0, y0, z0, x1, y1, z1, ok) => {
     let lo = (v, o) => Math.max(0, Math.floor(v - o - R - .25)), hi = (v, o, n) => Math.min(n - 1, Math.floor(v - o + R + .25))
@@ -41,8 +30,8 @@ function buildCollider(h){
   cs = new Int32Array(cells.length + 1); let n = 0; cells.forEach((c, i) => { cs[i] = n; n += c ? c.length : 0 }); cs[cells.length] = n; cl = new Int32Array(n); n = 0; for (let c of cells) if (c) for (let i of c) cl[n++] = i
   ledge = new Uint8Array(NX*NY*NZ)      // gutters and rails: brackets, clips and ice hold a cord there
   for (let r of runs) if (Math.abs(r.h - h) < 2 && (r.name == 'gutter' || r.name == 'rail')) for (let i = 1; i < r.hooks.length; i++) for (let u = 0; u < 1; u += .1){ let p = r.hooks[i - 1].p.clone().lerp(r.hooks[i].p, u), x = Math.floor(p.x - box.x), y = Math.floor(p.y - box.y), z = Math.floor(p.z - box.z); if (x >= 0 && y >= 0 && z >= 0 && x < NX && y < NY && z < NZ) ledge[(y*NZ + z)*NX + x] = 1 }
-  gh = new Float32Array((NX*2 + 1)*(NZ*2 + 1)); for (let j = 0; j <= NZ*2; j++) for (let i = 0; i <= NX*2; i++) gh[j*(NX*2 + 1) + i] = groundY(box.x + i/2, box.z + j/2)
-  col = h
+  gh = new Float32Array((NX*2 + 1)*(NZ*2 + 1)); for (let j = 0; j <= NZ*2; j++) for (let i = 0; i <= NX*2; i++) gh[j*(NX*2 + 1) + i] = look.height(box.x + i/2, box.z + j/2)
+  col = h; stand(standX); say(said0)
 }
 function segD(x, y, z, k){ let ax = Q[k], ay = Q[k + 1], az = Q[k + 2], bx = Q[k + 3] - ax, by = Q[k + 4] - ay, bz = Q[k + 5] - az, u = clamp(((x - ax)*bx + (y - ay)*by + (z - az)*bz)/(bx*bx + by*by + bz*bz || 1), 0, 1); return Math.hypot(x - ax - bx*u, y - ay - by*u, z - az - bz*u) }
 function floorY(x, z){
@@ -107,7 +96,7 @@ function crosses(ax, ay, az, bx, by, bz){
 const N = 101, L = .5, DT = 1/600, G = 32.2, BAG = 160, MAXD = .15
 const newRope = () => ({p: new Float64Array(N*3), q: new Float64Array(N*3), con: new Uint8Array(N), ct: new Float32Array(N), t: 0, still: 0, mark: new Float64Array(N*3), hits: 0})
 const w0 = 1/BAG
-function coil(r, x, z){       // laid in loops on the snow beside the pole
+function coil(r, x, z){       // laid in loops on the grass beside the pole
   for (let i = 0; i < N; i++){ let a = i*.62, rr = .8 + .12*Math.sin(i*1.7), px = x + .9 + Math.sin(a)*rr, pz = z + .2 + Math.cos(a)*rr*.8; r.p.set([px, floorY(px, pz) + R + .02 + (N - i)*.004, pz], i*3) }
   r.q.set(r.p); r.con.fill(0); r.t = 0; r.still = 0; r.hits = 0
 }
@@ -115,7 +104,7 @@ function launch(r, at, v){ r.p.set([at.x, at.y, at.z], 0)
   // the first few feet lead up from the coil to the bag
   let n = 11; for (let i = 1; i < n; i++) for (let k = 0; k < 3; k++) r.p[i*3 + k] = r.p[k] + (r.p[n*3 + k] - r.p[k])*i/n
   r.q.set(r.p); r.q[0] -= v.x*DT; r.q[1] -= v.y*DT; r.q[2] -= v.z*DT }
-let slid = null, clinks = 0
+let clinks = 0
 function step(r, solid, dt = DT){
   let p = r.p, q = r.q, damp = 1 - (r.t > 4 ? 3 : r.t > 2.5 ? 1 : .12)*dt, g = G*dt*dt
   for (let i = 0; i < N; i++){
@@ -152,45 +141,31 @@ function step(r, solid, dt = DT){
 function rub(r, i, a, b, c){
   let p = r.p, q = r.q, k = i*3, dx = p[k] - q[k], dy = p[k + 1] - q[k + 1], dz = p[k + 2] - q[k + 2], n = dx*onx + dy*ony + dz*onz, tx = dx - n*onx, ty = dy - n*ony, tz = dz - n*onz, t = Math.sqrt(tx*tx + ty*ty + tz*tz); if (t < 1e-9) return
   let s = Math.min(1, MU[om]*(i ? 1 : 3)*Math.sqrt(a*a + b*b + c*c)/t); p[k] -= tx*s; p[k + 1] -= ty*s; p[k + 2] -= tz*s
-  if (slid && om == SNOWY && t*(1 - s) > .0012) slid(p[k], p[k + 1], p[k + 2], onx*0 + tx/t, tz/t)
-}
-
-// ---- snow scraped off where a string slides, and the bits that fall
-const clumps = {n: 0, p: new Float32Array(400*3), v: new Float32Array(400*3)}, clG = new THREE.BufferGeometry(); clG.setAttribute('position', new THREE.BufferAttribute(clumps.p, 3)); clumps.p.fill(-99)
-const clM = new THREE.Points(clG, new THREE.ShaderMaterial({uniforms: {k: snow.material.uniforms.k}, transparent: true, depthWrite: false,
-  vertexShader: 'uniform float k; void main(){ vec4 q = viewMatrix*vec4(position, 1.); gl_Position = projectionMatrix*q; gl_PointSize = max(1.5, k*.13/-q.z); }', fragmentShader: 'void main(){ if (length(gl_PointCoord - .5) > .5) discard; gl_FragColor = vec4(.5, .56, .7, .85); }'})); clM.frustumCulled = false; scene.add(clM)
-function scrape(x, y, z, tx, tz){
-  if (y < 7) return
-  let u = Math.floor((x - sweptAt.value.x)/SWF*SW), v = Math.floor((z - sweptAt.value.y)/SWF*SW), D = swept.image.data; if (u < 1 || v < 1 || u > SW - 2 || v > SW - 2) return
-  let c = v*SW + u, fresh = D[c] < 120; D[c] = Math.min(255, D[c] + 40); for (let o of [-1, 1, SW, -SW]) D[c + o] = Math.min(190, D[c + o] + 14); swept.needsUpdate = true
-  if (fresh && Math.random() < .3){ let i = clumps.n++ % 400; clumps.p.set([x, y, z], i*3); clumps.v.set([tx*2 + Math.random() - .5, .5 + Math.random(), tz*2 + 1.5 + Math.random()], i*3) }
-}
-function fall(dt){
-  let P = clumps.p, U = clumps.v
-  for (let i = 0; i < 400; i++){ let k = i*3; if (P[k + 1] < -50) continue; U[k + 1] -= G*dt; for (let j = 0; j < 3; j++) P[k + j] += U[k + j]*dt; if (P[k + 1] < floorY(P[k], P[k + 2])) P[k + 1] = -99 }
-  clG.attributes.position.needsUpdate = true
 }
 
 // ---- the launcher: a throw-line slingshot on a pole, the kind tree crews use
 let SZ = 31      // how far out from the houses the pole stands
 const gear = new Geo(0), ink = C('#24272b')
 gear.tube(V(0, 0, 0), V(0, 4.6, 0), .055, .055, ink, K.paint, 8); for (let s of [-1, 1]) gear.tube(V(0, 4.6, 0), V(s*.42, 5.1, 0), .045, .04, ink, K.paint, 7), gear.tube(V(s*.42, 5.1, 0), V(s*.42, 6, 0), .04, .035, ink, K.paint, 7)
-const matOf = (() => { let m; scene.traverse(d => { if (d.isMesh && d.geometry == meshes.plants[0]) m = d.material }); return m })()
-const pole = new THREE.Mesh(gear.done(), matOf); pole.castShadow = true; scene.add(pole)
-const bagG = new Geo(0); bagG.ball(V(0, 0, 0), V(.13, .2, .13), C('#c8602a'), K.paint, 10); const bagGeo = bagG.done()
-const bags = [], bagAt = i => bags[i] ||= (() => { let m = new THREE.Mesh(bagGeo, matOf); scene.add(m); return m })()
+const gearM = new THREE.MeshBasicMaterial({vertexColors: true}), pole = new THREE.Mesh(gear.done(), gearM); look.scene.add(pole)
+const bagG = new Geo(0); bagG.ball(V(0, 0, 0), V(.13, .2, .13), C('#e0702c'), K.paint, 10); const bagGeo = bagG.done()
+const bags = [], bagAt = i => bags[i] ||= (() => { let m = new THREE.Mesh(bagGeo, gearM); look.scene.add(m); return m })()
+// cord, sockets and C9 glass at their real size
+const MAXS = 9000, inst = (g, color, n) => { let m = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({color}), n); m.frustumCulled = false; m.count = 0; look.scene.add(m); return m }
+const cordG = new THREE.CylinderGeometry(1, 1, 1, 5, 1, true), sockG = new THREE.CylinderGeometry(.027, .032, .09, 7), glassG = new THREE.LatheGeometry([[0, 0], [.028, -.005], [.042, -.045], [.046, -.075], [.036, -.12], [.018, -.155], [0, -.17]].map(p => new THREE.Vector2(...p)), 8)
+const cord = inst(cordG, '#fff', MAXS), sock = inst(sockG, '#1d3a28', MAXS/2), glass = inst(glassG, '#fff', MAXS/2)
 
 // ---- play
-let H = START, S = [], score = [], fly = null, pull = null, over = false, W = 1, Hh = 1, said = '', perf = {ms: 0, n: 0, max: 0}, clock = 0
+let now_ = 0, H = START, S = [], score = [], fly = null, pull = null, over = false, W = 1, Hh = 1, said = '', perf = {ms: 0, n: 0, max: 0}, clock = 0
 const best = (() => { try { return JSON.parse(localStorage['christmas-lights-fling'] || '{}') } catch (e){ return {} } })()
-let standX = houses[H].x      // the pole stands wherever you press on the snow
+let standX = houses[H].x      // the pole stands wherever you press on the lawn
 const hand = () => V(standX, floorY(standX, SZ) + 5.7, SZ)
 // no standing inside a tree, a hedge or the lamp post: step aside to the nearest clear spot
 const clearAt = (x, z) => { if (col != H) return true; for (let h of [1, 2.5, 5.7]) for (let a = -.9; a < 2.2; a += .3) for (let b = -.9; b < 1.6; b += .3) if (push(x + a, floorY(x + a, z + b) + h, z + b)) return false; return true }
 function stand(x, z = SZ){
   let x0 = clamp(x, houses[H].x - 24, houses[H].x + 24); standX = x0; SZ = clamp(z, 14, 32.5)
   for (let d = 0; d < 12; d += .5){ let s = [d, -d].find(d => clearAt(x0 + d, SZ)); if (s != null){ standX = x0 + s; break } }
-  pole.position.set(standX, groundY(standX, SZ) - .1, SZ); renderer.shadowMap.needsUpdate = true }
+  pole.position.set(standX, look.height(standX, SZ) - .1, SZ) }
 function aimOf(dx, dy){ let r = Math.min(230, Hh*.3), pw = clamp(Math.hypot(dx, dy)/r, 0, 1), az = clamp(-dx/r, -1, 1)*.95, v = 36 + 52*pw, el = 1.02; return {pw, dir: V(Math.sin(az)*Math.cos(el), Math.sin(el), -Math.cos(az)*Math.cos(el)), v} }
 const pouch = a => hand().addScaledVector(a.dir, -2.6*a.pw)
 const ghost = newRope()
@@ -201,16 +176,16 @@ function preview(){
   for (let i = 0; i < 540; i++){ step(ghost, false); if (i % 30 == 29) arc.push(V(ghost.p[0], ghost.p[1], ghost.p[2])) }
 }
 function fire(a){
-  let r = newRope(); r.house = H; r.c = [2, 0, 3, 5, 1][S.length % 5]; coil(r, standX, SZ); launch(r, pouch(a), a.dir.clone().multiplyScalar(a.v)); r.mark.set(r.p); r.lit = null; S.push(r); fly = r; clock = 0; snd.sling(a.pw); draw()
+  let r = newRope(); r.house = H; r.c = S.length % 5; coil(r, standX, SZ); launch(r, pouch(a), a.dir.clone().multiplyScalar(a.v)); r.mark.set(r.p); r.lit = null; S.push(r); fly = r; clock = 0; snd.sling(a.pw); draw()
 }
 const NAMES = {roof: 'roof', chimney: 'chimney', tree: 'tree', porch: 'porch'}
 function settle(r){
-  let up = 0, got = new Set; r.lit = new Uint8Array(N); r.born = uTime.value
+  let up = 0, got = new Set; r.lit = new Uint8Array(N); r.born = now_
   for (let i = 0; i < N; i++){
     let k = i*3, y = r.p[k + 1]; if (y - floorY(r.p[k], r.p[k + 2]) < .8) continue
     r.lit[i] = 1; if (i % 2) up++
     let m = r.t - r.ct[i] < .5 ? r.con[i] : 0, ground = floorY(houses[H].x, 10)
-    if (m == BARK || m == LEAF) got.add('tree'); else if (m == STONE && y - ground > 23) got.add('chimney'); else if (m && m != GROUND && r.p[k + 2] > houses[H].f - 14 && y - ground > 5 && y - ground < 17) got.add('porch'); else if (m == SNOWY || m == LEDGE) got.add('roof')
+    if (m == BARK || m == LEAF) got.add('tree'); else if (m == STONE && y - ground > 23) got.add('chimney'); else if (m && m != GROUND && r.p[k + 2] > houses[H].f - 14 && y - ground > 5 && y - ground < 17) got.add('porch'); else if (m == SHINGLE || m == LEDGE) got.add('roof')
   }
   r.got = [...got]; let s = up + got.size*10; score.push(s); fly = null
   say(up ? `${up} ft up` + (got.size ? `, ${[...got].map(d => NAMES[d]).join(' + ')} +${got.size*10}` : '') : 'All on the ground'); if (up) snd.power()
@@ -219,9 +194,9 @@ function settle(r){
 }
 function goTo(h, wipe){
   H = h; col = -1; if (wipe) for (let i = kept.length; i--;) if (kept[i].house == H) kept.splice(i, 1); if (!wipe) kept.push(...S.filter(r => r.lit)); S = []; score = []; fly = pull = null; over = false; arc = []
-  view.x = houses[H].x; stand(view.x, 31); swept.image.data.fill(0); swept.needsUpdate = true; sweptAt.value.set(view.x - 32, -48, SWF, 0); renderer.shadowMap.needsUpdate = true; nextB.classList.remove('go'); say('Press on the snow to stand there, pull back, let go'); draw()
+  view.x = houses[H].x; standX = view.x; SZ = 31; pole.position.set(standX, look.height(standX, SZ) - .1, SZ); buildCollider(H); drawn = ''; nextB.classList.remove('go'); say('Loading'); draw()
 }
-const kept = []
+const kept = [], view = {x: 0}, said0 = 'Press on the lawn to stand there, pull back, let go'; let drawn = ''
 
 // ---- sounds: all under half a second
 let ac, out, muted = false; try { muted = !!localStorage['christmas-lights-fling-mute'] } catch (e){}
@@ -245,74 +220,67 @@ const slotsEl = [...document.querySelectorAll('#bar div')]
 function say(t){ said = t; $('#say').textContent = t }
 function draw(){ slotsEl.forEach((d, i) => { d.lastChild.textContent = i == 5 ? score.reduce((a, b) => a + b, 0) : score[i] ?? ' '; d.classList.toggle('now', i < 5 && i == score.length) }) }
 
-canvas.addEventListener('pointerdown', e => { snd.on(); if (fly || over || pull || col != H) return; canvas.setPointerCapture(e.pointerId); let q = snowAt(e.clientX, e.clientY); if (q) stand(q.x, q.z); pull = {id: e.pointerId, x: e.clientX, y: e.clientY, a: aimOf(0, 0)} })
+canvas.addEventListener('pointerdown', e => { snd.on(); if (fly || over || pull || col != H) return; canvas.setPointerCapture(e.pointerId); let q = groundAt(e.clientX, e.clientY); if (q) stand(q.x, q.z); pull = {id: e.pointerId, x: e.clientX, y: e.clientY, a: aimOf(0, 0)} })
 canvas.addEventListener('pointermove', e => { if (pull?.id != e.pointerId) return; pull.a = aimOf(e.clientX - pull.x, Math.max(0, e.clientY - pull.y)); pull.d = true })
 const up = e => { if (pull?.id != e.pointerId) return; let a = pull.a; pull = null; arc = []; if (e.type == 'pointerup' && a.pw > .08) fire(a) }
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up)
 
-// ---- aim dots
-const arcG = new THREE.BufferGeometry(), arcP = new THREE.BufferAttribute(new Float32Array(60), 3); arcG.setAttribute('position', arcP)
-const arcM = new THREE.Points(arcG, new THREE.PointsMaterial({color: '#fff', size: 4, sizeAttenuation: false, transparent: true, opacity: .75, depthTest: false})); arcM.frustumCulled = false; arcM.renderOrder = 8; scene.add(arcM)
-
-function resize(){ W = innerWidth; Hh = innerHeight; renderer.setPixelRatio(dpr); renderer.setSize(W, Hh, false); bulbM.uniforms.pxr.value = dpr }
+// ---- the picture
+const cam = new THREE.PerspectiveCamera(50, 1, .3, 6000), aimC = $('#aim'), aimX = aimC.getContext('2d')
+function resize(){ W = innerWidth; Hh = innerHeight; let d = Math.min(2, devicePixelRatio || 1); aimC.width = W*d; aimC.height = Hh*d; aimX.setTransform(d, 0, 0, d, 0, 0) }
 const tmp = V(0, 0, 0), toScreen = p => { let q = tmp.copy(p).project(cam); return [(q.x + 1)*W/2, (1 - q.y)*Hh/2] }
-function place(){
-  let vh = Math.max(50, 40*Hh/W), D = vh/2/Math.tan(14*Math.PI/180), g = groundY(view.x, 32), ey = g + 8 + D*.09; view.w = vh*W/Hh
-  cam.aspect = W/Hh; cam.fov = 28; cam.near = 5; cam.position.set(view.x, ey, 5 + D); cam.lookAt(view.x, ey, 0); cam.updateProjectionMatrix()
-  let m = cam.projectionMatrix.elements, foot = (g - ey)*m[5]/(5 + D - 32); m[9] = foot + 1 - 2*(W < Hh ? 150 : 84)/Hh
-  cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); cam.updateMatrixWorld()
-  let cx = Math.round(view.x/25)*25; uX.value = cx - XW/2; if (moon.target.position.x != cx){ moon.target.position.x = cx; moon.position.x = cx - 70; moon.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate = true }
-  let U = snow.material.uniforms; U.k.value = Hh*dpr*.5*m[5]; U.box.value.set(view.w*1.35 + 10, Math.max(50, vh*1.2), 60); U.mid.value.set(view.x, 14, 30); sky.position.x = view.x*.94; sky.material.uniforms.asp.value = W/Hh
+function place(){      // standing in the road: from the pole's foot to a little over the chimney, and the house from side to side
+  let z = 64, y = look.height(view.x, 50) + 8, lo = Math.atan2(y - look.height(view.x, 31), z - 31) + .03, hi = Math.atan2(34 - (y - look.height(view.x, 10)), z + 6), bar = (W < Hh ? 90 : 68)/Hh, top = 60/Hh
+  let v = (lo + hi)/(1 - bar - top), wide = 2*Math.atan(20/(z - 2)*Hh/W); v = Math.max(v, Math.min(1.5, wide))
+  cam.aspect = W/Hh; cam.fov = v*180/Math.PI; cam.position.set(view.x, y, z); cam.rotation.set(v*(.5 - bar) - lo, 0, 0); if (W < Hh) cam.rotation.x = v*.27 - lo; cam.updateProjectionMatrix(); cam.updateMatrixWorld()
 }
-function snowAt(x, y){      // the spot of front yard under the pointer, if that's what is there
+function groundAt(x, y){      // the spot of lawn under the pointer, if that's what is there
   let o = cam.position, d = V(x/W*2 - 1, 1 - y/Hh*2, .5).unproject(cam).sub(o).normalize(), g = floorY(view.x, 24), p
   for (let i = 0; i < 3; i++){ let t = (g - o.y)/d.y; if (t < 0) return; p = o.clone().addScaledVector(d, t); if (p.z < 11 || p.z > 60) return; g = floorY(p.x, Math.min(p.z, 34)) }
   return p
 }
+const mm = new THREE.Matrix4, qa = new THREE.Quaternion, upV = V(0, 1, 0), dv = V(0, 0, 0), sv = V(1, 1, 1), col3 = new THREE.Color, GREEN = new THREE.Color('#1c3d27'), BAND = new THREE.Color('#a88a5c'), ee = new THREE.Euler
+let tint = {}
+const mix = (c, k) => tint[c + k] ||= '#' + new THREE.Color(c).convertLinearToSRGB().multiplyScalar(k).getHexString(THREE.LinearSRGBColorSpace)
 function layout(){
-  let nb = 0, nw = 0, ns = 0, P = bP.array, A = bC.array, D = bD.array, Wi = wP.array, t = uTime.value
-  let line = (x, y, z, X, Y, Z) => { Wi.set([x, y, z, X, Y, Z], nw++*6) }
-  let splat = (x, y, z, c, pow, r, i, born) => { sP.array.set([x, y, z], ns*3); sC.array.set([c.r*pow, c.g*pow, c.b*pow], ns*3); sD.array.set([r, i, 0, born], ns++*4) }
-  for (let l of lights) if (Math.abs(l.p.x - view.x) < 220) splat(l.p.x, l.p.y, l.p.z, l.col, l.power*(l.h < 0 ? 1 : uOn.value[l.h]), l.r, 0, -100)
+  let nw = 0, nb = 0, glow = [], t = now_
+  let line = (x, y, z, X, Y, Z, r = .016, c = GREEN) => { if (nw >= MAXS) return; dv.set(X - x, Y - y, Z - z); let l = dv.length() || 1e-6; qa.setFromUnitVectors(upV, dv.divideScalar(l)); mm.compose(tmp.set((x + X)/2, (y + Y)/2, (z + Z)/2), qa, sv.set(r, l, r)); cord.setMatrixAt(nw, mm); cord.setColorAt(nw++, c) }
   let all = [...kept, ...S].filter(r => Math.abs(houses[r.house].x - view.x) < 120), rest = null
-  if (!fly && !over && col == H){ rest = ghost; coil(ghost, standX, SZ); let b = pull ? pouch(pull.a) : hand().add(V(0, -.6, .15)); launch(ghost, b, V(0, 0, 0)); ghost.c = [2, 0, 3, 5, 1][S.length % 5]; ghost.lit = null; all.push(ghost) }
+  if (!fly && !over && col == H){ rest = ghost; coil(ghost, standX, SZ); launch(ghost, pull ? pouch(pull.a) : hand().add(V(0, -.6, .15)), V(0, 0, 0)); ghost.c = S.length % 5; ghost.lit = null; all.push(ghost) }
   all.forEach((r, n) => {
-    let p = r.p, cols = PCOL[r.c]
+    let p = r.p, cols = COLS[r.c]
     for (let i = 0; i < N; i++){
       let k = i*3; if (i) line(p[k - 3], p[k - 2], p[k - 1], p[k], p[k + 1], p[k + 2])
-      if (i % 2 == 0) continue
-      let j = i >> 1, c = cols[j % cols.length], on = r.lit?.[i], born = on ? r.born + (N - i)*.006 : -100, dim = on ? 1 : r.lit ? .1 : .3
-      P.set([p[k], p[k + 1] - .1, p[k + 2]], nb*3); A.set([c.r*dim, c.g*dim, c.b*dim], nb*3); D.set([.72, j, 8, born], nb*4); nb++
-      if (on && j % 2 == 0) splat(p[k], p[k + 1] - .1, p[k + 2] + .2, c, .8, 5.5, j, born)
+      if (i % 2 == 0 || nb >= MAXS/2) continue
+      let j = i >> 1, c = cols[j % cols.length], on = r.lit?.[i] && t > r.born + (N - i)*.006
+      mm.makeRotationFromEuler(ee.set(Math.sin(j*7.1)*.4, 0, Math.sin(j*3.7)*.4)); mm.setPosition(p[k], p[k + 1] - .04, p[k + 2]); sock.setMatrixAt(nb, mm); mm.setPosition(p[k], p[k + 1] - .08, p[k + 2]); glass.setMatrixAt(nb, mm); glass.setColorAt(nb++, col3.set(c))
+      if (on) glow.push([p[k], p[k + 1] - .16, p[k + 2], c, .07]); else if (!r.lit) glow.push([p[k], p[k + 1] - .16, p[k + 2], mix(c, .5), .045])
     }
     let m = bagAt(n); m.visible = true; m.position.set(p[0], p[1], p[2])
   })
   for (let n = all.length; n < bags.length; n++) bags[n].visible = false
-  if (rest){ let x = standX, y = pole.position.y + 6, b = rest.p; line(x - .42, y, SZ, b[0], b[1], b[2]); line(x + .42, y, SZ, b[0], b[1], b[2]) } else { let x = standX, y = pole.position.y + 6; line(x - .42, y, SZ, x, y - .9, SZ + .1); line(x + .42, y, SZ, x, y - .9, SZ + .1) }
-  bulbG.instanceCount = nb; wireG.setDrawRange(0, nw*2); splatG.instanceCount = ns
-  for (let [a, n] of [[bP, nb*3], [bC, nb*3], [bD, nb*4], [wP, nw*6], [sP, ns*3], [sC, ns*3], [sD, ns*4]]){ a.clearUpdateRanges(); a.addUpdateRange(0, n); a.needsUpdate = true }
+  let x = standX, y = pole.position.y + 6, b = rest ? rest.p : [x, y - .9, SZ + .1]; for (let s of [-.42, .42]) line(x + s, y, SZ, b[0], b[1], b[2], .02, BAND)
+  cord.count = nw; sock.count = glass.count = nb; for (let m of [cord, sock, glass]){ m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true }
+  look.bulbs(glow)
 }
 function simulate(dt){
-  clock = Math.min(clock + dt, .05); slid = scrape; clinks = 0; let t0 = performance.now(), n = 0, r = fly
+  clock = Math.min(clock + dt, .05); clinks = 0; let t0 = performance.now(), n = 0, r = fly
   while (clock >= DT){ clock -= DT; step(r, true); n++ }
-  slid = null; if (!n) return
+  if (!n) return
   let ms = performance.now() - t0; perf.ms += ms; perf.n++; perf.max = Math.max(perf.max, ms); perf.steps = (perf.steps || 0) + n
-  if (clinks && uTime.value - (r.clink || 0) > .045) r.clink = uTime.value, snd.clink()
+  if (clinks && now_ - (r.clink || 0) > .045) r.clink = now_, snd.clink()
   if (r.t - r.still > .4){ let m = 0; for (let i = 0; i < N*3; i += 3) m = Math.max(m, Math.hypot(r.p[i] - r.mark[i], r.p[i + 1] - r.mark[i + 1], r.p[i + 2] - r.mark[i + 2])); r.mark.set(r.p); r.still = r.t; if (r.t > 1.4 && m < (r.t > 3 ? .3 : .12) || r.t > 7) settle(r) }
 }
-let last = performance.now(), tick = 0, slow = 0, frames = 0
+let last = performance.now()
 function frame(now){
-  requestAnimationFrame(frame); let raw = (now - last)/1000, dt = Math.min(.05, raw); last = now; uTime.value += dt; tick++
-  if (raw < .5 && dpr > 1.2){ frames++; slow += raw > .03; if (frames > 90){ if (slow > 50) setDpr(Math.max(1.2, dpr*.75)), resize(); frames = slow = 0 } }
-  if (col != H && meshes.houses[H] && (H < 1 || meshes.houses[H - 1]) && (H > houses.length - 2 || meshes.houses[H + 1])) buildCollider(H), stand(standX)
+  requestAnimationFrame(frame); let dt = Math.min(.05, (now - last)/1000); last = now; now_ += dt
   if (fly) simulate(dt)
-  if (gh) fall(dt)
-  for (let i = 0; i < houses.length; i++) uOn.value[i] = i == H ? 1 : .2
-  if (pull?.d) preview(), pull.d = false
-  arc.forEach((p, i) => arcP.setXYZ(i, p.x, p.y, p.z)); arcP.needsUpdate = true; arcG.setDrawRange(0, arc.length)
-  place(); if (gh) layout()
-  if (tick % 2){ splatM.uniforms.ground.value = 0; renderer.setRenderTarget(frontRT); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(splatScene, flat); splatM.uniforms.ground.value = 1; renderer.setRenderTarget(groundRT); renderer.clear(); renderer.render(splatScene, flat); renderer.setRenderTarget(null) }
-  renderer.render(scene, cam)
+  if (pull?.d) preview()
+  let r = S.at(-1), key = [H, col, S.length, kept.length, standX, SZ, pull ? pull.a.pw + '' + pull.a.dir.x : '', over, r?.lit ? now_ < r.born + .8 : '', fly || now_ < (r?.born || 0) + .8 ? now_ : ''].join(), moved = key != drawn
+  place(); if (moved && gh) layout(); drawn = key
+  if (pull?.d || arc.length || wasArc){ aimX.clearRect(0, 0, W, Hh); aimX.fillStyle = '#fff'; arc.forEach((p, i) => { let [x, y] = toScreen(p); aimX.globalAlpha = .9 - i*.035; aimX.beginPath(); aimX.arc(x, y, 2, 0, 7); aimX.fill() }) } wasArc = arc.length; if (pull) pull.d = false
+  look.frame(cam, moved)
 }
+let wasArc = 0
 addEventListener('resize', resize); resize(); goTo(START); requestAnimationFrame(frame)
-window.__fling = {get S(){ return S }, get H(){ return H }, get col(){ return col }, get fly(){ return fly }, get score(){ return score }, get said(){ return said }, perf, houses, floorY: (x, z) => floorY(x, z), goTo, toScreen, hand, stand, crosses, get cap(){ return [nT, nQ, cl.length] }}
+window.__fling = {get S(){ return S }, get H(){ return H }, get col(){ return col }, get fly(){ return fly }, get score(){ return score }, get said(){ return said }, perf, houses, look, cam, floorY: (x, z) => floorY(x, z), goTo, toScreen, hand, stand, crosses, get cap(){ return [nT, nQ, cl.length] }}

@@ -3,21 +3,25 @@
 <meta charset='utf-8'>
 <title>Christmas lights: fling</title>
 <meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no'>
-<meta name='theme-color' content='#0b1226'>
+<meta name='theme-color' content='#000'>
+<link rel='icon' href='data:,'>
 <link rel='stylesheet' href='style.css'>
 <style>
-#say{position:absolute;left:0;right:0;top:calc(60px + env(safe-area-inset-top));height:44px;text-align:center;font-size:15px;line-height:22px;text-shadow:0 1px 5px #0b1226,0 0 2px #0b1226;pointer-events:none;white-space:pre}
+html,body{background:#000}
+#say{position:absolute;left:0;right:0;top:calc(60px + env(safe-area-inset-top));height:44px;text-align:center;font-size:15px;line-height:22px;text-shadow:0 1px 5px #000,0 0 2px #000;pointer-events:none;white-space:pre}
 #bar{position:absolute;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));width:min(396px,calc(100vw - 16px));margin-left:calc(min(396px,100vw - 16px)/-2);height:52px;background:#000;display:flex}
 #bar div{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:17px;color:#fff}
 #bar div:last-child{flex:1.5 1 0;border-left:1px solid #333}
 #bar small{font-size:11px;color:#999;margin-bottom:2px}
 #bar .now{box-shadow:inset 0 -2px #fff}
 canvas{cursor:crosshair}
+#aim{pointer-events:none}
 </style>
 <canvas id='c' aria-label='A real street at night. Pull back and let go to throw a string of lights at the house.'></canvas>
-<div id='say'></div>
+<canvas id='aim'></canvas>
+<div id='say'>Loading</div>
 <div id='top'></div>
 <div id='bar'></div>
-<script type='module' src='fling.js?1'></script>
+<script type='module' src='fling.js?3'></script>
 <script type='module' src='./tries.js'></script>
 </html>
