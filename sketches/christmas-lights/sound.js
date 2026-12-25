@@ -36,22 +36,21 @@ export const sound = {
   note(m, vol = .3, dur = 1.6, t = 0){
     if (!ctx || this.muted) return
     let f = 440*Math.pow(2, (m - 69)/12), t0 = ctx.currentTime + t
-    for (let [k, v, d] of [[1, 1, 1], [2, .22, .6], [5.4, .1, .12]]){
+    for (let [k, v, d] of [[1, 1, 1], [2, .16, .5]]){
       let o = ctx.createOscillator(), g = ctx.createGain()
-      o.frequency.value = f*k; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol*v, t0 + .004); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur*d)
+      o.frequency.value = f*k; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol*v, t0 + .012); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur*d)
       o.connect(g); g.connect(this.bus); o.start(t0); o.stop(t0 + dur*d + .05)
     }
   },
-  clip(vol = .26){ let s = SONGS[song], [m] = s[at++]; if (at >= s.length) at = 0, song = (song + 1) % SONGS.length; this.note(m + 12, vol) },
+  clip(vol = .26){ let s = SONGS[song], [m] = s[at++]; if (at >= s.length) at = 0, song = (song + 1) % SONGS.length; this.note(m, vol) },
   unclip(){ this.note(67, .1, .25) },
   pop(){ this.note(72, .2, .5); this.note(79, .2, .8, .09) },
   drop(){ this.note(64, .16, .4); this.note(57, .16, .5, .08) },
-  wake(){ [72, 76, 79, 84].forEach((m, i) => this.note(m, .1, 2, i*.13)) },
   play(){
     this.stop(); let k = 0, s = SONGS[song], step = () => {
       if (k >= s.length){ k = 0; song = (song + 1) % SONGS.length; s = SONGS[song]; timer = setTimeout(step, 1800); return }
       let [m, b] = s[k++], beat = song == 0 ? 620 : 470
-      this.note(m + 12, .2, 2.4)
+      this.note(m, .2, 2.4)
       timer = setTimeout(step, b*beat)
     }
     at = 0; timer = setTimeout(step, 500)

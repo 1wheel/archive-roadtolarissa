@@ -1,7 +1,7 @@
 import * as THREE from './three.module.min.js'
 import {buildStreet, hooks, runs, slots, lights, chimneys, groundY, LOT, N} from './street.js'
 import {itemGeo, KINDS} from './items.js'
-import {sound} from './sound.js?2'
+import {sound} from './sound.js?3'
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.max(a, Math.min(b, x))
 const canvas = document.getElementById('c'), $ = s => document.querySelector(s)
@@ -378,16 +378,14 @@ function mount(d){
 const unmount = d => scene.remove(d.mesh)
 function restore(next){
   S.items.forEach(unmount); live = null; autos.length = 0
-  S = next; S.items.forEach(mount); dirty = true; renderer.shadowMap.needsUpdate = true; wake(true); tailFix()
+  S = next; S.items.forEach(mount); dirty = true; renderer.shadowMap.needsUpdate = true; wake(); tailFix()
 }
 
-function wake(quiet){
+function wake(){
   let touched = new Set([3])
   for (let s of S.strings) if (!s.loose) touched.add(s.h[0].run.h), touched.add(s.h.at(-1).run.h)
   for (let d of S.items) touched.add(d.slot != null ? slotById.get(d.slot).h : clamp(Math.round(d.x/LOT) + 3, 0, N - 1))
-  let fresh = false
-  for (let i = 0; i < N; i++){ let v = touched.has(i) ? 1 : .2; if (v > goal[i]) fresh = true; goal[i] = v }
-  if (fresh && !quiet) sound.wake()
+  for (let i = 0; i < N; i++){ let v = touched.has(i) ? 1 : .2; goal[i] = v }
 }
 
 // ---- strings that hang themselves: a tapped edge, or a neighbour joining in
