@@ -1,6 +1,6 @@
 // Wreaths, candles, window trees and lawn figures: geometry plus the bulbs on them.
 import * as THREE from './three.module.min.js'
-import {Geo, K, C, evergreen, rng} from './street.js'
+import {Geo, K, C, evergreen, rng} from './street.js?4'
 const V = (x, y, z) => new THREE.Vector3(x, y, z)
 const RED = C('#b3202b'), SNOW = C('#eef2fa'), INK = C('#1d1f24'), WARM = '#ffb454'
 const MULTI = ['#ff3b2f', '#2fd35a', '#3f7bff', '#ffb02e', '#ff5fae']

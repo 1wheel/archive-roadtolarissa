@@ -1,7 +1,14 @@
 import * as THREE from './three.module.min.js'
-import {buildStreet, hooks, runs, slots, lights, chimneys, groundY, LOT, N} from './street.js'
-import {itemGeo, KINDS} from './items.js'
-import {sound} from './sound.js?3'
+import {loadStreet, plantStreet, loadHouse, loadFar, hooks, runs, slots, lights, houses, real, groundY} from './street.js?4'
+import {itemGeo, KINDS} from './items.js?4'
+import {sound} from './sound.js?4'
+
+// which side of the street: a link says, else the one looked at last
+const KEY = 'christmas-lights-2'
+let SIDE = 'w'
+try { SIDE = localStorage[KEY + '-side'] == 'e' ? 'e' : 'w' } catch (e){}
+{ let h = location.hash.slice(1); if (/^AQ/.test(h)) location.replace('little/#' + h); if (/^[ew]\./.test(h)) SIDE = h[0] }
+const {mask} = await loadStreet(SIDE), N = houses.length, START = SIDE == 'e' ? 23 : 21, X1 = 590
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.max(a, Math.min(b, x))
 const canvas = document.getElementById('c'), $ = s => document.querySelector(s)
@@ -32,17 +39,17 @@ float bulbOn(float pat, float idx, float t){
 }`
 
 // ---- the light bulbs throw, kept in two flat maps: one facing the houses, one lying on the snow
-const X0 = -200, XW = 400, Y0 = -2, YH = 48, Z0 = -6, ZD = 78
+const XW = 400, Y0 = -2, YH = 48, Z0 = -14, ZD = 78, uX = {value: -200}
 const rt = (w, h) => new THREE.WebGLRenderTarget(w, h, {type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter})
 const frontRT = rt(1024, 128), groundRT = rt(1024, 192)
-const MAXS = 6000, splatG = new THREE.InstancedBufferGeometry()
+const MAXS = 24000, splatG = new THREE.InstancedBufferGeometry()
 splatG.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1,-1,0, 1,-1,0, 1,1,0, -1,-1,0, 1,1,0, -1,1,0]), 3))
 const inst = (g, name, n, max) => { let a = new THREE.InstancedBufferAttribute(new Float32Array(max*n), n); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(name, a); return a }
 const sP = inst(splatG, 'iP', 3, MAXS), sC = inst(splatG, 'iC', 3, MAXS), sD = inst(splatG, 'iD', 4, MAXS)
 const uTime = {value: 0}
 const splatM = new THREE.ShaderMaterial({
-  uniforms: {ground: {value: 0}, uTime}, transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor,
-  vertexShader: `attribute vec3 iP, iC; attribute vec4 iD; uniform float ground, uTime; varying vec2 q; varying vec3 c; varying float z, r;
+  uniforms: {ground: {value: 0}, uTime, uX}, transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor,
+  vertexShader: `attribute vec3 iP, iC; attribute vec4 iD; uniform float ground, uTime, uX; varying vec2 q; varying vec3 c; varying float z, r;
   ${BULB}
   void main(){
     q = position.xy; z = iP.z; r = iD.x; c = iC*bulbOn(iD.z, iD.y, uTime)*smoothstep(0., .5, uTime - iD.w);
@@ -50,7 +57,7 @@ const splatM = new THREE.ShaderMaterial({
     vec2 p = iP.xy; float R = r;
     if (ground > .5){ p = iP.xz; R = r*.8 + iP.y*.6; c *= 1.15/(1. + iP.y*iP.y/50.); r = R*.8; }
     p += q*R;
-    vec2 n = ground > .5 ? vec2((p.x - ${X0}.)/${XW}., (p.y - ${Z0}.)/${ZD}.) : vec2((p.x - ${X0}.)/${XW}., (p.y - ${Y0}.)/${YH}.);
+    vec2 n = ground > .5 ? vec2((p.x - uX)/${XW}., (p.y - ${Z0}.)/${ZD}.) : vec2((p.x - uX)/${XW}., (p.y - ${Y0}.)/${YH}.);
     gl_Position = vec4(n*2. - 1., 0., 1.);
   }`,
   fragmentShader: `varying vec2 q; varying vec3 c; varying float z, r;
@@ -61,16 +68,17 @@ const splatScene = new THREE.Scene(); splatScene.add(splats)
 const flat = new THREE.OrthographicCamera(-1, 1, 1, -1, -1, 1)
 
 // ---- one material for everything solid
-const uOn = {value: new Float32Array(8).fill(.2)}
+const uOn = {value: new Float32Array(32).fill(.2)}
+const maskT = new THREE.CanvasTexture(mask); maskT.flipY = false; maskT.anisotropy = 4
 const mat = new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.DoubleSide})
 mat.onBeforeCompile = s => {
-  Object.assign(s.uniforms, {tF: {value: frontRT.texture}, tG: {value: groundRT.texture}, uOn, uTime})
+  Object.assign(s.uniforms, {tF: {value: frontRT.texture}, tG: {value: groundRT.texture}, uOn, uTime, uX, tM: {value: maskT}})
   s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-    attribute vec3 aK; attribute vec4 aW; varying vec3 vK, vP; varying vec4 vWin; varying float vOn; uniform float uOn[8];`)
+    attribute vec3 aK; attribute vec4 aW; attribute float aE; varying float vE; varying vec3 vK, vP; varying vec4 vWin; varying float vOn; uniform float uOn[32];`)
     .replace('#include <project_vertex>', `#include <project_vertex>
-    vK = aK; vWin = aW; vP = (modelMatrix*vec4(transformed, 1.)).xyz; vOn = uOn[int(aK.z + .5)];`)
+    vK = aK; vWin = aW; vE = aE; vP = (modelMatrix*vec4(transformed, 1.)).xyz; vOn = uOn[int(aK.z + .5)];`)
   s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-    varying vec3 vK, vP; varying vec4 vWin; varying float vOn; uniform sampler2D tF, tG; uniform float uTime;
+    varying vec3 vK, vP; varying vec4 vWin; varying float vOn; varying float vE; uniform sampler2D tF, tG, tM; uniform float uTime, uX;
     float h21(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x*p.y); }
     float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f); return mix(mix(h21(i), h21(i + vec2(1,0)), f.x), mix(h21(i + vec2(0,1)), h21(i + vec2(1,1)), f.x), f.y); }
     vec3 room(){
@@ -97,7 +105,9 @@ mat.onBeforeCompile = s => {
     .replace('#include <color_fragment>', `#include <color_fragment>
     float kd = floor(vK.x + .5); vec2 px = fwidth(vP.xy);
     float along = abs(dFdx(vP.x)) + abs(dFdy(vP.x)) > abs(dFdx(vP.z)) + abs(dFdy(vP.z)) ? vP.x : vP.z;
-    if (kd == 1.){ float y = vP.y/.52, f = fract(y), k = smoothstep(.6, .2, px.y/.52); diffuseColor.rgb *= mix(.92, mix(.6, 1., smoothstep(0., .24, f))*(.95 + .08*f), k)*(.96 + .08*h21(vec2(floor(y), floor(along*.13)))); }
+    if (kd == 12.){ vec2 q = vec2(along + vP.y, along - vP.y)*2.2; if (min(fract(q.x), fract(q.y)) > .42 && px.y < .25) discard; diffuseColor.rgb *= .8; }
+    else if (kd == 13.){ if (fract(along*3.) > .3 && px.y < .15) discard; }
+    else if (kd == 1.){ float co = vK.y > .1 ? vK.y : .4, y = vP.y/co, f = fract(y), k = smoothstep(.6, .2, px.y/co); diffuseColor.rgb *= mix(.92, mix(.6, 1., smoothstep(0., .24, f))*(.95 + .08*f), k)*(.96 + .08*h21(vec2(floor(y), floor(along*.13)))); }
     else if (kd == 2.){ vec2 q = vP.xy/vec2(.8, .62); float rw = floor(q.y); q.x += .5*mod(rw, 2.); vec2 f = fract(q) - vec2(.5, .62); float e = f.y < 0. ? length(f*vec2(1., .95)) : abs(f.x); float k = smoothstep(.55, .2, px.y/.62); diffuseColor.rgb *= mix(.85, .55 + .45*smoothstep(.52, .4, e), k)*(.92 + .14*h21(vec2(floor(q.x), rw))); }
     else if (kd == 3.){ vec2 q = vec2(along/.78, vP.y/.3); float rw = floor(q.y); q.x += .5*mod(rw, 2.); vec2 f = fract(q); float m = step(.07, f.x)*step(.15, f.y), k = smoothstep(.6, .25, px.y/.3); vec3 br = diffuseColor.rgb*(.78 + .44*h21(vec2(floor(q.x), rw))); diffuseColor.rgb = mix(diffuseColor.rgb*.96, mix(vec3(.42, .38, .36), br, m), k); }
     else if (kd == 5.) diffuseColor.rgb *= .7 + .6*vn(vec2(along*5., vP.y*1.2));
@@ -107,18 +117,20 @@ mat.onBeforeCompile = s => {
     vec3 wn = inverseTransformDirection(normal, viewMatrix);
     if (kd == 9.){ float nn = vn(vP.xy*5. + vP.z*3.); diffuseColor.rgb *= .55 + .9*nn; float s = smoothstep(.5, .85, wn.y*.8 + nn*.42); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.82, .87, .95), s*.9); }
     if (kd == 5. ) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.8, .85, .95), smoothstep(.45, .75, wn.y));
+    if (kd < 4. || kd == 8.){ float gy = dot(diffuseColor.rgb, vec3(.3, .6, .1)); diffuseColor.rgb = max(vec3(0.), mix(vec3(gy), diffuseColor.rgb, 1.75)); }
+    if (kd < 7. || kd == 8. || kd == 12.) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.8, .85, .95), kd == 4. ? 0. : vE*smoothstep(.5, .8, wn.y + .3*vn(vP.xz*1.7) - .15));
     if (kd == 11.){
-      float w = smoothstep(21.6, 22.3, vP.z)*smoothstep(27.4, 26.7, vP.z), rd = smoothstep(34.6, 36., vP.z)*smoothstep(65.4, 64., vP.z);
-      float tr = 0.; for (int i = 0; i < 4; i++){ float c = i == 0 ? 42. : i == 1 ? 47. : i == 2 ? 53. : 58.; tr = max(tr, smoothstep(1.3, .5, abs(vP.z - c + .5*sin(vP.x*.03)))); }
+      vec3 M = texture2D(tM, vec2((vP.x + 640.)/1280., (min(vP.z, 99.) + 60.)/160.)).rgb*step(-59., vP.z)*step(vP.z, 72.); float w = M.g*(1. - M.r), rd = M.r;
+      float tr = 0.; for (int i = 0; i < 4; i++){ float c = i == 0 ? 41. : i == 1 ? 46. : i == 2 ? 52. : 57.; tr = max(tr, smoothstep(1.3, .5, abs(vP.z - c + .5*sin(vP.x*.03)))); }
       float n = vn(vP.xz*vec2(.6, 1.6));
-      diffuseColor.rgb *= 1. - w*(.16 + .12*n) - rd*(.14 + tr*(.22 + .16*n));
+      diffuseColor.rgb *= 1. - w*(.24 + .14*n) - rd*(.14 + tr*(.22 + .16*n));
     }
     if (kd == 4. || kd == 11.){ vec2 q = vP.xz*2.2 + vP.y; normal = normalize(normal + (viewMatrix*vec4(vn(q) - .5, 0., vn(q + 9.) - .5, 0.)).xyz*.22); }`)
     .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
     {
-      vec4 F = texture2D(tF, vec2((vP.x - ${X0}.)/${XW}., (vP.y - ${Y0}.)/${YH}.)); float fs = F.r + F.g + F.b, dz = F.a/max(fs, 1e-4) - vP.z;
-      vec3 G = texture2D(tG, vec2((vP.x - ${X0}.)/${XW}., (vP.z - ${Z0}.)/${ZD}.)).rgb;
-      float up = smoothstep(.35, .8, wn.y)*smoothstep(4., 2.5, vP.y), out_ = smoothstep(6.5, 9., vP.z);
+      vec4 F = texture2D(tF, vec2((vP.x - uX)/${XW}., (vP.y - ${Y0}.)/${YH}.)); float fs = F.r + F.g + F.b, dz = F.a/max(fs, 1e-4) - vP.z;
+      vec3 G = texture2D(tG, vec2((vP.x - uX)/${XW}., (vP.z - ${Z0}.)/${ZD}.)).rgb;
+      float up = smoothstep(.35, .8, wn.y)*smoothstep(4., 2.8, vP.y), out_ = smoothstep(3., 7., vP.z);
       vec3 L = F.rgb/(1. + dz*dz*.1)*smoothstep(-3., .4, dz + (1. - max(wn.z, 0.))*3.);
       L = mix(L + G*.55*out_*exp(-max(vP.y, 0.)*.16), G, up);
       L /= 1. + .42*max(L.r, max(L.g, L.b));
@@ -132,17 +144,27 @@ mat.onBeforeCompile = s => {
     if (kd == 7.) outgoingLight = room();
     if (kd == 10.) outgoingLight = diffuseColor.rgb*1.5;
     outgoingLight = 1. - exp(-outgoingLight*1.35);
-    outgoingLight = mix(outgoingLight, vec3(.055, .08, .17), smoothstep(-22., -95., vP.z)*.86);
+    outgoingLight = mix(outgoingLight, vec3(.055, .08, .17), smoothstep(-50., -190., vP.z)*.88);
     #include <opaque_fragment>`)
 }
 
 scene.add(new THREE.HemisphereLight('#5a74c4', '#3a4478', .72))
 const moon = new THREE.DirectionalLight('#a3bcff', .8)
-moon.position.set(-70, 92, 95); moon.target.position.set(0, 0, 0); moon.castShadow = true
+moon.position.set(-70, 92, 95); moon.castShadow = true
 moon.shadow.mapSize.set(4096, 1024); Object.assign(moon.shadow.camera, {left: -190, right: 190, top: 62, bottom: -52, near: 1, far: 420}); moon.shadow.bias = -.0012; moon.shadow.normalBias = .12
 scene.add(moon, moon.target)
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false
-buildStreet().forEach(g => { let m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; scene.add(m) })
+const put = g => { let m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; scene.add(m); return m }
+plantStreet().forEach(put)
+loadFar().then(g => put(g).castShadow = false)
+// houses arrive nearest first, four at a time
+const waiting = new Set(houses.keys()); let ready = 0
+async function fetchHouses(){
+  while (waiting.size){
+    let i = [...waiting].reduce((a, b) => Math.abs(houses[a].x - view.x) < Math.abs(houses[b].x - view.x) ? a : b); waiting.delete(i)
+    try { put(await loadHouse(i)); renderer.shadowMap.needsUpdate = true; ready++ } catch (e){ console.warn(e) }
+  }
+}
 renderer.shadowMap.needsUpdate = true
 
 // ---- sky
@@ -178,12 +200,12 @@ const snow = new THREE.Points(snowG, new THREE.ShaderMaterial({
 }))
 snow.frustumCulled = false; snow.renderOrder = 6; scene.add(snow)
 
-const PUFF = 9, smokeG = new THREE.BufferGeometry()
+const chimneys = houses.filter((_, i) => i % 3 == 0).map(d => ({p: V(d.x, d.top - .5, d.f - 24), h: houses.indexOf(d)})), PUFF = 9, smokeG = new THREE.BufferGeometry()
 smokeG.setAttribute('position', new THREE.BufferAttribute(new Float32Array(chimneys.flatMap(d => Array.from({length: PUFF}, () => [d.p.x, d.p.y, d.p.z]).flat())), 3))
 smokeG.setAttribute('s', new THREE.BufferAttribute(new Float32Array(chimneys.flatMap((d, i) => Array.from({length: PUFF}, (_, j) => [j/PUFF, d.h]).flat())), 2))
 const smoke = new THREE.Points(smokeG, new THREE.ShaderMaterial({
   uniforms: {uTime, uOn, k: snow.material.uniforms.k}, transparent: true, depthWrite: false,
-  vertexShader: `attribute vec2 s; uniform float uTime, k, uOn[8]; varying float a; void main(){
+  vertexShader: `attribute vec2 s; uniform float uTime, k, uOn[32]; varying float a; void main(){
     float f = fract(uTime*.045 + s.x + s.y*.37); vec3 p = position + vec3(f*f*8. + sin(uTime*.5 + f*6. + s.y)*f*1.2, f*15., 0.); vec4 q = viewMatrix*vec4(p, 1.); gl_Position = projectionMatrix*q;
     gl_PointSize = min(k*(1.6 + f*6.)/-q.z, 250.); a = .17*smoothstep(0., .12, f)*(1. - f)*smoothstep(.3, .9, uOn[int(s.y + .5)]); }`,
   fragmentShader: `varying float a; void main(){ float d = length(gl_PointCoord - .5)*2.; gl_FragColor = vec4(.55, .6, .75, a*pow(max(0., 1. - d), 1.4)); }`
@@ -191,7 +213,7 @@ const smoke = new THREE.Points(smokeG, new THREE.ShaderMaterial({
 smoke.frustumCulled = false; smoke.renderOrder = 3; scene.add(smoke)
 
 // ---- bulbs and wire
-const MAXB = 24000, bulbG = new THREE.InstancedBufferGeometry()
+const MAXB = 60000, bulbG = new THREE.InstancedBufferGeometry()
 bulbG.setAttribute('position', splatG.attributes.position)
 const bP = inst(bulbG, 'iP', 3, MAXB), bC = inst(bulbG, 'iC', 3, MAXB), bD = inst(bulbG, 'iD', 4, MAXB)
 const bulbM = new THREE.ShaderMaterial({
@@ -244,23 +266,23 @@ const rings = new THREE.Mesh(ringG, new THREE.ShaderMaterial({
 
 // ---- state
 const hookById = new Map(hooks.map(d => [d.id, d])), slotById = new Map(slots.map(d => [d.id, d]))
-let S = {strings: [], items: []}
-const KEY = 'christmas-lights-1'
+let S = {strings: [], items: [], real: new Set}
 let visiting = false, undos = []
 
 function encode(){
-  let b = [1], vi = n => { while (n > 127){ b.push(n & 127 | 128); n >>>= 7 } b.push(n) }, zz = n => vi(n < 0 ? -n*2 - 1 : n*2)
+  let b = [2], vi = n => { while (n > 127){ b.push(n & 127 | 128); n >>>= 7 } b.push(n) }, zz = n => vi(n < 0 ? -n*2 - 1 : n*2)
   vi(S.strings.length)
   for (let s of S.strings){ b.push(s.t | s.c << 4, s.p | (s.n ? 16 : 0) | (s.loose ? 32 : 0)); vi(s.h.length); let last = 0; for (let h of s.h){ zz(h.id - last); last = h.id } }
   vi(S.items.length)
   for (let d of S.items){ b.push(d.k); if (d.slot != null) vi(d.slot); else zz(Math.round(d.x*4)), zz(Math.round(d.z*4)) }
+  vi(S.real.size); for (let h of S.real) b.push(h)
   return btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 }
 function decode(str){
   let b = Uint8Array.from(atob(str.replace(/-/g, '+').replace(/_/g, '/')), d => d.charCodeAt(0)), i = 1
-  if (b[0] != 1) throw Error('version')
+  if (b[0] != 2) throw Error('version')
   let vi = () => { let n = 0, s = 0, c; do { if (i >= b.length) throw Error('short'); c = b[i++]; n |= (c & 127) << s; s += 7 } while (c & 128); return n }, zz = () => { let n = vi(); return n & 1 ? -(n + 1)/2 : n/2 }
-  let out = {strings: [], items: []}, n = vi()
+  let out = {strings: [], items: [], real: new Set}, n = vi()
   for (let k = 0; k < n; k++){
     let a = b[i++], q = b[i++], m = vi(), last = 0, ids = []
     for (let j = 0; j < m; j++) ids.push(last += zz())
@@ -273,11 +295,12 @@ function decode(str){
     let d = KINDS[kd].on ? {k: kd, slot: vi()} : {k: kd, x: zz()/4, z: zz()/4}
     if (d.slot == null || slotById.has(d.slot)) out.items.push({...d, born: -100})
   }
+  n = vi(); for (let k = 0; k < n; k++) if (real[b[i]]) out.real.add(b[i++]); else i++
   return out
 }
 let saveT
-function save(){ if (visiting) return; clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage[KEY] = encode() } catch (e){} }, 250) }
-addEventListener('pagehide', () => { if (!visiting) try { localStorage[KEY] = encode() } catch (e){} })
+function save(){ if (visiting) return; clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage[KEY + SIDE] = encode() } catch (e){} }, 250) }
+addEventListener('pagehide', () => { if (!visiting) try { localStorage[KEY + SIDE] = encode() } catch (e){} })
 function remember(){ undos.push(encode()); if (undos.length > 60) undos.shift(); syncUI() }
 
 // ---- strings. A span hangs in a parabola whose lowest point is on a spring.
@@ -297,7 +320,7 @@ function clip(s, hook, born = uTime.value){
 function unclipLast(s){ s.h.pop(); s.spans.pop() }
 
 let dirty = true, live = null
-const tmp = V(0, 0, 0), on = Float32Array.from({length: 8}, (_, i) => i == 3 ? 1 : .2), goal = on.slice()
+const tmp = V(0, 0, 0), on = Float32Array.from({length: 32}, (_, i) => i == START ? 1 : .2), goal = on.slice()
 let wakes = 0
 
 function layout(){
@@ -330,6 +353,13 @@ function layout(){
         idx++
       }
       line(px, py, pz, e.b.x, e.b.y, e.b.z)
+    }
+  }
+  for (let h of S.real){
+    let q = real[h], cols = q.col ||= q.c.map(c => new THREE.Color().setStyle(c, THREE.LinearSRGBColorSpace)), n = q.i.length, born = bornReal.get(h) ?? -100
+    for (let k = 0; k < n; k++){
+      let x = q.p[k*3]/20, y = q.p[k*3 + 1]/20, z = q.p[k*3 + 2]/20, c = cols[q.i[k]], t = born < 0 ? born : born + k/n*3
+      bulb(x, y, z + .15, c, clamp(.38 + q.s[k]*9, .45, 1.6), k, 0, t); if (k % 5 == 2) splat(x, y, z + .3, c, .5, 6, k, 0, t)
     }
   }
   for (let d of S.items){
@@ -381,10 +411,11 @@ function restore(next){
   S = next; S.items.forEach(mount); dirty = true; renderer.shadowMap.needsUpdate = true; wake(); tailFix()
 }
 
+const houseAt = x => houses.reduce((b, h, i) => Math.abs(h.x - x) < Math.abs(houses[b].x - x) ? i : b, 0)
 function wake(){
-  let touched = new Set([3])
+  let touched = new Set([START, ...S.real])
   for (let s of S.strings) if (!s.loose) touched.add(s.h[0].run.h), touched.add(s.h.at(-1).run.h)
-  for (let d of S.items) touched.add(d.slot != null ? slotById.get(d.slot).h : clamp(Math.round(d.x/LOT) + 3, 0, N - 1))
+  for (let d of S.items) touched.add(d.slot != null ? slotById.get(d.slot).h : houseAt(d.x))
   for (let i = 0; i < N; i++){ let v = touched.has(i) ? 1 : .2; goal[i] = v }
 }
 
@@ -409,6 +440,7 @@ function stepAutos(){
 }
 const THEMES = [[1, 2, 0], [0, 0, 1], [3, 1, 0], [2, 0, 0], [0, 4, 1], [1, 3, 0], [3, 5, 3]]
 let nextJoin = 0, strung = 0
+const bornReal = new Map
 function finished(s){
   wake(); save(); syncUI()
   if (s.n) return
@@ -419,18 +451,19 @@ function neighbours(){
   let near = stroll ? stroll.x + stroll.dir*34 : view.x
   nextJoin = stroll ? uTime.value + 2.2 : 0
   let mine = new Set(S.strings.filter(s => !s.n && !s.loose).flatMap(s => [s.h[0].run.h, s.h.at(-1).run.h]))
+  // a house nobody has touched puts up what hung on it on Christmas Eve 2026; one that had nothing gets a string or two
   let cand = []
   for (let h = 0; h < N; h++){
-    if (mine.has(h) || h == 3) continue
-    let have = S.strings.filter(s => s.n && s.h[0].run.h == h)
-    if (have.length < 5) cand.push([Math.abs((h - 3)*LOT - near)/LOT + have.length*(stroll ? .2 : .45), h, have])
+    if (mine.has(h) || h == START || S.real.has(h)) continue
+    let have = S.strings.filter(s => s.n && s.h[0].run.h == h), dark = real[h].i.length < 12
+    if (!dark || have.length < 2) cand.push([Math.abs(houses[h].x - near)/36 + (dark ? .8 : 0), h, have, dark])
   }
   if (!cand.length) return
-  cand.sort((a, b) => a[0] - b[0]); let [, h, have] = cand[0], used = new Set(have.map(s => s.h[0].run))
-  let order = ['porch gutter', 'roof gutter', 'roof gable', 'front gable', 'tower eave', 'rail', 'evergreen', 'bush', 'door', 'dormer gable', 'fence']
-  let run = order.map(n => runs.find(r => r.h == h && r.name == n && !used.has(r))).find(d => d); if (!run) return
-  let [t, c, p] = THEMES[h]
-  autoRun(run, run.name == 'evergreen' ? {t: 1, c: 2, p: 1} : run.name == 'bush' || run.name == 'rail' ? {t: 0, c, p} : {t, c, p}, {n: 1})
+  cand.sort((a, b) => a[0] - b[0]); let [, h, have, dark] = cand[0]
+  if (!dark){ S.real.add(h); bornReal.set(h, uTime.value); dirty = true; wake(); save(); return }
+  let used = new Set(have.map(s => s.h[0].run)), run = ['gutter', 'gable', 'rail', 'evergreen', 'bush', 'door', 'window'].map(n => runs.find(r => r.h == h && r.name == n && !used.has(r))).find(d => d); if (!run) return
+  let [t, c, p] = THEMES[h % 7]
+  autoRun(run, run.name == 'evergreen' ? {t: 1, c: 2, p: 1} : {t: run.name == 'gutter' || run.name == 'gable' ? t : 0, c, p}, {n: 1})
 }
 
 // ---- the loose end waiting at the start
@@ -446,20 +479,20 @@ function swayTails(t){
 }
 
 function firstStreet(){
-  let g = runs.find(r => r.h == 3 && r.name == 'porch gutter')
+  let g = runs.filter(r => r.h == START && r.name == 'gutter').sort((a, b) => b.hooks.length - a.hooks.length).find((r, i, all) => r.hooks[0].p.y < 15) || runs.find(r => r.h == START)
   let s = makeString(1, 2, 0, g.hooks.slice(0, 4), {loose: true, born: -100})
-  return {strings: [s], items: [{k: 0, slot: slots.find(d => d.h == 3 && d.type == 'door').id, born: -100}]}
+  return {strings: [s], items: [{k: 0, slot: slots.find(d => d.h == START && (d.type == 'door' || d.type == 'win')).id, born: -100}], real: new Set}
 }
 
 // ---- view
-let W = 1, H = 1, view = {x: 0, y: 14, w: 46, vx: 0}, stroll = null, mixS = 0
+let W = 1, H = 1, view = {x: houses[START].x, y: 14, w: 46, vx: 0}, stroll = null, mixS = 0
 const zoomMax = () => Math.max(60, Math.min(170, 75*W/H))
 const defaultW = () => Math.max(42, 53*W/H)
 const viewH = (w = view.w) => w*H/W
 const home = vh => vh*.5 - (Math.min(.3, 150/H)*vh + 2 + vh*.075)
 function clampView(){
   view.w = clamp(view.w, 13, zoomMax()); let vh = viewH(), lo = home(vh)
-  view.x = clamp(view.x, -3.35*LOT, 3.35*LOT); view.y = clamp(view.y, lo, Math.max(lo, 38 - vh*.25))
+  view.x = clamp(view.x, -X1, X1); view.y = clamp(view.y, lo, Math.max(lo, 38 - vh*.25))
 }
 function resize(){
   let first = W == 1, r = first ? 1 : view.w/defaultW(); W = innerWidth; H = innerHeight
@@ -475,6 +508,8 @@ function place(t){
     let q = V(stroll.x, 6.2 + .1*Math.sin(t*2.2), 49), yaw = stroll.yaw
     p.lerp(q, s); look.lerp(V(stroll.x + Math.sin(yaw)*40, 11.5, 49 - Math.cos(yaw)*40), s); shift *= 1 - s
   }
+  let cx = Math.round((s > .5 ? p.x + (stroll?.dir || 0)*40 : p.x)/25)*25, mx = Math.round(cx/75)*75
+  uX.value = cx - XW/2; if (moon.target.position.x != mx){ moon.target.position.x = mx; moon.position.x = mx - 70; moon.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate = true }
   cam.position.copy(p); cam.lookAt(look); cam.near = Math.max(1, p.z > 60 ? 8 : 1); cam.updateProjectionMatrix()
   cam.projectionMatrix.elements[9] = shift; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); cam.updateMatrixWorld()
   let U = snow.material.uniforms; U.k.value = H*dpr*.5*cam.projectionMatrix.elements[5]
@@ -550,7 +585,7 @@ canvas.addEventListener('pointermove', e => {
     trail(g.x, g.y, x, y)
   } else if (g.mode == 'carry'){
     if (!g.moved) remember()
-    let p = onGround(x, y); if (p){ let d = g.item; d.x = clamp(p.x, -160, 160); d.z = clamp(p.z, 9, 33); d.mesh.position.set(d.x, groundY(d.x, d.z) - .08, d.z); d.mesh.updateMatrix(); dirty = true }
+    let p = onGround(x, y); if (p){ let d = g.item; d.x = clamp(p.x, -X1, X1); d.z = clamp(p.z, 9, 33); d.mesh.position.set(d.x, groundY(d.x, d.z) - .08, d.z); d.mesh.updateMatrix(); dirty = true }
   }
   g.x = x; g.y = y; g.moved = true
 })
@@ -633,9 +668,12 @@ function tap(x, y, q){
   } else if (tool == 'yard'){
     let p = onGround(x, y); if (!p) return
     if (p.z < 5 || p.z > 40) return
-    remember(); add({k: yard, x: Math.round(clamp(p.x, -160, 160)*4)/4, z: Math.round(clamp(p.z, 12.5, 32)*4)/4}); wake(); save()
+    remember(); add({k: yard, x: Math.round(clamp(p.x, -X1, X1)*4)/4, z: Math.round(clamp(p.z, 12.5, 32)*4)/4}); wake(); save()
   } else {
-    let d = nearItem(x, y), s = !d && nearString(x, y, q.type == 'mouse' ? 16 : 26); if (!d && !s) return
+    let R = q.type == 'mouse' ? 16 : 26, d = nearItem(x, y), s = !d && nearString(x, y, R)
+    let h = !d && !s && [...S.real].find(h => { let a = real[h].p; for (let k = 0; k < a.length; k += 3){ let [u, v] = toScreen(tmp.set(a[k]/20, a[k + 1]/20, a[k + 2]/20)); if (Math.hypot(u - x, v - y) < R) return true } })
+    if (h != null && h !== false){ remember(); S.real.delete(h); sound.drop(); dirty = true; wake(); save(); return }
+    if (!d && !s) return
     remember()
     if (d) unmount(d), S.items.splice(S.items.indexOf(d), 1), renderer.shadowMap.needsUpdate = true
     else S.strings.splice(S.strings.indexOf(s), 1)
@@ -661,13 +699,14 @@ for (let t of ['gesturestart', 'contextmenu', 'dblclick']) document.addEventList
 function undo(){
   if (!undos.length || live) return
   let next = decode(undos.pop()), has = new Set(next.strings.map(s => s.h[0].run))
+  for (let h of S.real) next.real.add(h)
   next.strings.push(...S.strings.filter(s => s.n && !has.has(s.h[0].run)).map(s => makeString(s.t, s.c, s.p, s.h, {n: 1, born: -100})))
   restore(next); sound.drop(); save(); syncUI()
 }
 
 // ---- a walk down the street
 function startStroll(){ if (S.strings.some(s => !s.loose)) nextJoin = uTime.value + 1.5
-  stroll = {x: clamp(view.x, -120, 120), dir: view.x > 60 ? -1 : 1, yaw: 0, on: true}; view.vx = 0; document.body.classList.add('quiet'); hint(false); sound.start(); sound.play(); syncUI() }
+  stroll = {x: clamp(view.x, -X1 + 30, X1 - 30), dir: view.x > X1 - 250 ? -1 : 1, yaw: 0, on: true}; view.vx = 0; document.body.classList.add('quiet'); hint(false); sound.start(); sound.play(); syncUI() }
 function endStroll(){ if (!stroll?.on) return; nextJoin = 0; stroll.on = false; view.x = stroll.x; clampView(); document.body.classList.remove('quiet'); sound.stop(); syncUI() }
 
 // ---- controls
@@ -686,7 +725,7 @@ const I = {
   hang: '<circle cx="12" cy="12" r="6.500" stroke-width="3" stroke-dasharray="2.200 1.200"/>', walk: '<path d="M8 5l11 7-11 7z" fill="currentColor"/>', stop: '<path d="M6 6h12v12H6z" fill="currentColor"/>',
   undo: '<path d="M8 5L4 9l4 4M4 9h10a5 5 0 010 10H9"/>', off: '<path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13M10 11v5M14 11v5"/>',
   snd: '<path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9q2 3 0 6M18.500 6.500q4 5.500 0 11"/>', mute: '<path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.500 9.500l5 5M21.500 9.500l-5 5"/>',
-  cam: '<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/>', link: '<path d="M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1"/>', ok: '<path d="M4 12l5 6L20 6"/>', home: '<path d="M3 12l9-8 9 8M6 10v10h12V10"/>'
+  cam: '<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/>', link: '<path d="M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1"/>', ok: '<path d="M4 12l5 6L20 6"/>', cross: '<path d="M7 20V5M7 5L3.500 8.500M7 5l3.500 3.500M17 4v15M17 19l-3.500-3.500M17 19l3.500-3.500"/>', home: '<path d="M3 12l9-8 9 8M6 10v10h12V10"/>'
 }
 const btn = (label, inner, f) => { let b = document.createElement('button'); b.type = 'button'; b.title = label; b.setAttribute('aria-label', label); b.innerHTML = inner; b.onclick = () => { sound.start(); active = uTime.value; f(b); b.blur() }; return b }
 const div = (cls, ...kids) => { let d = document.createElement('div'); d.className = cls; d.append(...kids); return d }
@@ -708,11 +747,12 @@ const sndB = btn('sound', svg(I.snd), () => { sound.mute(!sound.muted); try { lo
 const flash = (b, i) => { b.innerHTML = svg(I.ok); setTimeout(() => b.innerHTML = svg(i), 1300) }
 const camB = btn('save a picture', svg(I.cam), b => { shoot = b })
 const linkB = btn('copy a link to this street', svg(I.link), async b => {
-  let url = location.origin + location.pathname + '#' + encode()
+  let url = location.origin + location.pathname + '#' + SIDE + '.' + encode()
   try { await navigator.clipboard.writeText(url); flash(b, I.link) } catch (e){ if (navigator.share) navigator.share({url}).catch(() => {}); else history.replaceState(null, '', url) }
 })
 const homeB = btn('back to my own street', svg(I.home), () => { history.replaceState(null, '', location.pathname); load() })
-$('#top').append(homeB, walkB, sndB, camB, linkB)
+const crossB = btn('cross the street', svg(I.cross), () => { try { localStorage[KEY + '-side'] = SIDE == 'e' ? 'w' : 'e' } catch (e){} let u = location.pathname; if (location.hash) history.replaceState(null, '', u); location.reload() })
+$('#top').append(homeB, crossB, walkB, sndB, camB, linkB)
 let shoot = null
 function syncUI(){
   for (let [b, is] of press) b.setAttribute('aria-pressed', is())
@@ -723,12 +763,12 @@ function hint(t){ let h = $('#hint'); if (t) h.textContent = t; h.classList.togg
 
 function load(){
   let hash = location.hash.slice(1), next, fresh = false; undos = []; strung = 0; visiting = false
-  if (hash) try { next = decode(hash); visiting = true } catch (e){}
-  if (!next) try { next = localStorage[KEY] && decode(localStorage[KEY]) } catch (e){}
+  if (hash) try { next = decode(hash.slice(2)); visiting = true } catch (e){}
+  if (!next) try { next = localStorage[KEY + SIDE] && decode(localStorage[KEY + SIDE]) } catch (e){}
   if (!next || !visiting && !next.strings.length && !next.items.length) next = firstStreet(), fresh = true
   restore(next); hint(next.strings.some(s => s.loose) ? 'Drag the loose end along the roof' : false); syncUI()
 }
-addEventListener('hashchange', load)
+addEventListener('hashchange', () => location.reload())
 
 // ---- frame
 let last = performance.now(), slow = 0, frames = 0, hoverRun = null, tick = 0
@@ -741,7 +781,7 @@ function frame(now){
   let k = (keys.ArrowRight || 0) - (keys.ArrowLeft || 0); if (k && !stroll) view.x += k*view.w*.7*dt, clampView()
   if (live){ let m = Math.min(64, W*.13), e = mouse[0] < m ? mouse[0]/m - 1 : mouse[0] > W - m ? 1 - (W - mouse[0])/m : 0; if (e){ view.x += e*view.w*.5*dt; clampView() } }
   if (stroll){
-    if (stroll.on){ stroll.x += stroll.dir*3.6*dt*Math.min(1, mixS*1.2); if (stroll.x*stroll.dir > 150) stroll.dir *= -1; stroll.yaw += (stroll.dir*(W < H ? .5 : .55) - stroll.yaw)*Math.min(1, dt*.7) }
+    if (stroll.on){ stroll.x += stroll.dir*4.4*dt*Math.min(1, mixS*1.2); if (stroll.x*stroll.dir > X1 - 20) stroll.dir *= -1; stroll.yaw += (stroll.dir*(W < H ? .5 : .55) - stroll.yaw)*Math.min(1, dt*.7) }
     mixS = clamp(mixS + (stroll.on ? dt : -dt)*.5, 0, 1); if (!stroll.on && mixS == 0) stroll = null
   }
   place(t)
@@ -792,5 +832,5 @@ function frame(now){
 }
 let stats = {}
 try { sound.muted = !!localStorage[KEY + '-mute'] } catch (e){}
-addEventListener('resize', resize); resize(); load(); requestAnimationFrame(frame)
-window.__game = {get S(){ return S }, view, runs, hooks, slots, toScreen, get stats(){ return stats }, info: renderer.info, encode, get live(){ return live }, get dpr(){ return dpr }}
+addEventListener('resize', resize); resize(); load(); requestAnimationFrame(frame); for (let i = 0; i < 4; i++) fetchHouses()
+window.__game = {poke(){ dirty = true; wake() }, SIDE, START, houses, get ready(){ return ready }, get S(){ return S }, view, runs, hooks, slots, toScreen, get stats(){ return stats }, info: renderer.info, encode, get live(){ return live }, get dpr(){ return dpr }}
