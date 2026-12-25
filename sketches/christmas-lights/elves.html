@@ -16,8 +16,10 @@ html,body{background:#000}
 #bar .bad small{color:#000}
 #say{position:absolute;left:12px;right:12px;top:calc(104px + env(safe-area-inset-top));height:66px;text-align:center;font-size:17px;line-height:22px;text-shadow:0 1px 5px #000,0 0 2px #000;pointer-events:none;white-space:pre-line}
 #dot{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;background:#fff;opacity:.8;pointer-events:none}
-#ring{position:absolute;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid #fff;border-radius:50%;opacity:0;pointer-events:none;will-change:transform}
-#near{position:absolute;left:12px;right:12px;top:calc(50% + 26px);height:22px;text-align:center;font-size:15px;text-shadow:0 1px 5px #000,0 0 2px #000;pointer-events:none}
+#ring{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border:3px solid #fff;border-radius:50%;opacity:0;pointer-events:none;will-change:transform}
+#goal{position:absolute;left:0;top:0;width:58px;height:58px;margin:-29px 0 0 -29px;font-size:44px;line-height:42px;text-align:center;color:#ffb454;border:3px dashed #ffb454;border-radius:50%;opacity:0;pointer-events:none;will-change:transform}
+#near{position:absolute;left:12px;right:12px;top:calc(50% + 62px);height:44px;line-height:22px;white-space:pre-line;text-align:center;font-size:16px;text-shadow:0 1px 5px #000,0 0 2px #000;pointer-events:none}
+#near.no{color:#ff8a70}
 #top button{height:36px}
 #go{width:92px!important}
 #top button:disabled{color:#555;cursor:default}
@@ -35,14 +37,14 @@ html,body{background:#000}
 @media (hover:none) and (pointer:coarse){#pad{display:block}#act,#use{display:flex}#keys{display:none}}
 </style>
 <canvas id='c' aria-label='A real street at night. Hang strings of lights to keep zombie elves away from the front door.'></canvas>
-<div id='ring'></div><div id='dot'></div><div id='near'></div>
+<div id='goal'></div><div id='ring'></div><div id='dot'></div><div id='near'></div>
 <div id='bar'></div>
 <div id='say'>Loading</div>
 <div id='top'></div>
-<div id='keys'>WASD walk, shift run, mouse look<br>Click: clip the string, or throw one at an elf<br>E: use, tie off or mend. 1 2 3 4: pick</div>
+<div id='keys'>WASD walk, shift run, mouse look<br>Click: hang the string where the ring is<br>E: done, or hold to mend. Right click: undo</div>
 <div id='pad' aria-label='walk'><i></i></div>
 <button id='use' type='button'>use</button>
-<button id='act' type='button'>clip</button>
+<button id='act' type='button'>hang</button>
 <div id='tools'></div>
-<script type='module' src='elves.js?2'></script>
+<script type='module' src='elves.js?6'></script>
 </html>
