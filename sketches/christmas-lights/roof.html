@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang='en'>
+<meta charset='utf-8'>
+<title>Christmas lights: roof</title>
+<meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no'>
+<meta name='theme-color' content='#000'>
+<link rel='icon' href='data:,'>
+<link rel='stylesheet' href='style.css'>
+<style>
+html,body{background:#000;overscroll-behavior:none}
+#say{position:absolute;left:0;right:0;top:calc(56px + env(safe-area-inset-top));height:66px;text-align:center;font-size:15px;line-height:22px;text-shadow:0 1px 5px #000,0 0 2px #000;pointer-events:none;white-space:pre}
+#bar{position:absolute;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));width:min(420px,calc(100vw - 16px));margin-left:calc(min(420px,100vw - 16px)/-2);height:48px;background:#000;display:flex;font-variant-numeric:tabular-nums;pointer-events:none}
+#bar div{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px;color:#fff;white-space:pre}
+#bar small{font-size:11px;color:#999;margin-bottom:1px}
+#over{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#thumbs{display:none}
+#thumbs button{position:absolute;width:72px;height:72px;right:12px;background:#000;color:#fff;border:1px solid #555;font-size:14px;touch-action:none}
+#jump{bottom:calc(72px + env(safe-area-inset-bottom))}
+#hand{bottom:calc(152px + env(safe-area-inset-bottom))}
+#thumbs .down{background:#fff;color:#000}
+.touch #thumbs{display:block}
+#black{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+</style>
+<canvas id='c' aria-label='On the roofs of a real street at night, hanging Christmas lights.'></canvas>
+<canvas id='over'></canvas>
+<div id='black'></div>
+<div id='say'>Loading</div>
+<div id='top'></div>
+<div id='thumbs'><button id='hand' type='button'>clip</button><button id='jump' type='button'>jump</button></div>
+<div id='bar'></div>
+<script type='module' src='roof.js?1'></script>
+<script type='module' src='./tries.js'></script>
+</html>
