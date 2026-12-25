@@ -2,7 +2,7 @@
 import * as THREE from './three.module.min.js'
 import * as east from './street.js?5'
 import * as west from './street.js?5w' // a second copy, so both sides' hooks can be up at once
-import {openLook} from './street-look.js?2'
+import {openLook} from './street-look.js?6'
 import './tries.js'
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.max(a, Math.min(b, x)), $ = s => document.querySelector(s)
@@ -14,13 +14,23 @@ const truck = {m: 'silverado', c: '#8c1c16', r: '#b9bcbf', x: 0, y: 0, z: 0, h: 
 const plain = window.fetch // the look draws the cars in cars.json; ours joins the list, and is moved every frame
 window.fetch = async (u, o) => { let r = await plain(u, o); if (!String(u).endsWith('cars.json')) return r; let j = await r.json(); j.cars.push(truck); cars = j; window.fetch = plain; return {json: () => j} }
 let cars = null
+// the look's car shader, taught to lean the body, steer the front wheels and spin all four; only ours is marked to move
+const moving = [], LEAN = `uniform vec4 uMove; const float AX = 6.433, WB = 11.958, R = 1.32;
+void move(inout vec3 q, inout vec3 n, uint m){
+  float a = abs(q.x - AX) < 1.5 ? AX : AX - WB; bool wheel = abs(q.y) > 2.5 && length(vec2(q.x - a, q.z - R)) < 1.42 && (m == 4u || m == 5u || m == 16u || m == 10u || m == 1u); vec2 k;
+  if (!wheel){ k = vec2(cos(uMove.x), sin(uMove.x)); q.z -= R; q.yz = vec2(q.y*k.x - q.z*k.y, q.y*k.y + q.z*k.x); n.yz = vec2(n.y*k.x - n.z*k.y, n.y*k.y + n.z*k.x); q.z += R; return; }
+  k = vec2(cos(uMove.z), sin(uMove.z)); vec3 d = q - vec3(a, sign(q.y)*2.9, R); d.xz = vec2(d.x*k.x + d.z*k.y, d.z*k.x - d.x*k.y); n.xz = vec2(n.x*k.x + n.z*k.y, n.z*k.x - n.x*k.y);
+  if (a == AX){ k = vec2(cos(uMove.y), sin(uMove.y)); d.xy = vec2(d.x*k.x - d.y*k.y, d.x*k.y + d.y*k.x); n.xy = vec2(n.x*k.x - n.y*k.y, n.x*k.y + n.y*k.x); } q = d + vec3(a, sign(q.y)*2.9, R); }
+void main(){`, WAS = 'vP = put(vL) + uAt.xyz; vN = put(aN);'
+let makeCars = null
+Object.defineProperty(window, 'makeCars', {configurable: true, get: () => makeCars, set(f){ makeCars = V => { let prog = V.prog; V.prog = (vs, fs, n) => { if (!vs.includes(WAS)) return prog(vs, fs, n); let p = prog(vs.replace('void main(){', LEAN).replace(WAS, 'vec3 q = vL, n = aN; if (uAt.w > 900.) move(q, n, aM); vP = put(q) + uAt.xyz; vN = put(n);'), fs, n); moving.push(p); return p }; f(V); V.prog = prog } }})
 const [, , look, plan, plants] = await Promise.all([east.loadStreet('e'), west.loadStreet('w'), openLook(canvas, {side: 'e', at: [330, 8, 45]}), ...['plan', 'plants'].map(f => fetch(`street-look/scene/${f}.json`).then(r => r.json()))])
 const turn = (s, x, z) => s ? [-.93 - x, 99.1 - z] : [x, z], MID = 49.55
 const GH = Float32Array.from({length: 660*140}, (_, i) => look.height(i % 660*2 - 660, Math.floor(i/660)*2 - 90) ?? 0) // every two feet
 const ground = (x, z) => { let u = clamp((x + 660)/2, 0, 658.9), v = clamp((z + 90)/2, 0, 138.9), i = Math.floor(u), j = Math.floor(v), k = j*660 + i; u -= i; v -= j; return (GH[k]*(1 - u) + GH[k + 1]*u)*(1 - v) + (GH[k + 660]*(1 - u) + GH[k + 661]*u)*v }
 const HOUSES = [east, west].flatMap((st, s) => st.houses.map((h, i) => {
   let runs = st.runs.filter(r => r.h == i && ['gutter', 'gable', 'rail'].includes(r.name) && r.hooks[0].p.z > -9 && r.hooks[0].p.y < 26).slice(0, 5).map(r => r.hooks.map(k => { let [x, z] = turn(s, k.p.x, k.p.z); return {x, y: k.p.y, z, on: 0} }))
-  let [x, z] = turn(s, h.x, h.f), xs = runs.flat().map(k => k.x); return {s, i, x, z, runs, hooks: runs.flat(), x0: Math.min(...xs), x1: Math.max(...xs), top: Math.max(...runs.flat().map(k => k.y)), n: 0, done: 0, bulbs: []}
+  let [x, z] = turn(s, h.x, h.f), xs = runs.flat().map(k => k.x); return {s, i, x, z, runs, hooks: runs.flat(), lit: 0, x0: Math.min(...xs), x1: Math.max(...xs), top: Math.max(...runs.flat().map(k => k.y)), n: 0, done: 0, bulbs: []}
 })).filter(h => h.hooks.length > 7)
 const solid = [], HX = 1300, HZ = 260, HX0 = -650, HZ0 = -80
 for (let q of plants.plants){ let [x, , z] = look.toGame([q.x, q.y, 0]); if (Math.abs(x) < 660 && z > -60 && z < 160 && (q.d || q.h > 9)) solid.push({x, z, r: clamp((q.d || .6)/2, .3, 2), kind: 'tree'}) }
@@ -65,9 +75,9 @@ try { best = +localStorage['christmas-taxi-best'] || 0 } catch (e){}
 const mult = () => Math.min(9, 1 + combo)
 function trick(name, pts, up = 1){ combo += up; comboT = 5; let p = Math.round(pts*mult()); score += p; pop(name, p) }
 function reset(){
-  Object.assign(car, {x: 372, z: 43, h: Math.PI, vx: 0, vz: 0, y: ground(372, 43), vy: 0, w: 0, pitch: 0, up: 0, steer: 0, boost: 0, side: 0, road: 1})
+  Object.assign(car, {x: 372, z: 43, h: Math.PI, vx: 0, vz: 0, y: ground(372, 43), vy: 0, w: 0, pitch: 0, up: 0, steer: 0, boost: 0, roll: 0, spin: 0, road: 1})
   clock = 45; score = combo = comboT = count = driftPts = driftT = air = slidT = 0; hitT = 9; last = null
-  for (let h of HOUSES){ h.done = h.n = 0; h.bulbs = []; h.hooks.forEach(k => k.on = 0) } nWire = 0
+  for (let h of HOUSES){ h.done = h.n = h.lit = 0; h.bulbs = []; h.hooks.forEach(k => k.on = 0) } nWire = 0; look.house('all', {lights: false, windows: false})
   target = HOUSES.find(h => !h.s && h.i == START); layRope()
 }
 function next(){
@@ -122,7 +132,7 @@ function step(dt){
   let gy = ground(car.x, car.z), rd = paved(car.x + c*6, car.z + s*6) == 1
   if (on && rd != car.wasRoad && v > 26){ let across = Math.abs(car.vz)/v; car.vy = Math.min(20, v*(.1 + .22*across)); car.up = .02; if (car.vy > 9) hiss(.1, 500, .5) } car.wasRoad = rd
   if (car.up > 0){ car.vy -= GRAV*dt; car.up += car.vy*dt; air += dt; if (car.up <= 0){ car.up = 0; if (air > .5 && go) trick('AIR ' + air.toFixed(1) + 's', 150*air, 1); if (air > .3) shake = .35, hiss(.12, 220, .9); air = 0; car.vy = 0 } }
-  car.y = gy + car.up
+  car.y = gy + car.up; car.spin = (car.spin + f*dt/1.32) % 6.28318; car.roll += (clamp(-v*car.w*.0011, -.13, .13) - car.roll)*Math.min(1, dt*7)
   let gp = Math.atan2(ground(car.x + c*6, car.z + s*6) - ground(car.x - c*6, car.z - s*6), 12), pw = car.up > 0 ? clamp(car.vy*.018, -.22, .22) : gp + (gas && f < 50 ? .025 : 0) - (back && f > 8 ? .035 : 0); car.pitch += (pw - car.pitch)*Math.min(1, dt*9)
   car.slip = slip; car.v = v; car.sliding = sliding
   if (!go) return
@@ -151,8 +161,8 @@ function hang(x0){
     let near = clamp((46 - d)/34, 0, 1); passV += (near*.6 + clamp(car.v/90, 0, 1)*.6)*got; passN += got; score += Math.round(got*10*(1 + near*2)*(car.v/40)*mult()); beep(500 + 700*h.n/h.hooks.length, 480 + 700*h.n/h.hooks.length, .05, .3, 'triangle'); comboT = Math.max(comboT, 3)
     if (h.n > h.hooks.length*.86){
       for (let r of h.runs) r.forEach((k, i) => { if (!k.on){ k.on = t; for (let o of [r[i - 1], r[i + 1]]) if (o?.on) span(h, o, k) } })
-      let q = passV/passN, i = q > .95 ? 3 : q > .72 ? 2 : q > .45 ? 1 : 0; passV = passN = 0; h.done = 1; count++
-      let far = next(); if (state != 'go') return; let plus = Math.max(3, Math.round(1 + far/68*Math.max(.3, 1.3 - count*.04) + i*1.8)); clock = Math.min(99, clock + plus)
+      let q = passV/passN, i = q > .95 ? 3 : q > .72 ? 2 : q > .45 ? 1 : 0; passV = passN = 0; h.done = 1; h.lit = t; count++; look.house(h.i, {lights: true, windows: true, side: h.s ? 'w' : 'e'}); beep(70, 38, .3, 1, 'sine')
+      let far = next(); if (state != 'go') return; let plus = Math.max(2, Math.round(1 + far/68*Math.max(.15, 1.3 - count*.045) + i*1.8*Math.max(.3, 1 - count*.025))); clock = Math.min(99, clock + plus)
       trick(['HUNG', 'NICE', 'CLEAN PASS', 'PERFECT'][i] + '  +' + plus + 's', [100, 250, 500, 1000][i], 1); [523, 659, 784, 1047].slice(0, i + 2).forEach((n, j) => beep(n, n, .13, .35, 'square', j*.07))
     }
   }
@@ -163,7 +173,7 @@ wireG.setAttribute('position', wireP); const wires = new THREE.LineSegments(wire
 function span(h, a, b){
   let L = Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z); if (L > 6) return
   let n = Math.max(2, Math.round(L/.9)), p = null, c = COL[(h.i*3 + h.s) % 4]
-  for (let i = 0; i <= n; i++){ let u = i/n, q = [a.x + (b.x - a.x)*u, a.y + (b.y - a.y)*u - .5*u*(1 - u), a.z + (b.z - a.z)*u + (h.s ? -.1 : .1)]; if (p && nWire < 59990) wireP.array.set([...p, ...q], nWire*3), nWire += 2; p = q; if (i) h.bulbs.push([...q, c[h.bulbs.length % c.length], .1]) }
+  for (let i = 0; i <= n; i++){ let u = i/n, q = [a.x + (b.x - a.x)*u, a.y + (b.y - a.y)*u - .5*u*(1 - u), a.z + (b.z - a.z)*u + (h.s ? -.1 : .1)]; if (p && nWire < 59990) wireP.array.set([...p, ...q], nWire*3), nWire += 2; p = q; if (i) h.bulbs.push([...q, c[h.bulbs.length % c.length], .16]) }
   wireP.needsUpdate = true
 }
 
@@ -227,15 +237,17 @@ function view(dt){
 }
 function draw(){
   let V = look.V, p = look.toWalk([car.x, car.y, car.z]), q = look.toWalk([car.x + Math.cos(car.h), car.y, car.z + Math.sin(car.h)]), a = Math.atan2(q[1] - p[1], q[0] - p[0]); p[2] -= .0
-  if (truck.M){ truck.x = p[0]; truck.y = p[1]; truck.at = [...p, 3]; truck.turn = [Math.cos(a), Math.sin(a), Math.cos(car.pitch), Math.sin(car.pitch)]; truck.lo = p.map(v => v - 11); truck.hi = p.map(v => v + 11) }
-  spool.position.set(...bed(-6, 4.2)); spool.rotation.set(0, -car.h, 0); trailP.array.set(rp); trailP.needsUpdate = true; wireG.setDrawRange(0, nWire)
+  if (truck.M){ truck.x = p[0]; truck.y = p[1]; truck.at = [...p, 1000]; truck.turn = [Math.cos(a), Math.sin(a), Math.cos(car.pitch), Math.sin(car.pitch)]; truck.lo = p.map(v => v - 11); truck.hi = p.map(v => v + 11) }
+  let gl = V.gl; for (let m of moving){ gl.useProgram(m); gl.uniform4f(m.lean ||= gl.getUniformLocation(m, 'uMove'), car.roll, -car.steer*.5, car.spin, 0) }
+  spool.position.set(...bed(-6, 4.2)); spool.rotation.set(car.roll, -car.h, car.pitch, 'YXZ'); trailP.array.set(rp); trailP.needsUpdate = true; wireG.setDrawRange(0, nWire)
   let L = [], blink = Math.floor(t*5) % 2, near = HOUSES.filter(h => h.bulbs.length && Math.abs(h.x - cam.position.x) < 330).sort((a, b) => Math.abs(a.x - car.x) - Math.abs(b.x - car.x))
   for (let i = 1; i < NR; i++){ let k = i*3; L.push([rp[k], rp[k + 1], rp[k + 2], COL[0][i % 5], .13]); if (i > 1) L.push([(rp[k] + rp[k - 3])/2, (rp[k + 1] + rp[k - 2])/2, (rp[k + 2] + rp[k - 1])/2, COL[0][(i + 2) % 5], .13]) }
-  for (let h of near){ if (L.length > 900) break; for (let b of h.bulbs) L.push(b) }
+  for (let h of near){ if (L.length > 900) break; let k = h.lit ? 1 + 1.6*Math.exp((h.lit - t)*4) : 1; for (let b of h.bulbs) L.push(k > 1.05 ? [b[0], b[1], b[2], b[3], b[4]*k] : b) }
   for (let s of [-2.75, 2.75]){ L.push([...bed(-9.7, 3.4, s), '#ff1008', keys.d || touch.back ? .2 : .1]); L.push([...bed(9.7, 2.9, s), '#fff2d8', .24]) }
   // stakes along the walk of the house that wants its lights
   for (let x = target.x0 - 3; x <= target.x1 + 3; x += 5) for (let Z of target.s ? [target.z - 1.5, 66.5] : [target.z + 1.5, 32.6]){ L.push([x, ground(x, Z) + 1.3, Z, '#ffc21a', blink ? .22 : .05]) }
-  look.bulbs(L)
+  look.bulbs(L, {moving: true})
+  for (let h of near) if (h.lit) look.V.lamps.push({at: look.toWalk([h.x, 11, h.z + (h.s ? -13 : 13)]), rgb: [1, .86, .62], power: 90 + 480*Math.exp((h.lit - t)*4), reach: 48, size: 0, down: false})
   for (let [o, w, r, y] of [[15, 34, 17, 2.4], [30, 90, 28, 3], [52, 130, 38, 4]]) look.V.lamps.push({at: look.toWalk([car.x + Math.cos(car.h)*o, car.y + y, car.z + Math.sin(car.h)*o]), rgb: [1, .95, .84], power: w, reach: r, size: 0, down: false})
 }
 function frame(now){
