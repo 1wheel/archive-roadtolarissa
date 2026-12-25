@@ -9,46 +9,46 @@ const canvas = $('#c'), over2d = $('#o'), X = over2d.getContext('2d'), KEY = 'ch
 
 // ======== the rules. Nothing in here draws, so a script can play thousands of runs.
 const ROW = [19, 20, 22, 23, 24, 25, 26, 21]
-const TARGET = [300, 600, 1000, 1800, 3200, 5500, 9000, 16000]
+const TARGET = [350, 750, 1300, 2400, 4500, 8000, 14000, 26000]
 const TYPES = [
   {name: 'minis', n: 44, gap: .8, glow: 1, amp: .35, size: .05}, {name: 'C9s', n: 34, gap: 1.05, glow: 2, amp: 1, size: .085},
-  {name: 'globes', n: 22, gap: 1.6, glow: 4, amp: 1.2, size: .13}, {name: 'icicles', n: 30, gap: 1.15, glow: 2, amp: .8, size: .045}, {name: 'stars', n: 16, gap: 2.2, glow: 6, amp: 1.8, size: .12}
+  {name: 'globes', n: 22, gap: 1.6, glow: 4, amp: .9, size: .13}, {name: 'icicles', n: 30, gap: 1.15, glow: 2, amp: .8, size: .045}, {name: 'stars', n: 16, gap: 2.2, glow: 6, amp: 1.2, size: .12}
 ]
 const PALS = [
   {k: 'w', c: ['#ffb45a']}, {k: 'c', c: ['#dbe6ff']}, {k: 'rgbyp', c: ['#ff3426', '#2fd04a', '#3b6cff', '#ffb21a', '#ff5fc0']},
   {k: 'rc', c: ['#ff3426', '#fff2dc']}, {k: 'pvb', c: ['#ff5fc0', '#a45cff', '#3b6cff']}, {k: 'b', c: ['#3b6cff']}, {k: 'rg', c: ['#ff3426', '#2fd04a']}
 ]
 const UPS = {
-  fifth: ['5th', 'Every fifth', 'Every 5th bulb fires three times.'],
-  holly: ['r+g', 'Red and green', 'Each red bulb beside a green one: +1 mult.'],
-  peak: ['top', 'Top of the roof', 'Bulbs within 8 ft of the highest edge glow ×4.'],
-  ice: ['ice', 'Where they belong', 'Icicles on a gutter or gable glow ×5.'],
-  long: ['×10', 'Long haul', 'Every 10 bulbs in a row on one edge: +8 mult.'],
-  dodgy: ['?', 'Dodgy bulb', 'The 12th bulb doubles mult. 1 in 8, it kills the string there.'],
-  air: ['air', 'Mid-air', 'Bulbs hanging between two edges glow +2.'],
-  panes: ['win', 'Window shopper', 'Each new window: +3 extra mult.'],
-  back: ['rev', 'Bounce back', 'At the end, the last 8 bulbs fire again.'],
-  hot: ['hot', 'Running hot', '+1 mult for every 2 amps over the limit.'],
-  fuse: ['fuse', 'Spare fuse', 'The next time the breaker trips, it doesn\'t. Once.'],
-  blue: ['blu', 'Blue', 'Every blue bulb: +0.5 mult.'],
-  mono: ['one', 'One color', 'Strings of a single color finish with ×1.5 mult.'],
-  mix: ['mix', 'Odd one out', 'A kind of string this house hasn\'t had yet: ×1.5 mult.'],
-  first: ['1st', 'Big opening', 'The first string on each house finishes with ×2 mult.'],
-  row: ['row', 'Good street', '+1 mult for every house you\'ve lit.'],
-  ladder: ['18ft', 'Tall ladder', 'Bulbs above 18 ft glow +6.'],
-  led: ['led', 'LEDs', 'Bulbs draw half the amps.'],
-  porch: ['low', 'Curb appeal', 'Bulbs on posts, rails, doors and plants: +0.3 mult.'],
-  domino: ['dom', 'Domino', 'Each new part fires the 3 bulbs before it again.'],
-  grow: ['+1', 'Practice', 'Every house you light from now on: all bulbs glow +1 for good.'],
-  globe: ['2×', 'Heavy glass', 'Globes fire twice.'],
-  wild: ['any', 'Odd bulbs', 'White bulbs, warm or cool, count as red, green and blue.'],
-  star: ['str', 'Star power', 'Every star: +1 mult.'],
-  half: ['end', 'Second wind', 'Past halfway, bulbs glow double.'],
-  cord: ['+10', 'Extension cord', 'Every string has 10 more bulbs.'],
-  amps: ['amp', 'Bigger breaker', '+30 amps.'],
-  box: ['box', 'Bigger box', 'Five strings for each house instead of four.'],
-  stars: ['★', 'Trade in: stars', 'Two strings of minis in your box become stars.'],
-  globes: ['●', 'Trade in: globes', 'Two strings of minis in your box become globes.']
+  fifth: ['Every fifth', 'Every 5th bulb fires three times.'],
+  holly: ['Red and green', 'Each red bulb beside a green one: +1 mult.'],
+  peak: ['Rooftop', 'Bulbs within 8 ft of the highest edge glow ×6.'],
+  ice: ['Icicle maker', 'Three strings of minis become icicles. On a gutter or gable they glow ×6.'],
+  long: ['Long haul', 'Every 10 bulbs in a row on one edge: +8 mult.'],
+  dodgy: ['Dodgy bulb', 'The 12th bulb doubles mult. 1 in 8, it kills the string there.'],
+  air: ['Mid-air', 'Bulbs hanging between two edges glow +2.'],
+  panes: ['Window shopper', 'Each new window: +3 extra mult.'],
+  back: ['Bounce back', 'At the end, the last 8 bulbs fire again.'],
+  hot: ['Running hot', '+1 mult for every amp over the limit.'],
+  fuse: ['Spare fuses', 'The first trip on every house is forgiven, and that string gets ×2 mult.'],
+  blue: ['Blue', 'Every blue bulb: +0.5 mult.'],
+  mono: ['One color', 'Strings of a single color finish with ×1.5 mult.'],
+  mix: ['Odd one out', 'A kind of string this house hasn\'t had yet: ×1.5 mult.'],
+  first: ['Big opening', 'The first string on each house finishes with ×2 mult.'],
+  row: ['Good street', '+1 mult for every house you\'ve lit.'],
+  ladder: ['Tall ladder', 'Bulbs above 18 ft glow +6.'],
+  led: ['LEDs', 'Bulbs draw half the amps and glow +1.'],
+  porch: ['Curb appeal', 'Bulbs on posts, rails, doors and plants: +0.3 mult.'],
+  domino: ['Domino', 'Each new part fires the 3 bulbs before it again.'],
+  grow: ['Practice', 'Every house you light from now on: the first 10 bulbs of a string glow +1.'],
+  globe: ['Heavy glass', 'Globes fire twice.'],
+  wild: ['Odd bulbs', 'White bulbs, warm or cool, count as red, green and blue, and glow +1.'],
+  star: ['Star power', 'A string of minis becomes stars. Every star: +1 mult.'],
+  half: ['Second wind', 'Past halfway, bulbs glow double.'],
+  cord: ['Longer strings', 'Every string has 10 more bulbs.'],
+  amps: ['Bigger breaker', '+30 amps, and +1 mult for every 10 amps already running.'],
+  box: ['Bigger box', 'Five strings for each house instead of four, and +25 amps.'],
+  stars: ['Box of stars', 'Two strings of minis in your box become stars.'],
+  globes: ['Box of globes', 'Three strings of minis in your box become globes.']
 }
 const QUIRK = {
   4: ['Old wiring', 'Old wiring: 20 fewer amps here.'], 6: ['No ladder', 'No ladder: nothing above 18 ft glows here.'], 8: ['Home', 'Home. Last one: windows and doors add no mult here.']
@@ -59,12 +59,12 @@ const seeded = (...a) => rng(a.reduce((h, v) => Math.imul(h ^ v, 2654435761) >>>
 
 let site = []           // per stop: the hooks you can reach, and how high the highest is
 const has = (R, k) => R.ups.includes(k), count = (R, k) => R.ups.filter(d => d == k).length
-function newRun(seed){ let R = {seed, h: 0, ups: [], box: BOX.map(d => d.slice()), grown: 0}; deal(R); return R }
+function newRun(seed){ let R = {seed, h: 0, ups: [], box: BOX.map(d => d.slice()), grown: 0, fresh: true}; deal(R); return R }
 function deal(R){
   let r = seeded(R.seed, R.h, 1), deck = R.box.map(d => d.slice()).map(d => [r(), d]).sort((a, b) => a[0] - b[0]).map(d => d[1])
-  Object.assign(R, {hand: deck.slice(0, has(R, 'box') ? 5 : 4).map(([t, p]) => ({t, p, used: false})), total: 0, load: 0, flips: 0, parts: [], kinds: [], over: ''})
+  Object.assign(R, {hand: deck.slice(0, has(R, 'box') ? 5 : 4).map(([t, p]) => ({t, p, used: false})), total: 0, load: 0, flips: 0, parts: [], kinds: [], over: '', fused: false})
 }
-const limit = R => 70 + 30*count(R, 'amps') - (QUIRK[R.h + 1]?.[0] == 'Old wiring' ? 20 : 0)
+const limit = R => 70 + 30*count(R, 'amps') + 25*count(R, 'box') - (QUIRK[R.h + 1]?.[0] == 'Old wiring' ? 20 : 0)
 const bulbsIn = (R, t) => TYPES[t].n + 10*count(R, 'cord')
 const ampOf = (R, t) => TYPES[t].amp*(has(R, 'led') ? .5 : 1)
 const risk = (R, load) => clamp((load - limit(R))*.02, 0, .95)
@@ -82,20 +82,21 @@ function lay(R, t, path){
   return {bulbs: out, touch}
 }
 function flip(R, t, p, path, dry){
-  let T = TYPES[t], P = PALS[p], {bulbs, touch} = lay(R, t, path), n = bulbs.length, ev = [], glow = 0, mult = 1, luck = seeded(R.seed, R.h, R.flips, 7), load = R.load + n*ampOf(R, t), chance = risk(R, load), q = QUIRK[R.h + 1]?.[0]
+  let T = TYPES[t], P = PALS[p], {bulbs, touch} = lay(R, t, path), n = bulbs.length, ev = [], glow = 0, mult = 1, luck = seeded(R.seed, R.h, R.flips, 7), load = R.load + n*ampOf(R, t), chance = R.ups.includes('fuse') && !R.fused ? 0 : risk(R, load), odds = risk(R, load), q = QUIRK[R.h + 1]?.[0]
   let H = {}; for (let k of R.ups) H[k] = 1
   let parts = new Set(R.parts), keys = P.k, col = i => keys[(i % keys.length + keys.length) % keys.length], wild = c => H.wild && (c == 'w' || c == 'c'), top = site[R.h].top
   let push = (k, g, m, x, why) => { glow += g; mult += m; if (x) mult *= x; ev.push({k, g, m, x, why, glow, mult}) }
-  let trips = luck() < chance, dud = H.dodgy && n > 11 && luck() < 1/8
+  let trips = luck() < odds, dud = H.dodgy && n > 11 && luck() < 1/8 && !dry
   if (H.row && R.h) push(0, 0, R.h, 0, ['row'])
-  if (H.hot && load > limit(R)) push(0, 0, Math.floor((load - limit(R))/2), 0, ['hot'])
+  if (H.hot && load > limit(R)) push(0, 0, Math.floor(load - limit(R)), 0, ['hot'])
+  if (H.amps && R.load >= 10) push(0, 0, Math.floor(R.load/10)*count(R, 'amps'), 0, ['amps'])
   let streak = 0, was = null, ti = 0
   let fire = (k, again) => {
-    let b = bulbs[k], g = T.glow + R.grown, m = 0, why = again ? [again] : [], c = col(k), name = b.run?.name
+    let b = bulbs[k], g = T.glow + (k < 10 ? R.grown : 0) + (H.led ? 1 : 0) + (wild(col(k)) ? 1 : 0), m = 0, why = again ? [again] : [], c = col(k), name = b.run?.name
     if (H.ladder && b.y > 18) g += 6, why.push('ladder')
     if (H.air && !b.run) g += 2, why.push('air')
-    if (H.peak && b.y > top - 8) g *= 4, why.push('peak')
-    if (H.ice && t == 3 && (name == 'gutter' || name == 'gable')) g *= 5, why.push('ice')
+    if (H.peak && b.y > top - 8) g *= 6, why.push('peak')
+    if (H.ice && t == 3 && (name == 'gutter' || name == 'gable')) g *= 6, why.push('ice')
     if (H.half && k >= n/2) g *= 2, why.push('half')
     if (q == 'No ladder' && b.y > 18) g = 0
     if (H.holly && k){ let d = col(k - 1); if (c == 'r' && d == 'g' || c == 'g' && d == 'r' || wild(c) && (wild(d) || d == 'r' || d == 'g') || wild(d) && (c == 'r' || c == 'g')) m += 1, why.push('holly') }
@@ -123,27 +124,31 @@ function flip(R, t, p, path, dry){
     if (H.back) for (let k = n - 1; k >= Math.max(0, n - 8); k--) fire(k, 'back')
     if (H.mono && keys.length == 1) push(n - 1, 0, 0, 1.5, ['mono'])
     if (H.mix && !R.kinds.includes(t)) push(n - 1, 0, 0, 1.5, ['mix'])
+    if (trips && H.fuse && !R.fused && !dry) push(n - 1, 0, 0, 2, ['fuse'])
     if (H.first && !R.flips) push(n - 1, 0, 0, 2, ['first'])
   }
-  let out = {ev, bulbs, touch, load, chance, score: Math.round(glow*mult), trips, fused: trips && !!H.fuse, parts: [...parts]}
+  let out = {ev, bulbs, touch, load, chance, score: Math.round(glow*mult), trips, fused: trips && !!H.fuse && !R.fused, parts: [...parts]}
   if (dry) return out
   R.load = load; R.flips++; R.parts = out.parts; R.kinds.push(t)
-  if (out.fused) R.ups.splice(R.ups.indexOf('fuse'), 1)
+  if (out.fused) R.fused = true
   else if (trips){ R.over = 'trip'; out.stop = Math.floor(ev.length*(.35 + .6*luck())); return out }
   R.total += out.score
   return out
 }
 const won = R => R.total >= TARGET[R.h], spare = R => R.hand.filter(d => !d.used).length
 function offers(R){
-  let r = seeded(R.seed, R.h, 3), pool = Object.keys(UPS).filter(k => k == 'amps' || k == 'cord' || !has(R, k)), out = []
-  if (R.box.filter(d => d[0] == 0).length < 2) pool = pool.filter(k => k != 'stars' && k != 'globes')
+  let r = seeded(R.seed, R.fresh ? 50 : R.h, 3), pool = Object.keys(UPS).filter(k => k == 'amps' || k == 'cord' || !has(R, k)), out = []
+  if (R.fresh) pool = pool.filter(k => !['row', 'grow', 'amps', 'hot', 'fuse'].includes(k))      // these do nothing yet at house one
+  if (!R.box.some(d => d[0] == 0)) pool = pool.filter(k => !SWAP[k])
   while (out.length < 4) out.push(pool.splice(Math.floor(r()*pool.length), 1)[0])
   return out
 }
+const SWAP = {stars: [4, 2], globes: [2, 3], ice: [3, 3], star: [4, 1]}       // which kind, how many strings of minis turn into it
 function take(R, k){
-  R.ups.push(k); if (k == 'stars' || k == 'globes'){ let n = 0; for (let d of R.box) if (d[0] == 0 && n < 2) d[0] = k == 'stars' ? 4 : 2, n++ }
+  R.ups.push(k); if (SWAP[k]){ let [t, n] = SWAP[k]; for (let d of R.box) if (d[0] == 0 && n) d[0] = t, n-- }
   if (R.ups.slice(0, -1).includes('grow')) R.grown++
-  R.h++; deal(R)
+  if (R.fresh) R.fresh = false; else R.h++
+  deal(R)
 }
 // a path somebody might drag: along an edge, then over to whatever is near
 function wander(R, t, r, care){
@@ -162,8 +167,16 @@ function wander(R, t, r, care){
   return path
 }
 // the simulated players: how many paths they look at, how they pick rules
-function play(seed, {looks = 1, pick = 'random', brave = .15} = {}){
+function play(seed, {looks = 1, pick = 'random', open} = {}){
   let R = newRun(seed), r = seeded(seed, 99), log = []
+  let choose = L => {
+    let k = L[Math.floor(r()*L.length)]
+    if (pick == 'try'){      // tries each rule on a few strings at the next house
+      let bv = -1; for (let q of L){ let C = structuredClone(R); take(C, q); let v = 0, rr = seeded(seed, R.h, 55); for (let d of C.hand){ let b = 0; for (let i = 0; i < 6; i++){ let o = flip(C, d.t, d.p, wander(C, d.t, rr, 1), true); b = Math.max(b, o.score) } v += b } v *= 1 + .5*((q == 'amps') + (q == 'led')) + .2*(q == 'grow')*(7 - R.h); if (v > bv) bv = v, k = q }
+    }
+    take(R, k)
+  }
+  if (open == 'none') R.fresh = false; else if (open) take(R, open); else choose(offers(R).slice(0, 3))
   for (;;){
     while (!R.over && !won(R) && spare(R)){
       let best = null
@@ -174,11 +187,7 @@ function play(seed, {looks = 1, pick = 'random', brave = .15} = {}){
     log.push(R.total)
     if (R.over || !won(R)) return {h: R.h, won: false, trip: !!R.over, log, ups: R.ups}
     if (R.h == 7) return {h: 8, won: true, log, ups: R.ups}
-    let L = offers(R).slice(0, spare(R) ? 4 : 3), k = L[Math.floor(r()*L.length)]
-    if (pick == 'try'){      // tries each rule on a few strings at the next house
-      let bv = -1; for (let q of L){ let C = structuredClone(R); take(C, q); let v = 0, rr = seeded(seed, R.h, 55); for (let d of C.hand){ let b = 0; for (let i = 0; i < 6; i++){ let o = flip(C, d.t, d.p, wander(C, d.t, rr, 1), true); b = Math.max(b, o.score) } v += b } v *= 1 + .5*((q == 'amps') + (q == 'led')) + .2*(q == 'grow')*(7 - R.h); if (v > bv) bv = v, k = q }
-    } else if (pick != 'random' && L.includes(pick)) k = pick
-    take(R, k)
+    choose(offers(R).slice(0, spare(R) ? 4 : 3))
   }
 }
 
@@ -266,16 +275,16 @@ const I = {snd: '<path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M
 const sndB = button(svg(snd.muted ? I.mute : I.snd), () => { snd.muted = !snd.muted; sndB.innerHTML = svg(snd.muted ? I.mute : I.snd); try { localStorage[KEY + '-mute'] = snd.muted ? 1 : '' } catch (e){} }, 'sound')
 const link = async b => { let url = location.origin + location.pathname + '#' + G.seed; try { await navigator.clipboard.writeText(url); let was = b.innerHTML; b.innerHTML = b.closest('#top') ? svg(I.ok) : '<b>Copied</b><span>Same boxes, same offers</span>'; setTimeout(() => b.innerHTML = was, 1200) } catch (e){ history.replaceState(null, '', url) } }
 $('#top').append(button(svg(I.again), () => start(), 'new run'), sndB, button(svg(I.link), link, 'copy a link to this run'))
-const upB = Array.from({length: 8}, (_, i) => { let b = button('', () => { let k = G.ups[i]; if (k) say(UPS[k][1] + ': ' + UPS[k][2]) }); b.onmouseenter = () => { let k = G?.ups[i]; if (k && state == 'hang') say(UPS[k][1] + ': ' + UPS[k][2]) }; return b }); $('#ups').append(...upB)
+const upB = Array.from({length: 8}, (_, i) => { let b = button('', () => { let k = G.ups[i]; if (k) say(UPS[k][0] + ': ' + UPS[k][1]) }); b.onmouseenter = () => { let k = G?.ups[i]; if (k && state == 'hang') say(UPS[k][0] + ': ' + UPS[k][1]) }; return b }); $('#ups').append(...upB)
 const cardB = Array.from({length: 5}, (_, i) => button('', () => choose(i))); $('#deal').append(...cardB)
 $('#go').onclick = () => { snd.wake(); go(); $('#go').blur() }
 
 function sync(){
   let L = limit(G), load = G.load, t = TARGET[G.h]
   if (state == 'hang' && cur) load += cur.bulbs.length*ampOf(G, cur.t)
-  let r = risk(G, load)
+  let r = risk(G, load), held = r && has(G, 'fuse') && !G.fused; if (held) r = 0
   $('#house').textContent = `house ${G.h + 1} of 8`; $('#target').textContent = 'of ' + fmt(t)
-  $('#amps').className = load > L ? 'hot' : ''; $('#amps').innerHTML = `<b>${Math.round(load)}/${L} A</b>${r ? Math.round(r*100) + '% trip' : 'safe'}`
+  $('#amps').className = load > L ? 'hot' : ''; $('#amps').innerHTML = `<b>${Math.round(load)}/${L} A</b>${held ? 'fuse ready' : r ? Math.round(r*100) + '% trip' : 'safe'}`
   upB.forEach((b, i) => { let k = G.ups[i]; b.textContent = k ? UPS[k][0] : ''; b.dataset.k = k || ''; b.disabled = !k })
   cardB.forEach((b, i) => { let d = G.hand[i]; b.disabled = !d || d.used || state != 'hang'; b.setAttribute('aria-pressed', !!d && !d.used && i == sel); b.innerHTML = d ? `<span class='dots'>${Array.from({length: 5}, (_, j) => `<i style='background:${PALS[d.p].c[j % PALS[d.p].c.length]}'></i>`).join('')}</span><span>${TYPES[d.t].name}</span><span>${!d.used && i == sel && cur ? bulbsIn(G, d.t) - cur.bulbs.length : bulbsIn(G, d.t)} left</span>` : '' })
   let B = $('#go'), on = state == 'hang' && cur && cur.bulbs.length > 0; B.disabled = !on; B.className = on && r ? 'risk' : ''; B.textContent = on && r ? `Throw the switch (${Math.round(r*100)}% trip)` : 'Throw the switch'
@@ -288,19 +297,23 @@ function begin(){
   drop(cur); cur = null; state = 'hang'; sel = 0; $('#over').classList.remove('on'); anim = null; nums(0, 1); total(0); moveTo(G.h); save(); sync(); ROW.forEach((_, i) => dark(i, i >= G.h))
   let q = QUIRK[G.h + 1]; say(q ? q[1] : G.h ? 'Each part of the house you reach first adds 1 to mult.' : 'Drag along the edges of the house to hang a string, then throw the switch.')
 }
-function start(seed){ strung.forEach(drop); strung = []; G = newRun(seed ?? 1 + Math.floor(Math.random()*999999)); if (location.hash) history.replaceState(null, '', location.pathname); begin() }
+function open(){
+  state = 'offer'; drop(cur); cur = null; anim = null; nums(0, 1); total(0); moveTo(0); sync(); ROW.forEach((_, i) => dark(i, true)); say('Eight houses. After each one you get another rule.')
+  panel('Pick a rule to start with:', [...offers(G).slice(0, 3).map(k => pickB(k)), (() => { let b = button('<b></b><span></span>', () => {}); b.disabled = true; return b })()])
+}
+function start(seed){ strung.forEach(drop); strung = []; G = newRun(seed ?? 1 + Math.floor(Math.random()*999999)); if (location.hash) history.replaceState(null, '', location.pathname); open() }
 function go(){
   if (state == 'run'){ anim.fast = true; return }
   if (state != 'hang' || !cur || !cur.bulbs.length) return
   let d = G.hand[sel], s = cur; d.used = true; cur = null; s.lit = []; strung.push(s)
-  let o = flip(G, d.t, d.p, s.path); anim = {o, s, i: 0, t: -.22, wait: 0, phase: 'run', from: scoreShown}; state = 'run'; dings = 0; snd.throw(); say(o.fused ? 'The spare fuse held.' : ''); sync()
+  let o = flip(G, d.t, d.p, s.path); anim = {o, s, i: 0, t: -.22, wait: 0, phase: 'run', from: scoreShown}; state = 'run'; dings = 0; snd.throw(); say(o.fused ? 'The spare fuse held. No more on this house.' : ''); sync()
 }
 function hit(k){ let b = upB.find(b => b.dataset.k == k); if (!b) return; b.classList.add('hit'); clearTimeout(b.t); b.t = setTimeout(() => b.classList.remove('hit'), 160) }
 const pop = (p, text, col, size, life = .8) => { pops.push({p: p.clone(), text, col, size, t: now, life, dx: (Math.random() - .5)*26}); if (pops.length > 40) pops.shift() }
 function run(dt){
   let a = anim, {o, s} = a; moving = true; a.t += dt*(a.fast ? 5 : 1)
   if (a.phase == 'run'){
-    let stop = o.stop ?? o.ev.length, over = o.chance > 0
+    let stop = o.stop ?? o.ev.length, over = o.load > limit(G)
     if (over) s.dim = .75 + .5*Math.random()
     while (a.t > a.wait && a.i < stop){
       let e = o.ev[a.i], u = a.i/Math.max(40, o.ev.length), p = s.at[e.k]
@@ -328,14 +341,15 @@ function after(){
   say(`${fmt(TARGET[G.h] - G.total)} to go.` + (r ? ' You\'re near the breaker\'s limit.' : ''))
 }
 function panel(title, L){ let P = $('#over'); P.innerHTML = ''; let h = document.createElement('h1'); h.textContent = title; P.append(h, ...L); P.classList.add('on') }
+const pickB = k => { let b = button(`<b>${UPS[k][0]}</b><span>${UPS[k][1]}</span>`, () => { snd.pick(); take(G, k); begin() }); b.dataset.up = k; return b }
 function offer(){
   state = 'offer'; sync(); let s = spare(G)
-  panel(`House ${G.h + 1} is lit. Pick one:`, offers(G).map((k, i) => { let lock = i == 3 && !s, b = button(`<b>${lock ? 'Fourth pick' : UPS[k][1]}</b><span>${lock ? 'Opens when you finish a house with a string to spare.' : UPS[k][2]}</span>`, () => { snd.pick(); take(G, k); begin() }); b.disabled = lock; b.dataset.up = k; return b }))
+  panel(`House ${G.h + 1} is lit. Pick one:`, offers(G).map((k, i) => { let lock = i == 3 && !s, b = button(`<b>${lock ? 'Fourth pick' : UPS[k][0]}</b><span>${lock ? 'Opens when you finish a house with a string to spare.' : UPS[k][1]}</span>`, () => { snd.pick(); take(G, k); begin() }); b.disabled = lock; b.dataset.up = k; return b }))
 }
 function end(title, line, w){
   state = 'over'; sync(); let far = w ? 8 : G.h, was = best.far ?? -1; if (far > was){ best.far = far; try { localStorage[KEY + '-best'] = JSON.stringify(best) } catch (e){} }
   try { delete localStorage[KEY] } catch (e){}
-  say(''); let seed = G.seed, names = G.ups.map(k => UPS[k][1]).join(', ')
+  say(''); let seed = G.seed, names = G.ups.map(k => UPS[k][0]).join(', ')
   panel(title, [button(`<b>New run</b><span>${line}</span>`, () => start()), button(`<b>Same run again</b><span>Same boxes, same offers (seed ${seed})</span>`, () => start(seed)), button('<b>Copy a link to this run</b><span>For somebody else to try</span>', link), (() => { let b = button(`<b>Best: ${best.far >= 8 ? 'the whole block' : best.far + (best.far == 1 ? ' house' : ' houses')} lit</b><span>${names ? 'You had: ' + names : 'No rules picked up this time'}</span>`, () => {}); b.disabled = true; return b })()])
 }
 
@@ -418,6 +432,6 @@ function frame(t){
 addEventListener('resize', resize); resize()
 window.__rogue = {jump(i){ G.h = i; deal(G); begin() }, look, newRun, take, site, TYPES, PALS, UPS, TARGET, play, wander, flip, toScreen, start, seeded, cost, cam, houses, get G(){ return G }, get state(){ return state }, get cur(){ return cur }, choose, near}
 { let h = location.hash.slice(1), s = null; try { s = JSON.parse(localStorage[KEY] || 'null') } catch (e){}
-  if (/^\d+$/.test(h)) start(+h); else if (s && site[s.h] && s.ups.every(k => UPS[k])){ G = {...s}; deal(G); begin() } else start() }
+  if (/^\d+$/.test(h)) start(+h); else if (s && site[s.h] && s.ups.every(k => UPS[k])){ G = {...s, fresh: false}; deal(G); begin() } else start() }
 addEventListener('hashchange', () => { if (/^#\d+$/.test(location.hash)) start(+location.hash.slice(1)) })
 requestAnimationFrame(frame)
