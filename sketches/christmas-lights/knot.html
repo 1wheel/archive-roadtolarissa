@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang='en'>
+<meta charset='utf-8'>
+<title>Knot</title>
+<meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no'>
+<meta name='theme-color' content='#000'>
+<link rel='icon' href='data:,'>
+<link rel='stylesheet' href='style.css'>
+<style>
+#bar{position:absolute;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));width:344px;margin-left:-172px;background:#000}
+#bar .r{display:flex;height:44px}
+#bar .r>*{flex:0 0 auto;display:flex;align-items:center;justify-content:center;height:44px;font-size:16px}
+#bar button{width:44px}
+#bar small{color:#999;font-size:12px;margin-right:6px}
+#pull{height:3px;background:#222}#pull i{display:block;height:3px;width:100%;background:#fff;transform:scaleX(0);transform-origin:0 0}
+#left span{width:86px}#left i{width:11px;height:11px;border-radius:50%;margin-right:8px}
+#hint{top:auto;bottom:calc(116px + env(safe-area-inset-bottom))}
+#c{cursor:grab}#c.on{cursor:grabbing}
+</style>
+<canvas id='c' aria-label='A tangle of Christmas lights on a snowy front lawn. Drag a wire to pull it loose.'></canvas>
+<div id='hint'></div>
+<div id='bar'>
+  <div id='pull'><i></i></div>
+  <div class='r' id='left'></div>
+  <div class='r'><span style='width:72px'><small>house</small><b id='hs'>1</b></span><span style='width:72px'><b id='tm'>0:00</b></span><span style='width:112px'><small>broken</small><b id='bk' style='width:22px'>0</b></span></div>
+</div>
+<script type='module' src='knot.js?1'></script>
+</html>
