@@ -1,7 +1,7 @@
 // Walk the real block at dusk with a wagon: find what's lost under the leaves, do one small job by hand at each house, light it up.
 import * as THREE from './three.module.min.js'
 import {loadStreet, runs, houses, Geo, C} from './street.js?5'
-import {openLook, MOODS} from './street-look.js?2'
+import {openLook, MOODS} from './street-look.js?6'
 import './tries.js'
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a)*t, ease = t => t*t*(3 - 2*t), RAD = Math.PI/180
