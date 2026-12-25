@@ -17,11 +17,14 @@
 #bar #go{flex:0 0 96px;background:#fff;color:#000;font-size:16px}
 #bar button:disabled{color:#444}
 #bar #go:disabled{color:#777}
+#over{pointer-events:none}
+#next{position:absolute;left:50%;top:calc(144px + env(safe-area-inset-top));width:120px;margin-left:-60px;height:44px;visibility:hidden}
 </style>
-<canvas id='c' aria-label='A snowy street at night. Drag from hook to hook to hang a string of lights.'></canvas>
+<canvas id='c' style='background:#000' aria-label='The street at night. Drag from hook to hook to hang a string of lights.'></canvas>
+<canvas id='over'></canvas>
 <div id='top'></div>
 <div id='hud'><div id='left'></div><div id='got'></div><div id='fast'></div></div>
 <div id='say'></div>
 <div id='bar'></div>
-<script type='module' src='zip.js?2'></script>
+<script type='module' src='zip.js?3'></script>
 </html>
