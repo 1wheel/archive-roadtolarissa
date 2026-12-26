@@ -12,9 +12,9 @@ export const lost = h => !!D[h]?.lost, lit = h => st(h).L.length > 0 && !lost(h)
 export const beset = h => D[h] && !D[h].lost && G.T() - D[h].hit < 3.2, flicker = h => beset(h) ? .35 + .65*Math.abs(Math.sin(G.T()*31 + h)*Math.sin(G.T()*13.7)) : 1
 const raiders = h => G.S().men.filter(b => b.prey == h && G.alive(b)).length
 export function recruit(b, n){      // called for each one that arrives; who goes for a house depends only on the seed
-  let S = G.S(), L = G.YARDS.filter(lit); if (!L.length || S.w < 1 || !['walk', 'iced'].includes(b.kind) && !b.wrecker) return
+  let S = G.S(), L = G.YARDS.filter(h => lit(h) && Math.abs(G.yardX(h) - G.me.x) < 150); if (!L.length || S.w < 1 || !['walk', 'iced'].includes(b.kind) && !b.wrecker) return
   let first = !told && n >= 4; if (!first && !b.wrecker && G.luck(S.seed, S.w, 400 + n) > (S.w < 2 ? .16 : .3)) return
-  let on = L.filter(raiders), pick = on.length > 1 ? on : L; pick = pick.filter(h => raiders(h) < (S.w > 4 ? 3 : 2)); if (!pick.length) return
+  let on = L.filter(raiders), pick = on.length > 1 ? on : L; pick = pick.filter(h => raiders(h) < (L.length < 2 ? 1 : S.w > 4 ? 3 : 2)); if (!pick.length) return
   b.prey = pick[Math.floor(G.luck(S.seed, S.w, 440 + n)*pick.length)]; b.side = (n % 3 - 1)*6
 }
 // what this one walks at and swings for: you, or the front of a house
