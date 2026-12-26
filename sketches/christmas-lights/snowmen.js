@@ -2,6 +2,7 @@
 import * as THREE from './three.module.min.js'
 import {loadStreet, loadHouse, houses, runs, Geo, C} from './street.js?5'
 import {openLook} from './street-look.js?6'
+import {throwing} from './snowmen-throw.js?1'
 import {KINDS, CODES, mul, foes} from './snowmen-enemies.js?1'
 import './tries.js'
 
@@ -214,7 +215,7 @@ const STR = {}, EDGE = {}
 for (let h of YARDS){
   STR[h] = {h, L: [], W: [], mid: V(0, 0, 0), on: 0}
   EDGE[h] = ['gutter', 'gable'].map(k => runs.find(r => r.h == h && r.name == k && r.hooks[0].p.z > -13)).filter(d => d).map((R, i) => { let q = R.hooks.map(d => d.p), P = []; if (i) q = q.concat(q.slice(0, -1).reverse().map(p => V(2*q.at(-1).x - p.x, p.y, p.z)));      // over the peak and down the other side
-    for (let i = 0; i < q.length - 1; i++){ let m = Math.max(1, Math.round(q[i].distanceTo(q[i + 1])/.25)); for (let j = 0; j < m; j++) P.push(q[i].clone().lerp(q[i + 1], j/m)) } P.push(q.at(-1).clone()); for (let p of P) p.y -= .15, p.z += .14; let A = [0]; for (let i = 1; i < P.length; i++) A.push(A[i - 1] + P[i].distanceTo(P[i - 1])); return {h, i, P, A, len: A.at(-1)} })
+    for (let i = 0; i < q.length - 1; i++){ let m = Math.max(1, Math.round(q[i].distanceTo(q[i + 1])/.25)); for (let j = 0; j < m; j++) P.push(q[i].clone().lerp(q[i + 1], j/m)) } P.push(q.at(-1).clone()); if (R.name == 'gutter' && !i) for (let k = 1; k <= 24; k++) P.push(q.at(-1).clone().add(V(-.25*Math.min(1, k/4), -k*.25, 0))); for (let p of P) p.y -= .15, p.z += .14; let A = [0]; for (let i = 1; i < P.length; i++) A.push(A[i - 1] + P[i].distanceTo(P[i - 1])); return {h, i, P, A, len: A.at(-1)} })
 }
 
 // ---- state
@@ -234,7 +235,7 @@ const HX = X1 - X0 + 40, HZ = 220, heat = new Float32Array(HX*HZ), hc = (x, z) =
 function warm(p, k, R = 6){ if (p.y > 10) k *= .35; let a = Math.floor(p.x - X0 + 20), b = Math.floor(p.z - Z0 + 10); for (let j = Math.max(0, b - R); j <= Math.min(HZ - 1, b + R); j++) for (let i = Math.max(0, a - R); i <= Math.min(HX - 1, a + R); i++){ let d = Math.hypot(i - a, j - b)/R; if (d < 1) heat[j*HX + i] += k*(1 - d)*(1 - d) } }
 function fresh(){
   if (S) for (let b of [...S.men, ...S.lumps]) drop(b)
-  S = {mode: 'ready', w: -1, t: 0, shots: 0, hits: 0, falls: 0, wait: 0, gun: 0, prev: 0, lvl: [1, 0, 0, 0, 0], ammo: [0, 0, 0, 0, 0], used: [0, 0, 0, 0, 0], flashT: 0, beam: null, lines: 0, hung: [], end: null, prep: 0, opt: {}, red: [], taught: 0, job: null, done: {}, tally: Array.from({length: 9}, () => [0, 0, 0]), pow: 'on', powT: 0, since: 0, cutDone: false, sw: null, lever: 0, dark: 0, stage: 1, skill: 0, tries: 0, score: 0, risks: 0, won: 0, top: 1, streak: 0, over: 0, extra: 0, early: false, took: 0, finale: 0, men: [], lumps: [], fly: [], burn: [], wraps: [], bolas: [], balls: [], bulbs: [], falling: [], wires: [], items: [], pud: [], bits: [], str: 3, strT: 0, cool: 0, col: 0, killed: 0, going: false, queue: [], cap: 1}
+  S = {mode: 'ready', w: -1, t: 0, shots: 0, hits: 0, falls: 0, wait: 0, gun: 0, prev: 0, lvl: [1, 0, 0, 0, 0], ammo: [0, 0, 0, 0, 0], used: [0, 0, 0, 0, 0], flashT: 0, beam: null, lines: 0, hung: [], end: null, ask: null, prep: 0, opt: {}, red: [], taught: 0, job: null, done: {}, tally: Array.from({length: 9}, () => [0, 0, 0]), pow: 'on', powT: 0, since: 0, cutDone: false, sw: null, lever: 0, dark: 0, stage: 1, skill: 0, tries: 0, score: 0, risks: 0, won: 0, top: 1, streak: 0, over: 0, extra: 0, early: false, took: 0, finale: 0, men: [], lumps: [], fly: [], burn: [], wraps: [], bolas: [], balls: [], bulbs: [], falling: [], wires: [], items: [], pud: [], bits: [], str: 3, strT: 0, cool: 0, col: 0, killed: 0, going: false, queue: [], cap: 1}
   heat.fill(0); for (let h of YARDS) Object.assign(STR[h], {on: 0, L: [], W: []})
   Object.assign(me, {x: 243, z: 35, vx: 0, vz: 0, vy: 0, yaw: 0, pitch: -.03, air: false, ice: 0}); me.y = ground(me.x, me.z); next()
 }
@@ -396,23 +397,18 @@ function light(){ S.pow = 'on'; Object.assign(look.air, {town: 1, torch: AIR.tor
 
 // ---- lights along a gutter or a gable. Hold and follow the edge: how close and how evenly is how good the gun gets
 const GRADE = ['', 'Sloppy', 'Neat', 'Perfect'], grade = q => q >= .88 ? 3 : q >= .68 ? 2 : 1
-const jobNow = () => { if (S.mode != 'play' || S.prep <= 0 || S.end || S.going || !S.opt.job) return null; if (S.job) return S.job.E; let L = EDGE[yard()], d = S.done, now = L.find(E => d[E.h + '-' + E.i]?.w == S.w); return now ? d[now.h + '-' + now.i].l < 3 && d[now.h + '-' + now.i].n < 3 ? now : null : L.find(E => !d[E.h + '-' + E.i]) || null }
-const along = (J, s) => { let {P, A, len} = J.E, t = clamp(J.rev ? len - s : s, 0, len), i = 1; while (i < A.length - 1 && A[i] < t) i++; return P[i - 1].clone().lerp(P[i], (t - A[i - 1])/(A[i] - A[i - 1] || 1)) }
-const jobAt = () => { let E = jobNow(); if (!E) return null; if (S.job) return along(S.job, Math.min(E.len, S.job.s + 1.1)); let [a, b] = [E.P[0], E.P.at(-1)]; look2(); return tv.subVectors(a, eye).normalize().dot(dir) > tw.subVectors(b, eye).normalize().dot(dir) ? a : b }
-function decorate(dt){      // true while the trigger is hanging lights and not shooting
-  if (S.lift) return true; let E = jobNow(); if (!E) return false; look2(); let J = S.job
-  if (!J){ let a = jobAt(), k = '' + E.h + '-' + E.i; if (tv.subVectors(a, eye).normalize().dot(dir) < Math.cos((TOUCH ? 7 : 4)*RAD)) return false; J = S.job = {E, k, rev: a == E.P.at(-1), s: 0, v: 0, N: [], bad: 0, off: false, t: T}; S.prep = Math.max(S.prep, 20); STR[E.h].L = STR[E.h].L.filter(p => p.k != k); STR[E.h].W = STR[E.h].W.filter(w => w[0].k != k); say(''); snd.hook() }
-  let b = 9, at = J.s, off = 0; for (let s = Math.max(0, J.s - 1.5); s <= Math.min(E.len, J.s + 4); s += .2){ let p = along(J, s), t = tv.subVectors(p, eye).dot(dir); tv.copy(eye).addScaledVector(dir, t).sub(p); let d = tv.length(); if (d < b){ b = d; at = s; let q = along(J, Math.min(E.len, s + .3)).sub(along(J, Math.max(0, s - .3))).normalize(), up = Math.abs(q.x); off = tv.y*up - tv.x*q.y*Math.sign(q.x || 1) } }
-  J.off = b > 2.6; J.held = T; if (J.off) return true; let ds = Math.max(0, at - J.s), dead = TOUCH ? .5 : .28; J.v += (ds/dt - J.v)*Math.min(1, dt*6); let to = J.s + ds
-  while (J.N.length*.4 <= to){ let dev = Math.sign(off)*Math.max(0, Math.abs(off) - dead), sag = clamp((J.v - 6.5)/11, 0, 1); J.N.push([dev, sag]); J.bad += clamp(Math.abs(dev)/1.1 + sag*.9, 0, 1); if (J.N.length % 5 == 0) snd.clip(J.N.length) }
-  J.q = 1 - J.bad/J.N.length; J.s = to; if (J.s > E.len - .5) hungIt(); return true
-}
-const spots = J => J.N.map(([dev, sag], i) => { let s = i*.4, u = (s/3.2)%1, p = along(J, s), q = along(J, Math.min(J.E.len, s + .3)).sub(along(J, Math.max(0, s - .3))).normalize(), up = Math.abs(q.x); p.y += dev*up - (.12 + sag*1.5)*4*u*(1 - u); p.x -= dev*q.y*Math.sign(q.x || 1); p.k = J.k; return p })
+const jobNow = () => { if (S.mode != 'play' || S.end || S.going) return null; if (S.job) return S.job.E; if (S.ask) return S.ask; if (S.prep <= 0 || !S.opt.job) return null; let L = EDGE[yard()], d = S.done, now = L.find(E => d[E.h + '-' + E.i]?.w == S.w); return now ? d[now.h + '-' + now.i].l < 3 && d[now.h + '-' + now.i].n < 3 ? now : null : L.find(E => !d[E.h + '-' + E.i]) || null }
+const rope = throwing({me, eye, dir, look2, muzzle: () => muzzle(), touch: TOUCH, S: () => S, edgeNow: () => jobNow(), live: () => S.prep <= 0 && (up1() > 0 || S.queue.length > 0), finish: (J, part) => hungIt(part),
+  snd: new Proxy({}, {get: (_, k) => (...a) => snd[k](...a)}), begin(J){ if (S.prep > 0) S.prep = Math.max(S.prep, 20); let st = STR[J.E.h]; st.L = st.L.filter(p => p.k != J.k); st.W = st.W.filter(w => w[0].k != J.k); say('') }})
+const jobAt = () => jobNow() ? rope.aim() : null
+// ask for a string on house h now, in a fight too. A 'hung' event on window says when it is up: see CONTRACT.md
+function startHang(h){ let E = EDGE[h]?.[0]; if (!E) return false; if (S.job && S.job.E != E) S.job = null; S.ask = E; return true }
+function stopHang(){ if (S.job && S.job.E == S.ask) S.job = null; S.ask = null }
 function hungIt(part = 1){
-  let J = S.job, h = J.E.h, q = J.q*part, l = part < 1 ? 1 : grade(q), old = S.done[J.k], st = STR[h], P = spots(J).filter((_, i) => i % 2 == 0); S.job = null; S.lift = true;      // let go before anything else happens
+  let J = S.job, h = J.E.h, q = J.q*part, l = part < 1 ? 1 : grade(q), old = S.done[J.k], st = STR[h], P = rope.points(J), forced = S.ask == J.E; S.job = null; S.ask = null; S.lift = true;      // let go before anything else happens
   P.forEach((p, i) => { if (i) st.W.push([P[i - 1], p]) }); st.L.push(...P); st.mid = P[P.length >> 1].clone(); st.on = 0; houseOn(h); snd.done(l); flash = .35
   let g = old ? old.g : [1, 2, 3, 4].find(i => !S.lvl[i]), best = Math.max(l, old?.l || 0), up = !old || l > old.l; S.done[J.k] = {g, l: best, w: S.w, n: (old?.n || 0) + 1}; if (g && up){ S.lvl[g] = best; S.ammo[g] = full(g); S.used[g] = 0; equip(g) }
-  say(`${GRADE[l]}, ${Math.round(q*100)}%\n${!old ? GUNS[g]?.say || '' : up ? 'Stronger now' : 'The first one was better. You keep it'}`, 6); S.prep = Math.min(S.prep, best > 2 ? 7 : 14)
+  say(`${GRADE[l]}, ${Math.round(q*100)}%\n${!old ? GUNS[g]?.say || '' : up ? 'Stronger now' : 'The first one was better. You keep it'}`, 6); S.prep = Math.min(S.prep, best > 2 ? 7 : 14); dispatchEvent(new CustomEvent('hung', {detail: {h, edge: J.E.i, grade: l, q, part, forced}}))
 }
 
 // ---- a string across the street. E takes an end where a ring shows, E or walking up to it hooks the other end on. It holds them until too many push
@@ -436,7 +432,7 @@ function use(){
   if (S.end){ if (q.near) return hang(S.end, q.b); if (Math.hypot(S.end.x - me.x, S.end.z - me.z) < 9) return unhang(); return no(q.b ? `Closer. ${Math.ceil(q.d - REACH)} ft to go` : 'Point at a tree or a post') }
   if (!q.near) return no(`Go up to the ringed ${q.ring.wall ? 'corner' : 'tree'}`); S.end = q.b; S.lines--; snd.hook(); if (S.taught < 1) S.taught = 1, say('Now take it over the road', 5)
 }
-function unhang(){ if (S.end) S.end = null, S.lines++, snd.empty() }
+function unhang(){ if (rope.undo()) return; if (S.end) S.end = null, S.lines++, snd.empty() }
 function lineOf(a, b){ let p = hookOn(a, b), q = hookOn(b, a), len = Math.hypot(q.x - p.x, q.z - p.z), n = Math.round(len/1.1); return {a, b, p, q, len, n, ux: (q.x - p.x)/len, uz: (q.z - p.z)/len, off: new Float32Array(n + 1), hp: 10, w: 0, bump: [], on: new Map, shake: 1} }
 function hang(a, b){ let q = hookOn(b, a); S.hung.push(lineOf(a, b)); S.end = null; S.new = true; if (S.hung.length > 5) takeDown(S.hung.shift()); snd.hook(); snd.wrap(q); if (S.taught < 2) S.taught = 2, say('It holds them back. Keep it between you and them', 5) }
 const nodeAt = (L, i, v) => { let u = i/L.n; v.lerpVectors(L.p, L.q, u); let g = ground(v.x, v.z); v.y = mix(v.y, g + 2.75, 4*u*(1 - u)) + Math.sin(T*30 + i)*L.shake*.12; v.x -= L.uz*L.off[i]; v.z += L.ux*L.off[i]; return v }
@@ -599,7 +595,7 @@ function step(dt){
   if (S.mode == 'play' && S.w > 0 && S.w < 7 && !S.risks && S.prep <= 0 && powered() && up1() && (S.calm = (S.calm || 0) + dt) > 10){ S.calm = 0; if (S.skill < most() && !S.tries){ S.skill++; S.cap = Math.min(14, S.cap + 1); if (S.queue.length > 2) S.queue.splice(2, 0, ...[['walk', 'roll'], ['throw', 'stare', 'walk'], ['walk', 'iced']][(S.skill + 9) % 3].map(k => k == 'iced' && !(S.lvl[1] || S.lvl[3] || S.lvl[4]) ? 'walk' : k)) } }
   if (S.mode == 'lost' && T - S.endAt > .8) thaw(); offers(dt)
   T += dt; if (S.mode == 'play') S.t += dt; S.cool -= dt; if (S.str < 3 && (S.strT += dt) > 5){ S.strT = 0; S.str++; snd.ready() }
-  if (!firing) S.lift = false; if (firing && S.mode == 'play' && !decorate(dt)) S.tally[S.gun][2] += dt, shoot(); if (S.job && S.prep <= 0){ S.job.s > S.job.E.len/2 ? hungIt(S.job.s/S.job.E.len) : S.job = null }
+  if (!firing) S.lift = false; { let tied = S.mode == 'play' && !S.lift && rope.step(dt, firing); if (firing && S.mode == 'play' && !tied && !S.lift) S.tally[S.gun][2] += dt, shoot() } if (S.job && S.job.E != S.ask && S.prep <= 0){ let k = rope.part(S.job); k > .5 ? hungIt(k) : S.job = null }
   if (X2()) for (let i = 1; i < 5; i++) if (S.lvl[i]) S.ammo[i] = full(i)
   for (let i = 1; i < 5; i++) if (S.lvl[i] && T - S.used[i] > .5) S.ammo[i] = Math.min(full(i), S.ammo[i] + dt/GUNS[i].fill[S.lvl[i] - 1]*(1 + .5*S.extra))
   { let old = S.bulbs.some(b => T > b.die); if (old) S.bulbs = S.bulbs.filter(b => { if (T > b.die) warm(b.p, -b.k); return T <= b.die }) }
@@ -625,7 +621,7 @@ function step(dt){
   for (let p of S.pud) if (p.r < p.R) p.r += dt*.8
   if (!powered() && !lit() && S.mode == 'play'){ if (me.ice < 48) me.ice += dt*(S.skill < 0 ? 2.6 : 4.2) } else me.ice = clamp(me.ice - dt*(3 + 7*Math.min(1.5, heat[hc(me.x, me.z)]))*(S.w == 7 ? Math.min(1.3, .1 + .5*S.tries) : clamp(1 - .14*S.skill, .25, 1.3)), 0, 100)
   if (S.finale && S.mode == 'play'){ let t = T - S.finale; if (t > 2.2 && !S.shown) S.shown = true, allLit(); if (t > 3.6) win() }
-  else if (S.mode == 'play'){ if (S.going){ if (Math.abs(me.x - yardX(S.going)) < 15 && me.z < 46) next() } else if (S.prep > 0){ S.prep -= S.job && firing ? dt*.25 : dt; if (S.new && S.prep > 2.5 && !jobNow()) S.prep = 2.5 } else if (S.queue?.length && powered() && (S.gate -= dt) < 0 && up1() < S.cap) come(); else if (!left()){ if ((S.wait += dt) > 1.2){ S.wait = 0; if (S.w == WAVES.length - 1) win(); else next() } } else S.wait = 0 }
+  else if (S.mode == 'play'){ if (S.going){ if (Math.abs(me.x - yardX(S.going)) < 15 && me.z < 46) next() } else if (S.prep > 0){ S.prep -= S.job ? dt*.25 : dt; if (S.new && S.prep > 2.5 && !jobNow()) S.prep = 2.5 } else if (S.queue?.length && powered() && (S.gate -= dt) < 0 && up1() < S.cap) come(); else if (!left()){ if ((S.wait += dt) > 1.2){ S.wait = 0; if (S.w == WAVES.length - 1) win(); else next() } } else S.wait = 0 }
 }
 function walk(dt){
   let fx = (keys.KeyD || keys.ArrowRight || 0) - (keys.KeyA || keys.ArrowLeft || 0) + pad[0], fz = (keys.KeyW || keys.ArrowUp || 0) - (keys.KeyS || keys.ArrowDown || 0) - pad[1], l = Math.max(1, Math.hypot(fx, fz)), run = keys.ShiftLeft || keys.ShiftRight || TOUCH && Math.hypot(pad[0], pad[1]) > .93, sp = S.mode == 'play' || S.mode == 'won' ? (run ? 17 : 11.5)*(1 - me.ice*.003) : 0, c = Math.cos(me.yaw), s = Math.sin(me.yaw), wx = (fx*c + fz*s)/l*sp, wz = (fx*s - fz*c)/l*sp, k = 1 - Math.exp(-dt*(me.air ? 2.2 : 13))
@@ -693,7 +689,7 @@ function hud(dt){
     else { let L = S.men.filter(b => alive(b) && !(b.wake > 0) && !b.hid).map(b => [b.pos.clone().setY(b.pos.y + 3*b.s), b]); if (L.length && !L.some(([p]) => scr(p)[2])) a = L.sort((x, y) => x[0].distanceTo(eye) - y[0].distanceTo(eye))[0][0]
       let s = STR[yard()]; if (powered() && s.L.length && !s.on && (up1() > 3 || S.men.some(b => b.big && b.n < b.n0*.75)) && S.w > 0 && S.prep <= 0){ m = s.mid; near = scr(m)[2] ? 'Shoot the lights on the house' : '' } }
   }
-  { let q = S.mode == 'play' && !S.going && spotAt(), key = TOUCH ? '“Hang”' : 'R'; if (q?.ring){ let c = V(q.ring.x, ground(q.ring.x, q.ring.z) + 4, q.ring.z); if (S.prep > 0 || S.end) m = c, a = c; if (S.end) near = q.near ? `${key}: hook it on` : q.b ? `${Math.ceil(q.d)} ft to go` : ''; else if (q.near && !near) near = `${key}: string from here${S.prep > 0 ? '' : ''}`; else if (S.prep > 0) near = 'Go to the ring' } if (S.prep > 0) near += `${near ? '\n' : ''}They come in ${Math.ceil(S.prep)}`; { let c = jobAt(), J = S.job; if (c && !(q?.near && S.end)){ let d = S.done[yard() + '-' + jobNow().i]; if (J || !d || !q?.ring){ m = c; a = c; near = (S.lift ? '' : J ? J.off && firing ? 'Back to the ring' : firing ? `${Math.round(J.q*100)}% neat` : 'Hold and keep following the edge' : d ? 'Again, neater, for a stronger one' : `Aim at the ring, hold, follow the edge`) + `\nThey come in ${Math.ceil(S.prep)}` } } } if (whyT > 0) near = why }
+  { let q = S.mode == 'play' && !S.going && spotAt(), key = TOUCH ? '“Hang”' : 'R'; if (q?.ring){ let c = V(q.ring.x, ground(q.ring.x, q.ring.z) + 4, q.ring.z); if (S.prep > 0 || S.end) m = c, a = c; if (S.end) near = q.near ? `${key}: hook it on` : q.b ? `${Math.ceil(q.d)} ft to go` : ''; else if (q.near && !near) near = `${key}: string from here${S.prep > 0 ? '' : ''}`; else if (S.prep > 0) near = 'Go to the ring' } if (S.prep > 0) near += `${near ? '\n' : ''}They come in ${Math.ceil(S.prep)}`; { let c = jobNow() && rope.mark(), J = S.job; if (c && !(q?.near && S.end)){ let d = S.done[yard() + '-' + jobNow().i]; if (J || !d || !q?.ring){ m = c; a = c; near = (S.lift ? '' : J ? rope.words() : d ? 'Again, neater, for a stronger one' : TOUCH ? 'Aim at the ring, press shoot to throw' : 'Aim at the ring and shoot to throw the lights') + (S.prep > 0 ? `\nThey come in ${Math.ceil(S.prep)}` : '') } } } if (whyT > 0) near = why }
   if (S.mode == 'play' && S.sw){ let p = S.sw, d = Math.hypot(p[0] - me.x, p[1] - me.z); m = a = V(p[0], ground(...p) + 4.5, p[1]); near = d < 6 ? `Stay by the switch, ${Math.ceil(LEVER - S.lever)}` : `Switch, ${Math.ceil(d)} ft${S.lever ? '. Go back, nearly on' : ''}\n${lit() ? '' : 'Freezing. Light the way ahead'}` }
   let q = m && scr(m); $('#mark').style.opacity = q && q[2] ? .9 : 0; if (q) $('#mark').style.transform = `translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px)`; if (a && scr(a)[2]) a = null
   if (a){ let d = Math.atan2(a.x - me.x, -(a.z - me.z)) - me.yaw; $('#arrow').style.transform = `rotate(${d}rad)` } $('#arrow').style.opacity = a ? 1 : 0; text($('#near'), near)
@@ -737,8 +733,7 @@ function draw(){
   for (let h of YARDS) if (Math.abs(yardX(h) - me.x) < 90){ let s = STR[h], k = s.on ? .1 : S.w > 0 && h == yard() && s.L.length && up1() > 3 ? .75 + .25*Math.sin(T*6) : 1; for (let w of s.W) wire(w[0], w[1]); if (powered()) s.L.forEach((p, i) => LB.push([p.x, p.y, p.z, dim(RGB[i % 5], k), .085])) }
   for (let p of SWITCH) if (S.w > 0){ let [x, z] = p, y = ground(x, z); put('breaker', tw.set(x, y, z), Q1.identity(), 1); let off = S.sw == p; if (off ? T % .7 < .42 : true) LB.push([x + .3, y + 4.95, z + .2, off ? [1, .08, .04] : [.1, .5, .15], off ? .24 : .05]) }
   { let L = S.men.filter(alive).sort((a, b) => a.pos.distanceToSquared(me) - b.pos.distanceToSquared(me)).slice(0, 9); for (let i of S.items) if (isEye(i.k) && L.includes(i.own)){ let b = i.own, hot = b.swing > 0 || b.told || b.rush > 0 ? 1.6 : .5 + .5*(1 - b.n/b.n0) + .1*Math.sin(T*7 + b.t); if (b.stun > 0) hot = .12; tw.copy(i.lp); if (i.f){ tw.sub(tv.set(b.hx, FACE[1], FACE[2])).applyQuaternion(b.hq); tw.multiplyScalar(1.12).add(tv) } tw.applyMatrix4(b.m); LB.push([tw.x, tw.y, tw.z, dim([.42, .78, 1], hot*.5), .036*b.s*clamp(b.pos.distanceTo(eye)/24, 1, 2)]) } }
-  { let E = jobNow(), J = S.job, d = E && S.done[E.h + '-' + E.i]; if (E && (J || !d)) for (let i = 0, K = J || {E}; i <= E.len; i += 1.2){ if (J && i < J.s) continue; let p = along(K, i); LB.push([p.x, p.y, p.z, dim([1, .7, .2], .3 + .22*Math.sin(T*6 - i*.8)), .05]) }
-    if (J){ let P = spots(J), was = null; P.forEach((p, i) => { if (was) wire(was, p); was = p; if (i % 2 == 0) LB.push([p.x, p.y, p.z, RGB[(i >> 1) % 5], .085]) }); if (was && firing && !J.off){ let a = muzzle().clone(), l = a.distanceTo(was), o = a.clone(); for (let i = 1; i <= 12; i++){ let u = i/12, p = a.clone().lerp(was, u); p.y -= 4*u*(1 - u)*.9; wire(o, p, .45); o = p; if (i < 12) LB.push([p.x, p.y, p.z, RGB[i % 5], .05]) } } } }
+  rope.draw({wire, T, RGB, bulb: (p, c, r) => LB.push([p.x, p.y, p.z, c, r]), weight: p => put('weight', p, Q1.identity(), 1.3)})
   { let b = BELL[yard()], o = S.offer; if (b) put('bell', tw.set(b[0], ground(...b), b[1]), Q1.identity(), 1)
     for (let k in SIGN){ let m = SIGN[k], on = o?.k == k; m.visible = on; if (!on) continue; let D = o.p.distanceTo(eye), z = Math.max(1, D/(W < H ? 13 : 19)), q = Math.min(1, 5/D); m.position.copy(o.p); m.position.y += 1.6 + z; m.position.sub(cam.position).multiplyScalar(q).add(cam.position); m.scale.setScalar(z*q);      // held close, so no tree hides it
       m.quaternion.copy(cam.quaternion); m.updateMatrixWorld(); let n = 14; for (let i = 0; i < n; i++){ let a = i/n*Math.PI*2, r = Math.max(.9, D*.035); tw.set(Math.cos(a)*r, Math.sin(a)*r, 0).applyQuaternion(cam.quaternion).add(o.p); LB.push([tw.x, tw.y, tw.z, i/n < (S.take || 0)/.9 ? [1, .1, .05] : dim([1, .7, .2], .6 + .3*Math.sin(T*6 + i)), .04 + D*.0016]) } }
@@ -784,4 +779,4 @@ fresh(); requestAnimationFrame(frame)
 const VER = +new URL(import.meta.url).search.slice(1) || 0; $('#ver').textContent = 'version ' + VER
 async function newer(){ try { let n = +(await (await fetch('snowmen.html', {cache: 'no-store'})).text()).match(/snowmen\.js\?(\d+)/)[1], u = new URL(location.href); if (n > VER && S.mode == 'ready' && u.searchParams.get('v') != n){ u.searchParams.set('v', n); location.replace(u) } } catch (e){} }
 if (VER){ newer(); document.addEventListener('visibilitychange', () => { if (!document.hidden && S.mode == 'ready') newer() }) }
-window.__snow = {waves: WAVES.length, get S(){ return S }, me, keys, look, step, walk, fresh, cost, STR, YARDS, yardX, target, look2, dir, eye, scr, alive, left, begin, blast, man, toss, give, equip, unsnow, use, spotAt, SWITCH, dark, light, lit, stage, finale, jobNow, jobAt, EDGE, yard, WAVES, offer, mult, hang, ANCH, fits, kill, solids, next, get ice(){ return iced }, get aimed(){ return aimed }, set fire(v){ firing = v }, set held(v){ held = v }, set quiet(v){ quiet = v }, plants, get T(){ return T }, BOX, POSTS, drop, face, snd, get sound(){ return {ac, ears, muted, voices} }, mute}
+window.__snow = {waves: WAVES.length, get S(){ return S }, me, keys, look, step, walk, fresh, cost, STR, YARDS, yardX, target, look2, dir, eye, scr, alive, left, begin, blast, man, toss, give, equip, unsnow, use, spotAt, SWITCH, dark, light, lit, stage, finale, jobNow, jobAt, startHang, stopHang, rope, EDGE, yard, WAVES, offer, mult, hang, ANCH, fits, kill, solids, next, get ice(){ return iced }, get aimed(){ return aimed }, set fire(v){ firing = v }, set held(v){ held = v }, set quiet(v){ quiet = v }, plants, get T(){ return T }, BOX, POSTS, drop, face, snd, get sound(){ return {ac, ears, muted, voices} }, mute}
