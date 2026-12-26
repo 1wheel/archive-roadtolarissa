@@ -7,6 +7,7 @@ import {KINDS, CODES, mul, foes} from './snowmen-enemies.js?3'
 import './tries.js'
 import {GUNS, HAND, arm, clear, drawGuns, fire, kit, lamps, soak, stepGuns, stepStates} from './snowmen-guns.js?2'
 import * as DARE from './snowmen-dare.js?2'
+import {opening} from './snowmen-intro.js?1'
 import * as HOUSE from './snowmen-houses.js?1'
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a)*t, RAD = Math.PI/180, $ = s => document.querySelector(s), canvas = $('#c')
@@ -71,14 +72,6 @@ function plants(one){      // read back from the trees that are drawn; one: at m
     known.set(key, R); all.push(...R); R = all
   }
   gl.bindBuffer(gl.ARRAY_BUFFER, null); R.push([328.2, 0, 30.7, 328.2, 11.5, 30.7, .3]); rods = R; shrubs = B; return fresh
-}
-function unsnow(){      // the light-up snowman that really stands at 1120 looks like a target: fold it away
-  let V = look.V, gl = V.gl; for (let o of V.objs.values()) if (o.id == 'site_xmas' && !o.unsnowed){
-    let a = look.toGame(o.lo), b = look.toGame(o.hi); if (Math.max(a[0], b[0]) < 306 || Math.min(a[0], b[0]) > 311 || Math.max(a[2], b[2]) < 7 || Math.min(a[2], b[2]) > 12 || o.h.nv > 6e4) continue; o.unsnowed = true
-    gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, o.vbo); let F = new Float32Array(o.h.nv*5), n = 0; gl.getBufferSubData(gl.ARRAY_BUFFER, 0, F)
-    for (let i = 0; i < F.length; i += 5){ let p = look.toGame([F[i], F[i + 1], F[i + 2]]); if (p[0] > 306 && p[0] < 310.75 && p[2] > 7 && p[2] < 11.7 && p[1] < 7){ F[i] = o.lo[0]; F[i + 1] = o.lo[1]; F[i + 2] = o.lo[2]; n++ } }
-    if (n) gl.bufferSubData(gl.ARRAY_BUFFER, 0, F); gl.bindBuffer(gl.ARRAY_BUFFER, null); V.dirty(); if (n) unsnow.done = true
-  }
 }
 const wn = V(0, 1, 0)
 function trace(o, d, far){      // first thing in the way, ft; wn: which way it faces
@@ -272,7 +265,7 @@ function more(){ S.skill++; S.cap = Math.min(14, S.cap + 1); if (S.queue.length 
 function next(){
   let paid = pay(); if (paid) say(paid, 3)
   S.w++; if (S.w >= WAVES.length) return win(); let [h, cap, L, opt] = WAVES[S.w], cx = yardX(h); S.going = false
-  if (S.w && S.again != S.w && WAVES[S.w - 1][0] != h && Math.abs(me.x - cx) > 15){ S.w--; S.going = h; return }
+  if (S.w && S.again != S.w && (WAVES[S.w - 1][0] != h && Math.abs(me.x - cx) > 15 || S.w == 1 && Math.abs(me.x - cx) > 38)){ S.w--; S.going = h; return }
   if (S.end) S.end = null, S.lines = Math.min(3, S.lines + 1); if (S.again == S.w){ if (++S.tries > 1) S.skill = Math.max(-3, Math.min(S.skill, 2) - 2) } else { S.tries = 0; let k = iced - S.took; if (S.w > 1) S.skill = clamp(S.skill + (k < 2 ? 2 : k < 5 ? 1 : 0), -3, most()); if (S.risks) S.skill = Math.min(S.skill, S.w) } S.took = iced
   let as = DARE.level(S.w); S.ez = as ? as.tries : S.tries; if (as) S.skill = as.skill; S.hard[S.w] = as || {skill: S.skill, tries: Math.min(3, S.ez), up: 0}      // a dare is as hard as it was for whoever sent it
   L = S.w > 0 && S.w < 7 ? DARE.shuffle(L, S.seed, S.w) : L.slice(); let g = S.w > 6 ? [] : S.w > 3 ? ['iced', 'walk', 'throw', 'slush', 'stare', 'walk', 'roll', 'caller'] : S.w > 0 ? ['walk', 'throw', 'walk', 'stare', 'roll'] : []; if (S.skill > 0) for (let i = 0; i < Math.min(6, S.skill)*3 && g.length; i++) L.splice(Math.floor((i + 1)*L.length/(Math.min(6, S.skill)*3 + 1)), 0, g[i % g.length]); else if (S.skill < 0 && S.w < 7) L = L.filter((_, i) => i % 7 < 7 + S.skill)
@@ -654,7 +647,7 @@ let hitT = 0, big = false; function tick(k){ hitT = k ? .3 : .12; big = big && h
 const scr = p => { tv.copy(p).project(cam); let f = tw.subVectors(p, cam.position).dot(dir) > 0; return [(tv.x + 1)*W/2, (1 - tv.y)*H/2, f && Math.abs(tv.x) < .92 && Math.abs(tv.y) < .92] }
 function hud(dt){
   HOUSE.hud()
-  $('#ver').style.opacity = S.mode == 'ready' ? 1 : 0
+  intro.frame(dt); $('#ver').style.opacity = S.mode == 'ready' ? 1 : 0
   text(cells[0], clock(S.t)); text(cells[1], left()); text(cells[2], Math.max(0, S.score).toLocaleString()); text(cells[3], 'x' + mult()); $('#guns').classList.toggle('hot', X2()); pips.forEach((p, i) => p.classList.toggle('on', i < 3 ? i < S.str : i - 3 < S.lines)); if (sayT > 0 && sayT < 1e8 && (sayT -= dt) <= 0) $('#say').textContent = ''
   slots.forEach((d, i) => { let c = (S.lvl[i] ? 'has l' + (i && S.lvl[i]) : '') + (S.gun == i ? ' on' : ''); if (d.className != c) d.className = c; let k = !S.lvl[i] ? 0 : i ? Math.round(S.ammo[i]/full(i)*50)/50 : 1; if (d.k !== k) d.k = k, d.lastChild.style.transform = `scaleX(${k})` })
   hitT = Math.max(0, hitT - dt); if (!hitT) big = false; $('#hit').style.opacity = hitT ? 1 : 0; $('#hit').style.transform = `scale(${big ? 1.7 : 1})`; $('#ice').style.opacity = clamp(me.ice/75, 0, 1); ouch = Math.max(0, ouch - dt*4); glare = Math.max(0, glare - dt*2.6); $('#hurt').style.opacity = Math.max(ouch*.4, glare*glare*.62)
@@ -682,6 +675,7 @@ const rings = [2, 3].map(l => { let c = C(l == 3 ? '#ffc23c' : '#b9c0c6'), m = n
 const coil = u => { let a = u*Math.PI*2*3.6; return V(Math.cos(a)*.088, Math.sin(a)*.088, -.18 - u*.9) }
 const gm = new THREE.Matrix4
 function drawGun(){
+  let low = intro.low; gun.visible = low < 1; rings.forEach(m => m.visible = false); if (low >= 1) return; me.draw = Math.max(me.draw || 0, low*3.2)
   let sway = Math.sin(me.walked*1.05)*.012, bob = Math.abs(Math.cos(me.walked*1.05))*.012; gm.compose(tv.set(.27 + sway, -.27 - bob - me.land*.05 - (me.draw || 0)*.16, -.30 + me.kick*.45), tq.setFromEuler(eul.set(me.kick*.5 + .05 - (me.draw || 0)*.5, .09, 0)), one.set(.52, .52, .52)); gun.matrix.multiplyMatrices(cam.matrixWorld, gm); gun.matrixWorldNeedsUpdate = true; gun.children.forEach((m, i) => m.visible = i == S.gun); rings.forEach((m, i) => { m.visible = S.gun > 0 && S.lvl[S.gun] == i + 2; m.matrix.copy(gun.matrix); m.matrixWorldNeedsUpdate = true }); let lamp = (x, y, z, c, r) => { tw.set(x, y, z).applyMatrix4(gun.matrix); LB.push([tw.x, tw.y, tw.z, c, r]) }
   if (S.gun) return lamps(S.gun, lamp)
   let was = null; for (let i = 0; i <= 44; i++){ let p = coil(i/44).applyMatrix4(gun.matrix); if (was) wire(was, p, .3); was = p }
@@ -708,21 +702,22 @@ function draw(){
     for (let k in SIGN){ let m = SIGN[k], on = o?.k == k; m.visible = on; if (!on) continue; let D = o.p.distanceTo(eye), z = Math.max(1, D/(W < H ? 13 : 19)), q = Math.min(1, 5/D); m.position.copy(o.p); m.position.y += 1.6 + z; m.position.sub(cam.position).multiplyScalar(q).add(cam.position); m.scale.setScalar(z*q);      // held close, so no tree hides it
       m.quaternion.copy(cam.quaternion); m.updateMatrixWorld(); let n = 14; for (let i = 0; i < n; i++){ let a = i/n*Math.PI*2, r = Math.max(.9, D*.035); tw.set(Math.cos(a)*r, Math.sin(a)*r, 0).applyQuaternion(cam.quaternion).add(o.p); LB.push([tw.x, tw.y, tw.z, i/n < (S.take || 0)/.9 ? [1, .1, .05] : dim([1, .7, .2], .6 + .3*Math.sin(T*6 + i)), .04 + D*.0016]) } }
     if (X2()) for (let [x, z] of SWITCH) if (rnd() < .4) LB.push([x + rnd() - .5, ground(x, z) + 4 + rnd(), z + .3, [.6, .8, 1], .12]) }
-  FOE.glow(LB); drawGuns(LB); drawStrings(); drawGun(); for (let k in KIT) KIT[k].instanceMatrix.needsUpdate = true; look.bulbs(LB)
+  intro.glow(LB); FOE.glow(LB); drawGuns(LB); drawStrings(); drawGun(); for (let k in KIT) KIT[k].instanceMatrix.needsUpdate = true; look.bulbs(LB)
 }
 
 // ---- hands
 let W = 0, H = 0, locked = false, firing = false, held = false; const keys = {}, pad = [0, 0], looks = new Map
 const pull = () => { firing = true; S.tap = T + .3 }      // a quick click is kept until the gun is ready
 const turn = (dx, dy, k) => { me.yaw += dx*k; me.pitch = clamp(me.pitch - dy*k, -1.4, 1.4) }
-function begin(){ wakeSound(); if (S.mode == 'ready' && look.ready){ S.mode = 'play'; S.begun = T; say('') } else if (T - (S.endAt || 0) > (S.mode == 'lost' ? .25 : .9)){ if (S.mode == 'lost') thaw(); else if (S.mode == 'won') restart(true) } }
-function restart(go){ fresh(); darken(); say(DARE.opening(TOUCH ? 'Hold shoot' : 'Click to shoot'), 1e9); if (go) begin() }
-canvas.addEventListener('pointerdown', e => { if (e.pointerType == 'mouse'){ if (!locked && canvas.requestPointerLock && !window.__nolock) try { canvas.requestPointerLock()?.catch?.(() => {}) } catch (e){} begin(); if (e.button == 2) toss(); else if (e.button == 0) pull(); if (!locked) looks.set(e.pointerId, [e.clientX, e.clientY]) } else { wakeSound(); looks.set(e.pointerId, [e.clientX, e.clientY]) } })
+function begin(){ wakeSound(); if (S.mode == 'intro') return intro.skip(); if (S.mode == 'ready' && look.ready && intro.start()) return; if (S.mode == 'ready' && look.ready){ S.mode = 'play'; S.begun = T; say('') } else if (T - (S.endAt || 0) > (S.mode == 'lost' ? .25 : .9)){ if (S.mode == 'lost') thaw(); else if (S.mode == 'won') restart(true) } }
+const hello = () => say(DARE.opening(intro.use() ? TOUCH ? 'Tap to start' : 'Click to start' : TOUCH ? 'Hold shoot' : 'Click to shoot'), 1e9)
+function restart(go){ fresh(); darken(); intro.stage(); hello(); if (go) begin() }
+canvas.addEventListener('pointerdown', e => { if (e.pointerType == 'mouse'){ if (!locked && canvas.requestPointerLock && !window.__nolock) try { canvas.requestPointerLock()?.catch?.(() => {}) } catch (e){} begin(); if (e.button == 2) toss(); else if (e.button == 0) pull(); if (!locked) looks.set(e.pointerId, [e.clientX, e.clientY]) } else { wakeSound(); if (S.mode == 'ready' || S.mode == 'intro') begin(); looks.set(e.pointerId, [e.clientX, e.clientY]) } })
 let wheeled = 0; canvas.addEventListener('wheel', e => { e.preventDefault(); if (Math.abs(e.deltaY) > 3 && performance.now() - wheeled > 160) wheeled = performance.now(), cycle(e.deltaY > 0 ? 1 : -1) }, {passive: false}); canvas.oncontextmenu = e => e.preventDefault(); document.addEventListener('pointerlockchange', () => { locked = document.pointerLockElement == canvas; if (locked) looks.clear(); else firing = false })
 addEventListener('pointermove', e => { if (locked) turn(clamp(e.movementX, -200, 200), clamp(e.movementY, -200, 200), .0021); else if (looks.has(e.pointerId)){ let p = looks.get(e.pointerId); turn(e.clientX - p[0], e.clientY - p[1], e.pointerType == 'mouse' ? .0045 : .0064); p[0] = e.clientX; p[1] = e.clientY } })
 const up = e => { if (e.pointerType == 'mouse' && e.button != 2) firing = false; looks.delete(e.pointerId) }; addEventListener('pointerup', up); addEventListener('pointercancel', up)
 addEventListener('keydown', e => {
-  if (e.metaKey || e.ctrlKey) return; let k = e.code; if (/^Digit[1-6]/.test(k)) equip(k[5] - 1); if (!/^(Key[WASDQERFXCM]|Arrow|Space|Shift|Enter|Backspace)/.test(k)) return; e.preventDefault(); keys[k] = 1; if (e.repeat) return; wakeSound()
+  if (e.metaKey || e.ctrlKey) return; let k = e.code; if (S.mode == 'intro' && !e.repeat && k != 'KeyM') begin(); if (/^Digit[1-6]/.test(k)) equip(k[5] - 1); if (!/^(Key[WASDQERFXCM]|Arrow|Space|Shift|Enter|Backspace)/.test(k)) return; e.preventDefault(); keys[k] = 1; if (e.repeat) return; wakeSound()
   if (k == 'KeyQ') equip(S.last && S.lvl[S.last - 1] && S.last - 1 != S.gun ? S.last - 1 : 0); if (k == 'KeyE') cycle(1); if (k == 'KeyF') toss(); if (k == 'KeyR') use(); if (k == 'KeyX' || k == 'Backspace') unhang(); if (k == 'KeyC') pull(), begin(); if (k == 'KeyM') mute(); if (k == 'Enter'){ if (S.prep > 0) S.prep = Math.min(S.prep, .1); begin() }
 }); addEventListener('keyup', e => { keys[e.code] = 0; if (e.code == 'KeyC') firing = false }); addEventListener('blur', () => { for (let k in keys) keys[k] = 0; firing = false })
 { let p = $('#pad'), id = null, mv = e => { let r = p.getBoundingClientRect(), x = (e.clientX - r.left)/r.width*2 - 1, y = (e.clientY - r.top)/r.height*2 - 1, l = Math.max(1, Math.hypot(x, y)*1.02); pad[0] = x/l; pad[1] = y/l; p.firstChild.style.transform = `translate(${pad[0]*41}px,${pad[1]*41}px)` }; p.onpointerdown = e => { begin(); id = e.pointerId; p.setPointerCapture(id); mv(e) }; p.onpointermove = e => { if (e.pointerId == id) mv(e) }; p.onpointerup = p.onpointercancel = () => { id = null; pad[0] = pad[1] = 0; p.firstChild.style.transform = '' }
@@ -735,21 +730,23 @@ function frame(now){
   if (W != innerWidth || H != innerHeight){ W = innerWidth; H = innerHeight; cam.aspect = W/H; cam.fov = W < H ? 76 : 62; cam.updateProjectionMatrix() }
   if (look.ready) near()
   if (look.ready && !held){
-    if (now > grown){ grown = now + (plants(true) ? 60 : 1500); if (!unsnow.done) unsnow() }
+    if (now > grown){ grown = now + (plants(true) ? 60 : 1500); }
     walk(dt); over += dt; let n = 0; while (over > 1/60 && n++ < 6){ over -= 1/60; step(1/60) } if (n > 6) over = 0
     look2(); let h = target(dir); aimed = h.b && !h.b.dead ? h.b : null
   }
-  flash = Math.max(0, flash - dt*1.6); if (S.mode != 'won') look.air.grade = [AIR.grade[0]*(1 + flash*.9), AIR.grade[1], AIR.grade[2], AIR.grade[3]]
+  flash = Math.max(0, flash - dt*1.6); if (S.mode != 'won') look.air.grade = intro.grade || [AIR.grade[0]*(1 + flash*.9), AIR.grade[1], AIR.grade[2], AIR.grade[3]]
+  { let f = (W < H ? 76 : 62)*intro.zoom; if (Math.abs(f - cam.fov) > .01) cam.fov = f, cam.updateProjectionMatrix() }
   let j = me.shake*me.shake*.05; { let d = 9; for (let L of S.hung){ let x = me.x - L.p.x, z = me.z - L.p.z, u = x*L.ux + z*L.uz; if (u > 0 && u < L.len) d = Math.min(d, Math.abs(x*L.uz - z*L.ux)) } me.duck = (me.duck || 0) + ((d < 1.8 && !me.air ? 1 - d/1.8 : 0)*2.3 - (me.duck || 0))*Math.min(1, dt*12) }
   cam.position.set(me.x + (rnd() - .5)*j, me.y + 5.45 - me.duck + Math.sin(me.walked*2.1)*.03 - me.land*.22, me.z); cam.rotation.set(me.pitch + me.kick*.012 + (rnd() - .5)*j*.3, -me.yaw, 0); cam.updateMatrixWorld()
   draw(); hud(dt); let c = performance.now() - t0; cost[0] += c; cost[1]++; cost[2] = Math.max(cost[2], c); look.frame(cam, true)
-  if (look.ready && !frame.said){ frame.said = 1; say(DARE.opening(TOUCH ? 'Hold shoot' : 'Click to shoot'), 1e9) }
+  if (look.ready && !frame.said){ frame.said = 1; hello() }
 }
 arm({feel: FOE.feel, get S(){ return S }, get T(){ return T }, glare(v){ glare = v }, me, eye, dir, lp, scene, RGB, HARD, alive, aimAt, burst, crack, equip, grit, ground, knock, muzzle, powered, put, say, shatter, shoveOut, snd, target, tick, tone, trace, warm, wire})
 HOUSE.init({YARDS, STR, houses, yardX, look, me, snd, tone, grit, burst, say, warm, scr, alive, ground, powered, startHang, stopHang, houseOn, full, luck: DARE.luck, S: () => S, T: () => T, shake: k => me.shake = Math.max(me.shake, k)})
-fresh(); requestAnimationFrame(frame)
+const intro = opening({look, scene, me, say, snd, tone, grit, growl, KIT, many, WHITE, TOUCH, man, burst, drop, houses, dare: DARE.dare, night: () => AIR, S: () => S, ac: () => ac, out: () => out, muted: () => muted, quiet: () => quiet, play(){ S.mode = 'play'; S.begun = T; say('') }, again(){ restart(true) }})
+fresh(); intro.stage(); requestAnimationFrame(frame)
 // a browser may keep an old copy of the page for hours: ask for the newest, and move to it once, only before a run
 const VER = +new URL(import.meta.url).search.slice(1) || 0; $('#ver').textContent = 'version ' + VER
 async function newer(){ try { let n = +(await (await fetch('snowmen.html', {cache: 'no-store'})).text()).match(/snowmen\.js\?(\d+)/)[1], u = new URL(location.href); if (n > VER && S.mode == 'ready' && u.searchParams.get('v') != n){ u.searchParams.set('v', n); location.replace(u) } } catch (e){} }
 if (VER){ newer(); document.addEventListener('visibilitychange', () => { if (!document.hidden && S.mode == 'ready') newer() }) }
-window.__snow = {HOUSE, more, waves: WAVES.length, get S(){ return S }, me, keys, look, step, walk, fresh, cost, STR, YARDS, yardX, target, look2, dir, eye, scr, alive, left, begin, blast, man, toss, give, equip, unsnow, use, spotAt, SWITCH, dark, light, lit, stage, finale, jobNow, jobAt, startHang, stopHang, rope, EDGE, yard, WAVES, offer, mult, hang, ANCH, fits, kill, solids, next, get ice(){ return iced }, get aimed(){ return aimed }, set fire(v){ firing = v }, set held(v){ held = v }, set quiet(v){ quiet = v }, plants, get T(){ return T }, BOX, POSTS, drop, face, snd, get sound(){ return {ac, ears, muted, voices} }, mute}
+window.__snow = {HOUSE, more, waves: WAVES.length, get S(){ return S }, me, keys, look, step, walk, fresh, cost, STR, YARDS, yardX, target, look2, dir, eye, scr, alive, left, begin, blast, man, toss, give, equip, intro, use, spotAt, SWITCH, dark, light, lit, stage, finale, jobNow, jobAt, startHang, stopHang, rope, EDGE, yard, WAVES, offer, mult, hang, ANCH, fits, kill, solids, next, get ice(){ return iced }, get aimed(){ return aimed }, set fire(v){ firing = v }, set held(v){ held = v }, set quiet(v){ quiet = v }, plants, get T(){ return T }, BOX, POSTS, drop, face, snd, get sound(){ return {ac, ears, muted, voices} }, mute}

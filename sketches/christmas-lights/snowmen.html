@@ -29,7 +29,7 @@ kbd{font:inherit;font-size:12px;display:inline-block;min-width:16px;height:16px;
 #guns .has{color:#bbb}
 #guns .on{color:#000;background:#ffb454}
 #guns .on i{background:#000}
-#say{position:absolute;left:12px;right:12px;top:calc(138px + env(safe-area-inset-top));height:84px;text-align:center;font-size:20px;line-height:27px;text-shadow:0 1px 5px #000,0 0 2px #000;pointer-events:none;white-space:pre-line}
+#say{position:absolute;left:12px;right:12px;top:calc(138px + env(safe-area-inset-top));height:84px;text-align:center;font-size:20px;line-height:27px;text-shadow:0 0 2px #000,0 0 4px #000,0 1px 8px #000;pointer-events:none;white-space:pre-line}
 #x{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;pointer-events:none;border:2px solid #fff;border-radius:50%;opacity:.55}
 #x.on{border-color:#ff5a3c;opacity:1}
 #x::after{content:'';position:absolute;left:9px;top:9px;width:4px;height:4px;background:#fff}
@@ -37,7 +37,7 @@ kbd{font:inherit;font-size:12px;display:inline-block;min-width:16px;height:16px;
 #arrow{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;opacity:0;will-change:transform}
 #arrow i{position:absolute;left:-13px;top:-104px;border:13px solid transparent;border-top:0;border-bottom:18px solid #ffb454}
 #mark{position:absolute;left:0;top:0;width:56px;height:56px;margin:-28px 0 0 -28px;border:3px dashed #ffb454;border-radius:50%;opacity:0;pointer-events:none;will-change:transform}
-#near{position:absolute;left:12px;right:12px;top:calc(50% + 116px);height:44px;line-height:22px;white-space:pre-line;font-variant-numeric:tabular-nums;text-align:center;font-size:16px;text-shadow:0 1px 5px #000,0 0 2px #000;pointer-events:none}
+#near{position:absolute;left:12px;right:12px;top:calc(50% + 116px);height:44px;line-height:22px;white-space:pre-line;font-variant-numeric:tabular-nums;text-align:center;font-size:16px;text-shadow:0 0 2px #000,0 0 4px #000,0 1px 8px #000;pointer-events:none}
 #str{position:absolute;right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));width:290px;height:46px;background:#000;display:flex;align-items:center;justify-content:center;gap:6px;pointer-events:none;color:#999;font-size:13px}
 #str span{margin-left:10px}
 #str i{width:18px;height:18px;border:2px solid #777}
@@ -45,7 +45,7 @@ kbd{font:inherit;font-size:12px;display:inline-block;min-width:16px;height:16px;
 #top button{height:36px}
 #snd{width:106px!important;display:flex;align-items:center;justify-content:flex-start;gap:6px;padding:0 8px;font-size:13px;white-space:nowrap}
 #snd svg{flex:none;width:20px;height:20px}
-#keys{position:absolute;left:8px;bottom:8px;width:420px;line-height:22px;font-size:13px;color:#ccc;text-shadow:0 1px 4px #000;pointer-events:none}
+#keys{position:absolute;left:8px;bottom:8px;width:420px;line-height:22px;font-size:13px;color:#fff;text-shadow:0 0 2px #000,0 0 4px #000,0 0 6px #000;pointer-events:none}
 #ver{position:absolute;right:calc(8px + env(safe-area-inset-right));top:calc(58px + env(safe-area-inset-top));font-size:12px;color:#999;text-shadow:0 1px 3px #000;pointer-events:none}
 #pad,#fire,#toss,#jump,#swap,#use{display:none}
 #pad{position:absolute;left:calc(8px + env(safe-area-inset-left));bottom:calc(62px + env(safe-area-inset-bottom));width:132px;height:132px;background:rgba(0,0,0,.45);touch-action:none}
@@ -70,5 +70,5 @@ kbd{font:inherit;font-size:12px;display:inline-block;min-width:16px;height:16px;
 <div id='keys'><kbd>1</kbd>to <kbd>6</kbd>guns, <kbd>E</kbd>next gun, <kbd>Q</kbd>last gun<br><kbd>F</kbd>throw a string round them, <kbd>R</kbd>hang one over the street<br>Click or hold <kbd>C</kbd>shoot, <kbd>X</kbd>put a string back<br><kbd>WASD</kbd>move, <kbd>Shift</kbd>run, <kbd>Space</kbd>jump<br><kbd>Enter</kbd>start the wave now, <kbd>M</kbd>sound</div>
 <div id='pad' aria-label='walk'><i></i></div>
 <button id='use' type='button'>hang</button><button id='swap' type='button'>next gun</button><button id='jump' type='button'>jump</button><button id='toss' type='button'>throw</button><button id='fire' type='button'>shoot</button>
-<script type='module' src='snowmen.js?21'></script>
+<script type='module' src='snowmen.js?22'></script>
 </html>
