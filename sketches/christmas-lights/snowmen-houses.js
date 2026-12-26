@@ -24,7 +24,7 @@ export function target(b){
   let f = front(b.prey), t = b.aimAt ||= {vx: 0, vz: 0}; t.x = f.x + b.side; t.z = f.z - 2; t.y = G.ground(t.x, t.z); b.atHouse = true; return t
 }
 export function smash(b){      // his swing landed on the house
-  let h = b.prey, d = D[h], s = st(h), at = s.mid; if (!d || d.lost) return; d.out += Math.max(2, s.L.length*(b.big ? .3 : .14)); d.hit = G.T(); G.snd.snap(at); G.snd.tink(at); G.grit(at, 2400, .16, 2.4, .05, 1, 1100); G.burst(b.pos.clone().setY(b.pos.y + 6), 8, 5)
+  let h = b.prey, d = D[h]; if (!d || d.lost){ b.atHouse = false; return } let s = st(h), at = s.mid; d.out += Math.max(2, s.L.length*(b.big ? .3 : .14)); d.hit = G.T(); G.snd.snap(at); G.snd.tink(at); G.grit(at, 2400, .16, 2.4, .05, 1, 1100); G.burst(b.pos.clone().setY(b.pos.y + 6), 8, 5)
   if (!told){ told = 1; G.say('That one wants the house, not you.\nStop him before its lights are out', 5) } else if (G.T() - d.call > 9) d.call = G.T(), G.tone(at, 520, 300, .22, 2.2, 'square'), G.tone(at, 520, 300, .22, 2.2, 'square', .28)
   if (d.out >= s.L.length) lose(h)
 }

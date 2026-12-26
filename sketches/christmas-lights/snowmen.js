@@ -9,7 +9,7 @@ import './tries.js'
 import {GUNS, HAND, arm, clear, drawGuns, fire, hit, kit, lamps, soak, stepGuns, stepStates} from './snowmen-guns.js?4'
 import * as DARE from './snowmen-dare.js?2'
 import {opening} from './snowmen-intro.js?2'
-import * as HOUSE from './snowmen-houses.js?1'
+import * as HOUSE from './snowmen-houses.js?2'
 import * as ZONES from './snowmen-zones.js?1'
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a)*t, RAD = Math.PI/180, $ = s => document.querySelector(s), canvas = $('#c')
