@@ -537,7 +537,7 @@ function lob(b, s){ let p = V(.95, 4.6, .4).applyMatrix4(b.m), to = V(me.x + me.
 // ---- one step of everything
 const life = f => f.ice ? [.16, 8] : f.G?.big || f.k ? [1.1, 45] : [.22, 40]      // how hot, how long
 function step(dt){
-  if (S.mode == 'play' && S.w > 0 && S.w < 7 && S.prep <= 0 && powered() && up1() && (S.calm = (S.calm || 0) + dt) > 10){ S.calm = 0; if (S.skill < most() && !S.tries){ S.skill++; S.cap = Math.min(14, S.cap + 1); if (S.queue.length > 2) S.queue.splice(2, 0, ...[['small', 'small', 'roll'], ['throw', 'stare', 'walk'], ['small', 'small', 'iced']][S.skill % 3].map(k => k == 'iced' && !(S.lvl[1] || S.lvl[3] || S.lvl[4]) ? 'walk' : k)) } }
+  if (S.mode == 'play' && S.w > 0 && S.w < 7 && S.prep <= 0 && powered() && up1() && (S.calm = (S.calm || 0) + dt) > 10){ S.calm = 0; if (S.skill < most() && !S.tries){ S.skill++; S.cap = Math.min(14, S.cap + 1); if (S.queue.length > 2) S.queue.splice(2, 0, ...[['small', 'small', 'roll'], ['throw', 'stare', 'walk'], ['small', 'small', 'iced']][(S.skill + 9) % 3].map(k => k == 'iced' && !(S.lvl[1] || S.lvl[3] || S.lvl[4]) ? 'walk' : k)) } }
   if (S.mode == 'lost' && T - S.endAt > .8) thaw(); offers(dt)
   T += dt; if (S.mode == 'play') S.t += dt; S.cool -= dt; if (S.str < 3 && (S.strT += dt) > 5){ S.strT = 0; S.str++; snd.ready() }
   if (!firing) S.lift = false; if (firing && S.mode == 'play' && !decorate(dt)) S.tally[S.gun][2] += dt, shoot(); if (S.job && S.prep <= 0){ S.job.s > S.job.E.len/2 ? hungIt(S.job.s/S.job.E.len) : S.job = null }
