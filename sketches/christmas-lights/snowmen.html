@@ -29,22 +29,24 @@ html,body{background:#000}
 #arrow{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;opacity:0;will-change:transform}
 #arrow i{position:absolute;left:-13px;top:-104px;border:13px solid transparent;border-top:0;border-bottom:18px solid #ffb454}
 #mark{position:absolute;left:0;top:0;width:56px;height:56px;margin:-28px 0 0 -28px;border:3px dashed #ffb454;border-radius:50%;opacity:0;pointer-events:none;will-change:transform}
-#near{position:absolute;left:12px;right:12px;top:calc(50% + 116px);height:22px;text-align:center;font-size:16px;text-shadow:0 1px 5px #000,0 0 2px #000;pointer-events:none}
-#str{position:absolute;right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));width:148px;height:46px;background:#000;display:flex;align-items:center;justify-content:center;gap:6px;pointer-events:none;color:#999;font-size:13px}
+#near{position:absolute;left:12px;right:12px;top:calc(50% + 116px);height:44px;line-height:22px;white-space:pre-line;font-variant-numeric:tabular-nums;text-align:center;font-size:16px;text-shadow:0 1px 5px #000,0 0 2px #000;pointer-events:none}
+#str{position:absolute;right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));width:268px;height:46px;background:#000;display:flex;align-items:center;justify-content:center;gap:6px;pointer-events:none;color:#999;font-size:13px}
+#str span{margin-left:10px}
 #str b{width:18px;height:18px;border:2px solid #777}
 #str b.on{background:#ffb454;border-color:#ffb454}
 #top button{height:36px}
 #keys{position:absolute;left:8px;bottom:8px;width:330px;line-height:19px;color:#ccc;text-shadow:0 1px 4px #000;pointer-events:none}
-#pad,#fire,#toss,#jump,#swap{display:none}
+#pad,#fire,#toss,#jump,#swap,#use{display:none}
 #pad{position:absolute;left:calc(8px + env(safe-area-inset-left));bottom:calc(62px + env(safe-area-inset-bottom));width:132px;height:132px;background:rgba(0,0,0,.45);touch-action:none}
 #pad i{position:absolute;left:41px;top:41px;width:50px;height:50px;background:#fff;opacity:.8;pointer-events:none}
-#fire,#toss,#jump,#swap{position:absolute;right:calc(8px + env(safe-area-inset-right));font-size:16px;touch-action:none}
+#fire,#toss,#jump,#swap,#use{position:absolute;right:calc(8px + env(safe-area-inset-right));font-size:16px;touch-action:none}
 #fire{width:104px;height:88px;bottom:calc(62px + env(safe-area-inset-bottom))}
 #toss{width:104px;height:52px;bottom:calc(151px + env(safe-area-inset-bottom))}
 #swap{width:104px;height:46px;bottom:calc(204px + env(safe-area-inset-bottom))}
+#use{width:132px;height:46px;right:auto;left:calc(8px + env(safe-area-inset-left));bottom:calc(195px + env(safe-area-inset-bottom))}
 #jump{width:52px;height:88px;right:calc(113px + env(safe-area-inset-right));bottom:calc(62px + env(safe-area-inset-bottom))}
 @media (max-width:900px){#keys{display:none}}
-@media (hover:none) and (pointer:coarse){#pad{display:block}#fire,#toss,#jump,#swap{display:flex}#keys{display:none}}
+@media (hover:none) and (pointer:coarse){#pad{display:block}#fire,#toss,#jump,#swap,#use{display:flex}#keys{display:none}}
 </style>
 <canvas id='c' aria-label='A real street at night. Shoot hot Christmas lights at snowmen until they melt.'></canvas>
 <div id='ice'></div><div id='hurt'></div>
@@ -53,9 +55,9 @@ html,body{background:#000}
 <div id='guns'></div>
 <div id='say'>Loading</div>
 <div id='top'></div>
-<div id='str'>strings <b></b><b></b><b></b></div>
-<div id='keys'>WASD move, shift run, space jump, mouse look<br>Hold click: shoot. 1 to 5 or wheel: change gun<br>Right click or Q: throw a string that wraps them</div>
+<div id='str'>throw <b></b><b></b><b></b><span>hang</span> <b></b><b></b><b></b></div>
+<div id='keys'>WASD move, shift run, space jump, mouse look<br>Hold click: shoot. 1 to 5 or wheel: change gun<br>Right click or Q: throw a string that wraps them<br>E: hang a string over the street. X: put it back</div>
 <div id='pad' aria-label='walk'><i></i></div>
-<button id='swap' type='button'>next gun</button><button id='jump' type='button'>jump</button><button id='toss' type='button'>string</button><button id='fire' type='button'>shoot</button>
-<script type='module' src='snowmen.js?2'></script>
+<button id='use' type='button'>hang</button><button id='swap' type='button'>next gun</button><button id='jump' type='button'>jump</button><button id='toss' type='button'>throw</button><button id='fire' type='button'>shoot</button>
+<script type='module' src='snowmen.js?3'></script>
 </html>
