@@ -23,7 +23,7 @@ async function solid(h){
   }
   grid(h, Q)
   // a few porch roofs have a hole where the file left out a piece under the snow: bridge it from side to side
-  let x0 = houses[h].x0, n = Math.round((houses[h].x1 - x0)*2), m = Q.length
+  let x0 = houses[h].x0 - .5, n = Math.round((houses[h].x1 + .5 - x0)*2), m = Q.length
   for (let [z0, rows, y0, y1, eave] of [[2.5, 16, 19, 12.6, 13.6], [-7, 62, 44, 18.5, 0]]){
     let Y = []; for (let j = 0; j <= rows; j++){ let row = Y[j] = Array.from({length: n + 1}, (_, i) => topAt(x0 + i/2, z0 - j/2, y0, y1)), was = row.slice(), good = i => was[i] > 0
       for (let i = 0; i <= n; i++) if (!good(i)){ let a = i, b = i; while (a >= 0 && !good(a)) a--; while (b <= n && !good(b)) b++; if (!eave && b - a > 9) continue; if (eave && (a < 0) != (b > n)){       // only the thin gutter is left on that side
@@ -107,13 +107,13 @@ const marks = []
 for (let r of runs) if (r.h >= FIRST && r.h <= LAST && (r.name == 'gutter' || r.name == 'gable') && r.hooks[0].p.z > -13 && Math.min(...r.hooks.map(h => h.p.y)) > 8){
   let n = r.hooks.length - 1, m = Math.max(1, Math.round(n/3)); for (let i = 0; i <= m; i++){ let p = r.hooks[Math.round(i/m*n)].p; if (!marks.some(d => d.p.distanceTo(p) < 2)) marks.push({h: r.h, p: p.clone(), name: r.name, clip: null}) }
 }
-const byHouse = h => marks.filter(d => d.h == h), COLS = ['#ff3b20', '#ffb21a', '#35c84a', '#3b6cff', '#ff7a1c'], HAVE = 160, MORE = 120
+const byHouse = h => marks.filter(d => d.h == h), COLS = ['#ff3b20', '#ffb21a', '#35c84a', '#3b6cff', '#ff7a1c'], HAVE = 160, MORE = 105
 const POP = {gutter: 820, gable: 820, shingle: 560, peak: 1500}
 
 // ---- state
 const isTouch = matchMedia('(pointer:coarse)').matches
 let P, clips, live, done, falls, t0, clock, have, over, msg = '', msgT = 0
-const keys = {}, pad = {x: 0, y: 0}; let jumpHeld = false, grabHeld = false, jumpAt = -9, started = false, T = 0
+const keys = {}, pad = {x: 0, y: 0}; let lesson = 9, looked = 0, way = null, say = '', letOut = false, jumpHeld = false, grabHeld = false, jumpAt = -9, started = false, T = 0
 const spawn = h => { let m = byHouse(h).filter(d => d.name == 'gutter' && d.p.y < 18), z = (m[0]?.p.z ?? 0) - 1.9, x = houses[h].x - 7; for (let k of [0, 3, -3, 6, 9, 12]) for (let dz of [0, -1, 1]){ let y = topAt(x + k, z + dz, 19, 9); if (y > 9) return V(x + k, y + .05, z + dz) } return V(houses[h].x, topAt(houses[h].x, -20, 44, 9) + .1, -20) }
 function reset(){
   let f = spawn(FIRST)
@@ -122,15 +122,15 @@ function reset(){
   let m = byHouse(FIRST).filter(d => d.p.y < 18).sort((a, b) => a.p.x - b.p.x)[0]
   clips = []; done = new Set; falls = 0; clock = 0; have = HAVE; over = false; started = false; live = {piv: [], lock: false, L: 0, T: 0, sag: V(0, -1, 0), sagV: V(0, 0, 0), last: null}
   addClip(m.p.clone(), 'gutter', m, Infinity); for (let i = FIRST; i <= LAST; i++) look.house(i, {windows: false, lights: false})
-  hint(isTouch || W < 600 ? 'Clip the string to the white lights.\nLeft thumb walks, right side looks.\nHold clip to grab an edge, jump to climb.' : 'Clip the string to the white lights on every house.\nClick to clip. WASD, Shift runs, Space jumps, right button or E grabs an edge.\nHanging from the string: hold Space to climb, C to let some out.', 14)
+  lesson = 0; looked = 0; way = null; say = ''; msgT = 0; guide()
 }
-function hint(t, s = 4){ msg = t; msgT = s; $('#say').textContent = t }
+function hint(t, s = 4){ msg = t; msgT = s }
 
 // ---- the string: clip to clip, then over whatever it bends round, to the reel on your belt
 const belt = () => V(P.f.x, P.f.y + (P.crawl ? 1.7 : 3.2), P.f.z)
 const spanLen = s => s.a.distanceTo(s.b)*1.035 + .15
 function addClip(p, kind, mark, hold = POP[kind]){
-  let prev = clips.at(-1), c = {p, kind, mark, hold, span: null}; if (mark) mark.clip = c
+  let prev = clips.at(-1), c = {p, kind, mark, hold, t: T, span: null}; if (mark) mark.clip = c
   if (prev){ let path = [prev.p, ...live.piv.map(d => d.p), p]; c.span = {pts: [], a: prev.p, b: p, path, len: 0, bounce: 1.2, bv: 0, lit: -1, warm: 0}; c.span.len = path.slice(1).reduce((s, q, i) => s + q.distanceTo(path[i]), 0)*1.035 + .15 }
   clips.push(c); live.piv = []; live.lock = false; live.last = null
 }
@@ -188,14 +188,19 @@ function haul(){ let h = P.hold; P.haul = {t: 0, a: P.f.clone(), b: h.to, m: V(h
 const G = 32.2, MASS = 170/G, EA = 2200, DT = 1/120, R = .75, w = V(0, 0, 0), q = V(0, 0, 0)
 let tick = 0
 function step(dt){
-  tick++; T += dt
+  tick++; T += dt; if (msgT > 0) msgT -= dt
   if (P.down){ P.down -= dt; if (P.down <= 0){ P.down = 0; back() } return }
   let fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), mx = clamp((keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + pad.x, -1, 1), my = clamp((keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) + pad.y, -1, 1), l = Math.hypot(mx, my); if (l > 1) mx /= l, my /= l
-  w.set(fx*my - fz*mx, 0, fz*my + fx*mx); let push1 = Math.min(1, l), run = keys.ShiftLeft || keys.ShiftRight || Math.hypot(pad.x, pad.y) > .92
+  w.set(fx*my - fz*mx, 0, fz*my + fx*mx); let push1 = Math.min(1, l), run = keys.ShiftLeft || keys.ShiftRight || pad.run
   if (l && !started){ started = true }
   if (started && !over) clock += dt
+  if (P.on && push1 && !run && !P.slide && lesson != 3 && T - jumpAt > .15){
+    let chest = V(P.f.x, P.f.y + 2.5, P.f.z), sure = (x, z, d = 1.1) => ray(chest, V(chest.x + x*1.9, chest.y, chest.z + z*1.9)) < 1 || [d, d + .35, d + .7].some(d => topAt(P.f.x + x*d, P.f.z + z*d, P.f.y + 2.5, P.f.y - 14) > 9), a = (sure(w.x, w.z, .5) ? [0, .8, -.8, 1.35, -1.35] : [1.75, -1.75, 2.2, -2.2]).find(a => sure(w.x*Math.cos(a) - w.z*Math.sin(a), w.x*Math.sin(a) + w.z*Math.cos(a)))
+    if (a == null) w.set(0, 0, 0), push1 = 0; else if (a) w.set(w.x*Math.cos(a) - w.z*Math.sin(a), 0, w.x*Math.sin(a) + w.z*Math.cos(a))
+  }
   let reach = grabHeld || jumpHeld && !P.on
-  if (P.haul){ let h = P.haul; h.t += dt/.75; let u = clamp(h.t, 0, 1), up = clamp(u/.7, 0, 1), on = clamp((u - .5)/.5, 0, 1); up = up*up*(3 - 2*up); on = on*on*(3 - 2*on); let out = Math.min(1, u*4), X = h.a.x + (h.m.x - h.a.x)*out, Z = h.a.z + (h.m.z - h.a.z)*out; P.f.set(X + (h.b.x - X)*on, h.a.y + (h.b.y + .1 - h.a.y)*up, Z + (h.b.z - Z)*on); P.crawl = true; P.on = false; P.air = 0; live.lock = false; live.last = null; if (u >= 1){ P.haul = null; P.v.set(0, -1, 0); snd.step(1); P.low = .5; P.stood = P.f.y } return }
+  if (way?.edge && P.on && T - jumpAt < .1 && !P.hold && !P.haul){ jumpAt = -9; P.hold = {...way.edge, w: 0, auto: 0}; snd.grab(); haul() }
+  if (P.haul){ let h = P.haul; h.t += dt/.75; let u = clamp(h.t, 0, 1), up = clamp(u/.7, 0, 1), on = clamp((u - .5)/.5, 0, 1); up = up*up*(3 - 2*up); on = on*on*(3 - 2*on); let out = Math.min(1, u*4), X = h.a.x + (h.m.x - h.a.x)*out, Z = h.a.z + (h.m.z - h.a.z)*out; P.f.set(X + (h.b.x - X)*on, h.a.y + (h.b.y + .1 - h.a.y)*up, Z + (h.b.z - Z)*on); P.crawl = true; P.on = false; P.air = 0; live.lock = false; live.last = null; if (u >= 1){ P.haul = null; P.up = T; P.v.set(0, -1, 0); snd.step(1); P.low = .5; P.stood = P.f.y } return }
   if (P.hold){
     if (!reach && !(P.hold.auto > T)) P.hold = null
     else if (T - jumpAt < .15 || (my > .5 || jumpHeld) && (P.hold.w += dt) > .3) return jumpAt = -9, haul()
@@ -203,7 +208,7 @@ function step(dt){
 
   let steep = P.n.y < .84      // 33 degrees
   P.low = Math.max(0, (P.low || 0) - dt); P.crawl = P.on && (steep && !run || keys.KeyC || P.low > 0 && !run); P.air += dt
-  let v = P.v
+  let v = P.v, leap = () => { let s = Math.hypot(v.x, v.z); if (run && push1 && !P.crawl && s > 6 && s < 17){ let l = Math.hypot(w.x, w.z) || 1; v.x = w.x/l*17; v.z = w.z/l*17 } }
   v.y -= G*dt
   if (P.hold){      // hanging by the hands: arms are ropes that pull a little
     let sx = P.hold.p.x - P.f.x, sy = P.hold.p.y - P.f.y - 5, sz = P.hold.p.z - P.f.z, d = Math.hypot(sx, sy, sz), arm = 2.1
@@ -219,25 +224,28 @@ function step(dt){
     v.x += ax; v.y += ay; v.z += az
     // sliding: moving downhill faster than asked
     let g = Math.hypot(n.x, n.z), down = g > .1 ? (v.x*n.x + v.z*n.z)/g : 0, ask = g > .1 ? Math.max(0, (q.x*n.x + q.z*n.z)/g) : 0; P.slide = down > ask + 2.5 && pull > can/dt*.75 ? P.slide + dt : 0
-    if (T - jumpAt < .15 && !P.hold){ jumpAt = -9; v.y = Math.max(v.y, 0)*.5 + (P.crawl ? 10 : 13.6); if (steep){ v.x += n.x*3; v.z += n.z*3 } P.on = false; P.air = 1; P.leap = T; snd.step(1.3) }
+    if (T - jumpAt < .15 && !P.hold && T - (P.up || -9) > .5){ jumpAt = -9; v.y = Math.max(v.y, 0)*.5 + (P.crawl ? 10 : 13.6); leap(); if (steep){ v.x += n.x*3; v.z += n.z*3 } P.on = false; P.air = 1; P.leap = T; snd.step(1.3) }
   } else {
-    if (T - jumpAt < .12 && P.air < .13 && !P.hold && !live.T){ jumpAt = -9; v.y = 13.6; P.air = 1; P.leap = T; snd.step(1.3) }
+    if (T - jumpAt < .12 && P.air < .2 && !P.hold && !live.T){ jumpAt = -9; v.y = 13.6; leap(); P.air = 1; P.leap = T; snd.step(1.3) }
     let a = live.T > 40 ? 11 : v.x*w.x + v.z*w.z < 11 ? 9 : 0; v.x += w.x*a*dt; v.z += w.z*a*dt
   }
 
   // the reel on your belt pays out freely and jams when you drop, like a seat belt
-  bend(); let [round, at] = livePath(), b = belt(), D = b.distanceTo(at), left = have - used(), firm = P.on && (v.length() < 5 || !P.slide)
+  bend(); let [round, at] = livePath(), b = belt(), D = b.distanceTo(at), left = have - used(), perch = P.on && P.f.y < 9, firm = P.on && !(perch && jumpHeld) && (v.length() < 5 || !P.slide)
   if (!live.lock && !P.hold && (!P.on && v.y < -8 && P.f.y < P.stood - 2.2 || P.slide > .3 && v.length() > 10)) live.lock = true, live.L = round + D + .1, live.fresh = true
+  if (perch && jumpHeld && !live.lock && !P.hold) live.lock = true, live.L = round + D
   if (live.lock && (firm || P.hold)) live.lock = false
+  if (lesson == 3 && !P.on && !P.hold && !live.lock && v.y < -5) live.lock = true, live.fresh = true, live.L = Math.min(round + D, Math.max(2.5, at.y - ground(P.f.x, P.f.z) - 10.4))      // the first catch is a safe one
   let L = Math.min(live.lock ? live.L : 1e9, left); live.T = 0; live.tied = left < round + D
-  if (jumpHeld && live.lock && !P.on && round + D > L - .3){ live.L = Math.max(round + 1.3, live.L - 4.6*dt); if (D < 5.5 && tick%6 == 0){ let e = findEdge(); if (e){ P.hold = {...e, w: 0, auto: T + .3}; haul() } } }
+  if (jumpHeld && live.lock && (!P.on || perch) && round + D > L - .3){ live.L = Math.max(round + 1.3, live.L - 4.6*dt); if (D < 5.5 && tick%6 == 0){ let e = findEdge(); if (e){ P.hold = {...e, w: 0, auto: T + .3}; haul() } } }
   if (tick%6 == 0) live.over = live.lock && !P.on && round + D > L - .3 && topAt(P.f.x, P.f.z, P.f.y + .3, P.f.y - 14) > 9      // hanging over a roof: the reel lets you down to it
-  if ((keys.KeyC || live.over && !jumpHeld) && live.lock && !P.on) live.L += 5*dt
+  if ((keys.KeyC || letOut || live.over && !jumpHeld) && live.lock && !P.on) live.L += 5*dt
+  if (live.over && live.lock && !P.on){ v.x *= 1 - 3*dt; v.z *= 1 - 3*dt }
   let ext = round + D - L; if (ext > 0){
-    let ux = (at.x - b.x)/D, uy = (at.y - b.y)/D, uz = (at.z - b.z)/D, out = -(v.x*ux + v.y*uy + v.z*uz), long = Math.max(3, L), f = EA*ext/long + Math.max(-40, out*26); f = clamp(f, 0, 4000)
+    let ux = (at.x - b.x)/D, uy = (at.y - b.y)/D, uz = (at.z - b.z)/D, out = -(v.x*ux + v.y*uy + v.z*uz), long = Math.max(lesson < 5 ? 9 : 3, L), f = EA*ext/long + Math.max(-40, out*26); f = clamp(f, 0, 4000)
     if (live.lock && live.fresh && f > 250){ live.fresh = false; snd.lurch(clamp(f/900, .3, 1)) }
     live.T = f; live.max = Math.max(live.max || 0, f); let a = f/MASS*dt; v.x += ux*a; v.y += uy*a; v.z += uz*a; if (!P.on) v.multiplyScalar(1 - .25*dt)
-    let c = clips.at(-1); if (f > c.hold && T - (live.popped || 0) > .05){       // the clip lets go and the next one gets its turn
+    let c = clips.at(-1); if (f > c.hold && lesson > 4 && T - (live.popped || 0) > .05){       // the clip lets go and the next one gets its turn
       let len = c.span.len, at = c.p.clone(); unclip(); live.L += len; live.popped = T; live.fresh = true; pops.push({p: at, t: T}); snd.pop(); if (!done.has(c.mark?.h)) ; else if (c.mark) dark(c.mark.h)
       if (ray(clips.at(-1).p, b) < .97) live.piv = [{p: at}]
     }
@@ -250,14 +258,16 @@ function step(dt){
   if (!on && P.on && v.y < 10 && !P.slide){      // keep the feet down over a crest
     let y = topAt(P.f.x, P.f.z, P.f.y + .5, P.f.y - .8); if (y > -99 && Math.abs(hitN.y) > .5){ P.f.y = y + R*(1/Math.abs(hitN.y) - 1); on = true; nx = hitN.x; ny = hitN.y; nz = hitN.z; if (ny < 0) nx = -nx, ny = -ny, nz = -nz; let d = v.x*nx + v.y*ny + v.z*nz; v.x -= nx*d; v.y -= ny*d; v.z -= nz*d }
   }
-  let gy = ground(P.f.x, P.f.z), low = on && P.f.y < 9 && (P.f.y < gy + 6.5 || live.T < 40 && !P.hold)      // the lawn, or a porch floor or step: down is down
-  if (P.f.y < gy || low){ if (!low) P.f.y = gy; let hard = clamp(-vy/40, .25, 1); snd.thud(hard); P.dipV = -14*hard; P.down = 1.5; falls++; P.v.set(0, 0, 0); P.hold = null; live.lock = false; live.T = 0; hint('You fell.', 2.5); hud(); return }
+  let gy = ground(P.f.x, P.f.z), ledge = on && P.f.y < 9 && !P.hold && live.T < 40 && !jumpHeld; P.ledge = ledge ? (P.ledge || 0) + dt : 0; let low = on && P.f.y < 9 && P.f.y < gy + 6.5 && !(live.lock && live.T > 40) || P.ledge > 5 && lesson > 4      // the lawn, or a porch floor or step: down is down
+  if (P.f.y < gy || low){ if (!low) P.f.y = gy; let hard = clamp(-vy/40, .25, 1), soft = vy > -11 || lesson < 5; snd.thud(hard); P.dipV = -14*hard; P.down = 1.5; if (!soft) falls++; P.v.set(0, 0, 0); P.hold = null; live.lock = false; live.T = 0; hint(soft ? 'Down on the lawn. Back up you go.' : 'You fell. Back up you go.', 2.2); hud(); return }
   if (on){
     if (!P.on || P.air > .15){ let hit = vv.x*nx + vv.y*ny + vv.z*nz; if (hit < -4){ P.dipV += Math.max(-9, hit*.35); snd.step(clamp(-hit/12, .5, 2)) } }
     P.air = 0; P.stood = P.f.y; P.n.lerp(q.set(nx, ny, nz), .35).normalize()
     let h = houses.findIndex((d, i) => i >= FIRST - 3 && P.f.x > d.x0 - 1 && P.f.x < d.x1 + 1); if (h >= FIRST && P.f.y > 9) P.home = Math.min(LAST, h)
   }
   P.on = on && (T - (P.leap ?? -9) > .1)
+  // slipped in under the shingles: up through them again
+  if (P.on && P.f.y > 9 && tick%10 == 0){ let y = topAt(P.f.x, P.f.z, P.f.y + 2.5, P.f.y + .5); P.under = y > 0 && Math.abs(hitN.y) > .5 ? (P.under || 0) + 1 : 0; if (P.under > 2) P.f.y = y + .1, P.under = 0 }
   // wedged somewhere with nothing underfoot
   P.still = !P.on && !P.hold && live.T < 40 && v.length() < 1.2 + G*dt*2 && was.distanceTo(P.f) < .01 ? P.still + dt : 0; if (P.still > 1.2){ P.still = 0; back() }
   let speed = Math.hypot(v.x, v.z)
@@ -274,7 +284,7 @@ function findAim(){
   let d = cam.getWorldDirection(V(0, 0, 0)), e = cam.position, best = null
   for (let m of marks) if (!m.clip){ let to = m.p.clone().sub(e), l = to.length(); if (l > 8) continue; let a = to.angleTo(d); if (a < .3 && (!best || a < best.a)) best = {a, m, p: m.p, kind: m.name} }
   if (best) return best
-  let c = clips.at(-1); if (clips.length > 1){ let to = c.p.clone().sub(e), l = to.length(); if (l < 8 && to.angleTo(d) < .07) return {off: true, p: c.p} }
+  let c = clips.at(-1); if (clips.length > 1 && lesson > 4 && !done.has(c.mark?.h) && T - c.t > 1.5){ let to = c.p.clone().sub(e), l = to.length(); if (l < 8 && to.angleTo(d) < .07) return {off: true, p: c.p} }
   let b = e.clone().addScaledVector(d, 7), u = ray(e, b); if (u >= 1) return null
   let p = e.clone().lerp(b, u).addScaledVector(hitN, .08), y = topAt(p.x, p.z, p.y + 3, p.y - .6), peak = [[.7, 0], [-.7, 0], [0, .7], [0, -.7]].filter(([x, z]) => topAt(p.x + x, p.z + z, p.y + 3, p.y - .5) > -99).length < 3 || Math.abs(hitN.y) < .2 && p.y > 29
   let chimney = Math.abs(y - p.y) < 6 && p.y > 28 && peak
@@ -283,23 +293,58 @@ function findAim(){
 const pops = []
 function clip(){
   if (over || P.down) return
-  let a = findAim(); if (!a){ hint('Too far to reach.', 1.2); return }
+  let a = findAim(); if (!a){ hint(way?.near ? 'Look at the ring, then clip.' : 'Too far to reach. Go to the ring.', 1.5); return }
   if (a.off){ unclip(); snd.clip(); hud(); return }
   if (used() + livePath()[0] + livePath()[1].distanceTo(a.p) > have){ hint('Not enough string. Click your last clip to take it back.', 3); return }
   if (clips.at(-1).p.distanceTo(a.p) < .6) return
   addClip(a.p.clone(), a.kind, a.m); snd.clip()
-  if (a.m){ let L = byHouse(a.m.h), n = L.filter(m => !m.clip).length; if (!n && !done.has(a.m.h)) finish(a.m.h); else if (n) hint(n + ' left on this house', 2) }
+  if (a.m){ let L = byHouse(a.m.h), n = L.filter(m => !m.clip).length; if (!n && !done.has(a.m.h)) finish(a.m.h); else if (n && lesson > 4) hint(n + ' left on this house', 1.5) }
+  if (lesson == 2 && a.m) lesson = 3
   hud()
 }
 function finish(h){
-  done.add(h); have += MORE; look.house(h, {windows: true, lights: true}); snd.on(); let k = 0
+  done.add(h); have += MORE; for (let c of clips) if (c.mark?.h == h) c.hold = Infinity      // a lit house stays lit
+  look.house(h, {windows: true, lights: true}); snd.on(); let k = 0
   for (let c of clips) if (c.span && c.span.lit < 0) c.span.lit = T + k++*.12
   let next = Array.from({length: LAST - FIRST + 1}, (_, i) => FIRST + i).find(i => !done.has(i))
   if (next == null){ over = true; let s = clock + falls*10, best = +(localStorage['christmas-lights-roof'] || 1e9); if (s < best) localStorage['christmas-lights-roof'] = s; hint(`The whole row is lit: ${time(clock)}, ${falls} ${falls == 1 ? 'fall' : 'falls'}.\n${s < best ? 'Your best yet.' : 'Your best counts as ' + time(best) + ' with falls.'}`, 1e9) }
-  else hint(`Lit. ${MORE} ft more string. On to the next house.`, 4)
+  else hint(`Lit! ${MORE} ft more string.`, 2.5)
 }
 function dark(h){ done.delete(h); have -= MORE; look.house(h, {windows: false, lights: false}); for (let c of clips) if (c.mark?.h == h && c.span) c.span.lit = -1 }
 const time = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2, '0')}`
+
+// ---- the guide: what to do next, one thing at a time, and where. 0 look, 1 walk, 2 clip, 3 step off, 4 climb back, 5 the rest
+const touchy = () => document.documentElement.classList.contains('touch'), hanging = () => !P.haul && !P.hold && (live.lock && !P.on || P.on && P.f.y < 9)
+const ends = [], climbs = []
+function endOf(h){ return ends[h] ||= (() => { let z = spawn(h).z; for (let x = houses[h].x + 15; x > houses[h].x; x -= .1){ let y = topAt(x, z, 19, 9); if (y > 9) return V(x, y, z) } return spawn(h) })() }
+// places on the porch roof where a jump reaches the roof above
+function climbsOf(h){ return climbs[h] ||= (() => {
+  let keep = [P.f, P.yaw, P.on, P.crawl], out = []; P.on = P.crawl = false
+  for (let x = houses[h].x0 - 1; x < houses[h].x1 + 1; x += 1) for (let z = 1; z > -9; z -= 1){ let y = topAt(x, z, 19, 9); if (y < 9 || Math.abs(hitN.y) < .8) continue; P.f = V(x, y + 2.4, z); P.yaw = 0; let e = findEdge(); if (e && e.to.y > y + 5 && e.to.y > 18 && Math.hypot(e.p.x - x, e.p.z - z) < 2.2) out.push({e, p: e.p, stand: V(x, y, z)}) }
+  ;[P.f, P.yaw, P.on, P.crawl] = keep; return out })() }
+function guide(){
+  let tch = touchy() || isTouch, key = (a, b) => tch ? b : a, far = p => Math.hypot(p.x - P.f.x, p.z - P.f.z), h = goal()
+  if (h == null || over) return null
+  if (lesson == 0 && looked > .7) lesson = 1
+  if (lesson == 4 && P.on && P.f.y > 9) lesson = 5, hint('Good. The string always holds you.', 2.2)
+  if (lesson == 3 && live.lock && !P.on) lesson = 4
+  let L = byHouse(h).filter(m => !m.clip), up = P.f.y > 18, cost = m => m.p.distanceTo(P.f) + (m.p.y > 18 != up ? 40 : 0), m = L.slice().sort((a, b) => cost(a) - cost(b))[0]
+  if (lesson == 0) return {say: key(noLock ? 'Hold the mouse and drag to look around.' : 'Click, then move the mouse to look around.', 'Slide your right thumb to look around.'), at: m.p}
+  if (!P.on && !P.hold && !P.haul && !live.lock && way && lesson != 0) return way.at ? way : null
+  if (P.hold || P.haul) return way
+  if (hanging()) return live.over && lesson > 4 ? {say: 'The string is letting you down to the roof.'} : {say: key('The string has you. Hold Space to climb.', 'The string has you. Hold climb.') + (lesson > 4 ? key('\nC lets string out.', '\nHold let out to go down.') : ''), climb: 1}
+  if (lesson == 3){ let c = clips.at(-1).p; return {say: 'Now step off the edge. The string will hold you.', at: V(c.x, c.y + .6, c.z + 1.6), off: 1} }
+  if (P.home < h && P.f.y > 9 && P.f.x < endOf(P.home).x + 2){       // on to the next house
+    let e = endOf(P.home); if (up) return {say: 'Go off the edge to the porch roof.\nThe string lets you down.', at: V(clamp(P.f.x, houses[P.home].x0 + 5, e.x - 5), e.y + .5, e.z + .5)}
+    let d = e.x - P.f.x; P.idle = d < 8 && P.on && Math.hypot(P.v.x, P.v.z) < 4 ? P.idle ?? T : null; if (P.idle != null && T - P.idle > .5) P.short = true; if (d > 11.5) P.short = false; if (P.short) return {say: 'Back to the ring first, for a run-up.', at: V(e.x - 13, e.y + 1, e.z)}; return d > 6.5 ? {say: key('Run at the ring: W and Shift.', 'Run at the ring: push your thumb far up.'), at: V(e.x + .5, e.y + 1, e.z), run: 1} : {say: key('Jump! Keep Space held to grab on.', 'Jump! Keep it held to grab on.'), at: V(e.x + .5, e.y + 1, e.z), run: 1, jump: 1}
+  }
+  let e = V(P.f.x, P.eye, P.f.z), near = m.p.distanceTo(e) < 7.4
+  if (m.p.y > 18 && !up && !near){ let c = climbsOf(h).slice().sort((a, b) => a.stand.distanceTo(P.f) + a.stand.distanceTo(m.p)*.5 - b.stand.distanceTo(P.f) - b.stand.distanceTo(m.p)*.5)[0]
+    if (c) return far(c.stand) > 2 ? {say: 'Next is the main roof. Go to the ring.', at: c.p} : {say: key('Face the ring. Hold Space to climb up.', 'Face the ring. Hold jump to climb up.'), at: c.p, edge: c.e} }
+  if (lesson == 1 && near) lesson = 2
+  if (lesson == 2 && !near) lesson = 1
+  return near ? {say: key('Look at the ring and click to clip the string.', 'Look at the ring and tap clip.'), at: m.p, near: 1} : {say: lesson == 1 ? key('Walk to the ring: W A S D.', 'Walk to the ring: left thumb.') : 'Go to the ring.', at: m.p}
+}
 
 // ---- drawing the string: green wire, a bulb every foot
 const CAP = 2600, wireG = new THREE.BufferGeometry, wp = new Float32Array(CAP*9), wc = new Float32Array(CAP*9), wi = []
@@ -348,9 +393,13 @@ function overlay(){
   ox.lineWidth = 1.5; ox.strokeStyle = '#fff'; ox.fillStyle = '#fff'
   if (aim){ let [x, y, v] = to(aim.p); if (v > 0){ ox.globalAlpha = aim.m ? 1 : .55; ox.beginPath(); ox.arc(x, y, aim.m ? 13 : 7, 0, 7); ox.stroke(); if (aim.off){ ox.beginPath(); ox.moveTo(x - 5, y - 5); ox.lineTo(x + 5, y + 5); ox.moveTo(x + 5, y - 5); ox.lineTo(x - 5, y + 5); ox.stroke() } } }
   ox.globalAlpha = .8; ox.beginPath(); ox.arc(W/2, H/2, 1.7, 0, 7); ox.fill()
-  // the way to the nearest mark that is out of the picture
-  let h = goal(), L = h == null ? [] : byHouse(h).filter(m => !m.clip).sort((a, b) => a.p.distanceTo(P.f) - b.p.distanceTo(P.f)), m = L[0]
-  if (m && !L.some(m => { let [x, y, v] = to(m.p); return v > 0 && x > 0 && x < W && y > 0 && y < H })){ let d = m.p.clone().sub(cam.position).applyQuaternion(cam.quaternion.clone().invert()), a = Math.atan2(-d.y, d.x), r = Math.min(W, H)*.3, x = W/2 + Math.cos(a)*r, y = H/2 + Math.sin(a)*r; ox.save(); ox.translate(x, y); ox.rotate(a); ox.beginPath(); ox.moveTo(9, 0); ox.lineTo(-5, -7); ox.lineTo(-5, 7); ox.fill(); ox.restore() }
+  // the one thing to go for: a ring, or an arrow when it is out of the picture
+  if (way?.at){
+    let [x, y, v] = to(way.at), ft = Math.round(way.at.distanceTo(cam.position)) + ' ft', m = 34, top = 150; ox.font = '14px system-ui'; ox.textAlign = 'center'; ox.shadowColor = '#000'; ox.shadowBlur = 4; ox.globalAlpha = 1
+    if (v > 0 && x > m && x < W - m && y > top && y < H - 80){ let k = 1 - T*1.1%1; ox.lineWidth = 3; ox.beginPath(); ox.arc(x, y, 19, 0, 7); ox.stroke(); ox.globalAlpha = 1 - k; ox.beginPath(); ox.arc(x, y, 19 + 26*k, 0, 7); ox.stroke(); ox.globalAlpha = 1; if (!way.near) ox.fillText(ft, x, y + 38) }
+    else { let d = way.at.clone().sub(cam.position).applyQuaternion(cam.quaternion.clone().invert()), a = Math.atan2(-d.y, d.x); if (v < 0 && Math.abs(d.y) < Math.abs(d.x)) a = d.x > 0 ? 0 : Math.PI; let r = Math.min(W/2 - 40, H/2 - 160, 230), X = W/2 + Math.cos(a)*r, Y = H/2 + Math.sin(a)*r; ox.save(); ox.translate(X, Y); ox.rotate(a); ox.beginPath(); ox.moveTo(18, 0); ox.lineTo(-10, -14); ox.lineTo(-10, 14); ox.fill(); ox.restore(); ox.fillText(ft, X - Math.cos(a)*30, Y - Math.sin(a)*30 + 5) }
+    ox.shadowBlur = 0
+  }
   ox.globalAlpha = 1
   if (touch0){ ox.globalAlpha = .4; ox.beginPath(); ox.arc(touch0[0], touch0[1], 44, 0, 7); ox.stroke(); ox.beginPath(); ox.arc(touch0[0] + pad.x*44, touch0[1] - pad.y*44, 18, 0, 7); ox.fill(); ox.globalAlpha = 1 }
 }
@@ -361,10 +410,10 @@ const btn = (label, inner, f) => { let b = document.createElement('button'); b.t
 const ON = '<path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9q2 3 0 6M18.500 6.500q4 5.500 0 11"/>', OFF = '<path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.500 9.500l5 5M21.500 9.500l-5 5"/>'
 btn('start over', svg('<path d="M5 12a7 7 0 107-7H7M10 2L7 5l3 3"/>'), () => reset()); btn('sound', svg(ON), b => { snd.off = !snd.off; b.innerHTML = svg(snd.off ? OFF : ON) })
 
-const press = (down) => { if (down && !jumpHeld) jumpAt = T; jumpHeld = down }, turn = (dx, dy, k) => { P.yaw -= dx*k; P.pitch = clamp(P.pitch - dy*k, -1.5, 1.5) }
+const press = (down) => { if (down && !jumpHeld) jumpAt = T; jumpHeld = down }, turn = (dx, dy, k) => { looked += Math.hypot(dx, dy)*k; P.yaw -= dx*k; P.pitch = clamp(P.pitch - dy*k, -1.5, 1.5) }
 addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey) return; if (e.code == 'Space'){ e.preventDefault(); if (!e.repeat) press(true) } else if (e.code == 'KeyE') grabHeld = true; else if (e.code == 'KeyR' && !e.repeat && P.down == 0) back(); if (/^Arrow/.test(e.code)) e.preventDefault(); keys[e.code] = true; snd.start() })
 addEventListener('keyup', e => { if (e.code == 'Space') press(false); if (e.code == 'KeyE') grabHeld = false; keys[e.code] = false })
-addEventListener('blur', () => { for (let k in keys) keys[k] = false; press(false); grabHeld = false; pad.x = pad.y = 0 })
+addEventListener('blur', () => { for (let k in keys) keys[k] = false; press(false); grabHeld = false; pad.x = pad.y = pad.run = 0 })
 const locked = () => document.pointerLockElement == canvas; let drag = null, touch0 = null, moveId = null, lookId = null, lookAt = null, noLock = false
 canvas.addEventListener('contextmenu', e => e.preventDefault())
 canvas.addEventListener('mousedown', e => { snd.start(); if (e.button == 2){ grabHeld = true; return } if (e.button) return
@@ -376,10 +425,10 @@ addEventListener('mouseup', e => { if (e.button == 2) grabHeld = false; else if 
 if (isTouch) document.documentElement.classList.add('touch')
 addEventListener('touchstart', () => document.documentElement.classList.add('touch'), {once: true, passive: true})
 canvas.addEventListener('touchstart', e => { e.preventDefault(); snd.start(); for (let t of e.changedTouches) if (t.clientX < W*.45 && moveId == null) moveId = t.identifier, touch0 = [t.clientX, t.clientY]; else if (lookId == null) lookId = t.identifier, lookAt = [t.clientX, t.clientY] }, {passive: false})
-canvas.addEventListener('touchmove', e => { e.preventDefault(); for (let t of e.changedTouches) if (t.identifier == moveId){ let x = (t.clientX - touch0[0])/44, y = -(t.clientY - touch0[1])/44, l = Math.hypot(x, y); if (l > 1) x /= l, y /= l; pad.x = x; pad.y = y } else if (t.identifier == lookId){ turn(t.clientX - lookAt[0], t.clientY - lookAt[1], .0065); lookAt = [t.clientX, t.clientY] } }, {passive: false})
-const lift = e => { for (let t of e.changedTouches) if (t.identifier == moveId) moveId = touch0 = null, pad.x = pad.y = 0; else if (t.identifier == lookId) lookId = null }; canvas.addEventListener('touchend', lift); canvas.addEventListener('touchcancel', lift)
+canvas.addEventListener('touchmove', e => { e.preventDefault(); for (let t of e.changedTouches) if (t.identifier == moveId){ let x = (t.clientX - touch0[0])/44, y = -(t.clientY - touch0[1])/44, l = Math.hypot(x, y); if (l > 1) x /= l, y /= l; pad.x = x; pad.y = y; pad.run = l > 1.6 } else if (t.identifier == lookId){ turn(t.clientX - lookAt[0], t.clientY - lookAt[1], .0065); lookAt = [t.clientX, t.clientY] } }, {passive: false})
+const lift = e => { for (let t of e.changedTouches) if (t.identifier == moveId) moveId = touch0 = null, pad.x = pad.y = pad.run = 0; else if (t.identifier == lookId) lookId = null }; canvas.addEventListener('touchend', lift); canvas.addEventListener('touchcancel', lift)
 { let j = $('#jump'), h = $('#hand'), t = 0, on = (b, f, g) => { b.addEventListener('pointerdown', e => { e.preventDefault(); snd.start(); b.classList.add('down'); f() }); for (let k of ['pointerup', 'pointercancel']) b.addEventListener(k, () => { if (b.classList.contains('down')) b.classList.remove('down'), g(k) }) }
-  on(j, () => press(true), () => press(false)); on(h, () => { t = performance.now(); grabHeld = true }, k => { grabHeld = false; if (k == 'pointerup' && performance.now() - t < 260) clip() }) }
+  on(j, () => press(true), () => press(false)); on(h, () => { t = performance.now(); if (hanging()) letOut = true, t = 0; else grabHeld = true }, k => { grabHeld = letOut = false; if (k == 'pointerup' && t && performance.now() - t < 260) clip() }) }
 
 // ---- frame
 let last = 0, acc = 0, cpu = [], hold = false
@@ -392,7 +441,8 @@ function frame(now){
   requestAnimationFrame(frame); let dt = Math.min(.1, (now - last)/1000); last = now; let c0 = performance.now()
   if (!hold){ acc += dt; let n = 0; while (acc >= DT && n++ < 12){ step(DT); acc -= DT } if (acc > DT) acc = 0 }
   camera(dt); aim = tick && !P.down ? findAim() : null; strings(Math.min(.03, dt)); overlay()
-  if (msgT > 0 && (msgT -= dt) <= 0) $('#say').textContent = msg = ''
+  way = P.down ? null : guide(); let line = msgT > 0 ? msg : way?.say || ''; if (line != say) $('#say').textContent = say = line
+  if (touchy()){ let on = hanging(), a = on ? 'let out' : 'clip', b = on ? 'climb' : 'jump'; if ($('#hand').textContent != a) $('#hand').textContent = a; if ($('#jump').textContent != b) $('#jump').textContent = b }
   if ((hudT += dt) > .1) hudT = 0, hud()
   $('#black').style.opacity = P.down ? clamp((.45 - P.down)*3, 0, 1) : 0; let c1 = performance.now(); if (cpu.push(c1 - c0) > 240) cpu.shift()
   look.frame(cam, true)
@@ -400,4 +450,4 @@ function frame(now){
 await Promise.all([FIRST - 1, FIRST, FIRST + 1].map(solid)); reset(); resize(); requestAnimationFrame(t => { last = t; frame(t) })
 for (let i = FIRST + 2; i <= LAST; i++) await solid(i)
 await solid(FIRST - 2)
-window.__roof = {get P(){ return P }, get live(){ return live }, get clips(){ return clips }, get done(){ return done }, get falls(){ return falls }, get aim(){ return aim }, get cpu(){ return cpu }, get T(){ return T }, keys, marks, press, grab: v => grabHeld = v, clip, step, back, reset, topAt, spawn, findEdge, houses, look, pause: v => hold = v, addClip, cam, push, used, get have(){ return have }, set have(v){ have = v }, ready: true}
+window.__roof = {pad, get way(){ return way }, get lesson(){ return lesson }, set lesson(v){ lesson = v }, get say(){ return say }, get over(){ return over }, climbsOf, endOf, get P(){ return P }, get live(){ return live }, get clips(){ return clips }, get done(){ return done }, get falls(){ return falls }, get aim(){ return aim }, get cpu(){ return cpu }, get T(){ return T }, keys, marks, press, grab: v => grabHeld = v, clip, step, back, reset, topAt, spawn, findEdge, houses, look, pause: v => hold = v, addClip, cam, push, used, get have(){ return have }, set have(v){ have = v }, ready: true}
