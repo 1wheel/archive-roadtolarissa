@@ -14,9 +14,12 @@ html,body{background:#000}
 #bar{position:absolute;left:8px;top:calc(45px + env(safe-area-inset-top));width:min(276px,calc(100vw - 16px));height:46px;background:#000;display:flex;pointer-events:none}
 #bar div{flex:1 1 0;width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:17px;white-space:nowrap}
 #bar small{font-size:11px;color:#999;margin-bottom:2px}
-#guns{position:absolute;left:8px;top:calc(92px + env(safe-area-inset-top));width:min(276px,calc(100vw - 16px));height:34px;background:#000;display:flex;touch-action:none}
+#guns{position:absolute;left:8px;top:calc(92px + env(safe-area-inset-top));width:min(380px,calc(100vw - 16px));height:34px;background:#000;display:flex;touch-action:none}
 #guns div{flex:1 1 0;width:0;position:relative;text-align:center;color:#444;line-height:28px;white-space:nowrap}
-#guns small{font-size:11px}
+#guns small{font-size:12px}
+kbd{font:inherit;font-size:12px;display:inline-block;min-width:16px;height:16px;line-height:16px;padding:0 3px;margin-right:4px;text-align:center;background:#333;color:#fff}
+#guns .on kbd{background:#000}
+#guns div:not(.has) kbd{background:#1c1c1c;color:#555}
 #guns i{position:absolute;left:5px;right:5px;bottom:4px;height:3px;background:#777;transform:scaleX(0);transform-origin:0 0}
 #guns b{position:absolute;top:2px;left:50%;height:3px;width:0;transform:translateX(-50%);background:#ffc23c}
 #guns .l2 b{width:12px}
@@ -35,12 +38,14 @@ html,body{background:#000}
 #arrow i{position:absolute;left:-13px;top:-104px;border:13px solid transparent;border-top:0;border-bottom:18px solid #ffb454}
 #mark{position:absolute;left:0;top:0;width:56px;height:56px;margin:-28px 0 0 -28px;border:3px dashed #ffb454;border-radius:50%;opacity:0;pointer-events:none;will-change:transform}
 #near{position:absolute;left:12px;right:12px;top:calc(50% + 116px);height:44px;line-height:22px;white-space:pre-line;font-variant-numeric:tabular-nums;text-align:center;font-size:16px;text-shadow:0 1px 5px #000,0 0 2px #000;pointer-events:none}
-#str{position:absolute;right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));width:268px;height:46px;background:#000;display:flex;align-items:center;justify-content:center;gap:6px;pointer-events:none;color:#999;font-size:13px}
+#str{position:absolute;right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));width:290px;height:46px;background:#000;display:flex;align-items:center;justify-content:center;gap:6px;pointer-events:none;color:#999;font-size:13px}
 #str span{margin-left:10px}
-#str b{width:18px;height:18px;border:2px solid #777}
-#str b.on{background:#ffb454;border-color:#ffb454}
+#str i{width:18px;height:18px;border:2px solid #777}
+#str i.on{background:#ffb454;border-color:#ffb454}
 #top button{height:36px}
-#keys{position:absolute;left:8px;bottom:8px;width:330px;line-height:19px;color:#ccc;text-shadow:0 1px 4px #000;pointer-events:none}
+#snd{width:106px!important;display:flex;align-items:center;justify-content:flex-start;gap:6px;padding:0 8px;font-size:13px;white-space:nowrap}
+#snd svg{flex:none;width:20px;height:20px}
+#keys{position:absolute;left:8px;bottom:8px;width:420px;line-height:22px;font-size:13px;color:#ccc;text-shadow:0 1px 4px #000;pointer-events:none}
 #pad,#fire,#toss,#jump,#swap,#use{display:none}
 #pad{position:absolute;left:calc(8px + env(safe-area-inset-left));bottom:calc(62px + env(safe-area-inset-bottom));width:132px;height:132px;background:rgba(0,0,0,.45);touch-action:none}
 #pad i{position:absolute;left:41px;top:41px;width:50px;height:50px;background:#fff;opacity:.8;pointer-events:none}
@@ -51,7 +56,7 @@ html,body{background:#000}
 #use{width:132px;height:46px;right:auto;left:calc(8px + env(safe-area-inset-left));bottom:calc(195px + env(safe-area-inset-bottom))}
 #jump{width:52px;height:88px;right:calc(113px + env(safe-area-inset-right));bottom:calc(62px + env(safe-area-inset-bottom))}
 @media (max-width:900px){#keys{display:none}}
-@media (hover:none) and (pointer:coarse){#pad{display:block}#fire,#toss,#jump,#swap,#use{display:flex}#keys{display:none}}
+@media (hover:none) and (pointer:coarse){kbd{display:none}#pad{display:block}#fire,#toss,#jump,#swap,#use{display:flex}#keys{display:none}}
 </style>
 <canvas id='c' aria-label='A real street at night. Shoot hot Christmas lights at snowmen until they melt.'></canvas>
 <div id='ice'></div><div id='hurt'></div>
@@ -60,9 +65,9 @@ html,body{background:#000}
 <div id='guns'></div>
 <div id='say'>Loading</div>
 <div id='top'></div>
-<div id='str'>throw <b></b><b></b><b></b><span>hang</span> <b></b><b></b><b></b></div>
-<div id='keys'>WASD move, shift run, space jump, mouse look<br>Hold click: shoot. 1 to 5 or wheel: change gun<br>Right click or Q: throw a string that wraps them<br>E: hang a string over the street. X: put it back. Enter: start the wave</div>
+<div id='str'><kbd>F</kbd>throw <i></i><i></i><i></i><span><kbd>R</kbd>hang</span> <i></i><i></i><i></i></div>
+<div id='keys'><kbd>1</kbd>to <kbd>5</kbd>guns, <kbd>E</kbd>next gun, <kbd>Q</kbd>last gun<br><kbd>F</kbd>throw a string round them, <kbd>R</kbd>hang one over the street<br>Click or hold <kbd>C</kbd>shoot, <kbd>X</kbd>put a string back<br><kbd>WASD</kbd>move, <kbd>Shift</kbd>run, <kbd>Space</kbd>jump<br><kbd>Enter</kbd>start the wave now, <kbd>M</kbd>sound</div>
 <div id='pad' aria-label='walk'><i></i></div>
 <button id='use' type='button'>hang</button><button id='swap' type='button'>next gun</button><button id='jump' type='button'>jump</button><button id='toss' type='button'>throw</button><button id='fire' type='button'>shoot</button>
-<script type='module' src='snowmen.js?10'></script>
+<script type='module' src='snowmen.js?11'></script>
 </html>

@@ -8,9 +8,9 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.max
 const TOUCH = matchMedia('(hover: none) and (pointer: coarse)').matches, rnd = Math.random, COLS = ['#ff3b20', '#ffb21a', '#35c84a', '#3b6cff', '#ff5fc0'], RGB = COLS.map(c => [1, 3, 5].map(i => parseInt(c.substr(i, 2), 16)/255))
 
 // ---- the street: everything that knows how it is drawn
-const YARDS = [19, 20, 21], X0 = 222, X1 = 352, Z0 = 8.5, Z1 = 66
-const plain = window.fetch      // cars parked where the fight is are left out
-window.fetch = async (u, o) => { let r = await plain(u, o); if (!String(u).endsWith('cars.json')) return r; let j = await r.json(), d = [-.032, 1].map(v => v/Math.hypot(.032, 1)); j.cars = j.cars.filter(c => { let a = (c.x - 118.3)*d[0] + (c.y - 1090)*d[1], e = (c.x - 118.3)*d[1] - (c.y - 1090)*d[0], x = -a - 290, z = 35 - e; return x < X0 - 24 || x > X1 + 16 || z > 80 }); window.fetch = plain; return {ok: true, json: async () => j} }
+const YARDS = [19, 20, 21], X0 = -548, X1 = 602, Z0 = -46, Z1 = 146      // the whole block, both sides of the street
+let cars = []; const plain = window.fetch      // cars parked where the fight is are left out
+window.fetch = async (u, o) => { let r = await plain(u, o); if (!String(u).endsWith('cars.json')) return r; let j = await r.json(), d = [-.032, 1].map(v => v/Math.hypot(.032, 1)); j.cars = j.cars.filter(c => { let a = (c.x - 118.3)*d[0] + (c.y - 1090)*d[1], e = (c.x - 118.3)*d[1] - (c.y - 1090)*d[0], x = -a - 290, z = 35 - e; return x < 198 || x > 368 || z > 80 }); cars = j.cars; window.fetch = plain; return {ok: true, json: async () => j} }
 await loadStreet('e')
 const look = await openLook(canvas, {side: 'e', mood: 'eve', at: [243, 5.5, 34], sharp: 1.5}), scene = look.scene, ground = look.height
 const cam = new THREE.PerspectiveCamera(62, 1, .1, 6000); cam.rotation.order = 'YXZ'
@@ -21,16 +21,28 @@ darken()
 
 // ---- what a bulb can stick to: house triangles in 2 ft cells, branches, shrubs, the ground
 const S2 = 2, NX = 20, NY = 26, NZ = 36, solids = []
-async function solid(h){
-  let g = await loadHouse(h), p = g.attributes.position.array, k = g.attributes.aK.array, ix = g.index.array, T = [], ox = houses[h].x - 20, oy = -6, oz = -60, O = [ox, oy, oz], M = [NX, NY, NZ], cells = Array.from({length: NX*NY*NZ})
+const PLAN = Object.fromEntries(await Promise.all(['e', 'w'].map(async q => [q, await (await fetch(`street/${q}.json?5`)).json()]))), W0 = look.across([0, 0, 0], 'w')      // the other side is this one turned half round
+const both = (q, x, z) => q == 'e' ? [x, z] : [W0[0] - x, W0[2] - z]
+// what stops feet: houses, parked cars, trunks and lamp posts, all along the block
+const BOX = ['e', 'w'].flatMap(q => PLAN[q].houses.map((h, i) => { let a = both(q, h.x0 - .5, h.f + 1), b = both(q, h.x1 + .5, h.f - 46); return {q, i, x0: Math.min(a[0], b[0]), x1: Math.max(a[0], b[0]), z0: Math.min(a[1], b[1]), z1: Math.max(a[1], b[1]), house: true} }))
+for (let c of cars){ let [x, , z] = look.toGame([c.x, c.y, 8]); BOX.push({x0: x - 7.6, x1: x + 7.6, z0: z - 3, z1: z + 3}) }
+async function solid(B){
+  let q = B.q, h = PLAN[q].houses[B.i], b = new Uint8Array(await (await fetch(`street/${q}${B.i}.bin.gz?5`)).arrayBuffer()); b = b[0] == 31 && b[1] == 139 ? await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b.buffer
+  let L = new DataView(b).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, L))), n = H.nv, o = 4 + L, I = new Int16Array(b, o, n*4), k = new Uint8Array(b, o + n*12, n*4), ix = new Uint32Array(b, o + n*20 + H.np*16, H.ni), p = new Float32Array(n*3), T = [], deep = 0
+  for (let i = 0; i < n; i++){ let [x, z] = both(q, I[i*4]*.005 + h.x, I[i*4 + 2]*.005); p[i*3] = x; p[i*3 + 1] = I[i*4 + 1]*.005; p[i*3 + 2] = z; if (I[i*4 + 1] < 1600) deep = Math.min(deep, I[i*4 + 2]*.005) }
+  let ox = both(q, h.x, 0)[0] - 20, oy = -6, oz = q == 'e' ? -60 : W0[2] - 12, O = [ox, oy, oz], M = [NX, NY, NZ], cells = Array.from({length: NX*NY*NZ}); if (q == 'e') B.z0 = Math.max(B.z0 - 14, deep - .5); else B.z1 = Math.min(B.z1 + 14, W0[2] - deep + .5)
   for (let i = 0; i < ix.length; i += 3){
-    if (Math.round(k[ix[i]*3]) == 4) continue      // snow the first game laid on the roofs
+    if (k[ix[i]*4 + 3] == 4) continue      // snow the first game laid on the roofs
     let q = [0, 1, 2].flatMap(j => { let a = ix[i + j]*3; return [p[a], p[a + 1], p[a + 2]] }), ux = q[3] - q[0], uy = q[4] - q[1], uz = q[5] - q[2], vx = q[6] - q[0], vy = q[7] - q[1], vz = q[8] - q[2], x = uy*vz - uz*vy, y = uz*vx - ux*vz, z = ux*vy - uy*vx, l = Math.hypot(x, y, z); if (l < 1e-5) continue
     let n = T.length/12, lo = [0, 1, 2].map(j => Math.min(q[j], q[j + 3], q[j + 6])), hi = [0, 1, 2].map(j => Math.max(q[j], q[j + 3], q[j + 6])), a = lo.map((v, j) => Math.max(0, Math.floor((v - O[j] - .1)/S2))), b = hi.map((v, j) => Math.min(M[j] - 1, Math.floor((v - O[j] + .1)/S2)))
     T.push(...q, x/l, y/l, z/l)
     for (let cy = a[1]; cy <= b[1]; cy++) for (let cz = a[2]; cz <= b[2]; cz++) for (let cx = a[0]; cx <= b[0]; cx++) if (Math.abs((ox + cx*S2 + 1 - q[0])*x/l + (oy + cy*S2 + 1 - q[1])*y/l + (oz + cz*S2 + 1 - q[2])*z/l) < 1.85) (cells[(cy*NZ + cz)*NX + cx] ||= []).push(n)
   }
-  solids.push({T: Float64Array.from(T), cells, ox, oy, oz, mark: new Int32Array(T.length/12), n: 0})
+  solids.push({T: Float64Array.from(T), cells, ox, oy, oz, mark: new Int32Array(T.length/12), n: 0, id: B.q + B.i})
+}
+let asking = false; async function near(){      // the houses round the player, one at a time
+  if (asking) return; let d = b => Math.hypot(Math.max(b.x0 - me.x, me.x - b.x1, 0), Math.max(b.z0 - me.z, me.z - b.z1, 0)), b = BOX.filter(b => b.house && !b.got && d(b) < 85).sort((a, b) => d(a) - d(b))[0]; if (!b) return
+  b.got = asking = true; try { await solid(b) } catch (e){ b.got = false } asking = false
 }
 let rods = [], shrubs = []
 const known = new WeakMap
@@ -38,7 +50,7 @@ function plants(one){      // read back from the trees that are drawn; one: at m
   let gl = look.V.gl, R = [], B = [], fresh = 0; gl.bindVertexArray(null)
   let read = (b, n) => { let d = new ArrayBuffer(n); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.getBufferSubData(gl.ARRAY_BUFFER, 0, new Uint8Array(d)); return d }
   for (let t of look.V.trees || []){
-    let c = look.toGame(t.o); if (c[0] < X0 - 20 || c[0] > X1 + 20 || c[2] < -30 || c[2] > 80 || !t.built) continue
+    let c = look.toGame(t.o); if (Math.abs(c[0] - me.x) > 75 || Math.abs(c[2] - me.z) > 75 || !t.built) continue
     let w = t.w, S = w.S, key = t.b.rib || t.b.tube || w, old = known.get(key); if (old){ R.push(...old); continue } if (one && fresh && !w.dense) continue; let all = R; R = []; let at = (I, i) => look.toGame([I[i]*S + t.o[0], I[i + 1]*S + t.o[1], I[i + 2]*S + t.o[2]]), n = w.nRib + w.nLimb
     if (w.dense){ let a = look.toGame([t.lo[0], t.lo[1], t.o[2]]), b = look.toGame([t.hi[0], t.hi[1], t.hi[2]]); B.push([c[0], c[1], c[2], Math.abs(a[0] - b[0])*.43, b[1] - c[1], Math.abs(a[2] - b[2])*.43]); R = all; continue } fresh++
     if (n && t.b.rib){ let d = read(t.b.rib, n*24), I = new Int16Array(d), U = new Uint16Array(d); for (let i = 0; i < n; i++){ let o = i*12, ra = U[o + 3]/16000; if (ra > .03) R.push([...at(I, o), ...at(I, o + 4), ra]) } }
@@ -72,6 +84,7 @@ function trace(o, d, far){      // first thing in the way, ft; wn: which way it 
     let s = clamp((f - b*e)/D, 0, 1), t = s*b - e; if (t < .5 || t > best) continue; let x = wx + d.x*t - ux*s, y = wy + d.y*t - uy*s, z = wz + d.z*t - uz*s, q = x*x + y*y + z*z, R = r[6] + .03; if (q < R*R){ best = t - Math.sqrt(R*R - q); wn.set(-d.x, -d.y, -d.z) }
   }
   for (let s of solids){
+    { let a = o.x + d.x*best, b = o.z + d.z*best; if (Math.max(o.x, a) < s.ox || Math.min(o.x, a) > s.ox + NX*S2 || Math.max(o.z, b) < s.oz || Math.min(o.z, b) > s.oz + NZ*S2) continue }
     let id = ++s.n, m = Math.ceil(best/.7)
     for (let i = 0; i <= m; i++){
       let t = i*.7, x = Math.floor((o.x + d.x*t - s.ox)/S2), y = Math.floor((o.y + d.y*t - s.oy)/S2), z = Math.floor((o.z + d.z*t - s.oz)/S2); if (t > best + 1) break; if (x < 0 || y < 0 || z < 0 || x >= NX || y >= NY || z >= NZ) continue
@@ -89,10 +102,10 @@ function trace(o, d, far){      // first thing in the way, ft; wn: which way it 
 }
 // what stops feet: trunks, a lamp post, two tall shrubs; walls stop snowmen
 const POSTS = [[309.3, 29.3, .5], [328.2, 30.7, .4], [269.8, 28.9, 1.1], [351.7, 25.5, 1.1], [220, 29.8, 1.1], [320.1, 8, 1.9], [237.3, 13.4, 1.2], [335.7, 70.6, 1.9], [295.5, 70.6, 1.7], [252.8, 69.5, 1], [215, 70.1, 1.8], [224.1, 70.7, .4], [229, 21, .2], [346, 21, .2], [272, 24, .2], [310, 22, .2]]
-const WALLS = [18, 19, 20, 21, 22].map(h => [houses[h].x0 - .5, houses[h].x1 + .5, houses[h].f + 1])
+for (let q of ['e', 'w']) for (let [x, z, r] of [...PLAN[q].plants.filter(p => p[0] == 'tree' && p[3] > 12).map(p => [p[1], p[2], p[5]*.5 + .12]), ...PLAN[q].lamps.map(l => [...l, .3])]){ [x, z] = both(q, x, z); if (!POSTS.some(p => Math.hypot(p[0] - x, p[1] - z) < 2.5)) POSTS.push([x, z, r]) }
 function shoveOut(p, r, walls){
-  for (let c of POSTS){ let x = p.x - c[0], z = p.z - c[1], d = Math.hypot(x, z) || .01, R = r + c[2]; if (d < R){ p.x += x/d*(R - d); p.z += z/d*(R - d); if (p == me){ let k = me.vx*z - me.vz*x > 0 ? .07 : -.07; p.x += z/d*k; p.z -= x/d*k } } }      // walking straight at a trunk slides round it
-  if (walls) for (let w of WALLS) if (p.x > w[0] - r && p.x < w[1] + r && p.z < w[2] + r){ let a = p.x - w[0] + r, b = w[1] + r - p.x, c = w[2] + r - p.z; if (c < a && c < b) p.z += c; else p.x += a < b ? -a : b }
+  for (let c of POSTS){ let x = p.x - c[0], z = p.z - c[1]; if (x > 6 || x < -6 || z > 6 || z < -6) continue; let d = Math.hypot(x, z) || .01, R = r + c[2]; if (d < R){ p.x += x/d*(R - d); p.z += z/d*(R - d); if (p == me){ let k = me.vx*z - me.vz*x > 0 ? .07 : -.07; p.x += z/d*k; p.z -= x/d*k } } }      // walking straight at a trunk slides round it
+  for (let w of BOX) if (p.x > w.x0 - r && p.x < w.x1 + r && p.z > w.z0 - r && p.z < w.z1 + r){ let a = p.x - w.x0 + r, b = w.x1 + r - p.x, c = w.z1 + r - p.z, d = p.z - w.z0 + r, m = Math.min(a, b, c, d); if (m == c) p.z += c; else if (m == d) p.z -= d; else p.x += m == a ? -a : b }
 }
 
 // ---- snow: a block of numbers, feet inside the surface, drawn where they cross zero
@@ -174,7 +187,7 @@ const KIT = {
   hat: many(make(g => { let f = C('#1b1a1c'), r = C('#6d1a1a'); g.tube(V(0, 0, 0), V(0, .05, 0), .74, .74, f, 0, 22); g.tube(V(0, .05, 0), V(0, .72, 0), .46, .49, f, 0, 20); g.tube(V(0, .06, 0), V(0, .19, 0), .475, .478, r, 0, 20); g.ball(V(0, .72, 0), V(.49, .03, .49), f, 0, 18); g.ball(V(0, .02, 0), V(.74, .03, .74), f, 0, 18) }), 40),
   pail: many(make(g => { let f = C('#8b9094'); g.tube(V(0, -.05, 0), V(0, .8, 0), .56, .4, f, 0, 20); g.ball(V(0, .8, 0), V(.4, .02, .4), C('#6d7276'), 0, 16); g.tube(V(0, -.05, 0), V(0, .01, 0), .59, .59, f, 0, 20) }), 40),
   stick: many(make(g => { let b = C('#3d3027'); g.tube(V(0, 0, -.35), V(0, .12, .75), .05, .04, b, 0, 6); g.tube(V(0, .12, .75), V(.05, .5, 1.45), .04, .025, b, 0, 6); g.tube(V(.05, .5, 1.45), V(.2, .8, 1.7), .024, .01, b, 0, 5); g.tube(V(.05, .5, 1.45), V(-.12, .82, 1.75), .024, .01, b, 0, 5); g.tube(V(.02, .3, 1.1), V(-.2, .42, 1.35), .02, .008, b, 0, 5) }), 60),
-  bit: many(make(g => g.ball(V(0, 0, 0), V(1, .8, .9), C('#dfe4ea'), 0, 7)), 420), puddle: many(make(g => { let c = C('#17191c'); g.ball(V(0, 0, 0), V(1, .016, 1), c, 0, 26, d => 1 + .13*Math.sin(Math.atan2(d.x, d.z)*3 + 1) + .08*Math.sin(Math.atan2(d.x, d.z)*7)) }), 80),
+  bit: many(make(g => g.ball(V(0, 0, 0), V(1, .8, .9), C('#dfe4ea'), 0, 7)), 420), slush: many(make(g => { for (let i = 0; i < 9; i++){ let a = i*2.4, r = .2 + .55*Math.sqrt(i/9); g.ball(V(Math.cos(a)*r, .02, Math.sin(a)*r), V(.24 - i*.012, .17 - i*.01, .2), C(i % 3 ? '#e2e4e4' : '#bfc5c8'), 0, 8) } }), 80), puddle: many(make(g => { let c = C('#a3a9ab'); g.ball(V(0, 0, 0), V(1, .05, 1), c, 0, 26, d => 1 + .13*Math.sin(Math.atan2(d.x, d.z)*3 + 1) + .08*Math.sin(Math.atan2(d.x, d.z)*7)) }), 80),
   bell: many(make(g => { let w = C('#5b4a38'), b = C('#c98a1c'); g.tube(V(0, 0, 0), V(0, 5.6, 0), .1, .1, w, 0, 10); g.tube(V(0, 5.5, 0), V(0, 5.5, .9), .07, .07, w, 0, 8); g.tube(V(0, 5.45, .75), V(0, 5.1, .75), .14, .3, b, 0, 20); g.tube(V(0, 5.1, .75), V(0, 4.45, .75), .3, .4, b, 0, 20); g.tube(V(0, 4.45, .75), V(0, 4.3, .75), .4, .56, b, 0, 20); g.ball(V(0, 4.25, .75), V(.12, .12, .12), C('#3a3e42'), 0, 10) }), 3),
   beam: many(make(g => g.tube(V(0, 0, 0), V(0, 0, 1), .02, .02, C('#8dffa0'), 0, 5)), 4), breaker: many(make(g => { let m = C('#6f7478'), k = C('#3a3e42'); g.tube(V(0, 0, 0), V(0, 4.9, 0), .11, .11, C('#5b4a38'), 0, 10); for (let i = 0; i < 9; i++) g.tube(V(-.42 + i*.105, 3.2, .16), V(-.42 + i*.105, 4.7, .16), .1, .1, i % 8 ? m : k, 0, 6); g.tube(V(0, 3.7, .26), V(0, 4.25, .36), .06, .05, C('#b3261c'), 0, 8) }), 3), gold: many(make(g => g.tube(V(0, 0, 0), V(0, 0, 1), .045, .045, C('#c98a1c'), 0, 5)), 300), wire: many(make(g => g.tube(V(0, 0, 0), V(0, 0, 1), .016, .016, C('#12331d'), 0, 4)), 1400), weight: many(make(g => g.ball(V(0, 0, 0), V(.13, .13, .13), C('#4b4e52'), 0, 10)), 24)
 }
@@ -191,20 +204,20 @@ for (let h of YARDS){
 }
 
 // ---- state
-const KIND = {walk: {v: 4.4}, stare: {v: 9.5}, throw: {v: 2.6}, roll: {v: 15}, join: {v: 4.4, s: .74}, giant: {v: 3, s: 2.25}, iced: {v: 4}, small: {v: 7.6, s: .52}}
+const KIND = {walk: {v: 4.4}, stare: {v: 9.5}, throw: {v: 2.6}, roll: {v: 15}, giant: {v: 3, s: 2.25}, iced: {v: 4}}
 // [house, how many at once, who comes in this order]
-const CODE = {w: 'walk', s: 'stare', t: 'throw', r: 'roll', j: 'join', g: 'giant', o: 'stand', i: 'iced', p: 'small'}
+const CODE = {w: 'walk', s: 'stare', t: 'throw', r: 'roll', g: 'giant', o: 'stand', i: 'iced'}
 const wave = (h, cap, L, o = {}) => [h, cap, L.split(' ').flatMap(d => Array(+d.slice(1) || 1).fill(CODE[d[0]])), o]
 // road: which way down the street some of them come, 1 or -1, 2 for both; all: every one of them; prep: seconds before they do
-const WAVES = [wave(19, 6, 'w p2 w s p3 t w'), wave(19, 7, 'w2 s t p4 w2 r s w2 t p3 w2', {road: 1, prep: 24, lines: 1, job: 1}),
-  wave(20, 8, 't w2 p4 s2 i w2 r t w2 p4 i s r w2', {road: 2, prep: 24, lines: 2, job: 1}), wave(20, 8, 's w3 p5 r i t w2 s2 i r p4 w2', {road: 1, prep: 8, cut: 9, lurk: 'w3 s w'}),
-  wave(20, 8, 't2 i w3 p5 s2 j4 r2 w2 t p4 i w2', {road: 2, prep: 24, lines: 2, job: 1}), wave(21, 9, 'i2 t w2 p5 s2 r j2 i w2 t2 p4 r i w2', {road: 1, prep: 24, lines: 2, job: 1}),
-  wave(21, 9, 's2 i w3 t p5 r i s2 w3 t i p4 r w2', {road: 2, prep: 8, cut: 14, lurk: 'w s w i s w'}), wave(21, 5, 'g', {road: 2, prep: 8, lurk: 'w s i w s'})]
+const WAVES = [wave(19, 6, 'w w w s w t w'), wave(19, 7, 'w2 s t w2 w2 r s w2 t w w2', {road: 1, prep: 24, lines: 1, job: 1}),
+  wave(20, 8, 't w2 w2 s2 i w2 r t w2 w2 i s r w2', {road: 2, prep: 24, lines: 2, job: 1}), wave(20, 8, 's w3 w2 r i t w2 s2 i r w2 w2', {road: 1, prep: 8, cut: 9, lurk: 'w3 s w'}),
+  wave(20, 8, 't2 i w3 w2 s2 w r2 w2 t w2 i w2', {road: 2, prep: 24, lines: 2, job: 1}), wave(21, 9, 'i2 t w2 w2 s2 r w i w2 t2 w2 r i w2', {road: 1, prep: 24, lines: 2, job: 1}),
+  wave(21, 9, 's2 i w3 t w2 r i s2 w3 t i w2 r w2', {road: 2, prep: 8, cut: 14, lurk: 'w s w i s w'}), wave(21, 5, 'g', {road: 2, prep: 8, lurk: 'w s i w s'})]
 const NEWS = {1: 'Hang lights on this house for a gun', 2: 'From both ends now. Lights glance off the icy ones:\nbig bulbs crack them', 4: 'One more edge, one more gun', 5: 'Last yard. Hang this house too', 7: 'He is iced over. Crack him open.\nBig bulbs, laser or strobe'}
 let S, quiet = false, T = 0, sayT = 0; const me = {x: 243, z: 35, y: 0, vx: 0, vz: 0, vy: 0, yaw: 0, pitch: 0, air: false, walked: 0, ice: 0, kick: 0, kv: 0, shake: 0, land: 0}
 const say = (s, t = 3.5) => { if (!quiet){ $('#say').textContent = s; sayT = t } }
-const HX = X1 + 20 - (X0 - 20), HZ = 90, heat = new Float32Array(HX*HZ), hc = (x, z) => clamp(Math.floor(z + 20), 0, HZ - 1)*HX + clamp(Math.floor(x - X0 + 20), 0, HX - 1)
-function warm(p, k, R = 6){ if (p.y > 10) k *= .35; let a = Math.floor(p.x - X0 + 20), b = Math.floor(p.z + 20); for (let j = Math.max(0, b - R); j <= Math.min(HZ - 1, b + R); j++) for (let i = Math.max(0, a - R); i <= Math.min(HX - 1, a + R); i++){ let d = Math.hypot(i - a, j - b)/R; if (d < 1) heat[j*HX + i] += k*(1 - d)*(1 - d) } }
+const HX = X1 - X0 + 40, HZ = 220, heat = new Float32Array(HX*HZ), hc = (x, z) => clamp(Math.floor(z - Z0 + 10), 0, HZ - 1)*HX + clamp(Math.floor(x - X0 + 20), 0, HX - 1)
+function warm(p, k, R = 6){ if (p.y > 10) k *= .35; let a = Math.floor(p.x - X0 + 20), b = Math.floor(p.z - Z0 + 10); for (let j = Math.max(0, b - R); j <= Math.min(HZ - 1, b + R); j++) for (let i = Math.max(0, a - R); i <= Math.min(HX - 1, a + R); i++){ let d = Math.hypot(i - a, j - b)/R; if (d < 1) heat[j*HX + i] += k*(1 - d)*(1 - d) } }
 function fresh(){
   if (S) for (let b of [...S.men, ...S.lumps]) drop(b)
   S = {mode: 'ready', w: -1, t: 0, shots: 0, hits: 0, falls: 0, wait: 0, gun: 0, prev: 0, lvl: [1, 0, 0, 0, 0], ammo: [0, 0, 0, 0, 0], used: [0, 0, 0, 0, 0], flashT: 0, beam: null, lines: 0, hung: [], end: null, prep: 0, opt: {}, red: [], taught: 0, job: null, done: {}, tally: Array.from({length: 9}, () => [0, 0, 0]), pow: 'on', powT: 0, since: 0, cutDone: false, sw: null, lever: 0, dark: 0, stage: 1, skill: 0, tries: 0, score: 0, risks: 0, won: 0, top: 1, streak: 0, over: 0, extra: 0, early: false, took: 0, finale: 0, men: [], lumps: [], fly: [], burn: [], wraps: [], bolas: [], balls: [], bulbs: [], falling: [], wires: [], items: [], pud: [], bits: [], str: 3, strT: 0, cool: 0, col: 0, killed: 0, going: false, queue: [], cap: 1}
@@ -214,7 +227,7 @@ function fresh(){
 const most = () => S.falls < 2 ? 10 : Math.max(-1, 9 - 2*S.falls)      // how hard it may push
 const drop = b => { scene.remove(b.mesh); b.g.dispose(); b.gone = true }
 function man(kind, x, z, size){
-  let still = kind == 'stand', K = KIND[still ? 'walk' : kind], big = kind == 'giant', b = new Snow(MAN, big ? .11 : .165, size || (K.s || 1)*(big ? 1 : .96 + rnd()*.1)); Object.assign(b, {kind: still ? 'walk' : kind, still, v: K.v, yaw: 0, cd: 2 + rnd()*2, t: rnd()*9, grab: 0, stun: 0, wrap: 0, flinch: 0, base: 0, legs: 1, big, lean: 0, act: 0, iced: kind == 'iced' || big && (S.stage || 1) < 2, armor: big ? 24 : 1, shots: 0, cut: 0, vel: V(0, 0, 0), push: V(0, 0, 0), frost: false, step: 0, spin: 0, roll: false})
+  let still = kind == 'stand', K = KIND[still ? 'walk' : kind], big = kind == 'giant', b = new Snow(MAN, big ? .11 : .165, size || (K.s || 1)*(big ? 1 : 1.2 + rnd()*.12)); Object.assign(b, {kind: still ? 'walk' : kind, still, v: K.v, yaw: 0, cd: 2 + rnd()*2, t: rnd()*9, grab: 0, stun: 0, wrap: 0, flinch: 0, base: 0, legs: 1, big, lean: 0, act: 0, iced: kind == 'iced' || big && (S.stage || 1) < 2, armor: big ? 24 : 1, shots: 0, cut: 0, vel: V(0, 0, 0), push: V(0, 0, 0), frost: false, step: 0, spin: 0, roll: false})
   b.pos.set(x, ground(x, z), z); b.yaw = Math.atan2(me.x - x, me.z - z); b.q.setFromAxisAngle(UP, b.yaw); b.place(); scene.add(b.mesh)
   let add = (k, x, y, z, rx = 0, ry = 0, rz = 0, s = 1) => { let c = V(x, y, z), it = {k, own: b, lp: c, q: new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), s, in: c.clone().multiplyScalar(1)}; let ax = b.d0 && 0; it.in.sub(tv.set(0, y > HEAD ? 3.92 : y > 1.9 ? 2.62 : 1.02, 0)).multiplyScalar(k == 'stick' ? .85 : .82).add(tv); S.items.push(it); return it }
   let e = kind == 'stare' ? 1.5 : 1; add('coal', -.22, 4.1, .64, 0, 0, 0, e); add('coal', .22, 4.1, .64, 0, 0, 0, e); add('carrot', 0, 3.93, .72); for (let i = -2; i <= 2; i++) add('coal', i*.125, 3.62 + i*i*.022, .62, 0, 0, 0, .62); for (let y of [2.25, 2.62, 3]) add('coal', 0, y, .92 - Math.abs(y - 2.62)*.2, 0, 0, 0, .8)
@@ -228,23 +241,29 @@ function pay(){ if (!S.over || S.over != S.w) return ''; S.over = 0; S.won += 30
 function next(){
   let paid = pay(); if (paid) say(paid, 3)
   S.w++; if (S.w >= WAVES.length) return win(); let [h, cap, L, opt] = WAVES[S.w], cx = yardX(h); S.going = false
-  if (S.w && WAVES[S.w - 1][0] != h && Math.abs(me.x - cx) > 15){ S.w--; S.going = h; return }
+  if (S.w && S.again != S.w && WAVES[S.w - 1][0] != h && Math.abs(me.x - cx) > 15){ S.w--; S.going = h; return }
   if (S.end) S.end = null, S.lines = Math.min(3, S.lines + 1); if (S.again == S.w){ if (++S.tries > 1) S.skill = Math.max(-3, Math.min(S.skill, 2) - 2) } else { S.tries = 0; let k = iced - S.took; if (S.w > 1) S.skill = clamp(S.skill + (k < 2 ? 2 : k < 5 ? 1 : 0), -3, most()); if (S.risks) S.skill = Math.min(S.skill, S.w) } S.took = iced
-  L = L.slice(); let g = S.w > 6 ? [] : S.w > 3 ? ['iced', 'small', 'small', 'throw', 'stare', 'roll'] : S.w > 0 ? ['small', 'small', 'throw', 'walk', 'stare', 'roll'] : []; if (S.skill > 0) for (let i = 0; i < Math.min(6, S.skill)*3 && g.length; i++) L.splice(Math.floor((i + 1)*L.length/(Math.min(6, S.skill)*3 + 1)), 0, g[i % g.length]); else if (S.skill < 0 && S.w < 7) L = L.filter((_, i) => i % 7 < 7 + S.skill)
+  L = L.slice(); let g = S.w > 6 ? [] : S.w > 3 ? ['iced', 'walk', 'throw', 'stare', 'roll'] : S.w > 0 ? ['walk', 'throw', 'walk', 'stare', 'roll'] : []; if (S.skill > 0) for (let i = 0; i < Math.min(6, S.skill)*3 && g.length; i++) L.splice(Math.floor((i + 1)*L.length/(Math.min(6, S.skill)*3 + 1)), 0, g[i % g.length]); else if (S.skill < 0 && S.w < 7) L = L.filter((_, i) => i % 7 < 7 + S.skill)
   if ((L.includes('iced') || L.includes('giant')) && !S.lvl[1] && !S.lvl[3] && !S.lvl[4]) S.free = give(1)      // never iced ones without something that cracks them
   let easy = S.tries > 2 && S.w < 7; if (easy) L = L.filter((_, i) => i % 3 < 2)      // the fourth go at a wave is a third shorter
   S.queue = L; S.cap = Math.max(3, Math.min(14, cap + (S.skill > 0 ? Math.ceil(S.skill*.7) : S.skill) - easy*2)); S.gate = 0; S.sent = 0; if (S.pow != 'on') light(); S.since = 0; if (S.again != S.w) S.cutDone = false; S.opt = opt; let back = S.again == S.w; S.prep = back || S.early ? 0 : opt.prep || 0; S.early = false; S.again = S.w; if (S.w > 0) S.lines = clamp(S.lines + 1, opt.lines || 0, 3); S.new = false; S.pair = pair(h, opt)
   if (NEWS[S.w] && S.stage == 1 && !back) say(paid + NEWS[S.w], 6); else if (S.stage > 1) say('He is still where you left him', 4)
-  if (S.w == 0) for (let [k, x, z] of [['walk', 243, 14], ['walk', 226, 24], ['small', 262, 14], ['small', 258, 55], ['walk', 224, 52]]) man(k, x, z).wake = 0; else if (back && S.stage == 1) for (let i = 0; i < 4 && S.queue.length; i++) come()
+  if (S.w == 0) for (let [k, x, z] of [['walk', 243, 14], ['walk', 226, 24], ['walk', 262, 14], ['walk', 258, 55], ['walk', 224, 52]]) man(k, x, z).wake = 0; else if (back && S.stage == 1) for (let i = 0; i < 4 && S.queue.length; i++) come()
+}
+function far(b){      // left behind: he turns up again nearer, where you aren't looking
+  let open = 0; for (let i = 0; i < 24 && !open; i++){      // a place with a clear way to you
+    let a = me.yaw + Math.PI + (rnd() - .5)*(2.2 + i*.2), d = 50 + rnd()*10 - i*1.2; b.pos.x = clamp(me.x + Math.sin(a)*d, X0, X1); b.pos.z = clamp(me.z - Math.cos(a)*d, Z0, Z1); shoveOut(b.pos, 1.5); open = 1
+    for (let k = 0; k <= 1 && open; k += .04){ let x = mix(b.pos.x, me.x, k), z = mix(b.pos.z, me.z, k); if (BOX.some(w => w.house && x > w.x0 - 1.4 && x < w.x1 + 1.4 && z > w.z0 - 1.4 && z < w.z1 + 1.4)) open = k > .97 ? 1 : 0 }
+  } b.held = 0; b.wx = b.pos.x; b.wz = b.pos.z
 }
 function come(){      // the next one out of the dark: the gaps between the houses, or over the road behind you
   let k = S.queue.shift(), x, z, h = yard(), cx = yardX(h), H = houses[h], n = S.sent++, gaps = [[H.x0 - 5.5, -7], [H.x1 + 5.5, -7], [cx - 24, 60], [H.x1 + 5.5, -7], [H.x0 - 5.5, -7], [cx + 24, 60]]; [x, z] = k == 'giant' ? [H.x0 - 6, -14] : k == 'throw' ? [cx + (n % 2 ? 24 : -24), n % 3 ? 12 : 52] : k == 'stare' ? [cx + (n % 2 ? 21 : -21), n % 3 ? 48 : 12] : gaps[(n + S.w) % 6]
   let o = S.opt.road, road = o && k != 'giant' && k != 'throw' && (S.opt.all || n % 2 == 0); if (road){ let e = o == 2 ? n % 4 ? -1 : 1 : o; x = cx + e*(43 + n % 3); z = 44 + n*7 % 15 }
-  let b = man(k, clamp(x, X0 - 24, X1 + 14), z); b.wake = .1; b.v *= 1 + Math.min(.55, S.w*.1) + .05*S.skill; if (k == 'giant') b.v = KIND.giant.v; if (k == 'small') b.wake = 0; S.gate = S.w < 1 ? 1 : clamp(.7 - .05*S.skill, .25, .8)
+  let b = man(k, clamp(x, X0, X1), z); if (Math.abs(me.x - cx) > 45 || me.z > 75 || me.z < 0) far(b); b.wake = .1; b.v *= 1 + Math.min(.55, S.w*.1) + .05*S.skill; if (k == 'giant') b.v = KIND.giant.v; S.gate = S.w < 1 ? 1 : clamp(.7 - .05*S.skill, .25, .8)
 }
 function win(){ pay(); S.w = WAVES.length; S.mode = 'won'; S.sw = null; S.queue = []; S.endAt = T; allOn(); look.mood('eve'); snd.win(); let b = 0; try { b = +localStorage['christmas-snowmen-best'] || 0; if (!quiet && (!b || S.t < b)) localStorage['christmas-snowmen-best'] = b = S.t } catch (e){} let n = Math.max(0, S.score), top = n; try { top = Math.max(n, +localStorage['christmas-snowmen-score'] || 0); if (!quiet) localStorage['christmas-snowmen-score'] = top } catch (e){} say(`Score ${n.toLocaleString()}${top > n ? `, best ${top.toLocaleString()}` : ', your best'}\n${S.risks} risk${S.risks == 1 ? '' : 's'} +${S.won.toLocaleString()}, streak to x${S.top}, frozen x${S.falls}${S.falls ? ` -${S.falls*200}` : ''}\n${clock(S.t)}, best ${clock(b || S.t)}, ${acc()}% on target\n${TOUCH ? 'Tap shoot' : 'Click'} to go again`, 1e9) }
 function lose(){ S.mode = 'lost'; S.falls++; S.score -= 200; S.endAt = T; snd.lost(); say('Frozen solid', 1) }
-function thaw(){ for (let b of [...S.men, ...S.lumps]) drop(b); S.items = S.items.filter(i => !i.own); Object.assign(S, {men: [], lumps: [], burn: [], wraps: [], balls: [], bolas: [], mode: 'play', str: 3}); me.ice = 0; S.queue = []; if (S.end) S.end = null, S.lines++; let h = yard(); me.x = clamp(me.x, yardX(h) - 12, yardX(h) + 12); me.z = 34; me.vx = me.vz = 0; me.yaw = 0; S.w--; S.wait = 0; S.job = null; S.over = 0; for (let i = 1; i < 5; i++) if (S.lvl[i]) S.ammo[i] = full(i); next() }
+function thaw(){ for (let b of [...S.men, ...S.lumps]) drop(b); S.items = S.items.filter(i => !i.own); Object.assign(S, {men: [], lumps: [], burn: [], wraps: [], balls: [], bolas: [], mode: 'play', str: 3}); me.ice = 0; S.queue = []; if (S.end) S.end = null, S.lines++; me.vx = me.vz = 0; S.w--; S.wait = 0; S.job = null; S.over = 0; for (let i = 1; i < 5; i++) if (S.lvl[i]) S.ammo[i] = full(i); next() }
 const clock = t => `${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2, '0')}`, acc = () => S.shots ? Math.round(S.hits/S.shots*100) : 0
 
 // ---- the guns. n: how many shots (seconds, for the laser), fill: seconds for one more; by how well they were earned
@@ -252,7 +271,7 @@ const GUNS = [{s: 'lights'}, {s: 'big', n: [8, 10, 12], fill: [1.5, 1.2, .9], sa
   {s: 'strobe', n: [2, 3, 4], fill: [10, 8, 6.5], say: 'Strobe. Freezes everyone you see. Then one hit shatters them'}, {s: 'laser', n: [4.5, 6, 7.5], fill: [3.4, 2.8, 2.2], say: 'Laser. Hold it and slice'}]
 const full = i => GUNS[i].n[S.lvl[i] - 1]*(1 + .5*S.extra), COLD = [.62, .82, 1], GREEN = [.2, 1, .35]
 function give(i, l = 1){ let news = !S.lvl[i]; S.lvl[i] = Math.max(l, S.lvl[i]); S.ammo[i] = full(i); equip(i); return news ? GUNS[i].say : '' }
-function equip(i){ if (!S.lvl[i] || S.gun == i) return; if (S.gun != 3) S.prev = S.gun; S.gun = i; S.cool = Math.max(S.cool, .14); me.draw = 1; snd.equip(i) }
+function equip(i){ if (!S.lvl[i] || S.gun == i) return; if (S.gun != 3) S.prev = S.gun; S.last = S.gun + 1; S.gun = i; S.cool = Math.max(S.cool, .14); me.draw = 1; snd.equip(i) }
 function cycle(k){ let i = S.gun; do i = (i + k + 5) % 5; while (!S.lvl[i]); equip(i) }
 function special(dt){
   let i = S.gun, l = S.lvl[i]; if (i == 4 ? S.ammo[4] <= 0 : S.ammo[i] < 1){ snd.empty(); equip(S.prev != i && (!S.prev || S.ammo[S.prev] >= 1) ? S.prev : 0); return }
@@ -344,7 +363,7 @@ function power(dt){
 }
 function cutIt(){ S.pow = 'warn'; S.powT = 0; S.cutDone = true; S.clunk = 0 }
 function lurkers(){      // asleep on the straight way to the switch, fewer out on the road
-  let [x, z] = S.sw, D = Math.hypot(x - me.x, z - me.z), e = Math.sign(x - me.x), L = (S.opt.lurk || 'w3 s w').split(' ').flatMap(d => Array(+d.slice(1) || 1).fill(CODE[d[0]])); if (S.skill > 1) L.push('walk', 'small', 'small'); if (S.skill > 2) L.push('stare', 'walk'); if (S.skill < 0) L = L.slice(0, 3)
+  let [x, z] = S.sw, D = Math.hypot(x - me.x, z - me.z), e = Math.sign(x - me.x), L = (S.opt.lurk || 'w3 s w').split(' ').flatMap(d => Array(+d.slice(1) || 1).fill(CODE[d[0]])); if (S.skill > 1) L.push('walk', 'walk'); if (S.skill > 2) L.push('stare', 'walk'); if (S.skill < 0) L = L.slice(0, 3)
   L.forEach((k, i) => { let u = Math.max(24/D, mix(.32, .9, (i + .5)/L.length)); if (u > .95) return; let road = i % 3 == 2, b = man(k, me.x + (x - me.x)*u, road ? 44 + i*5 % 12 : mix(me.z, z, u)*.4 + 25*.6 + (i % 2 ? 4 : -4)); b.wake = 0; b.lurk = true; b.v *= 1.15 })
 }
 function dark(){ S.pow = 'off'; S.powT = 0; S.lever = 0; S.sw = Math.abs(SWITCH[0][0] - me.x) > Math.abs(SWITCH[1][0] - me.x) ? SWITCH[0] : SWITCH[1]; lurkers(); Object.assign(look.air, {town: 0, torch: 20, amb: AIR.amb.map(v => v*.45)}); for (let h of YARDS) if (STR[h].L.length) look.house(h, {lights: false, windows: false}); snd.outage(); me.shake = .5; say(S.dark++ ? 'Power is out. The far switch' : 'Power is out. Get to the far switch.\nShoot lights ahead to stay warm', 6) }
@@ -372,7 +391,7 @@ function hungIt(part = 1){
 }
 
 // ---- a string across the street. E takes an end where a ring shows, E or walking up to it hooks the other end on. It holds them until too many push
-const ANCH = [[309.3, 29.3, .55], [328.2, 30.7, .35], [269.8, 28.9, 1.15], [351.7, 25.5, 1.15], [220, 29.8, 1.15], [335.7, 70.6, 1.9], [295.5, 70.6, 1.7], [252.8, 69.5, 1.05], [215, 70.1, 1.8], [224.1, 70.7, .35]].map(([x, z, r]) => ({x, z, r})).concat(YARDS.flatMap(h => [houses[h].x0 + .4, houses[h].x1 - .4].map(x => ({x, z: houses[h].f, r: .35, wall: true}))))
+const ANCH = [[309.3, 29.3, .55], [328.2, 30.7, .35], [269.8, 28.9, 1.15], [351.7, 25.5, 1.15], [220, 29.8, 1.15], [335.7, 70.6, 1.9], [295.5, 70.6, 1.7], [252.8, 69.5, 1.05], [215, 70.1, 1.8], [224.1, 70.7, .35]].concat(POSTS.slice(16).filter(p => p[1] > 20 && p[1] < 35 || p[1] > 65 && p[1] < 80)).map(([x, z, r]) => ({x, z, r})).concat(YARDS.flatMap(h => [houses[h].x0 + .4, houses[h].x1 - .4].map(x => ({x, z: houses[h].f, r: .35, wall: true}))))
 const REACH = 18, span = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), hookOn = (a, b) => { let l = span(a, b); return V(a.x + (b.x - a.x)/l*a.r, ground(a.x + (b.x - a.x)/l*a.r, a.z + (b.z - a.z)/l*a.r) + 3.5, a.z + (b.z - a.z)/l*a.r) }
 const fits = (a, b) => { let l = span(a, b); return a != b && l > 7 && l < 50 && !(a.wall && b.wall && Math.abs(a.x - b.x) > 17) && !S.hung.some(L => L.a == a && L.b == b || L.a == b && L.b == a) }
 // where one would do most good now: between this yard and the way they come
@@ -434,7 +453,7 @@ function stage(b, n){
 }
 function again(b){      // twice he grows a new head, quicker and angrier each time, and calls whoever is left
   b.heads = (b.heads ?? 2) - 1; if (b.heads < 0) return false; S.heads = b.heads; mend(b); for (let [k, x, y, z, s] of [['coal', -.22, 4.1, .64, 1.3], ['coal', .22, 4.1, .64, 1.3], ['carrot', 0, 3.93, .72, 1]]) if (!S.items.some(i => i.own == b && i.k == k && Math.abs(i.lp.x - x) < .05 && i.lp.y > 3.8)) S.items.push({k, own: b, lp: V(x, y, z - .1), q: new THREE.Quaternion, s, in: V(x*.8, 3.92 + (y - 3.92)*.8, z*.7)}); b.v += 1; b.cd = .8; b.stun = 0; b.frost = false; snd.stomp(b); me.shake = Math.max(me.shake, .8); say(b.heads ? 'He grew a new head. Twice more' : 'Another head. Once more', 3); S.lines = Math.max(1, S.lines)
-  for (let [k, x, z] of [['iced', -18, 46], ['iced', 18, 46], ['small', -8, 50], ['small', 0, 52], ['small', 8, 50], ['roll', 26, 40]]) if (up1() < 12) man(k, clamp(b.pos.x + x, X0, X1), z).wake = 0; return true
+  for (let [k, x, z] of [['iced', -18, 46], ['iced', 18, 46], ['walk', 0, 52], ['roll', 26, 40]]) if (up1() < 12) man(k, clamp(b.pos.x + x, X0, X1), z).wake = 0; return true
 }
 function mend(b){ let thin = b.stage == 4 ? .13 : 0; for (let i = 0; i < b.d.length; i++) if (b.d[i] < b.d0[i] - thin) b.d[i] = b.d0[i] - thin; b.erode = 0; b.dirty = true; b.next = 0 }
 function finale(){      // dark for a moment, then every house and every tree on the block
@@ -474,7 +493,7 @@ function split(b, p, isHead){
 function loosen(it){ let b = it.own; it.own = null; it.p = it.lp.clone().applyMatrix4(b.m); it.wq = b.q.clone().multiply(it.q); it.s *= b.s; it.v = V((rnd() - .5)*4, 2 + rnd()*2, (rnd() - .5)*4); it.w = V(rnd() - .5, rnd() - .5, rnd() - .5).normalize(); it.t = 0 }
 function vanish(b){ if (b.big && !b.dead) kill(b); for (let it of S.items) if (it.own == b) loosen(it); for (let e of S.burn) if (e.b == b) letGo(e); S.burn = S.burn.filter(e => e.b != b); S.wraps = S.wraps.filter(w => w.b != b); drop(b); S.men = S.men.filter(m => m != b); S.lumps = S.lumps.filter(m => m != b) }
 function letGo(e){ let p = e.lp.clone().applyMatrix4(e.b.m); S.falling.push({p, vy: 0, c: e.c, k: e.G?.big, ice: e.c == COLD}) }
-function kill(b){ b.dead = T; S.killed++; streak(b); S.top = Math.max(S.top, mult()); S.score += (b.big ? 500 : b.s < .6 ? 5 : 10)*mult()*(X2() ? 2 : 1); S.tally[b.src ?? 7][1]++; tick(true); snd.kill(b); burst(tv.copy(b.pos).setY(b.pos.y + 2*b.s), b.big ? 80 : 26, 5); S.pud.push({p: b.pos.clone(), r: .5, R: 1.9*b.s, t: rnd()*6}); if (S.pud.length > 70) S.pud.shift(); if (b.big) finale() }
+function kill(b){ b.dead = T; S.killed++; streak(b); S.top = Math.max(S.top, mult()); S.score += (b.big ? 500 : b.s < .6 ? 5 : 10)*mult()*(X2() ? 2 : 1); S.tally[b.src ?? 7][1]++; tick(true); snd.kill(b); burst(tv.copy(b.pos).setY(b.pos.y + 2*b.s), b.big ? 80 : 26, 5); S.pud.push({p: b.pos.clone(), r: .5, R: 1.9*b.s, t: rnd()*6, b: T}); if (S.pud.length > 70) S.pud.shift(); if (b.big) finale() }
 
 // ---- worth the risk? The breaker can be overloaded before a wave: twice the damage, and the power will probably blow. The bell calls the next wave onto the last one: every gun holds more, for good.
 // Melting them close by without being struck builds a streak, and each one melted then refills the guns
@@ -500,43 +519,46 @@ const inView = b => { let a = Math.atan2(b.pos.x - me.x, -(b.pos.z - me.z)) - me
 function hurt(b, v, x, z, cost){ me.ice += cost*(1 + .04*Math.max(0, S.skill))*(S.w == 7 ? Math.max(1, 1.8 - .4*S.tries) : 1); iced++; S.streak = 0; S.calm = 0; me.vx += x*v; me.vz += z*v; me.vy = Math.max(me.vy, 4.5); me.air = true; me.shake = Math.max(me.shake, .7); ouch = 1; snd.hurt(); if (me.ice >= 100 && S.mode == 'play') lose() }
 let ouch = 0, iced = 0
 function stepMan(b, dt){
-  b.t += dt; let p = b.pos; b.flinch = Math.max(0, b.flinch - dt); b.cut = Math.max(0, b.cut - dt); b.stun = Math.max(0, b.stun - dt); b.wrap = Math.max(0, b.wrap - dt); b.grab = Math.max(0, b.grab - dt)
+  b.t += dt; let p = b.pos; if (alive(b) && !b.still && !b.stun && S.mode == 'play' && T > (S.hum || 0)){ let d = Math.hypot(p.x - me.x, p.z - me.z); if (d < 45 && rnd() < .06){ S.hum = T + .9 + rnd()*1.6; snd.mutter(b) } } b.flinch = Math.max(0, b.flinch - dt); b.cut = Math.max(0, b.cut - dt); b.stun = Math.max(0, b.stun - dt); b.wrap = Math.max(0, b.wrap - dt); b.grab = Math.max(0, b.grab - dt)
   if (b.frost && !b.stun) b.frost = false, b.dirty = true; if (b.push.lengthSq() > .01){ p.x += b.push.x*dt; p.z += b.push.z*dt; b.push.multiplyScalar(Math.exp(-dt*4.5)) }
   if (b.dead){ let k = T - b.dead; b.erode += dt*(b.big ? .16 : .42)*(.4 + k); b.sy = Math.max(.45, b.sy - dt*.35); b.dirty = true; b.piv.y = Math.min(b.base, b.piv.y + dt*7); b.place(); return }
   let dx = me.x - p.x, dz = me.z - p.z, D = Math.hypot(dx, dz) || .1, h = heat[hc(p.x, p.z)], go = 0, mx = dx/D, mz = dz/D
+  if (D > (b.big ? 130 : 95) && !b.lurk && !b.still && !inView(b)) return far(b)
   if (b.lurk){ if (D < 15 || b.n < b.n0*.985 || b.flinch) b.lurk = false; go = 0 }
   if (b.still){ if (b.n < b.n0*.93 || T - S.begun > 7) b.still = false; b.yaw = Math.atan2(dx, dz) } else if ((b.wake -= dt) > 0) go = 0
   else if (S.mode != 'play') go = 0
   else if (b.kind == 'stare') go = inView(b) ? 0 : 1
-  else if (b.kind == 'throw' && !b.lurk){ go = D > 34 ? 1 : D < 17 ? -.7 : 0; b.cd -= dt*(b.flinch ? .3 : 1); if (b.cd < 0 && D < 60 && !b.stun && !b.wrap && b.arm.some(a => a.own == b)){ b.cd = 2.6 + rnd()*1.1; lob(b, 1) } if (!go){ mx = Math.cos(b.t*.4)*mz; mz = -Math.cos(b.t*.4)*dx/D; go = .6 } }
-  else if (b.kind == 'join'){ let q = S.men.find(m => m != b && m.kind == 'join' && alive(m) && m.s < 1.2); if (q && b.s < 1.2){ let x = q.pos.x - p.x, z = q.pos.z - p.z, l = Math.hypot(x, z); mx = x/l; mz = z/l; go = 1.2; if (l < 2.1) return join(b, q) } else go = 1 }
-  else if (b.big){ go = 1; b.cd -= b.stun ? 0 : dt; if (b.cd < 0){ b.cd = b.stage == 4 ? 2 : 2.6; if (D > 12 && b.stage != 3) for (let i of [-1, 0, 1]) lob(b, i ? 1.3 : 2.1, i*4.5); b.more = (b.more || 0) + 1; if (b.stage == 1 && b.more % 2 == 0 && up1() < 8) for (let s of [-1, 1]) man(b.more % 4 ? 'walk' : 'throw', clamp(me.x + s*34, X0, X1), 48).wake = 0; if (b.stage == 2 && b.more % 2 == 1 && up1() < 11) for (let i = 0; i < 6; i++) man('small', p.x + (i - 1.5)*2.6, p.z + 5).wake = 0; if (b.stage == 4 && b.more % 3 == 1 && up1() < 9) for (let s of [-1, 1]) man(['stare', 'iced', 'roll'][b.more % 9 / 3 | 0], clamp(p.x + s*16, X0, X1), 46).wake = 0 } if (b.stage == 3) go = .55; else {      // now and then he stops, leans and charges in a straight line: step aside, freeze him or have a string in the way
-      if (b.stun || b.wrap) b.rush = 0; if (!b.rush && (b.wait = (b.wait ?? 3) - dt) < 0 && D > 9 && D < 62){ b.rush = 2.5; b.wait = b.stage == 4 ? 3 : 4.5; snd.stomp(b); if (!S.warned) S.warned = true, say('He charges. Step aside', 2.5) }
+  else if (b.kind == 'throw' && !b.lurk){ if (T > (b.look || 0)){ b.look = T + .4 + rnd()*.2; let o = p.clone().setY(p.y + 4.4*b.s), d = V(me.x - o.x, me.y + 4.5 - o.y, me.z - o.z), l = d.length(); b.sees = trace(o, d.divideScalar(l), l) > l - 2.5 } go = D > 34 || !b.sees ? 1 : D < 17 ? -.7 : 0; if (!b.sees) b.cd = Math.max(b.cd, .6); b.cd -= dt*(b.flinch ? .3 : 1); if (b.cd < .5 && !b.told && D < 60 && !b.stun && !b.wrap){ b.told = true; snd.warn(b) } if (b.cd < .5 && b.told) b.act = .35; if (b.cd < 0 && D < 60 && !b.stun && !b.wrap && b.arm.some(a => a.own == b)){ b.cd = 2.6 + rnd()*1.1; b.told = false; lob(b, 1) } if (!go){ mx = Math.cos(b.t*.4)*mz; mz = -Math.cos(b.t*.4)*dx/D; go = .6 } }
+  else if (b.big){ go = 1; b.cd -= b.stun ? 0 : dt; if (b.cd < 0){ b.cd = b.stage == 4 ? 2 : 2.6; if (D > 12 && b.stage != 3) for (let i of [-1, 0, 1]) lob(b, i ? 1.3 : 2.1, i*4.5); b.more = (b.more || 0) + 1; if (b.stage == 1 && b.more % 2 == 0 && up1() < 8) for (let s of [-1, 1]) man(b.more % 4 ? 'walk' : 'throw', clamp(me.x + s*34, X0, X1), 48).wake = 0; if (b.stage == 2 && b.more % 2 == 1 && up1() < 11) for (let i = 0; i < 3; i++) man('walk', p.x + (i - 1)*6, p.z + 7).wake = 0; if (b.stage == 4 && b.more % 3 == 1 && up1() < 9) for (let s of [-1, 1]) man(['stare', 'iced', 'roll'][b.more % 9 / 3 | 0], clamp(p.x + s*16, X0, X1), 46).wake = 0 } if (b.stage == 3) go = .55; else {      // now and then he stops, leans and charges in a straight line: step aside, freeze him or have a string in the way
+      if (b.stun || b.wrap) b.rush = 0; if (!b.rush && (b.wait = (b.wait ?? 3) - dt) < 0 && D > 9 && D < 62){ b.rush = 2.5; b.wait = b.stage == 4 ? 3 : 4.5; snd.stomp(b); snd.roar(b); if (!S.warned) S.warned = true, say('He charges. Step aside', 2.5) }
       if (b.rush > 0){ b.rush = Math.max(0, b.rush - dt); if (b.rush > 1.85){ go = 0; b.rx = me.x + me.vx*.5 - p.x; b.rz = me.z + me.vz*.5 - p.z; let l = Math.hypot(b.rx, b.rz) || 1; b.rx /= l; b.rz /= l } else { go = 21/b.v/(b.flinch ? .45 : 1); mx = b.rx; mz = b.rz } } } }
   else if (b.kind == 'roll') return rollMan(b, dt, D, dx, dz, h)
-  else { go = 1; if (b.kind == 'small'){ let w = Math.sin(b.t*3.1)*.75*clamp((D - 5)/12, 0, 1); [mx, mz] = [mx - mz*w, mz + mx*w] } }
+  else go = 1
+  let R0 = b.big ? 12 : 8.5; if (!b.rush && go > 0 && D < R0) go = D < R0 - 1.5 ? -.7 : 0
   if (b.stun || b.lurk) go = 0
   let k = (b.wrap ? .12 : 1)*(b.legs < .3 ? .45 : 1)*(b.flinch ? .45 : 1)/(1 + h*1.3), sp = go*b.v*k*(powered() ? 1 : 1.3); b.erode += h*dt*.022/b.s; if (h > .1 || b.erode > .01) b.dirty = true
   let ox = b.wx ?? p.x, oz = b.wz ?? p.z; p.x += mx*sp*dt; p.z += mz*sp*dt
-  for (let m of S.men) if (m != b && alive(m)){ let x = p.x - m.pos.x, z = p.z - m.pos.z, d = Math.hypot(x, z) || .1, R = 1.35*(b.s + m.s); if (d < R && !(b.kind == 'join' && m.kind == 'join')) p.x += x/d*(R - d)*.4, p.z += z/d*(R - d)*.4 }
+  for (let m of S.men) if (m != b && alive(m)){ let x = p.x - m.pos.x, z = p.z - m.pos.z, d = Math.hypot(x, z) || .1, R = 1.35*(b.s + m.s); if (d < R) p.x += x/d*(R - d)*.4, p.z += z/d*(R - d)*.4 }
   shoveOut(p, 1.1*b.s, true); press(b, ox, oz, dt); b.wx = p.x; b.wz = p.z; p.y = ground(p.x, p.z); let run = Math.hypot(p.x - ox, p.z - oz); b.step += run
+  b.held = sp > 1 && D > 13 && run < sp*dt*.35 ? (b.held || 0) + dt : 0; if (b.held > (inView(b) ? 6 : 2) && !b.big) return far(b)
   if (b.step > 1.7*b.s){ b.step = 0; snd.scuff(b); if (b.legs < .3) burst(p, 2, 1) }
   let want = Math.atan2(dx, dz), da = Math.atan2(Math.sin(want - b.yaw), Math.cos(want - b.yaw)); if (!(b.kind == 'stare' && !go)) b.yaw += clamp(da, -3*dt, 3*dt)
   let gait = Math.min(1, run/dt/3), a = b.t*(b.big ? 3 : 6.5), shake = (b.frost ? .012 : b.flinch*.25)*Math.sin(b.t*60); b.lean += ((b.rush > 1.85 ? -.3 : b.rush ? .35 : b.legs < .3 ? .5 : 0) + gait*.1 - b.lean)*Math.min(1, dt*5)
   b.q.setFromEuler(eul.set(b.lean, b.yaw, Math.sin(a)*.09*gait + shake, 'YXZ')); p.y += Math.abs(Math.sin(a))*.12*gait*b.s; b.piv.y = Math.min(b.base, b.piv.y + dt*9); if (b.piv.y > b.base) b.piv.y = b.base; b.act = Math.max(0, b.act - dt); b.place()
-  if (D < 1.6 + 1.25*b.s && !b.grab && !b.stun && S.mode == 'play' && !b.still){ b.grab = 1.5; hurt(b, b.big ? 26 : b.s < .6 ? 9 : 17, dx/D, dz/D, b.big ? 26 : b.s < .6 ? 8 : 19) }
+  if (b.swing > 0){ if (b.stun || b.wrap) b.swing = 0; else if ((b.swing -= dt) <= 0){ b.act = .3; b.grab = 2; if (D < R0 + 2) hurt(b, b.big ? 22 : 11, dx/D, dz/D, b.big ? 24 : 14); else snd.miss(b) } }
+  else if ((b.rush > 0 && b.rush < 1.85 ? D < 6.5 : D < R0 + 1) && !b.grab && !b.stun && !b.lurk && S.mode == 'play' && !b.still){ if (b.rush > 0){ b.grab = 1.6; b.rush = 0; hurt(b, 26, dx/D, dz/D, 26) } else if (T > (S.swung || 0) || b.big){ S.swung = T + .55; b.swing = b.big ? .8 : .65; snd.growl(b) } }
 }
-function join(a, b){ let p = a.pos.clone().lerp(b.pos, .5); for (let m of [a, b]){ S.items = S.items.filter(i => i.own != m); S.burn = S.burn.filter(e => e.b != m); S.wraps = S.wraps.filter(w => w.b != m); drop(m) } S.men = S.men.filter(m => m != a && m != b); let c = man('join', p.x, p.z, 1.32); c.v = 3.4; c.wake = .6; snd.crunch(c); burst(p.setY(p.y + 2), 24, 5) }
 function rollMan(b, dt, D, dx, dz, h){      // folds into a ball, comes straight at you, stops, looks again
   let p = b.pos; b.erode += h*dt*.022; if (h > .1) b.dirty = true
   if (!b.ball){
-    b.ball = 1; b.sy = 1; let old = b; S.items = S.items.filter(i => i.own != b); scene.remove(b.mesh); let c = new Snow(BALL, .165, 1); for (let k of ['d', 'd0', 'nx', 'ny', 'nz', 'ox', 'oy', 'oz', 'n', 'n0', 'mesh', 'g', 'cap', 'm']) b[k] = c[k]; b.head0 = b.low0 = 0; b.lump = 0; b.dirty = true; scene.add(b.mesh); b.piv.set(0, 1.35, 0); b.phase = 'aim'; b.cd = 1
+    b.ball = 1; b.sy = 1; let old = b; S.items = S.items.filter(i => i.own != b); scene.remove(b.mesh); let c = new Snow(BALL, .165, b.s); for (let k of ['d', 'd0', 'nx', 'ny', 'nz', 'ox', 'oy', 'oz', 'n', 'n0', 'mesh', 'g', 'cap', 'm']) b[k] = c[k]; b.head0 = b.low0 = 0; b.lump = 0; b.dirty = true; scene.add(b.mesh); b.piv.set(0, 1.35, 0); b.phase = 'aim'; b.cd = 1
     for (let s of [-1, 1]) S.items.push({k: 'coal', own: b, lp: V(s*.3, 1.75, 1.26), in: V(s*.25, 1.65, 1), q: new THREE.Quaternion, s: 1.5}); S.items.push({k: 'carrot', own: b, lp: V(0, 1.4, 1.36), in: V(0, 1.4, 1), q: new THREE.Quaternion, s: 1.1}); b.build([])
   }
-  let r = 1.35*Math.cbrt(clamp(b.n/b.n0, .1, 1)); b.cd -= dt*(b.stun ? 0 : 1); let v = b.vel
-  if (b.phase == 'aim'){ v.multiplyScalar(Math.exp(-dt*3)); tq.setFromEuler(eul.set(0, Math.atan2(dx, dz), 0)); b.q.slerp(tq, Math.min(1, dt*6)); if (b.cd < .45) p.x += Math.sin(T*70)*.03; if (b.cd < 0 && S.mode == 'play' && !b.wrap){ b.phase = 'go'; b.cd = clamp(D/14 + .8, 1.2, 3.4); let k = b.v/D/(1 + h*.7); v.set(dx*k, 0, dz*k); snd.scuff(b) } }
+  let r = 1.35*b.s*Math.cbrt(clamp(b.n/b.n0, .1, 1)); b.cd -= dt*(b.stun ? 0 : 1); let v = b.vel
+  if (b.phase == 'aim'){ v.multiplyScalar(Math.exp(-dt*3)); tq.setFromEuler(eul.set(0, Math.atan2(dx, dz), 0)); b.q.slerp(tq, Math.min(1, dt*6)); if (b.cd < .45){ p.x += Math.sin(T*70)*.03; if (!b.told) b.told = true, snd.warn(b) } if (b.cd < 0 && S.mode == 'play' && !b.wrap){ b.phase = 'go'; b.told = false; b.cd = clamp(D/14 + .8, 1.2, 3.4); let k = b.v/D/(1 + h*.7); v.set(dx*k, 0, dz*k); snd.scuff(b) } }
   else { if (b.cd < 0 || b.wrap || b.stun){ b.phase = 'aim'; b.cd = 1.5 } }
-  let ox = p.x, oz = p.z; p.x += v.x*dt; p.z += v.z*dt; let bx = p.x, bz = p.z; shoveOut(p, r, true); p.x = clamp(p.x, X0 - 26, X1 + 16); p.z = clamp(p.z, -25, 67); if (Math.hypot(p.x - bx, p.z - bz) > .02 && b.phase == 'go'){ v.multiplyScalar(-.3); b.phase = 'aim'; b.cd = 1.6; snd.crunch(b); burst(p, 10, 4) }
+  if (b.lost > 3){ b.lost = 0; return far(b) }
+  let ox = p.x, oz = p.z; p.x += v.x*dt; p.z += v.z*dt; let bx = p.x, bz = p.z; shoveOut(p, r, true); p.x = clamp(p.x, X0, X1); p.z = clamp(p.z, Z0, Z1); if (Math.hypot(p.x - bx, p.z - bz) > .02 && b.phase == 'go'){ v.multiplyScalar(-.3); b.phase = 'aim'; b.cd = 1.6; b.lost = (b.lost || 0) + (D > 25); snd.crunch(b); burst(p, 10, 4) }
   press(b, b.wx ?? ox, b.wz ?? oz, dt); b.wx = p.x; b.wz = p.z
   let l = Math.hypot(v.x, v.z); if (l > .5){ tq.setFromAxisAngle(tv.set(v.z/l, 0, -v.x/l), l*dt/r); b.q.premultiply(tq); b.step += l*dt; if (b.step > 3){ b.step = 0; snd.scuff(b) } } p.y = ground(p.x, p.z) + r; b.place()
   if (D < r + 1.5 && !b.grab && !b.stun && S.mode == 'play' && b.phase == 'go'){ b.grab = 1.5; hurt(b, 20, dx/D, dz/D, 20); v.multiplyScalar(-.35); b.phase = 'aim'; b.cd = 1.8 }
@@ -546,7 +568,7 @@ function lob(b, s, side = 0){ let p = V(.95, 4.6, .4).applyMatrix4(b.m), to = V(
 // ---- one step of everything
 const life = f => f.ice ? [.16, 8] : f.G?.big || f.k ? [1.1, 45] : [.22, 40]      // how hot, how long
 function step(dt){
-  if (S.mode == 'play' && S.w > 0 && S.w < 7 && !S.risks && S.prep <= 0 && powered() && up1() && (S.calm = (S.calm || 0) + dt) > 10){ S.calm = 0; if (S.skill < most() && !S.tries){ S.skill++; S.cap = Math.min(14, S.cap + 1); if (S.queue.length > 2) S.queue.splice(2, 0, ...[['small', 'small', 'roll'], ['throw', 'stare', 'walk'], ['small', 'small', 'iced']][(S.skill + 9) % 3].map(k => k == 'iced' && !(S.lvl[1] || S.lvl[3] || S.lvl[4]) ? 'walk' : k)) } }
+  if (S.mode == 'play' && S.w > 0 && S.w < 7 && !S.risks && S.prep <= 0 && powered() && up1() && (S.calm = (S.calm || 0) + dt) > 10){ S.calm = 0; if (S.skill < most() && !S.tries){ S.skill++; S.cap = Math.min(14, S.cap + 1); if (S.queue.length > 2) S.queue.splice(2, 0, ...[['walk', 'roll'], ['throw', 'stare', 'walk'], ['walk', 'iced']][(S.skill + 9) % 3].map(k => k == 'iced' && !(S.lvl[1] || S.lvl[3] || S.lvl[4]) ? 'walk' : k)) } }
   if (S.mode == 'lost' && T - S.endAt > .8) thaw(); offers(dt)
   T += dt; if (S.mode == 'play') S.t += dt; S.cool -= dt; if (S.str < 3 && (S.strT += dt) > 5){ S.strT = 0; S.str++; snd.ready() }
   if (!firing) S.lift = false; if (firing && S.mode == 'play' && !decorate(dt)) S.tally[S.gun][2] += dt, shoot(); if (S.job && S.prep <= 0){ S.job.s > S.job.E.len/2 ? hungIt(S.job.s/S.job.E.len) : S.job = null }
@@ -584,34 +606,55 @@ function walk(dt){
   me.land = Math.max(0, me.land - dt*4); me.draw = Math.max(0, (me.draw || 0) - dt*5); me.kv += (-me.kick*420 - me.kv*30)*dt; me.kick += me.kv*dt; me.shake = Math.max(0, me.shake - dt*2.6)
 }
 
-// ---- sound: placed left and right and by distance; nothing longer than half a second
-let ac, out, muted = false, noise
+// ---- sound: placed left, right and behind (duller), and by distance; nothing loops and nothing is longer than a second
+let ac, out, ears, muted = false, noise, voices = 0
 try { muted = !!localStorage['christmas-snowmen-mute'] } catch (e){}
-function wakeSound(){ if (!ac){ let A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A({latencyHint: 'interactive'}); out = ac.createDynamicsCompressor(); let g = ac.createGain(); g.gain.value = .5; out.connect(g); g.connect(ac.destination); noise = ac.createBuffer(1, ac.sampleRate*.5, ac.sampleRate); let d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = rnd()*2 - 1 } if (ac.state != 'running') ac.resume() }
-function spot(at, vol){ let g = ac.createGain(), p = ac.createStereoPanner(); at = at?.pos || at; if (at){ let dx = at.x - me.x, dz = at.z - me.z, d = Math.hypot(dx, dz), a = Math.atan2(dx, -dz) - me.yaw; p.pan.value = Math.sin(a)*Math.min(1, d/4)*.85; vol *= 1/(1 + d*d/160) } g.gain.value = vol; g.connect(p); p.connect(out); return g }
-function tone(at, f0, f1, dur, vol, type = 'sine', t0 = 0){ if (!ac || muted || quiet) return; let o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + t0; o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .002); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(g); g.connect(spot(at, vol)); o.start(t); o.stop(t + dur + .02) }
-function grit(at, f, dur, vol, t0 = 0, q = 1.3){ if (!ac || muted || quiet) return; let s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime + t0; s.buffer = noise; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .003); g.gain.exponentialRampToValueAtTime(.001, t + dur); s.connect(b); b.connect(g); g.connect(spot(at, vol)); s.start(t, rnd()*.1, dur + .02) }
+function wakeSound(){
+  if (!ac){
+    let A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A({latencyHint: 'interactive'}); out = ac.createDynamicsCompressor(); out.threshold.value = -16; out.ratio.value = 4; out.attack.value = .002; out.release.value = .12
+    let g = ac.createGain(), clip = ac.createWaveShaper(); g.gain.value = .65; clip.curve = Float32Array.from({length: 1025}, (_, i) => Math.tanh((i/512 - 1)*1.4)/Math.tanh(1.4)); ears = ac.createAnalyser(); ears.fftSize = 2048; out.connect(g); g.connect(clip); clip.connect(ears); ears.connect(ac.destination)
+    noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); let d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = rnd()*2 - 1
+  }
+  if (ac.state != 'running') ac.resume()
+}
+for (let e of ['pointerdown', 'mousedown', 'click', 'touchend', 'keydown']) addEventListener(e, wakeSound, {capture: true, passive: true})
+const mum = at => !ac || muted || quiet || ac.state != 'running' || voices > 70 || at && (at.pos || at).distanceToSquared && Math.hypot((at.pos || at).x - me.x, (at.pos || at).z - me.z) > 110
+function spot(at, vol){
+  let g = ac.createGain(), p = ac.createStereoPanner(), f = null; at = at?.pos || at
+  if (at){ let dx = at.x - me.x, dz = at.z - me.z, d = Math.hypot(dx, dz), a = Math.atan2(dx, -dz) - me.yaw, back = Math.max(0, -Math.cos(a))*Math.min(1, d/5); p.pan.value = Math.sin(a)*Math.min(1, d/4)*.9; vol *= 1/(1 + d*d/420); f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = Math.max(500, 9000*(1 - back*.86)/(1 + d/45)) }
+  g.gain.value = vol; if (f) g.connect(f), f.connect(p); else g.connect(p); p.connect(out); return g
+}
+function play(n, t, dur, stop){ voices++; n.onended = () => voices--; n.stop(t + dur + .03) }
+function tone(at, f0, f1, dur, vol, type = 'sine', t0 = 0){ if (mum(at)) return; let o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + t0; o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .002); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(g); g.connect(spot(at, vol)); o.start(t); play(o, t, dur) }
+function grit(at, f, dur, vol, t0 = 0, q = 1.3, f1 = f){ if (mum(at)) return; let s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime + t0; s.buffer = noise; b.type = 'bandpass'; b.frequency.setValueAtTime(f, t); b.frequency.exponentialRampToValueAtTime(f1, t + dur); b.Q.value = q; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .003); g.gain.exponentialRampToValueAtTime(.001, t + dur); s.connect(b); b.connect(g); g.connect(spot(at, vol)); s.start(t, rnd()*.2); play(s, t, dur) }
+// a throat: a rough low note shaken fast, through two mouth shapes that move
+function growl(at, f0, f1, dur, vol, t0 = 0, open = 1){
+  if (mum(at)) return; let t = ac.currentTime + t0, o = ac.createOscillator(), o2 = ac.createOscillator(), sh = ac.createOscillator(), sg = ac.createGain(), g = ac.createGain(), end = spot(at, vol)
+  o.type = o2.type = 'sawtooth'; for (let [k, m] of [[o, 1], [o2, 1.03]]) k.frequency.setValueAtTime(f0*m, t), k.frequency.linearRampToValueAtTime(f1*m, t + dur); sh.type = 'square'; sh.frequency.value = 23 + rnd()*9; sg.gain.value = .4; sh.connect(sg); let am = ac.createGain(); am.gain.value = .6; sg.connect(am.gain); o.connect(am); o2.connect(am)
+  for (let [a, b, q] of [[260, 480*open, 3], [700, 1100*open, 5]]){ let k = ac.createBiquadFilter(); k.type = 'bandpass'; k.Q.value = q; k.frequency.setValueAtTime(a, t); k.frequency.linearRampToValueAtTime(b, t + dur*.4); k.frequency.linearRampToValueAtTime(a*.8, t + dur); am.connect(k); k.connect(g) }
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(2.2, t + dur*.25); g.gain.linearRampToValueAtTime(0, t + dur); g.connect(end); o.start(t); o2.start(t); sh.start(t); play(o, t, dur); o2.stop(t + dur + .03); sh.stop(t + dur + .03)
+}
 const snd = {
-  shot(){ tone(null, 300 + rnd()*40, 90, .055, .5, 'triangle'); grit(null, 900, .04, .45, 0, .8) }, toss(){ tone(null, 210, 55, .16, 1, 'triangle'); grit(null, 500, .1, .8, 0, .8) }, hit(b){ grit(b, 620 + rnd()*300, .06, 1.3, 0, .9); tone(b, 190, 90, .05, .7) }, tink(p){ tone(p, 1500 + rnd()*500, 1300, .03, .25, 'triangle') }, tick(k){ tone(null, k ? 520 : 1150, k ? 780 : 1150, k ? .1 : .018, k ? .5 : .16, 'square') },
-  crunch(b){ for (let i = 0; i < 4; i++) grit(b, 350 + rnd()*500, .07, 1.5, i*.04, 1) }, thud(b){ tone(b, 95, 40, .14, 1.4); grit(b, 300, .08, 1, 0, .8) }, kill(b){ snd.crunch(b); tone(b, 160, 45, .28, 1.5); tone(null, 196, 196, .09, .3, 'triangle', .05); tone(null, 294, 294, .16, .3, 'triangle', .12) }, scuff(b){ let v = b.big ? 3 : 1; grit(b, b.big ? 200 : 520 + rnd()*200, .09, .9*v, 0, 1.4); tone(b, b.big ? 70 : 120, 50, .07, .5*v) },
-  splat(p){ grit(p, 500, .08, 1.3, 0, .8) }, hurt(){ tone(null, 140, 45, .2, 1.6); grit(null, 420, .14, 1.4, 0, .8) }, toss2(b){ grit(b, 1100, .08, .9, 0, 1) }, wrap(b){ for (let i = 0; i < 5; i++) tone(b, 500 + i*90, 460 + i*90, .035, .7, 'triangle', i*.035) }, ready(){ tone(null, 440, 440, .05, .2, 'triangle') }, step(h){ for (let i = 0; i < 2; i++) grit(null, 700 + rnd()*900, .035, h ? .25 : .12, i*.03, 1.6); if (h) tone(null, 100, 50, .08, .5) }, jump(){ grit(null, 500, .05, .2) },
-  stomp(b){ tone(b, 70, 28, .3, 3); grit(b, 220, .14, 2, 0, .8) }, crack(b){ for (let i = 0; i < 3; i++) tone(b, 1300 - i*280, 700 - i*150, .06, 1, 'triangle', i*.045); grit(b, 1500, .07, 1.4, 0, .9) }, glance(b){ tone(b, 1900 + rnd()*300, 1700, .03, .5, 'triangle') }, clunk(){ tone(null, 95, 45, .12, 1.4); grit(null, 260, .06, 1, 0, .8) }, outage(){ tone(null, 180, 32, .48, 1.8, 'triangle'); grit(null, 240, .16, 1.4, 0, .8) }, lever(){ tone(null, 120, 60, .09, 1.6); grit(null, 900, .04, 1); [262, 392].forEach((f, i) => tone(null, f, f, .16, .5, 'triangle', .08 + i*.07)) }, buzz(p){ tone(p, 740, 740, .07, .6, 'square'); tone(p, 740, 740, .07, .6, 'square', .14) },
-  bell(p){ for (let f of [620, 930, 1470]) tone(p, f, f*.995, .45, 1.2, 'triangle') },
-  clip(i){ tone(null, 500 + i*4, 500 + i*4, .035, .3, 'triangle') }, done(l){ [262, 330, 392, 523].slice(0, l + 1).forEach((f, i) => tone(null, f, f, .22, .5, 'triangle', i*.09)); grit(null, 700, .1, .6) }, hook(){ tone(null, 520, 780, .06, .4, 'triangle'); tone(null, 780, 780, .07, .3, 'triangle', .06) }, twang(p){ tone(p, 210, 120, .25, 1.4, 'triangle') }, creak(p){ tone(p, 150 + rnd()*40, 120, .06, .5, 'triangle') }, snap(p){ grit(p, 1300, .05, 2, 0, .7); tone(p, 420, 70, .22, 1.5, 'triangle') },
-  equip(i){ tone(null, 300 + i*60, 420 + i*70, .06, .35, 'triangle'); grit(null, 1100, .03, .3) }, empty(){ tone(null, 240, 150, .07, .4, 'square') }, big(){ tone(null, 130, 42, .2, 1.5, 'triangle'); grit(null, 380, .09, 1, 0, .8) }, ice(){ grit(null, 1500, .06, .7, 0, .8); tone(null, 260, 90, .08, .7, 'triangle') }, flash(){ tone(null, 1800, 200, .09, .5, 'triangle'); tone(null, 90, 40, .2, 1.2) }, laser(h){ tone(null, h ? 330 : 440, h ? 300 : 430, .1, h ? .22 : .13, 'sawtooth') },
-  blast(){ tone(null, 80, 30, .45, 2); grit(null, 700, .2, 1.3, 0, .6); [196, 247, 294, 392].forEach((f, i) => tone(null, f, f, .4, .35, 'triangle', .04 + i*.03)) }, lost(){ tone(null, 220, 70, .5, 1, 'triangle') }, win(){ [196, 247, 294, 392, 494].forEach((f, i) => tone(null, f, f, .4, .5, 'triangle', i*.11)) }
+  shot(){ tone(null, 420 + rnd()*50, 95, .07, .75, 'triangle'); grit(null, 1100, .05, .8, 0, .7, 500) }, big(){ tone(null, 150, 38, .28, 2, 'triangle'); grit(null, 420, .16, 1.8, 0, .6, 160); grit(null, 1600, .03, .9) }, ice(){ grit(null, 2100, .09, 1.5, 0, .7, 700); tone(null, 340, 80, .1, 1.1, 'triangle') }, flash(){ grit(null, 2600, .05, 1.6, 0, .5); tone(null, 110, 34, .34, 2); tone(null, 900, 120, .16, .7, 'sawtooth') }, laser(h){ tone(null, h ? 165 : 220, h ? 150 : 214, .1, h ? .5 : .3, 'sawtooth'); if (h) grit(null, 1300, .08, .7, 0, .8) }, toss(){ grit(null, 500, .2, 1.4, 0, .8, 1300); tone(null, 210, 70, .16, .9, 'triangle') },
+  hit(b){ grit(b, 420 + rnd()*200, .07, 2.6, 0, .8); tone(b, 170, 70, .07, 1.5); grit(b, 2300, .13, .9, .03, 1.2, 1300) }, tick(k){ if (k) tone(null, 330, 200, .1, .7, 'square'), tone(null, 95, 50, .12, 1.2); else tone(null, 700, 500, .02, .22, 'square') }, tink(p){ tone(p, 620 + rnd()*150, 420, .03, .5, 'triangle') }, glance(b){ tone(b, 980 + rnd()*160, 620, .05, 1.2, 'square'); grit(b, 1900, .03, 1) }, crack(b){ for (let i = 0; i < 4; i++) grit(b, 1700 - i*300, .05, 2.6, i*.05, 1.6); tone(b, 420, 90, .16, 2, 'square') },
+  crunch(b){ for (let i = 0; i < 5; i++) grit(b, 300 + rnd()*500, .08, 2.4, i*.042, 1) }, thud(b){ tone(b, 105, 34, .22, 3); grit(b, 240, .12, 2.4, 0, .7); tone(b, 80, 34, .12, 1.4, 'sine', .19) }, kill(b){ snd.crunch(b); growl(b, 120, 42, .5, 3); tone(b, 150, 36, .32, 2.4); grit(b, 1900, .3, 1.1, .1, 1, 700) }, scuff(b){ let v = b.big ? 3 : 1; grit(b, b.big ? 190 : 380 + rnd()*160, .1, 1.7*v, 0, 1.2); grit(b, 1000 + rnd()*300, .06, .8*v, .05, 5, 700); tone(b, b.big ? 62 : 100, 40, .09, 1.1*v) },
+  growl(b){ growl(b, b.big ? 58 : 88 + rnd()*20, b.big ? 78 : 140, b.big ? .8 : .5, b.big ? 3.5 : 2, 0, 1.3) }, mutter(b){ growl(b, b.big ? 48 : 70 + rnd()*25, b.big ? 42 : 58, .55 + rnd()*.3, .9, 0, .8) }, warn(b){ growl(b, 105, 175, .4, 3.2, 0, 1.6); grit(b, 600, .16, 1.4, .1, 1, 1100) }, miss(b){ grit(b, 500, .14, 1.8, 0, .9, 1200) }, toss2(b){ grit(b, 700, .16, 2.2, 0, .9, 1500); tone(b, 190, 90, .1, 1) }, splat(p){ grit(p, 480, .1, 2.4, 0, .7); tone(p, 130, 60, .08, 1.4) },
+  hurt(){ tone(null, 150, 38, .3, 2.6); grit(null, 420, .18, 2.2, 0, .7, 200); grit(null, 1400, .1, .8, .04) }, wrap(b){ for (let i = 0; i < 4; i++) tone(b, 260 + i*50, 230 + i*50, .05, 1.2, 'triangle', i*.05); grit(b, 800, .12, 1.4) }, ready(){ tone(null, 330, 440, .07, .45, 'triangle') }, step(h){ grit(null, 420 + rnd()*200, .05, h ? 1.4 : .8, 0, 1); if (h) tone(null, 100, 45, .1, .9) }, jump(){ grit(null, 420, .07, .4) },
+  stomp(b){ tone(b, 72, 26, .42, 5); grit(b, 200, .2, 3.4, 0, .7) }, roar(b){ growl(b, 52, 92, .95, 9, 0, 1.7); growl(b, 78, 60, .8, 5, .12, 1.2); tone(b, 60, 30, .6, 3) }, clunk(){ tone(null, 95, 40, .16, 2.2); grit(null, 260, .08, 1.7, 0, .7) }, outage(){ grit(null, 1500, .06, 1.8, 0, .6); tone(null, 200, 28, .9, 2.6, 'sawtooth'); grit(null, 200, .24, 2.4, .02, .7); tone(null, 60, 30, .5, 2, 'sine', .3) }, lever(){ tone(null, 120, 50, .12, 2.4); grit(null, 900, .05, 1.8); tone(null, 55, 110, .45, 1.4, 'sawtooth', .08) }, buzz(p){ for (let i of [0, .14]) tone(p, 415, 415, .08, 1.3, 'square', i) }, bell(p){ for (let f of [310, 466, 620]) tone(p, f, f*.99, .5, 1.8, 'triangle') },
+  clip(i){ tone(null, 300 + i*4, 260 + i*4, .04, .5, 'triangle'); grit(null, 900, .02, .6) }, done(l){ [196, 262, 330, 392].slice(0, l + 1).forEach((f, i) => tone(null, f, f, .24, .8, 'triangle', i*.09)); grit(null, 600, .1, 1) }, hook(){ tone(null, 260, 390, .08, .8, 'triangle'); grit(null, 900, .04, 1) }, twang(p){ tone(p, 210, 110, .3, 2.4, 'triangle') }, creak(p){ tone(p, 150 + rnd()*40, 110, .08, 1, 'sawtooth') }, snap(p){ grit(p, 1300, .06, 3, 0, .7); tone(p, 420, 60, .25, 2.4, 'triangle') }, equip(i){ grit(null, 700 + i*120, .04, 1); tone(null, 180 + i*40, 260 + i*50, .07, .7, 'triangle', .04) }, empty(){ tone(null, 200, 120, .07, .7, 'square') },
+  blast(){ tone(null, 85, 26, .7, 3.4); grit(null, 900, .45, 2.4, 0, .5, 180); tone(null, 440, 60, .3, 1, 'sawtooth') }, lost(){ growl(null, 60, 95, .9, 1.6); tone(null, 180, 40, .8, 1.6, 'triangle') }, win(){ [196, 247, 294, 392, 494].forEach((f, i) => tone(null, f, f, .4, .8, 'triangle', i*.11)) }
 }
 
 // ---- hud
 const button = (label, inner, f) => { let b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', label); b.title = label; b.innerHTML = inner; b.onclick = () => { f(); b.blur() }; $('#top').append(b); return b }
 const ic = d => `<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.6'>${d}</svg>`
 button('start over', ic("<path d='M5 12a7 7 0 107-7H8M11 2L8 5l3 3'/>"), () => { restart() })
-const drawSnd = () => sb.innerHTML = ic("<path fill='currentColor' d='M4 9h4l5-4v14l-5-4H4z'/>" + (muted ? "<path d='M16.5 9.500l5 5M21.500 9.500l-5 5'/>" : "<path d='M16 9q2 3 0 6'/>")), sb = button('sound', '', () => { muted = !muted; try { localStorage['christmas-snowmen-mute'] = muted ? 1 : '' } catch (e){} drawSnd() }); drawSnd()
-$('#bar').innerHTML = ['time', 'snowmen', 'score', 'streak'].map(k => `<div><small>${k}</small><span></span></div>`).join(''); const cells = [...document.querySelectorAll('#bar span')], pips = [...document.querySelectorAll('#str b')], slots = GUNS.map((g, i) => { let d = document.createElement('div'); d.innerHTML = `<small>${TOUCH ? '' : i + 1 + ' '}${g.s}</small><b></b><i></i>`; d.onpointerdown = e => { equip(i); e.preventDefault() }; $('#guns').append(d); return d }), text = (e, s) => { if (e.textContent != s) e.textContent = s }
+const mute = () => { muted = !muted; try { localStorage['christmas-snowmen-mute'] = muted ? 1 : '' } catch (e){} drawSnd(); if (!muted) wakeSound(), snd.done(1) }, drawSnd = () => sb.innerHTML = ic("<path fill='currentColor' d='M4 9h4l5-4v14l-5-4H4z'/>" + (muted ? "<path d='M16.5 9.500l5 5M21.500 9.500l-5 5'/>" : "<path d='M16 9q2 3 0 6'/>")) + `<span>sound ${muted ? 'off' : 'on'}</span>`, sb = button('sound', '', mute); sb.id = 'snd'; drawSnd()
+$('#bar').innerHTML = ['time', 'snowmen', 'score', 'streak'].map(k => `<div><small>${k}</small><span></span></div>`).join(''); const cells = [...document.querySelectorAll('#bar span')], pips = [...document.querySelectorAll('#str i')], slots = GUNS.map((g, i) => { let d = document.createElement('div'); d.innerHTML = `${TOUCH ? '' : `<kbd>${i + 1}</kbd>`}<small>${g.s}</small><b></b><i></i>`; d.onpointerdown = e => { equip(i); e.preventDefault() }; $('#guns').append(d); return d }), text = (e, s) => { if (e.textContent != s) e.textContent = s }
 let hitT = 0, big = false; function tick(k){ hitT = k ? .3 : .12; big = big && hitT > 0 || !!k; snd.tick(k) }
 const scr = p => { tv.copy(p).project(cam); let f = tw.subVectors(p, cam.position).dot(dir) > 0; return [(tv.x + 1)*W/2, (1 - tv.y)*H/2, f && Math.abs(tv.x) < .92 && Math.abs(tv.y) < .92] }
 function hud(dt){
-  text(cells[0], clock(S.t)); text(cells[1], left()); text(cells[2], Math.max(0, S.score).toLocaleString()); text(cells[3], 'x' + mult()); $('#guns').classList.toggle('hot', X2()); $('#keys').style.opacity = S.w > 0 ? 1 : 0; pips.forEach((p, i) => p.classList.toggle('on', i < 3 ? i < S.str : i - 3 < S.lines)); if (sayT > 0 && sayT < 1e8 && (sayT -= dt) <= 0) $('#say').textContent = ''
+  text(cells[0], clock(S.t)); text(cells[1], left()); text(cells[2], Math.max(0, S.score).toLocaleString()); text(cells[3], 'x' + mult()); $('#guns').classList.toggle('hot', X2()); pips.forEach((p, i) => p.classList.toggle('on', i < 3 ? i < S.str : i - 3 < S.lines)); if (sayT > 0 && sayT < 1e8 && (sayT -= dt) <= 0) $('#say').textContent = ''
   slots.forEach((d, i) => { let c = (S.lvl[i] ? 'has l' + (i && S.lvl[i]) : '') + (S.gun == i ? ' on' : ''); if (d.className != c) d.className = c; let k = !S.lvl[i] ? 0 : i ? Math.round(S.ammo[i]/full(i)*50)/50 : 1; if (d.k !== k) d.k = k, d.lastChild.style.transform = `scaleX(${k})` })
   hitT = Math.max(0, hitT - dt); if (!hitT) big = false; $('#hit').style.opacity = hitT ? 1 : 0; $('#hit').style.transform = `scale(${big ? 1.7 : 1})`; $('#ice').style.opacity = clamp(me.ice/75, 0, 1); ouch = Math.max(0, ouch - dt*4); glare = Math.max(0, glare - dt*2.6); $('#hurt').style.opacity = Math.max(ouch*.4, glare*glare*.62)
   let a = null, near = '', m = null; look2()
@@ -620,7 +663,7 @@ function hud(dt){
     else { let L = S.men.filter(b => alive(b) && !(b.wake > 0) && !b.hid).map(b => [b.pos.clone().setY(b.pos.y + 3*b.s), b]); if (L.length && !L.some(([p]) => scr(p)[2])) a = L.sort((x, y) => x[0].distanceTo(eye) - y[0].distanceTo(eye))[0][0]
       let s = STR[yard()]; if (powered() && s.L.length && !s.on && (up1() > 3 || S.men.some(b => b.big && b.n < b.n0*.75)) && S.w > 0 && S.prep <= 0){ m = s.mid; near = scr(m)[2] ? 'Shoot the lights on the house' : '' } }
   }
-  { let q = S.mode == 'play' && !S.going && spotAt(), key = TOUCH ? '“Hang”' : 'E'; if (q?.ring){ let c = V(q.ring.x, ground(q.ring.x, q.ring.z) + 4, q.ring.z); if (S.prep > 0 || S.end) m = c, a = c; if (S.end) near = q.near ? `${key}: hook it on` : q.b ? `${Math.ceil(q.d)} ft to go` : ''; else if (q.near && !near) near = `${key}: string from here${S.prep > 0 ? '' : ''}`; else if (S.prep > 0) near = 'Go to the ring' } if (S.prep > 0) near += `${near ? '\n' : ''}They come in ${Math.ceil(S.prep)}`; { let c = jobAt(), J = S.job; if (c && !(q?.near && S.end)){ let d = S.done[yard() + '-' + jobNow().i]; if (J || !d || !q?.ring){ m = c; a = c; near = (S.lift ? '' : J ? J.off && firing ? 'Back to the ring' : firing ? `${Math.round(J.q*100)}% neat` : 'Hold and keep following the edge' : d ? 'Again, neater, for a stronger one' : `Aim at the ring, hold, follow the edge`) + `\nThey come in ${Math.ceil(S.prep)}` } } } if (whyT > 0) near = why }
+  { let q = S.mode == 'play' && !S.going && spotAt(), key = TOUCH ? '“Hang”' : 'R'; if (q?.ring){ let c = V(q.ring.x, ground(q.ring.x, q.ring.z) + 4, q.ring.z); if (S.prep > 0 || S.end) m = c, a = c; if (S.end) near = q.near ? `${key}: hook it on` : q.b ? `${Math.ceil(q.d)} ft to go` : ''; else if (q.near && !near) near = `${key}: string from here${S.prep > 0 ? '' : ''}`; else if (S.prep > 0) near = 'Go to the ring' } if (S.prep > 0) near += `${near ? '\n' : ''}They come in ${Math.ceil(S.prep)}`; { let c = jobAt(), J = S.job; if (c && !(q?.near && S.end)){ let d = S.done[yard() + '-' + jobNow().i]; if (J || !d || !q?.ring){ m = c; a = c; near = (S.lift ? '' : J ? J.off && firing ? 'Back to the ring' : firing ? `${Math.round(J.q*100)}% neat` : 'Hold and keep following the edge' : d ? 'Again, neater, for a stronger one' : `Aim at the ring, hold, follow the edge`) + `\nThey come in ${Math.ceil(S.prep)}` } } } if (whyT > 0) near = why }
   if (S.mode == 'play' && S.sw){ let p = S.sw, d = Math.hypot(p[0] - me.x, p[1] - me.z); m = a = V(p[0], ground(...p) + 4.5, p[1]); near = d < 6 ? `Stay by the switch, ${Math.ceil(LEVER - S.lever)}` : `Switch, ${Math.ceil(d)} ft${S.lever ? '. Go back, nearly on' : ''}\n${lit() ? '' : 'Freezing. Light the way ahead'}` }
   let q = m && scr(m); $('#mark').style.opacity = q && q[2] ? .9 : 0; if (q) $('#mark').style.transform = `translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px)`; if (a && scr(a)[2]) a = null
   if (a){ let d = Math.atan2(a.x - me.x, -(a.z - me.z)) - me.yaw; $('#arrow').style.transform = `rotate(${d}rad)` } $('#arrow').style.opacity = a ? 1 : 0; text($('#near'), near)
@@ -651,8 +694,8 @@ function drawGun(){
 const dim = (c, k) => [c[0]*k, c[1]*k, c[2]*k]; let LB = []
 function draw(){
   for (let k in KIT) KIT[k].count = 0; LB = []; let q0 = Q1.identity()
-  for (let i of S.items) if (i.own){ let b = i.own; tw.copy(i.lp); let sq = i.q; if (i.k == 'stick' && b.act > 0 && i == b.arm?.[1]){ sq = Q1.setFromEuler(eul.set(-1.2*b.act/.4, 1.1, 0, 'YXZ')) } tw.applyMatrix4(b.m); tq.copy(b.q).multiply(sq); put(i.k, tw, tq, i.s*b.s) } else put(i.k, i.p, i.wq, i.s)
-  Q1.identity(); for (let b of S.bits) put('bit', b.p, Q1, b.s*(1 - b.t/b.life*.7)); for (let b of S.balls) put('bit', b.p, Q1, b.s); for (let p of S.pud){ tw.copy(p.p); tw.y = ground(tw.x, tw.z) + .03; tq.setFromAxisAngle(UP, p.t); put('puddle', tw, tq, p.r, 1, p.r) }
+  for (let i of S.items) if (i.own){ let b = i.own; tw.copy(i.lp); let sq = i.q; if (i.k == 'stick' && b.swing > 0) sq = Q1.setFromEuler(eul.set(-1.25*Math.min(1, (.6 - b.swing)*4), i == b.arm?.[1] ? .5 : -.5, 0, 'YXZ')); else if (i.k == 'stick' && b.act > 0 && i == b.arm?.[1]) sq = Q1.setFromEuler(eul.set(-1.2*b.act/.4, 1.1, 0, 'YXZ')); tw.applyMatrix4(b.m); tq.copy(b.q).multiply(sq); put(i.k, tw, tq, i.s*b.s) } else put(i.k, i.p, i.wq, i.s)
+  Q1.identity(); for (let b of S.bits) put('bit', b.p, Q1, b.s*(1 - b.t/b.life*.7)); for (let b of S.balls) put('bit', b.p, Q1, b.s); for (let p of S.pud){ tw.copy(p.p); if (!p.q){ let e = p.R*.7, x = tw.x, z = tw.z, L = [ground(x - e, z), ground(x + e, z), ground(x, z - e), ground(x, z + e), ground(x, z)]; p.y = Math.max(L[4], (L[0] + L[1])/2, (L[2] + L[3])/2) + .1; p.q = new THREE.Quaternion().setFromUnitVectors(UP, V((L[0] - L[1])/2/e, 1, (L[2] - L[3])/2/e).normalize()) } tw.y = p.y; tq.setFromAxisAngle(UP, p.t).premultiply(p.q); put('puddle', tw, tq, p.r, 1, p.r); let u = Math.max(0, 1 - (T - p.b)/50); put('slush', tw, tq, p.r*(.35 + .6*u), 1.5*u + .2, p.r*(.35 + .6*u)); let dx = me.x - tw.x, dz = me.z - tw.z, l = Math.hypot(dx, dz) || 1; if (l < 60 && powered()) LB.push([tw.x - dx/l*p.r*.45, tw.y + .03, tw.z - dz/l*p.r*.45, dim([1, .82, .6], .22 + .06*Math.sin(T*2 + p.t)), .07]) }
   for (let b of S.bulbs){ let k = b.die - T; k = k > 4 ? 1 : Math.sin(T*(9 + b.die % 5)) + Math.sin(T*23 + b.die*7) > (2.2 - k)*.7 ? .35 + k*.16 : .06; LB.push([b.p.x, b.p.y, b.p.z, k < 1 ? dim(b.c, k) : b.c, b.s]) } for (let f of S.falling) LB.push([f.p.x, f.p.y, f.p.z, f.c, f.k ? .16 : .08])
   for (let f of S.fly){ let u = f.t/f.T; for (let j = 0; j < 3; j++){ let v = Math.max(0, u - j*.035/f.T*1); tw.lerpVectors(f.a, f.to, v); LB.push([tw.x, tw.y, tw.z, dim(f.c, 1 - j*.32), (.1 - j*.02)*(f.G?.big ? 1.8 + .35*f.G.l : f.ice ? .6 : 1)*(X2() ? 1.5 : 1)]) } }
   for (let e of S.burn){ tw.copy(e.lp).addScaledVector(e.ld, -.06).applyMatrix4(e.b.m); LB.push([tw.x, tw.y, tw.z, e.c, e.G?.big ? .2 : e.G ? .06 : .1]) }
@@ -681,7 +724,10 @@ canvas.addEventListener('pointerdown', e => { if (e.pointerType == 'mouse'){ if 
 let wheeled = 0; canvas.addEventListener('wheel', e => { e.preventDefault(); if (Math.abs(e.deltaY) > 3 && performance.now() - wheeled > 160) wheeled = performance.now(), cycle(e.deltaY > 0 ? 1 : -1) }, {passive: false}); canvas.oncontextmenu = e => e.preventDefault(); document.addEventListener('pointerlockchange', () => { locked = document.pointerLockElement == canvas; if (locked) looks.clear(); else firing = false })
 addEventListener('pointermove', e => { if (locked) turn(clamp(e.movementX, -200, 200), clamp(e.movementY, -200, 200), .0021); else if (looks.has(e.pointerId)){ let p = looks.get(e.pointerId); turn(e.clientX - p[0], e.clientY - p[1], e.pointerType == 'mouse' ? .0045 : .0064); p[0] = e.clientX; p[1] = e.clientY } })
 const up = e => { if (e.pointerType == 'mouse' && e.button != 2) firing = false; looks.delete(e.pointerId) }; addEventListener('pointerup', up); addEventListener('pointercancel', up)
-addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey) return; if (/^Digit[1-5]/.test(e.code)) equip(e.code[5] - 1); if (e.code == 'KeyE' && !e.repeat) use(); if (e.code == 'KeyX' || e.code == 'Backspace') unhang(); if (/^(Key[WASDQF]|Arrow|Space|Shift|Enter)/.test(e.code)){ if (!e.repeat && (e.code == 'KeyQ' || e.code == 'KeyF')) toss(); if (e.code == 'Enter'){ if (S.prep > 0) S.prep = Math.min(S.prep, .1); begin() } keys[e.code] = 1; e.preventDefault() } }); addEventListener('keyup', e => keys[e.code] = 0); addEventListener('blur', () => { for (let k in keys) keys[k] = 0; firing = false })
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey) return; let k = e.code; if (/^Digit[1-5]/.test(k)) equip(k[5] - 1); if (!/^(Key[WASDQERFXCM]|Arrow|Space|Shift|Enter|Backspace)/.test(k)) return; e.preventDefault(); keys[k] = 1; if (e.repeat) return; wakeSound()
+  if (k == 'KeyQ') equip(S.last && S.lvl[S.last - 1] && S.last - 1 != S.gun ? S.last - 1 : 0); if (k == 'KeyE') cycle(1); if (k == 'KeyF') toss(); if (k == 'KeyR') use(); if (k == 'KeyX' || k == 'Backspace') unhang(); if (k == 'KeyC') firing = true, begin(); if (k == 'KeyM') mute(); if (k == 'Enter'){ if (S.prep > 0) S.prep = Math.min(S.prep, .1); begin() }
+}); addEventListener('keyup', e => { keys[e.code] = 0; if (e.code == 'KeyC') firing = false }); addEventListener('blur', () => { for (let k in keys) keys[k] = 0; firing = false })
 { let p = $('#pad'), id = null, mv = e => { let r = p.getBoundingClientRect(), x = (e.clientX - r.left)/r.width*2 - 1, y = (e.clientY - r.top)/r.height*2 - 1, l = Math.max(1, Math.hypot(x, y)*1.02); pad[0] = x/l; pad[1] = y/l; p.firstChild.style.transform = `translate(${pad[0]*41}px,${pad[1]*41}px)` }; p.onpointerdown = e => { begin(); id = e.pointerId; p.setPointerCapture(id); mv(e) }; p.onpointermove = e => { if (e.pointerId == id) mv(e) }; p.onpointerup = p.onpointercancel = () => { id = null; pad[0] = pad[1] = 0; p.firstChild.style.transform = '' }
   let f = $('#fire'); f.onpointerdown = e => { begin(); firing = true; f.setPointerCapture(e.pointerId); looks.set(e.pointerId, [e.clientX, e.clientY]) }; f.onpointerup = f.onpointercancel = e => { firing = false; looks.delete(e.pointerId) }; $('#toss').onpointerdown = () => { begin(); toss() }; $('#swap').onpointerdown = () => cycle(1); $('#use').onpointerdown = () => { begin(); use() }; let j = $('#jump'); j.onpointerdown = () => { begin(); keys.Space = 1 }; j.onpointerup = j.onpointercancel = j.onpointerleave = () => keys.Space = 0 }
 
@@ -690,6 +736,7 @@ let last = performance.now(), over = 0, grown = 0; const cost = [0, 0, 0]
 function frame(now){
   requestAnimationFrame(frame); let dt = clamp((now - last)/1000, .001, .1); last = now; let t0 = performance.now()
   if (W != innerWidth || H != innerHeight){ W = innerWidth; H = innerHeight; cam.aspect = W/H; cam.fov = W < H ? 76 : 62; cam.updateProjectionMatrix() }
+  if (look.ready) near()
   if (look.ready && !held){
     if (now > grown){ grown = now + (plants(true) ? 60 : 1500); if (!unsnow.done) unsnow() }
     walk(dt); over += dt; let n = 0; while (over > 1/60 && n++ < 6){ over -= 1/60; step(1/60) } if (n > 6) over = 0
@@ -702,5 +749,4 @@ function frame(now){
   if (look.ready && !frame.said){ frame.said = 1; say(TOUCH ? 'Hold shoot' : 'Click to shoot', 1e9) }
 }
 fresh(); requestAnimationFrame(frame)
-for (let h of [19, 20, 18, 21, 22]) solid(h)
-window.__snow = {waves: WAVES.length, get S(){ return S }, me, keys, look, step, walk, fresh, cost, STR, YARDS, yardX, target, look2, dir, eye, scr, alive, left, begin, blast, man, toss, give, equip, unsnow, use, spotAt, SWITCH, dark, light, lit, stage, finale, jobNow, jobAt, EDGE, yard, WAVES, offer, mult, hang, ANCH, fits, kill, solids, next, get ice(){ return iced }, get aimed(){ return aimed }, set fire(v){ firing = v }, set held(v){ held = v }, set quiet(v){ quiet = v }, plants, get T(){ return T }}
+window.__snow = {waves: WAVES.length, get S(){ return S }, me, keys, look, step, walk, fresh, cost, STR, YARDS, yardX, target, look2, dir, eye, scr, alive, left, begin, blast, man, toss, give, equip, unsnow, use, spotAt, SWITCH, dark, light, lit, stage, finale, jobNow, jobAt, EDGE, yard, WAVES, offer, mult, hang, ANCH, fits, kill, solids, next, get ice(){ return iced }, get aimed(){ return aimed }, set fire(v){ firing = v }, set held(v){ held = v }, set quiet(v){ quiet = v }, plants, get T(){ return T }, BOX, POSTS, snd, get sound(){ return {ac, ears, muted, voices} }, mute}
