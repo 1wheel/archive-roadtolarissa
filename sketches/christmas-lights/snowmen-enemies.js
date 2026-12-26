@@ -6,7 +6,7 @@ export const KINDS = {
   // broad as a door and iced over: nothing much gets in until the ice is cracked. Slow, and he lifts both arms a full second before they come down
   iced: {v: 3.4, s: 1.42, armor: 2.6, wind: 1.05, cost: 22, reach: 1.5, weak: {heat: .4, burst: 2, flash: .8, web: .6, cut: .5, shock: 1}, body: [[-.62, .85, -.05, .98], [.62, .85, -.05, .98], [0, 2.3, -.1, 1.3], [0, 3.3, -.12, .74], [-1.05, 2.95, -.2, .76], [1.05, 2.95, -.2, .76], F], say: 'Lights glance off the big one. Crack his ice'},
   // thin and far too tall, long arms to the ground. Moves only while unseen; slips out of strings, but one cut takes him down
-  stare: {v: 9.5, s: 1.62, wind: .5, weak: {cut: 2, flash: 1.6, web: .3, burst: .7}, body: [[0, .55, -.1, .68], [.06, 1.45, -.04, .55], [-.05, 2.35, .02, .52], [0, 3.15, -.05, .6], F], say: 'The tall one moves when you look away.\nCut him down'},
+  stare: {v: 9.5, s: 1.62, wind: .5, weak: {cut: 2, flash: 1.6, web: .3, burst: .7}, body: [[0, .55, -.1, .68], [.06, 1.45, -.04, .55], [-.05, 2.35, .02, .52], [0, 3.15, -.05, .6], F], say: 'The tall one moves when you look away.\nA thrown string cuts him down'},
   // hangs back and throws
   throw: {v: 2.8, weak: {web: 2, heat: 1.2, burst: .7}, say: 'That one throws. Tie him up'},
   // rolls straight at you; a string across the way splits him in two
