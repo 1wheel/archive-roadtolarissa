@@ -2,6 +2,7 @@
 import * as THREE from './three.module.min.js'
 import {loadStreet, loadHouse, houses, runs, Geo, C} from './street.js?5'
 import {openLook} from './street-look.js?6'
+import {KINDS, CODES, mul, foes} from './snowmen-enemies.js?1'
 import './tries.js'
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a)*t, RAD = Math.PI/180, $ = s => document.querySelector(s), canvas = $('#c')
@@ -120,7 +121,7 @@ class Snow {
     this.cell = cell; this.s = s
     if (from) Object.assign(this, {nx: from.nx, ny: from.ny, nz: from.nz, ox: from.ox, oy: from.oy, oz: from.oz, d: from.d.slice(), d0: from.d0, tint: from.tint, sd: from.sd})
     else {
-      let R = Math.max(...balls.map(b => b[3])) + .1, top = Math.max(...balls.map(b => b[1] + b[3])) + .1, nx = Math.ceil(R*2/cell) + 3, ny = Math.ceil(top/cell) + 3; Object.assign(this, {nx, ny, nz: nx, ox: -(nx - 1)*cell/2, oy: -cell*1.5, oz: -(nx - 1)*cell/2, sd: rnd()*99, tint: rnd()})
+      let R = Math.max(...balls.map(b => Math.max(Math.abs(b[0]), Math.abs(b[2])*.8) + b[3])) + .1, top = Math.max(...balls.map(b => b[1] + b[3])) + .1, nx = Math.ceil(R*2/cell) + 3, ny = Math.ceil(top/cell) + 3; Object.assign(this, {nx, ny, nz: nx, ox: -(nx - 1)*cell/2, oy: -cell*1.5, oz: -(nx - 1)*cell/2, sd: rnd()*99, tint: rnd()})
       let d = this.d = new Float32Array(nx*ny*nx), n = 0
       for (let k = 0; k < nx; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++){ let x = this.ox + i*cell, y = this.oy + j*cell, z = this.oz + k*cell, v = -9; for (let b of balls){ let e = b[3] - Math.hypot(x - b[0], y - b[1], z - b[2]), h = Math.max(.1 - Math.abs(v - e), 0)/.1; v = Math.max(v, e) + h*h*.025 } v = Math.min(v + lump(x + this.sd, y, z)*1.5, y); if (!i || !j || !k || i == nx - 1 || j == ny - 1 || k == nx - 1) v = Math.min(v, -.05); d[(k*ny + j)*nx + i] = v }
       this.d0 = d.slice()
@@ -157,7 +158,7 @@ class Snow {
     }
     function quad(a, b, c, e, f){ if (f) I3[ni++] = a, I3[ni++] = b, I3[ni++] = c, I3[ni++] = a, I3[ni++] = c, I3[ni++] = e; else I3[ni++] = a, I3[ni++] = c, I3[ni++] = b, I3[ni++] = a, I3[ni++] = e, I3[ni++] = c }
     if (nv > this.cap){ this.cap = Math.ceil(nv*1.4) + 200; this.g.dispose(); this.g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.cap*3), 3)); this.g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(this.cap*3), 3)); this.g.setIndex(new THREE.BufferAttribute(new Uint32Array(this.cap*7), 1)) }
-    let p = this.g.attributes.position, c = this.g.attributes.color, C = c.array, ix = this.g.index; p.array.set(P3.subarray(0, nv*3)); ni = Math.min(ni, this.cap*7); ix.array.set(I3.subarray(0, ni)); let s = this.s, wet = this.dead ? .85 : 1, cold = this.stun > .1 && this.frost && !this.dead
+    let p = this.g.attributes.position, c = this.g.attributes.color, C = c.array, ix = this.g.index; p.array.set(P3.subarray(0, nv*3)); ni = Math.min(ni, this.cap*7); ix.array.set(I3.subarray(0, ni)); let s = this.s, wet = this.dead ? .85 : this.sog || 1, cold = this.stun > .1 && this.frost && !this.dead
     for (let v = 0; v < nv; v++){
       let x = P3[v*3], y = P3[v*3 + 1], z = P3[v*3 + 2], n = (Math.round((z - oz)/cell)*ny + Math.round((y - oy)/cell))*nx + Math.round((x - ox)/cell), deep = clamp((d0[n] - .05)*7, 0, 1), g = .58 + .15*ns(Math.round(x*9), Math.round(y*9), Math.round(z*9)), dirt = clamp(ns(Math.round(x*4), Math.round(y*4 + this.sd), Math.round(z*4))*2 - 1.05 + Math.max(0, 1.1 - y)*.5 + .5*Math.max(0, Math.sin(x*2.3 + this.sd)*Math.sin(y*1.9 + this.sd*2)*Math.sin(z*2.1 + 2)), 0, .8)
       if (ns(Math.round(x*17), Math.round(y*17), Math.round(z*17)) > .86) dirt = .95; let r = mix(g*.97, .25, dirt), q = mix(g*1.01, .235, dirt), b = mix(g*1.05, .20, dirt); r = mix(r, .27, deep*.85)*wet; q = mix(q, .34, deep*.85)*wet; b = mix(b, .42, deep*.85)*wet
@@ -217,15 +218,15 @@ for (let h of YARDS){
 }
 
 // ---- state
-const KIND = {walk: {v: 4.4}, stare: {v: 9.5}, throw: {v: 2.6}, roll: {v: 13}, giant: {v: 3, s: 2.25}, iced: {v: 4}}
+const KIND = KINDS
 // [house, how many at once, who comes in this order]
-const CODE = {w: 'walk', s: 'stare', t: 'throw', r: 'roll', g: 'giant', o: 'stand', i: 'iced'}
+const CODE = CODES
 const wave = (h, cap, L, o = {}) => [h, cap, L.split(' ').flatMap(d => Array(+d.slice(1) || 1).fill(CODE[d[0]])), o]
 // road: which way down the street some of them come, 1 or -1, 2 for both; all: every one of them; prep: seconds before they do
-const WAVES = [wave(19, 6, 'w w w s w t w'), wave(19, 7, 'w2 s t w2 w2 r s w2 t w w2', {road: 1, prep: 24, lines: 1, job: 1}),
-  wave(20, 8, 't w2 w2 s2 i w2 r t w2 w2 i s r w2', {road: 2, prep: 24, lines: 2, job: 1}), wave(20, 8, 's w3 w2 r i t w2 s2 i r w2 w2', {road: 1, prep: 8, cut: 9, lurk: 'w3 s w'}),
-  wave(20, 8, 't2 i w3 w2 s2 w r2 w2 t w2 i w2', {road: 2, prep: 24, lines: 2, job: 1}), wave(21, 9, 'i2 t w2 w2 s2 r w i w2 t2 w2 r i w2', {road: 1, prep: 24, lines: 2, job: 1}),
-  wave(21, 9, 's2 i w3 t w2 r i s2 w3 t i w2 r w2', {road: 2, prep: 8, cut: 14, lurk: 'w s w i s w'}), wave(21, 5, 'g', {road: 2, prep: 8, lurk: 'w s i w s'})]
+const WAVES = [wave(19, 6, 'w w w s w t w'), wave(19, 7, 'w2 s t w2 r w2 s w2 t w r w', {road: 1, prep: 24, lines: 1, job: 1}),
+  wave(20, 8, 't w2 i w2 s w r t w2 i w s r w2', {road: 2, prep: 24, lines: 2, job: 1}), wave(20, 8, 'u w3 r t w u s i w2 r w u w', {road: 1, prep: 8, cut: 9, lurk: 'w3 s w'}),
+  wave(20, 8, 'c w3 t i w2 u s w2 r2 c w t i w', {road: 2, prep: 24, lines: 2, job: 1}), wave(21, 9, 'i2 c w2 t w2 u s2 w r i w2 t c w r u w', {road: 1, prep: 24, lines: 2, job: 1}),
+  wave(21, 9, 's2 i c w3 t u w r i s2 w2 c t i w2 u r w', {road: 2, prep: 8, cut: 14, lurk: 'w s u i s w'}), wave(21, 5, 'g', {road: 2, prep: 8, lurk: 'w s i w s'})]
 const NEWS = {1: 'Hang lights on this house for a gun', 2: 'From both ends now. Lights glance off the icy ones:\nbig bulbs crack them', 4: 'One more edge, one more gun', 5: 'Last yard. Hang this house too', 7: 'He is iced over. Crack him open.\nBig bulbs, laser or strobe'}
 let S, quiet = false, T = 0, sayT = 0; const me = {x: 243, z: 35, y: 0, vx: 0, vz: 0, vy: 0, yaw: 0, pitch: 0, air: false, walked: 0, ice: 0, kick: 0, kv: 0, shake: 0, land: 0}
 const say = (s, t = 3.5) => { if (!quiet){ $('#say').textContent = s; sayT = t } }
@@ -248,16 +249,17 @@ function face(b, thin = 0){      // eyes, mouth, nose: any that are missing. Nev
   if (!have(k => k == 'carrot' || k == 'hole')){ if (rnd() < .3) put('carrot', .03, .02, 1, new THREE.Quaternion, .85); else put('hole', .02, .02, 1, roll((rnd() - .5)*.3), 1.25) }
 }
 function man(kind, x, z, size){
-  let still = kind == 'stand', K = KIND[still ? 'walk' : kind], big = kind == 'giant', bent = (rnd() < .5 ? -1 : 1)*(.12 + rnd()*.16), b = new Snow(big ? MAN : MAN.map(([x, y, z, r], i) => [[-.5, .9, 1.3, .25][i]*bent, y, z, r*(i < 3 ? .93 + rnd()*.14 : 1)]), big ? .11 : .165, size || (K.s || 1)*(big ? 1 : 1.2 + rnd()*.12)); Object.assign(b, {hx: big ? 0 : .25*bent, tilt: (rnd() - .5)*.7, hq: new THREE.Quaternion, kind: still ? 'walk' : kind, still, v: K.v, yaw: 0, cd: 2 + rnd()*2, t: rnd()*9, grab: 0, stun: 0, wrap: 0, flinch: 0, base: 0, legs: 1, big, lean: 0, act: 0, iced: kind == 'iced' || big && (S.stage || 1) < 2, armor: big ? 24 : 1, shots: 0, cut: 0, vel: V(0, 0, 0), push: V(0, 0, 0), frost: false, step: 0, spin: 0, roll: false})
+  let still = kind == 'stand', K = KIND[still ? 'walk' : kind], big = kind == 'giant', bent = (rnd() < .5 ? -1 : 1)*(.12 + rnd()*.16), b = new Snow(big ? MAN : K.body ? K.body.map(([x, y, z, r], i, L) => [x + (i == L.length - 1 ? .25*bent : 0), y, z, r*(i < L.length - 1 ? .95 + rnd()*.1 : 1)]) : MAN.map(([x, y, z, r], i) => [[-.5, .9, 1.3, .25][i]*bent, y, z, r*(i < 3 ? .93 + rnd()*.14 : 1)]), big ? .11 : .165, size || (K.body ? K.s*(.96 + rnd()*.08) : (K.s || 1)*(big ? 1 : 1.2 + rnd()*.12))); Object.assign(b, {weak: K.weak || {}, wind: K.wind, cost: K.cost, reach: K.reach || 0, hx: big ? 0 : .25*bent, tilt: (rnd() - .5)*.7, hq: new THREE.Quaternion, kind: still ? 'walk' : kind, still, v: K.v, yaw: 0, cd: 2 + rnd()*2, t: rnd()*9, grab: 0, stun: 0, wrap: 0, flinch: 0, base: 0, legs: 1, big, lean: 0, act: 0, iced: kind == 'iced' || big && (S.stage || 1) < 2, armor: big ? 24 : K.armor || 1, shots: 0, cut: 0, vel: V(0, 0, 0), push: V(0, 0, 0), frost: false, step: 0, spin: 0, roll: false})
   b.pos.set(x, ground(x, z), z); b.yaw = Math.atan2(me.x - x, me.z - z); b.q.setFromAxisAngle(UP, b.yaw); b.place(); scene.add(b.mesh)
   let add = (k, x, y, z, rx = 0, ry = 0, rz = 0, s = 1) => { let c = V(x, y, z), it = {k, own: b, lp: c, q: new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), s, in: c.clone().multiplyScalar(1)}; let ax = b.d0 && 0; it.in.sub(tv.set(0, y > HEAD - .1 ? 4.24 : y > 1.9 ? 2.55 : .98, y > HEAD - .1 ? .56 : 0)).multiplyScalar(k == 'stick' ? .85 : .82).add(tv); S.items.push(it); return it }
   face(b); for (let i = 0; i < 6; i++){ let y = .5 + rnd()*2.6, a = (rnd() - .5)*2.4, r = 1.6; while (r > .1 && b.at(Math.sin(a)*r, y, Math.cos(a)*r) <= 0) r -= .04; add('leaf', Math.sin(a)*(r + .02), y, Math.cos(a)*(r + .02), rnd()*.6 - .3, a, rnd()*6, .8 + rnd()*.7) }
-  if (kind != 'stare') b.arm = [add('stick', -.7 + b.hx, 3.05, .1, -.25, -.75, 0, 1.15 + rnd()*.35), add('stick', .7 + b.hx, 3.05, .1, -.25, .75, 0, 1.15 + rnd()*.35)]
+  if (K.body) FOE.dress(b, add); else b.arm = [add('stick', -.7 + b.hx, 3.05, .1, -.25, -.75, 0, 1.15 + rnd()*.35), add('stick', .7 + b.hx, 3.05, .1, -.25, .75, 0, 1.15 + rnd()*.35)]
   let top = (k, x, y, z, rx, ry, rz, s) => { let i = add(k, x + b.hx, y, z, rx, ry, rz, s); i.f = true; i.in.set(b.hx, 4.55, .5); return i }
-  if (kind == 'throw') top('pail', .05, 4.68, .5, .3, 0, -.3, .95); else if (big || (kind == 'walk' || kind == 'iced') && rnd() < .45) top('hat', .08, 4.7, .46, .22, rnd()*6, .28, .9); else for (let i = 0; i < 4; i++) top('stick', (i - 1.5)*.2, 4.66, .4, -1.25 + rnd()*.5, (i - 1.5)*.7 + rnd()*.4, 0, .3 + rnd()*.28)
+  if (K.body); else if (kind == 'throw') top('pail', .05, 4.68, .5, .3, 0, -.3, .95); else if (big || (kind == 'walk' || kind == 'iced') && rnd() < .45) top('hat', .08, 4.7, .46, .22, rnd()*6, .28, .9); else for (let i = 0; i < 4; i++) top('stick', (i - 1.5)*.2, 4.66, .4, -1.25 + rnd()*.5, (i - 1.5)*.7 + rnd()*.4, 0, .3 + rnd()*.28)
   if (big){ b.stage = Math.max(1, S.stage); if (b.stage == 3){ b.iced = true; b.armor = 1e9; S.opt = {...S.opt, cut: 2.5}; S.cutDone = false } if (b.stage == 4) b.v = 6.2, b.heads = S.heads }
   S.men.push(b); b.dirty = true; b.build([]); return b
 }
+KIT.shard = many(make(g => { let c = C('#7f97a6'), d = C('#a9bfcb'); g.tube(V(0, -.12, 0), V(.02, .4, .03), .12, .075, c, 0, 5); g.tube(V(.02, .4, .03), V(.05, .85, .1), .075, .008, d, 0, 5) }), 260)
 // ======== END SHAPE
 const alive = b => !b.dead && !b.gone, left = () => S.men.reduce((n, b) => n + alive(b), 0) + (S.queue?.length || 0), up1 = () => S.men.reduce((n, b) => n + alive(b), 0), yard = () => WAVES[Math.min(S.w, WAVES.length - 1)][0], yardX = h => (houses[h].x0 + houses[h].x1)/2
 function pay(){ if (!S.over || S.over != S.w) return ''; S.over = 0; S.won += 300; S.score += 300; return 'The overload paid off: +300\n' }
@@ -266,7 +268,7 @@ function next(){
   S.w++; if (S.w >= WAVES.length) return win(); let [h, cap, L, opt] = WAVES[S.w], cx = yardX(h); S.going = false
   if (S.w && S.again != S.w && WAVES[S.w - 1][0] != h && Math.abs(me.x - cx) > 15){ S.w--; S.going = h; return }
   if (S.end) S.end = null, S.lines = Math.min(3, S.lines + 1); if (S.again == S.w){ if (++S.tries > 1) S.skill = Math.max(-3, Math.min(S.skill, 2) - 2) } else { S.tries = 0; let k = iced - S.took; if (S.w > 1) S.skill = clamp(S.skill + (k < 2 ? 2 : k < 5 ? 1 : 0), -3, most()); if (S.risks) S.skill = Math.min(S.skill, S.w) } S.took = iced
-  L = L.slice(); let g = S.w > 6 ? [] : S.w > 3 ? ['iced', 'walk', 'throw', 'stare', 'roll'] : S.w > 0 ? ['walk', 'throw', 'walk', 'stare', 'roll'] : []; if (S.skill > 0) for (let i = 0; i < Math.min(6, S.skill)*3 && g.length; i++) L.splice(Math.floor((i + 1)*L.length/(Math.min(6, S.skill)*3 + 1)), 0, g[i % g.length]); else if (S.skill < 0 && S.w < 7) L = L.filter((_, i) => i % 7 < 7 + S.skill)
+  L = L.slice(); let g = S.w > 6 ? [] : S.w > 3 ? ['iced', 'walk', 'throw', 'slush', 'stare', 'walk', 'roll', 'caller'] : S.w > 0 ? ['walk', 'throw', 'walk', 'stare', 'roll'] : []; if (S.skill > 0) for (let i = 0; i < Math.min(6, S.skill)*3 && g.length; i++) L.splice(Math.floor((i + 1)*L.length/(Math.min(6, S.skill)*3 + 1)), 0, g[i % g.length]); else if (S.skill < 0 && S.w < 7) L = L.filter((_, i) => i % 7 < 7 + S.skill)
   if ((L.includes('iced') || L.includes('giant')) && !S.lvl[1] && !S.lvl[3] && !S.lvl[4]) S.free = give(1)      // never iced ones without something that cracks them
   let easy = S.tries > 2 && S.w < 7; if (easy) L = L.filter((_, i) => i % 3 < 2)      // the fourth go at a wave is a third shorter
   S.queue = L; S.cap = Math.max(3, Math.min(14, cap + (S.skill > 0 ? Math.ceil(S.skill*.7) : S.skill) - easy*2)); S.gate = 0; S.sent = 0; if (S.pow != 'on') light(); S.since = 0; if (S.again != S.w) S.cutDone = false; S.opt = opt; let back = S.again == S.w; S.prep = back || S.early ? 0 : opt.prep || 0; S.early = false; S.again = S.w; if (S.w > 0) S.lines = clamp(S.lines + 1, opt.lines || 0, 3); S.new = false; S.pair = pair(h, opt)
@@ -324,13 +326,13 @@ function shatter(b){
 const knock = far => { for (let b of S.balls){ tv.subVectors(b.p, eye); let t = tv.dot(dir); if (t > 0 && t < far + 2 && tv.addScaledVector(dir, -t).length() < 1.1 + t*.05){ burst(b.p, 10, 3); b.dead = true } } }
 function strobe(l){
   glare = 1; snd.flash(); S.shots++; let n = 0
-  for (let b of S.men) if (alive(b)){ tv.set(b.pos.x, b.pos.y + (b.ball ? 0 : 2.6*b.s), b.pos.z).sub(eye); let d = tv.length(), e = tv.clone().divideScalar(d); if (d > 75 || e.dot(dir) < Math.cos(42*RAD) || trace(eye, e, d) < d - 2.2) continue; if (b.big && T < (b.im || 0)) continue; if (b.big) b.im = T + 6; b.stun = b.big ? 1.1 + .3*l : 2.4 + .8*l; crack(b, 3); b.erode += b.big ? 0 : .035*(l - 1); b.frost = b.dirty = true; b.next = 0; b.vel.set(0, 0, 0); n++ }
+  for (let b of S.men) if (alive(b)){ tv.set(b.pos.x, b.pos.y + (b.ball ? 0 : 2.6*b.s), b.pos.z).sub(eye); let d = tv.length(), e = tv.clone().divideScalar(d); if (d > 75 || e.dot(dir) < Math.cos(42*RAD) || trace(eye, e, d) < d - 2.2) continue; if (b.big && T < (b.im || 0)) continue; if (b.big) b.im = T + 6; b.stun = b.big ? 1.1 + .3*l : (2.4 + .8*l)*Math.max(.6, mul(b, 'flash')); FOE.feel(b, 'flash', tv.copy(b.pos).setY(b.pos.y + 3*b.s)); crack(b, 3); b.erode += b.big ? 0 : .035*(l - 1); b.frost = b.dirty = true; b.next = 0; b.vel.set(0, 0, 0); n++ }
   for (let b of S.balls) if (tv.subVectors(b.p, eye).normalize().dot(dir) > .75) burst(b.p, 8, 2), b.dead = true; if (n) S.hits++, tick()
 }
 function beam(dt, l){      // cuts where it crosses the snow; between frames too, so a quick sweep leaves no teeth
   S.ammo[4] = Math.max(0, S.ammo[4] - dt); S.used[4] = T; look2(); let d1 = TOUCH ? target(dir).d.clone() : dir.clone(), w = trace(eye, d1, 150), d0 = S.beam && T - S.beam.T < .05 ? S.beam.d : d1, n = clamp(Math.ceil(d0.angleTo(d1)/.006), 1, 9), hit = null, end = w
   for (let i = 1; i <= n; i++){
-    let d = d0.clone().lerp(d1, i/n).normalize(), h = aimAt(eye, d, w); if (i == n) end = h ? h.t : w; if (!h) continue; hit = h.b; h.b.src = 4; shatter(h.b); if (!h.b.iced) h.b.erode += dt/n*(h.b.big ? .03 : .12 + .06*l)*(X2() ? 2 : 1), h.b.dirty = true; let s = h.b.s, r = Math.max([.15, .2, .27][l - 1], h.b.cell*s*.95)/s*(1 + 1.7*Math.min(1, h.b.cut/.45))*HARD(); if (i == n) h.b.cut = Math.min(.6, h.b.cut + dt*2)
+    let d = d0.clone().lerp(d1, i/n).normalize(), h = aimAt(eye, d, w); if (i == n) end = h ? h.t : w; if (!h) continue; hit = h.b; h.b.src = 4; shatter(h.b); if (!h.b.iced) h.b.erode += dt/n*(h.b.big ? .03 : .12 + .06*l)*(X2() ? 2 : 1), h.b.dirty = true; let s = h.b.s, r = Math.max([.15, .2, .27][l - 1], h.b.cell*s*.95)/s*(1 + 1.7*Math.min(1, h.b.cut/.45))*HARD()*Math.sqrt(mul(h.b, 'cut')); if (i == n && rnd() < .08) FOE.feel(h.b, 'cut', tv.copy(h.lp).applyMatrix4(h.b.m)); if (i == n) h.b.cut = Math.min(.6, h.b.cut + dt*2)
     crack(h.b, dt*2.4/n); if (h.b.iced && h.b.big){ h.b.flinch = .12; continue }
     for (let t = 0; t < (1 + .45*l)/Math.min(s, 1.5); t += r) h.b.carve(h.lp.x + h.ld.x*t, h.lp.y + h.ld.y*t, h.lp.z + h.ld.z*t, r); h.b.flinch = .12
   }
@@ -368,7 +370,7 @@ const embed = (b, lp, ld, c, G) => S.burn.push({b, lp: lp.clone(), ld: ld.clone(
 function stick(p, c, k = .22, life = 40){ p = p.clone(); if (S.bulbs.length > 300){ let q = S.bulbs.shift(); warm(q.p, -q.k) } S.bulbs.push({p, c, k, t: T, die: T + life*(.85 + rnd()*.3), s: k > .8 ? .17 : .085}); warm(p, k) }
 function burst(p, n, v, s = .09){ if (quiet) return; for (let i = 0; i < n && S.bits.length < 400; i++) S.bits.push({p: V(p.x + (rnd() - .5)*.5, p.y + (rnd() - .5)*.5, p.z + (rnd() - .5)*.5), v: V((rnd() - .5)*v*2, rnd()*v, (rnd() - .5)*v*2), s: s*(.4 + rnd()), t: 0, life: .7 + rnd()*.8}) }
 function wrapUp(b, y){      // round the body at this height, then in through it
-  let R = [], c = y > HEAD - .25 ? .4 : .02; for (let i = 0; i < 16; i++){ let a = i/16*Math.PI*2, r = 1.5; while (r > .05 && b.at(Math.sin(a)*r, y, Math.cos(a)*r + c) <= 0) r -= .05; R.push(r + .03) } S.wraps.push({b, y, R, r: 0, t: 0, c: S.col++}); b.src = 5; b.wrap = 3
+  let R = [], c = y > HEAD - .25 ? .4 : .02; for (let i = 0; i < 16; i++){ let a = i/16*Math.PI*2, r = 2.2; while (r > .05 && b.at(Math.sin(a)*r, y, Math.cos(a)*r + c) <= 0) r -= .05; R.push(r + .03) } S.wraps.push({b, y, R, r: 0, t: 0, c: S.col++}); b.src = 5; b.wrap = 3*Math.max(.35, mul(b, 'web')); FOE.feel(b, 'web', tv.copy(b.pos).setY(b.pos.y + 3*b.s))
 }
 function blast(h){
   let s = STR[h]; if (s.on || !s.L.length || !powered()) return; s.on = T; houseOn(h); snd.blast(); me.shake = 1; flash = 1; let cx = yardX(h)
@@ -444,7 +446,7 @@ function press(b, ox, oz, dt){      // he can't get past a string: he leans on i
     let strain = 1 - L.hp/10, give = (.4 + 2*strain)*clamp(4*u*(1 - u), .15, 1), R = 1.0*b.s, d = ((p.x - L.p.x)*nx + (p.z - L.p.z)*nz)*side; let t0 = ((ox - L.p.x)*L.ux + (oz - L.p.z)*L.uz), t1 = ((p.x - L.p.x)*L.ux + (p.z - L.p.z)*L.uz), across = ((me.x - L.p.x)*nx + (me.z - L.p.z)*nz)*side < 0
     if (across && d < R + 6 && b.phase != 'go'){ let t = clamp(mix(t0, t1, .15), 1.2, L.len - 1.2); p.x += L.ux*(t - t1); p.z += L.uz*(t - t1); t1 = t }      // no squeezing round the end
     if (d > R + 1) L.on.delete(b); else L.on.set(b, side); if (d > R - give + .02){ if (d < R) L.bump.push([u, side*(d - R)]); continue } let t = t1, e = (R - give)*side; p.x = L.p.x + L.ux*t + nx*e; p.z = L.p.z + L.uz*t + nz*e; L.bump.push([u, -side*give])
-    if (b.phase == 'go'){ b.vel.multiplyScalar(-.5); b.phase = 'aim'; b.cd = 1.4; L.hp -= 1.4; L.shake = 1; snd.twang(p); burst(tv.set(p.x, p.y, p.z), 8, 3); continue }
+    if (b.phase == 'go'){ L.hp -= 1.4; FOE.halve(b); L.shake = 1; snd.twang(p); burst(tv.set(p.x, p.y, p.z), 8, 3); continue }
     if (b.stun || b.still) continue; L.w += (b.big ? 4.6 : b.s < .6 ? .35 : b.s < .9 ? .6 : 1)*(powered() ? 1 : 1.6); if (!powered()) continue; b.erode += dt*.02/b.s; b.hold = (b.hold || 0) + dt; b.dirty = true; b.src = 6; if (S.taught < 3) S.taught = 3, say('Got them. Shoot', 3)
     if (T > (b.burnt || 0)){ b.burnt = T + .13; L.shake = Math.max(L.shake, .35); let y = ground(p.x, p.z) + 2.8, k = Math.max(.05, R - .1 - b.hold*.055); tv.set(p.x - nx*side*k, y, p.z - nz*side*k).applyMatrix4(b.inv); b.carve(tv.x, tv.y, tv.z, .27/b.s); if (rnd() < .3) snd.creak(p); if (rnd() < .25) burst(tw.set(p.x - nx*side*R, y, p.z - nz*side*R), 1, 1.5) }
   }
@@ -537,7 +539,8 @@ function offers(dt){      // hold fire on it for a moment, so a stray shot never
 function streak(b){ let d = Math.hypot(b.pos.x - me.x, b.pos.z - me.z), was = mult(); S.streak = Math.min(4, S.streak + (d < 16 ? .5 : d < 25 ? .25 : .06)); let m = mult(); if (m > 1){ for (let i = 1; i < 5; i++) if (S.lvl[i]) S.ammo[i] = Math.min(full(i), S.ammo[i] + full(i)*.07*m); S.strT += m*.6 } if (m > was){ tone(null, 260 + m*90, 260 + m*90, .12, .4, 'triangle'); if (!S.told) S.told = true, say('Streak x2. Melt them close: it refills your guns.\nGetting hit ends it', 4) } }
 const mult = () => 1 + Math.floor(S.streak + 1e-6)
 
-// ---- the snowmen
+// ---- the snowmen: kinds in snowmen-enemies.js
+const FOE = foes({me, V, rnd, THREE, heat, hc, ground, alive, RGB, burst: (...a) => burst(...a), inView: b => inView(b), kill: b => kill(b), warm: (...a) => warm(...a), say: (...a) => say(...a), quietNow: () => sayT < .4, get S(){ return S }, get T(){ return T }, get snd(){ return snd }})
 const inView = b => { let a = Math.atan2(b.pos.x - me.x, -(b.pos.z - me.z)) - me.yaw; a = Math.atan2(Math.sin(a), Math.cos(a)); let half = Math.atan(Math.tan(cam.fov*RAD/2)*cam.aspect); return Math.abs(a) < Math.max(.45, half*.96) }
 function hurt(b, v, x, z, cost){ me.ice += cost*(1 + .04*Math.max(0, S.skill))*(S.w == 7 ? Math.max(1, 1.8 - .4*S.tries) : 1); iced++; S.streak = 0; S.calm = 0; me.vx += x*v; me.vz += z*v; me.vy = Math.max(me.vy, 4.5); me.air = true; me.shake = Math.max(me.shake, .7); ouch = 1; snd.hurt(); if (me.ice >= 100 && S.mode == 'play') lose() }
 let ouch = 0, iced = 0
@@ -545,8 +548,9 @@ function stepMan(b, dt){
   b.t += dt; let p = b.pos; if (alive(b) && !b.still && !b.stun && S.mode == 'play' && T > (S.hum || 0)){ let d = Math.hypot(p.x - me.x, p.z - me.z); if (d < 45 && rnd() < .06){ S.hum = T + .9 + rnd()*1.6; snd.mutter(b) } } b.flinch = Math.max(0, b.flinch - dt); b.cut = Math.max(0, b.cut - dt); b.stun = Math.max(0, b.stun - dt); b.wrap = Math.max(0, b.wrap - dt); b.grab = Math.max(0, b.grab - dt)
   if (b.frost && !b.stun) b.frost = false, b.dirty = true; if (b.push.lengthSq() > .01){ p.x += b.push.x*dt; p.z += b.push.z*dt; b.push.multiplyScalar(Math.exp(-dt*4.5)) }
   if (b.dead){ let k = T - b.dead; b.erode += dt*(b.big ? .16 : .42)*(.4 + k); b.sy = Math.max(.45, b.sy - dt*.35); b.dirty = true; b.piv.y = Math.min(b.base, b.piv.y + dt*7); b.place(); return }
-  let dx = me.x - p.x, dz = me.z - p.z, D = Math.hypot(dx, dz) || .1, h = heat[hc(p.x, p.z)], go = 0, mx = dx/D, mz = dz/D
+  let dx = me.x - p.x, dz = me.z - p.z, D = Math.hypot(dx, dz) || .1, h = (b.kind == 'slush' ? .3 : 1)*heat[hc(p.x, p.z)], go = 0, mx = dx/D, mz = dz/D
   if (D > (b.big ? 130 : 95) && !b.lurk && !b.still && !inView(b)) return far(b)
+  let quick = FOE.pre(b, dt, D)
   if (b.lurk){ if (D < 15 || b.n < b.n0*.985 || b.flinch) b.lurk = false; go = 0 }
   if (b.still){ if (b.n < b.n0*.93 || T - S.begun > 7) b.still = false; b.yaw = Math.atan2(dx, dz) } else if ((b.wake -= dt) > 0) go = 0
   else if (S.mode != 'play') go = 0
@@ -556,10 +560,10 @@ function stepMan(b, dt){
       if (b.stun || b.wrap) b.rush = 0; if (!b.rush && (b.wait = (b.wait ?? 3) - dt) < 0 && D > 9 && D < 62){ b.rush = 2.5; b.wait = b.stage == 4 ? 3 : 4.5; snd.stomp(b); snd.roar(b); if (!S.warned) S.warned = true, say('He charges. Step aside', 2.5) }
       if (b.rush > 0){ b.rush = Math.max(0, b.rush - dt); if (b.rush > 1.85){ go = 0; b.rx = me.x + me.vx*.5 - p.x; b.rz = me.z + me.vz*.5 - p.z; let l = Math.hypot(b.rx, b.rz) || 1; b.rx /= l; b.rz /= l } else { go = 21/b.v/(b.flinch ? .45 : 1); mx = b.rx; mz = b.rz } } } }
   else if (b.kind == 'roll') return rollMan(b, dt, D, dx, dz, h)
-  else go = 1
-  let R0 = b.big ? 12 : 8.5; if (!b.rush && go > 0 && D < R0) go = D < R0 - 1.5 ? -.7 : 0
+  else go = FOE.go(b, D) ?? 1
+  let R0 = b.big ? 12 : 8.5 + b.reach; if (!b.rush && go > 0 && D < R0) go = D < R0 - 1.5 ? -.7 : 0
   if (b.stun || b.lurk) go = 0
-  let k = (b.wrap ? .12 : 1)*(b.legs < .3 ? .45 : 1)*(b.flinch ? .45 : 1)/(1 + h*1.3), sp = go*b.v*k*(powered() ? 1 : 1.3)*(b.big || b.rush || b.kind == 'stare' ? 1 : b.jerk == 1 ? 2.5 : .42); b.erode += h*dt*.022/b.s; if (h > .1 || b.erode > .01) b.dirty = true
+  let k = (b.wrap ? .12 : 1)*(b.legs < .3 ? .45 : 1)*(b.flinch ? .45 : 1)/(1 + h*1.3), sp = go*b.v*quick*k*(powered() ? 1 : 1.3)*(b.big || b.rush || b.kind == 'stare' ? 1 : b.jerk == 1 ? 2.5 : .42); b.erode += h*dt*.022/b.s; if (h > .1 || b.erode > .01) b.dirty = true
   { let u = (b.t*.62 + b.sd) % 1; if (u > .72 && b.jerk < 1 && go > 0) grit(b, 420, .16, 1.6, 0, 2, 900); b.jerk = u > .72 ? 1 : Math.max(0, (b.jerk || 0) - dt*5); if (b.jerk < 1) b.jerk = Math.min(b.jerk, .99) }
   let ox = b.wx ?? p.x, oz = b.wz ?? p.z; p.x += mx*sp*dt; p.z += mz*sp*dt
   for (let m of S.men) if (m != b && alive(m)){ let x = p.x - m.pos.x, z = p.z - m.pos.z, d = Math.hypot(x, z) || .1, R = 1.35*(b.s + m.s); if (d < R) p.x += x/d*(R - d)*.4, p.z += z/d*(R - d)*.4 }
@@ -569,8 +573,8 @@ function stepMan(b, dt){
   let want = Math.atan2(dx, dz), da = Math.atan2(Math.sin(want - b.yaw), Math.cos(want - b.yaw)); if (!(b.kind == 'stare' && !go)) b.yaw += clamp(da, -1.6*dt, 1.6*dt)
   let gait = Math.min(1, run/dt/3), a = b.t*(b.big ? 2.75 : 5.5)/1 - .6, worn = 1 - b.n/b.n0, shake = (b.frost ? .012 : b.flinch*.25)*Math.sin(b.t*60); b.lean += ((b.rush > 1.85 ? -.3 : b.rush ? .35 : b.legs < .3 ? .5 : 0) + .06 + (b.jerk == 1 ? .24 : 0)*gait + worn*.18 - b.lean)*Math.min(1, dt*5)
   b.q.setFromEuler(eul.set(b.lean, b.yaw, (Math.sin(a/2)*.17 + worn*.16*Math.sin(b.t*1.3))*gait + worn*.1 + shake, 'YXZ')); p.y += Math.abs(Math.sin(a))*.12*gait*b.s; b.piv.y = Math.min(b.base, b.piv.y + dt*9); if (b.piv.y > b.base) b.piv.y = b.base; b.act = Math.max(0, b.act - dt); b.place()
-  if (b.swing > 0){ if (b.stun || b.wrap) b.swing = 0; else if ((b.swing -= dt) <= 0){ b.act = .3; b.grab = 2; if (D < R0 + 2) hurt(b, b.big ? 22 : 11, dx/D, dz/D, b.big ? 24 : 14); else snd.miss(b) } }
-  else if ((b.rush > 0 && b.rush < 1.85 ? D < 6.5 : D < R0 + 1) && !b.grab && !b.stun && !b.lurk && S.mode == 'play' && !b.still){ if (b.rush > 0){ b.grab = 1.6; b.rush = 0; hurt(b, 26, dx/D, dz/D, 26) } else if (T > (S.swung || 0) || b.big){ S.swung = T + .55; b.swing = b.big ? .8 : .65; snd.growl(b) } }
+  if (b.swing > 0){ if (b.stun || b.wrap) b.swing = 0; else if ((b.swing -= dt) <= 0){ b.act = .3; b.grab = 2; if (D < R0 + 2) hurt(b, b.big ? 22 : 11, dx/D, dz/D, b.big ? 24 : b.cost || 14); else snd.miss(b) } }
+  else if ((b.rush > 0 && b.rush < 1.85 ? D < 6.5 : D < R0 + 1) && !b.grab && !b.stun && !b.lurk && S.mode == 'play' && !b.still){ if (b.rush > 0){ b.grab = 1.6; b.rush = 0; hurt(b, 26, dx/D, dz/D, 26) } else if (T > (S.swung || 0) || b.big){ S.swung = T + .55; b.swing = b.big ? .8 : b.wind || .65; snd.growl(b) } }
 }
 function rollMan(b, dt, D, dx, dz, h){      // folds into a ball, comes straight at you, stops, looks again
   let p = b.pos; b.erode += h*dt*.022; if (h > .1) b.dirty = true
@@ -599,11 +603,11 @@ function step(dt){
   if (X2()) for (let i = 1; i < 5; i++) if (S.lvl[i]) S.ammo[i] = full(i)
   for (let i = 1; i < 5; i++) if (S.lvl[i] && T - S.used[i] > .5) S.ammo[i] = Math.min(full(i), S.ammo[i] + dt/GUNS[i].fill[S.lvl[i] - 1]*(1 + .5*S.extra))
   { let old = S.bulbs.some(b => T > b.die); if (old) S.bulbs = S.bulbs.filter(b => { if (T > b.die) warm(b.p, -b.k); return T <= b.die }) }
-  for (let f of S.fly){ f.t += dt; if (f.G && f.b && !f.b.gone) f.to.copy(f.lp).applyMatrix4(f.b.m); if (f.t < f.T) continue; f.done = true; if (f.b && !f.b.gone && f.b.at(f.lp.x + f.ld.x*.12, f.lp.y + f.ld.y*.12, f.lp.z + f.ld.z*.12) > -.25){ embed(f.b, f.lp, f.ld, f.c, f.G); f.b.src = f.g; shatter(f.b); let ice0 = f.b.iced; crack(f.b, f.g == 1 ? 1.4 + .5*f.G.l : f.g == 2 ? .06 : .035); if (ice0 && f.g != 1){ snd.glance(f.b); if (S.taught < 9 && f.b.shots++ > 5) S.taught = 9, say('It glances off the ice.\nBig bulbs, laser or strobe', 4) } f.b.flinch = ice0 ? .05 : .22; if (!f.mute) tick(), snd.hit(f.b); burst(f.to, f.G?.big ? 14 : f.ice ? 1 : 2, f.G?.big ? 4 : 2.5) } else if (f.b){ let d = tv.subVectors(f.to, f.a).normalize().clone(), t = trace(f.to, d, 80); stick(f.to.clone().addScaledVector(d, Math.max(0, t - .06)), f.c, ...life(f)) } else if (!f.lost){ let q = f.to; stick(q.clone().addScaledVector(f.n, .06), f.c, ...life(f)); if (!f.mute) snd.tink(q); for (let h of YARDS) if (!STR[h].on && S.w > 0 && h == yard() && STR[h].L.some(p => p.distanceTo(q) < 1.5)) blast(h) } }
+  for (let f of S.fly){ f.t += dt; if (f.G && f.b && !f.b.gone) f.to.copy(f.lp).applyMatrix4(f.b.m); if (f.t < f.T) continue; f.done = true; if (f.b && !f.b.gone && f.b.at(f.lp.x + f.ld.x*.12, f.lp.y + f.ld.y*.12, f.lp.z + f.ld.z*.12) > -.25){ embed(f.b, f.lp, f.ld, f.c, f.G); f.b.src = f.g; shatter(f.b); let ice0 = f.b.iced; crack(f.b, f.g == 1 ? 1.4 + .5*f.G.l : f.g == 2 ? .06 : .035); if (ice0 && f.g != 1){ snd.glance(f.b); if (S.taught < 9 && f.b.shots++ > 5) S.taught = 9, say('It glances off the ice.\nBig bulbs, laser or strobe', 4) } if (!ice0 && !f.mute) FOE.feel(f.b, f.g == 1 ? 'burst' : f.ice ? 'cut' : 'heat', f.to); f.b.flinch = ice0 ? .05 : .22*Math.min(1, mul(f.b, 'heat')); if (!f.mute) tick(), snd.hit(f.b); burst(f.to, f.G?.big ? 14 : f.ice ? 1 : 2, f.G?.big ? 4 : 2.5) } else if (f.b){ let d = tv.subVectors(f.to, f.a).normalize().clone(), t = trace(f.to, d, 80); stick(f.to.clone().addScaledVector(d, Math.max(0, t - .06)), f.c, ...life(f)) } else if (!f.lost){ let q = f.to; stick(q.clone().addScaledVector(f.n, .06), f.c, ...life(f)); if (!f.mute) snd.tink(q); for (let h of YARDS) if (!STR[h].on && S.w > 0 && h == yard() && STR[h].L.some(p => p.distanceTo(q) < 1.5)) blast(h) } }
   S.fly = S.fly.filter(f => !f.done)
   // bulbs in the snow melt a way in, then drop out
-  for (let e of S.burn) if (e.G){ e.t += dt; let G = e.G, s = e.b.s/(e.b.iced ? .45 : e.b.frost ? 1.35 : 1); e.lp.addScaledVector(e.ld, dt*G.v/s); e.b.carve(e.lp.x, e.lp.y, e.lp.z, Math.max(mix(G.r0, G.r, Math.min(1, e.t/G.grow))*HARD()*(e.b.big ? .56 : 1)/s, e.b.cell*.7)); if (e.t > G.T) through(e), e.done = true } else { e.t += dt; let s = e.b.s/(e.b.iced ? .35 : e.b.frost ? 1.35 : 1), r = (.13 + (e.b.big ? .05 : .27)*Math.min(1, e.t/.7))*HARD()/s; if (e.t < 1.5) e.lp.addScaledVector(e.ld, dt*.42/s); e.b.carve(e.lp.x, e.lp.y, e.lp.z, r); if (e.t > 1.7){ letGo(e); e.done = true } } S.burn = S.burn.filter(e => !e.done)
-  for (let w of S.wraps){ w.t += dt; w.r += dt*(w.b.big ? .2 : .36)/w.b.s; let b = w.b, ok = 0; for (let i = 0; i < 16; i++){ let a = i/16*Math.PI*2, r = Math.max(0, w.R[i] - w.r); if (r > .05) ok++; b.carve(Math.sin(a)*r, w.y, Math.cos(a)*r, .16/b.s) } if (!ok || w.t > 4 || b.dead && w.t > 2.4){ w.done = true; for (let i = 0; i < 16; i += 2){ let a = i/16*Math.PI*2, p = V(Math.sin(a)*.5, w.y, Math.cos(a)*.5).applyMatrix4(b.m); S.falling.push({p, vy: 0, c: RGB[(w.c + i) % 5]}) } } } S.wraps = S.wraps.filter(w => !w.done)
+  for (let e of S.burn) if (e.G){ e.t += dt; let G = e.G, s = e.b.s/(e.b.iced ? .45 : e.b.frost ? 1.35 : 1)/Math.sqrt(Math.min(1.6, mul(e.b, G.big ? 'burst' : 'cut'))); e.lp.addScaledVector(e.ld, dt*G.v/s); e.b.carve(e.lp.x, e.lp.y, e.lp.z, Math.max(mix(G.r0, G.r, Math.min(1, e.t/G.grow))*HARD()*(e.b.big ? .56 : 1)/s, e.b.cell*.7)); if (e.t > G.T) through(e), e.done = true } else { e.t += dt; let s = e.b.s/(e.b.iced ? .35 : e.b.frost ? 1.35 : 1)/Math.sqrt(mul(e.b, 'heat')), r = (.13 + (e.b.big ? .05 : .27)*Math.min(1, e.t/.7))*HARD()/s; if (e.t < 1.5) e.lp.addScaledVector(e.ld, dt*.42/s); e.b.carve(e.lp.x, e.lp.y, e.lp.z, r); if (e.t > 1.7){ letGo(e); e.done = true } } S.burn = S.burn.filter(e => !e.done)
+  for (let w of S.wraps){ w.t += dt; w.r += dt*(w.b.big ? .2 : .36*mul(w.b, 'web'))/w.b.s; let b = w.b, ok = 0; for (let i = 0; i < 16; i++){ let a = i/16*Math.PI*2, r = Math.max(0, w.R[i] - w.r); if (r > .05) ok++; b.carve(Math.sin(a)*r, w.y, Math.cos(a)*r, .16/b.s) } if (!ok || w.t > 4 || b.dead && w.t > 2.4){ w.done = true; for (let i = 0; i < 16; i += 2){ let a = i/16*Math.PI*2, p = V(Math.sin(a)*.5, w.y, Math.cos(a)*.5).applyMatrix4(b.m); S.falling.push({p, vy: 0, c: RGB[(w.c + i) % 5]}) } } } S.wraps = S.wraps.filter(w => !w.done)
   for (let f of S.falling){ f.vy -= 32*dt; f.p.y += f.vy*dt; let y = ground(f.p.x, f.p.z) + .06; if (f.p.y < y){ f.p.y = y; f.done = true; stick(f.p, f.c, ...life(f)) } } S.falling = S.falling.filter(f => !f.done)
   for (let b of S.bolas){
     b.t += dt; let a = b.p.clone(); if (b.aim && alive(b.aim)){ tv.set(0, HEAD - .3, 0).applyMatrix4(b.aim.m).sub(b.p).normalize().multiplyScalar(85); b.v.lerp(tv, Math.min(1, dt*9)) } else b.v.y -= 16*dt; b.p.addScaledVector(b.v, dt); let sp = b.v.length(), d = tw.copy(b.v).divideScalar(sp).clone()
@@ -660,6 +664,7 @@ function growl(at, f0, f1, dur, vol, t0 = 0, open = 1){
 }
 const snd = {
   shot(){ tone(null, 420 + rnd()*50, 95, .07, .75, 'triangle'); grit(null, 1100, .05, .8, 0, .7, 500) }, big(){ tone(null, 150, 38, .28, 2, 'triangle'); grit(null, 420, .16, 1.8, 0, .6, 160); grit(null, 1600, .03, .9) }, ice(){ grit(null, 2100, .09, 1.5, 0, .7, 700); tone(null, 340, 80, .1, 1.1, 'triangle') }, flash(){ grit(null, 2600, .05, 1.6, 0, .5); tone(null, 110, 34, .34, 2); tone(null, 900, 120, .16, .7, 'sawtooth') }, laser(h){ tone(null, h ? 165 : 220, h ? 150 : 214, .1, h ? .5 : .3, 'sawtooth'); if (h) grit(null, 1300, .08, .7, 0, .8) }, toss(){ grit(null, 500, .2, 1.4, 0, .8, 1300); tone(null, 210, 70, .16, .9, 'triangle') },
+  douse(b){ grit(b, 1500, .16, 1.1, 0, .8, 500) }, scream(b){ growl(b, 210, 330, 1.1, 5, 0, 2.2); growl(b, 317, 260, .9, 3, .08, 1.9) }, ow(b){ growl(b, 190, 95, .22, 2, 0, 1.5) },
   hit(b){ grit(b, 420 + rnd()*200, .07, 2.6, 0, .8); tone(b, 170, 70, .07, 1.5); grit(b, 2300, .13, .9, .03, 1.2, 1300) }, tick(k){ if (k) tone(null, 330, 200, .1, .7, 'square'), tone(null, 95, 50, .12, 1.2); else tone(null, 700, 500, .02, .22, 'square') }, tink(p){ tone(p, 620 + rnd()*150, 420, .03, .5, 'triangle') }, glance(b){ tone(b, 980 + rnd()*160, 620, .05, 1.2, 'square'); grit(b, 1900, .03, 1) }, crack(b){ for (let i = 0; i < 4; i++) grit(b, 1700 - i*300, .05, 2.6, i*.05, 1.6); tone(b, 420, 90, .16, 2, 'square') },
   crunch(b){ for (let i = 0; i < 5; i++) grit(b, 300 + rnd()*500, .08, 2.4, i*.042, 1) }, thud(b){ tone(b, 105, 34, .22, 3); grit(b, 240, .12, 2.4, 0, .7); tone(b, 80, 34, .12, 1.4, 'sine', .19) }, kill(b){ snd.crunch(b); growl(b, 120, 42, .5, 3); tone(b, 150, 36, .32, 2.4); grit(b, 1900, .3, 1.1, .1, 1, 700) }, scuff(b){ let v = b.big ? 3 : 1; grit(b, b.big ? 190 : 380 + rnd()*160, .1, 1.7*v, 0, 1.2); grit(b, 1000 + rnd()*300, .06, .8*v, .05, 5, 700); tone(b, b.big ? 62 : 100, 40, .09, 1.1*v) },
   growl(b){ growl(b, b.big ? 58 : 88 + rnd()*20, b.big ? 78 : 140, b.big ? .8 : .5, b.big ? 3.5 : 2, 0, 1.3) }, mutter(b){ growl(b, b.big ? 48 : 70 + rnd()*25, b.big ? 42 : 58, .55 + rnd()*.3, .9, 0, .8) }, warn(b){ growl(b, 105, 175, .4, 3.2, 0, 1.6); grit(b, 600, .16, 1.4, .1, 1, 1100) }, miss(b){ grit(b, 500, .14, 1.8, 0, .9, 1200) }, toss2(b){ grit(b, 700, .16, 2.2, 0, .9, 1500); tone(b, 190, 90, .1, 1) }, splat(p){ grit(p, 480, .1, 2.4, 0, .7); tone(p, 130, 60, .08, 1.4) },
@@ -738,7 +743,7 @@ function draw(){
     for (let k in SIGN){ let m = SIGN[k], on = o?.k == k; m.visible = on; if (!on) continue; let D = o.p.distanceTo(eye), z = Math.max(1, D/(W < H ? 13 : 19)), q = Math.min(1, 5/D); m.position.copy(o.p); m.position.y += 1.6 + z; m.position.sub(cam.position).multiplyScalar(q).add(cam.position); m.scale.setScalar(z*q);      // held close, so no tree hides it
       m.quaternion.copy(cam.quaternion); m.updateMatrixWorld(); let n = 14; for (let i = 0; i < n; i++){ let a = i/n*Math.PI*2, r = Math.max(.9, D*.035); tw.set(Math.cos(a)*r, Math.sin(a)*r, 0).applyQuaternion(cam.quaternion).add(o.p); LB.push([tw.x, tw.y, tw.z, i/n < (S.take || 0)/.9 ? [1, .1, .05] : dim([1, .7, .2], .6 + .3*Math.sin(T*6 + i)), .04 + D*.0016]) } }
     if (X2()) for (let [x, z] of SWITCH) if (rnd() < .4) LB.push([x + rnd() - .5, ground(x, z) + 4 + rnd(), z + .3, [.6, .8, 1], .12]) }
-  drawStrings(); drawGun(); for (let k in KIT) KIT[k].instanceMatrix.needsUpdate = true; look.bulbs(LB)
+  FOE.glow(LB); drawStrings(); drawGun(); for (let k in KIT) KIT[k].instanceMatrix.needsUpdate = true; look.bulbs(LB)
 }
 
 // ---- hands
