@@ -1,7 +1,7 @@
 // What happens depends on where a shot lands. Every character carries a few spots; a light counts for the one it touches, a burst for all that are near.
 // What the names mean and what decorations use is in the notes above zones(). init(ctx) once, from snowmen.js
 import * as THREE from './three.module.min.js'
-import {mul} from './snowmen-enemies.js?4'
+import {mul} from './snowmen-enemies.js?5'
 let X; export const init = x => { X = x }
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rnd = Math.random, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), turn = a => Math.atan2(Math.sin(a), Math.cos(a)), one = V(), two = V(), q0 = new THREE.Quaternion
 const isEye = k => k.startsWith('eye'), pal = [.16, .13, .1]
@@ -15,10 +15,10 @@ const wood = p => { X.burst(p, 7, 4, .07); X.grit(p, 1300, .05, 3, 0, .8, 500); 
 // ---- the spots. {name, at: [x, y, z] in his own feet or b => that, r, hp, on(b, z, how), if(b), band: only the height counts, item}
 function usual(b){
   let eye = side => ({name: side < 0 ? 'eyeR' : 'eyeL', r: .3, hp: b.big ? 9 : 3, at: b => { let i = eyeOf(b, side); return i ? turned(b, i) : [0, -99, 0] }, if: b => !b.iced && !!eyeOf(b, side), gone: b => !eyeOf(b, side), on: b => eyeOut(b, side)})
-  let arm = side => ({name: side < 0 ? 'armR' : 'armL', side, r: .42, hp: b.big ? 34 : b.kind == 'iced' ? 11 : 7, at: b => { let i = stick(b, side); return i ? [i.lp.x, i.lp.y, i.lp.z] : [0, -99, 0] }, if: b => !!stick(b, side), gone: b => !stick(b, side), on: b => dropArm(b, side)}), bare = b => !b.iced
+  let arm = side => ({name: side < 0 ? 'armR' : 'armL', side, r: .42, hp: b.big ? 28 : b.kind == 'iced' ? 7 : 4, at: b => { let i = stick(b, side); return i ? [i.lp.x, i.lp.y, i.lp.z] : [0, -99, 0] }, if: b => !!stick(b, side), gone: b => !stick(b, side), on: b => dropArm(b, side)}), bare = b => !b.iced
   if (b.kind == 'roll') return [{name: 'ball', at: [0, 1.35, 0], r: 9, hp: 5, if: b => b.ball && b.phase == 'go', on: veer}]
   let L = [eye(-1), eye(1), arm(-1), arm(1)]
-  if (b.kind == 'caller') L.unshift({name: 'mouth', at: b => [b.hx, 4, 1.15], r: .32, hp: 7, on: hush})
+  if (b.kind == 'caller') L.unshift({name: 'mouth', at: b => [b.hx, 4, 1.15], r: .55, hp: 4, on: hush})
   if (b.kind == 'stare') return [...L, {name: 'knees', at: [0, .9, 0], band: true, r: .6, hp: 11, on: shrink}]
   let low = b.big ? [30, 40] : [9, 13]; L.push({name: 'base', at: [0, .55, 0], band: true, r: .5, hp: low[0], if: bare, on: (b, z) => { limp(b, .6); if (z.hp == low[0]) z.hp = low[1], z.got = 0, z.broken = 0; else root(b, b.big ? 4 : 6) }})
   if (!b.big) L.push({name: 'middle', at: [0, 1.85, 0], band: true, r: .28, hp: 8, if: bare, on: b => halve(b, 1.85)})
@@ -54,7 +54,7 @@ export const over = h => h.b && X.alive(h.b) && !h.b.lump && !h.b.asleep ? h.z |
 
 // ---- what comes of it
 export function dropArm(b, side){
-  let i = stick(b, side), k = side > 0 ? 2 : 1; if ((b.offs || 0) & k) return; b.offs = (b.offs || 0) | k; one.set(0, 0, 0); if (i){ let p = i.lp.clone().applyMatrix4(b.m); X.loosen(i); i.v.addScaledVector(one.copy(p).sub(X.me).setY(0).normalize(), 5); wood(p) } b.armless = Math.min(2, (b.armless || 0) + 1); b.cost = (b.cost || 14)*.55; b.swing = 0; b.flinch = .6; b.push.addScaledVector(one, 4)
+  let i = stick(b, side), k = side > 0 ? 2 : 1; if ((b.offs || 0) & k) return; b.offs = (b.offs || 0) | k; one.set(0, 0, 0); if (i){ let p = i.lp.clone().applyMatrix4(b.m); X.loosen(i); i.v.addScaledVector(one.copy(p).sub(X.me).setY(0).normalize(), 5); wood(p) } b.armless = Math.min(2, (b.armless || 0) + 1); b.cost = (b.cost || 14)*.5; b.swing = 0; b.flinch = 1; if (!b.big) b.reel = X.T + 1, b.grab = Math.max(b.grab || 0, 2.2); b.push.addScaledVector(one, 4)
   if (b.kind == 'throw'){ b.kind = 'walk'; b.v *= 1.25; b.told = false; once('throw', "He can't throw now") } if (b.armless > 1) b.ram = true, b.v *= 1.2
 }
 export function limp(b, k){ b.limp = Math.max(.3, (b.limp ?? 1)*k); b.list = .16*(rnd() < .5 ? -1 : 1); X.snd.crunch(b); X.burst(one.copy(b.pos).setY(b.pos.y + .6), 14, 4) }
@@ -76,7 +76,7 @@ export function sever(b, L){
   if (!L.length || !b.zones || b.own && b.kind != 'tinsel' || b.big || b.ball || b.dead || b.lump || !b.head0) return L; let main = L[0], top = L.reduce((m, p) => p[3] > m[3] ? p : m, main)
   if (L.length > 1 && !b.headless && top[3] > b.head0*.3){
     let low = L.reduce((m, p) => p[2] < m[2] ? p : m, main); if (top != low && top[1] > b.n0*.2){ L = [top, ...L.filter(p => p != top)]; b.zones = b.zones.filter(z => !['base', 'middle', 'knees'].includes(z.name)); b.n0 = top[1]; b.low0 = 1e9; if (!b.kneel || b.halved) b.crawl = true, b.cost = 5, b.limp = Math.min(b.limp, .7), ends(b, 6, .5); return L } }
-  if (!b.headless && main[3] < b.head0*.22 && main[1] > b.n0*.3 && !(b.frost && b.stun) && (L.length > 1 && top[3] > b.head0*.25 || b.sorehead > 6)) behead(b, main[1])
+  if (!b.headless && main[3] < b.head0*.22 && main[1] > b.n0*.3 && !(b.frost && b.stun) && (L.length > 1 && top[3] > b.head0*.25 || b.sorehead > 10)) behead(b, main[1])
   return L
 }
 function behead(b, n){ b.headless = true; b.eyes = 0; b.swing = 0; b.wildT = X.T + 9; b.reel = X.T + .5; b.howl = 0; b.zones = b.zones.filter(z => z.side || z.band); b.cost = (b.cost || 14)*1.25; b.limp = Math.max(b.limp, .8); b.swing = b.grab = 0; ends(b, 9, .4*n/b.n0); X.snd.crunch(b); X.tick(true); once('head', 'No head. Keep clear, he hits anyone') }

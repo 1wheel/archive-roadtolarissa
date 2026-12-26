@@ -28,7 +28,7 @@ export function throwing({me, eye, dir, look2, muzzle, snd, touch, S, edgeNow, b
   const at = (f, t) => V(f.m.x + f.v.x*t, f.m.y + f.v.y*t - G/2*t*t, f.m.z + f.v.z*t)
   // where a throw this hard comes down, and what it does there
   function flight(J, pw){
-    let m = muzzle().clone(), c = point(J).sub(m), h = Math.hypot(c.x, c.z) || 1, el = Math.min(1.4, Math.atan2(c.y, h) + LOFT), need = h/Math.cos(el)/Math.sqrt(2/G*Math.max(.3, h*Math.tan(el) - c.y)), V0 = 16 + (Math.max(60, need*1.25) - 16)*pw, f = {m, pw, v: V(c.x/h*Math.cos(el)*V0, Math.sin(el)*V0, c.z/h*Math.cos(el)*V0), list: [], kind: 'short'}
+    let m = muzzle().clone(), c = point(J).sub(m), h = Math.hypot(c.x, c.z) || 1, el = Math.min(1.4, Math.atan2(c.y, h) + LOFT), need = h/Math.cos(el)/Math.sqrt(2/G*Math.max(.3, h*Math.tan(el) - c.y)), V0 = 16 + (Math.max(62, need*1.4) - 16)*pw, f = {m, pw, v: V(c.x/h*Math.cos(el)*V0, Math.sin(el)*V0, c.z/h*Math.cos(el)*V0), list: [], kind: 'short'}
     let z = (J.got.length ? tip(J) : J.H[J.first]).p.z + .3, T = (z - m.z)/f.v.z, y = m.y - me.y - .2, Tg = (f.v.y + Math.sqrt(Math.max(0, f.v.y*f.v.y + 2*G*y)))/G; if (!(T > 0) || Tg < T){ f.T = Math.max(.05, Tg); f.q = at(f, f.T); return f }
     f.T = T; let q = f.q = at(f, T); if (!J.got.length){ let e = J.H[J.first], d = Math.hypot(q.x - e.p.x, q.y - e.p.y); if (d < (touch ? 2.7 : 2)) f.list.push(J.first), f.kind = 'on', f.out = d; else f.kind = q.y > e.p.y ? 'over' : 'wall'; return f }
     let a = tip(J), wide = touch ? .6 : .3, k0 = 1, nx = J.H[ahead(J)]; f.out = 0

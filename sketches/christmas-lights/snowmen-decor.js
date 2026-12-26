@@ -1,9 +1,9 @@
 // The block's own yard decorations, which wake up and fight, each from the yard where it really stands. snowmen.js calls these; x is what it lends.
 // Until its wave a decoration is the drawn one. Then the drawn one is folded away and this one stands up in its place.
 import * as THREE from './three.module.min.js'
-import {KINDS, CODES} from './snowmen-enemies.js?4'
+import {KINDS, CODES} from './snowmen-enemies.js?5'
 import {rig} from './snowmen-walk.js?1'
-import {steer} from './snowmen-zones.js?1'
+import {steer} from './snowmen-zones.js?2'
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rnd = Math.random, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, k) => a + (b - a)*k
 const F = [0, 4.24, .56, .64], h = Math.hypot

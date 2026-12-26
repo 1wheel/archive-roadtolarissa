@@ -51,7 +51,7 @@ export function near(){      // a dark house close by that you are facing: it ca
 export function end(){ let S = G.S(), k = G.YARDS.filter(lit).length; for (let h of G.YARDS) if (lost(h)) G.look.house(h, {lights: false, windows: false}); if (!S.ended) S.ended = true, S.homes = k, S.score += k*LINE, S.kept = (S.kept || 0) + k*LINE }
 export const line = () => `${G.S().homes || 0} of ${G.YARDS.length} houses lit ${G.S().kept < 0 ? '-' : '+'}${Math.abs(G.S().kept || 0).toLocaleString()}`
 export function hud(){
-  let S = G.S(), h = S.mode == 'play' && G.powered() ? G.YARDS.filter(beset).sort((a, b) => D[b].out/st(b).L.length - D[a].out/st(a).L.length)[0] : null, p = h != null && st(h).mid, q = p && G.scr(p), see = q && q[2], on = Math.sin(G.T()*9) > -.3 ? 1 : .35
+  let S = G.S(), h = S.mode == 'play' && G.powered() && !pressed(12, 0) ? G.YARDS.filter(beset).sort((a, b) => D[b].out/st(b).L.length - D[a].out/st(a).L.length)[0] : null, p = h != null && st(h).mid, q = p && G.scr(p), see = q && q[2], on = Math.sin(G.T()*9) > -.3 ? 1 : .35
   el.style.opacity = p && !see ? on : 0; ring.style.opacity = see ? on : 0; if (see) ring.style.transform = `translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px)`; else if (p) el.style.transform = `rotate(${Math.atan2(p.x - G.me.x, G.me.z - p.z) - G.me.yaw}rad)`
 }
 export const debug = () => D

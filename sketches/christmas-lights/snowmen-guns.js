@@ -1,12 +1,12 @@
 // The five earned guns: what each one does to a patch of ground, and how they add up. Gun 0, the plain stream, stays in snowmen.js.
 // Damage kinds: heat burst flash web cut shock; an enemy's b.weak scales them. States, in seconds: b.wet b.frozen b.netted b.burning
 import * as THREE from './three.module.min.js'
-import {mul, KINDS} from './snowmen-enemies.js?4'
-import {wound, land, heard} from './snowmen-zones.js?1'
+import {mul, KINDS} from './snowmen-enemies.js?5'
+import {wound, land, heard} from './snowmen-zones.js?2'
 
 // n: how many shots, fill: seconds for one more; by how well they were earned
 export const GUNS = [{s: 'lights'}, {s: 'burst', n: [4, 5, 6], fill: [4.4, 3.7, 3], say: 'Burst. Cracks ice, and finishes what is netted or frozen'}, {s: 'net', n: [2, 3, 4], fill: [6, 5, 4], say: 'Net. Drags a group into a heap. Then burst it'},
-  {s: 'strobe', n: [2, 3, 4], fill: [9, 7.5, 6], say: 'Strobe. Freezes what is in front of you.\nThen a burst or a shock shatters them'}, {s: 'shock', n: [6, 8, 10], fill: [1.7, 1.4, 1.1], say: 'Shock. Jumps between them, further if they are wet.\nLights make them wet'}, {s: 'flood', n: [1, 2, 3], fill: [11, 9, 7], say: 'Floodlight. Set it down and it holds that spot'}]
+  {s: 'strobe', n: [2, 3, 4], fill: [9, 7.5, 6], say: 'Strobe. Freezes what is in front of you.\nThen a burst shatters them'}, {s: 'shock', n: [6, 8, 10], fill: [1.7, 1.4, 1.1], say: 'Shock. Jumps between them, further if they are wet.\nLights make them wet'}, {s: 'flood', n: [1, 2, 3], fill: [11, 9, 7], say: 'Floodlight. Set it down and it holds that spot'}]
 let X; export const arm = x => { X = x }
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rnd = Math.random, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), dim = (c, k) => [c[0]*k, c[1]*k, c[2]*k], HOT = [1, .5, .14], LAMP = [1, .86, .6], BLUE = [.45, .65, 1]
 const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), mid = b => V(b.pos.x, b.pos.y + (b.ball ? 1.35 : 2.5)*b.s, b.pos.z), men = () => X.S.men.filter(b => X.alive(b) && !(b.wake > .1))
@@ -15,10 +15,10 @@ function show(b, kind){ if (X.T < (b.shown || 0)) return; b.shown = X.T + .35; X
 // everything that hurts one of them. amount: feet of snow off all round; p, d: where and which way, for a bite and a shove
 export function hit(b, kind, amount, p, d){
   let {S} = X, k = mul(b, kind); show(b, kind); b.dirty = true; if (amount > .02) b.next = 0
-  if (kind == 'burst' || kind == 'shock'){ if (b.frost && b.stun && !b.dead && !b.lump){ if (mul(b, 'flash') >= 1) combo('Frozen, so it shatters'); X.shatter(b, true); if (b.dead) return k; amount *= 1.4 } X.crack(b, k*(kind == 'burst' ? 4 + S.lvl[1] : 1.3 + .3*S.lvl[4])) }
+  if (kind == 'burst' || kind == 'shock'){ if (kind == 'burst' && b.frost && b.stun && !b.dead && !b.lump){ if (mul(b, 'flash') >= 1) combo('Frozen, so it shatters'); X.shatter(b, true); if (b.dead) return k; amount *= 1.4 } X.crack(b, k*(kind == 'burst' ? 4 + S.lvl[1] : 1.3 + .3*S.lvl[4])) }
   if (kind == 'flash') X.crack(b, 3*k)
   if (kind == 'shock' && k <= .5 && !(b.wet > 0)) return k      // dry, those only jolt
-  b.erode += amount*k*X.HARD()*(b.iced ? .2 : 1)*(b.big ? .2 : 1)/Math.max(.7, b.s)*(b.ball ? 3 : KINDS[b.kind]?.neck || 1)
+  b.erode += amount*k*X.HARD()*(b.iced ? .2 : 1)*(b.big ? .15 : 1)/Math.max(.7, b.s)*(b.ball ? 3 : KINDS[b.kind]?.neck || 1)
   if (p && k >= 1 && !b.iced && !b.gone){ let o = mid(b), v = o.clone().sub(p), l = v.length() || 1, t = b.ray(p, v.divideScalar(l), l + 3); if (t < 1e3) b.carve(X.lp.x, X.lp.y, X.lp.z, Math.min(1.1, 1.8*amount*k)*X.HARD()/Math.max(.8, b.s)) }
   if (d && !b.big) b.push.x += d.x, b.push.z += d.z
   return k

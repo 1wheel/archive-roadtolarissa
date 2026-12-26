@@ -14,7 +14,7 @@ export const KINDS = {
   // a sagging heap of wet slush: bulbs near him go out and hardly hurt him. Frozen, he is brittle
   slush: {v: 4, s: 1.2, sog: .62, weak: {heat: .35, flash: 2, burst: .7, cut: .6}, body: [[0, .5, 0, 1.5], [.35, 1.35, .05, 1.1], [-.15, 2.35, .1, .92], [0, 3.35, .2, .66], F], say: 'Slush drowns your bulbs. Freeze him, then anything breaks him'},
   // keeps away and screams: everyone in earshot comes faster until he is gone. Alone, or after 40 s, he comes too. Falls to almost anything that reaches him
-  caller: {v: 5, s: 1.4, neck: .6, weak: {heat: 4, flash: .7, web: .5, burst: .5, shock: .5}, body: [[0, .8, -.1, .95], [0, 1.95, -.1, .62], [0, 3, -.05, .78], F], say: 'His scream drives the others. Your lights reach him'},
+  caller: {v: 5, s: 1.4, neck: .6, weak: {heat: 4, flash: .7, web: .5, burst: .5, shock: .5}, body: [[0, .8, -.1, .95], [0, 1.95, -.1, .62], [0, 3, -.05, .78], F], say: 'His scream drives the others.\nShoot his mouth to shut him up'},
   giant: {v: 3, s: 2.25, weak: {}}
 }
 export const CODES = {w: 'walk', s: 'stare', t: 'throw', r: 'roll', g: 'giant', o: 'stand', i: 'iced', u: 'slush', c: 'caller'}

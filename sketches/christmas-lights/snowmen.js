@@ -2,15 +2,15 @@
 import * as THREE from './three.module.min.js'
 import {loadStreet, loadHouse, houses, runs, Geo, C} from './street.js?5'
 import {openLook} from './street-look.js?6'
-import {throwing} from './snowmen-throw.js?4'
-import {KINDS, CODES, mul, foes} from './snowmen-enemies.js?4'
-import {decor, decorKit, DECOR} from './snowmen-decor.js?3'
+import {throwing} from './snowmen-throw.js?5'
+import {KINDS, CODES, mul, foes} from './snowmen-enemies.js?5'
+import {decor, decorKit, DECOR} from './snowmen-decor.js?4'
 import './tries.js'
-import {GUNS, HAND, arm, clear, drawGuns, fire, hit, kit, lamps, soak, stepGuns, stepStates} from './snowmen-guns.js?4'
+import {GUNS, HAND, arm, clear, drawGuns, fire, hit, kit, lamps, soak, stepGuns, stepStates} from './snowmen-guns.js?5'
 import * as DARE from './snowmen-dare.js?2'
 import {opening} from './snowmen-intro.js?2'
-import * as HOUSE from './snowmen-houses.js?3'
-import * as ZONES from './snowmen-zones.js?1'
+import * as HOUSE from './snowmen-houses.js?4'
+import * as ZONES from './snowmen-zones.js?2'
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a)*t, RAD = Math.PI/180, $ = s => document.querySelector(s), canvas = $('#c')
 const TOUCH = matchMedia('(hover: none) and (pointer: coarse)').matches, rnd = Math.random, COLS = ['#ff3b20', '#ffb21a', '#35c84a', '#3b6cff', '#ff5fc0'], RGB = COLS.map(c => [1, 3, 5].map(i => parseInt(c.substr(i, 2), 16)/255))
@@ -219,15 +219,21 @@ for (let h of YARDS){
 
 // ---- state
 const KIND = KINDS
-// [house, how many at once, who comes in this order]
+// [house, how many at once, who comes in this order: one of a few casts, chosen by the seed, so a run meets about half of them]
 const CODE = CODES
-const wave = (h, cap, L, o = {}) => [h, cap, L.split(' ').flatMap(d => Array(+d.slice(1) || 1).fill(CODE[d[0]])), o]
+const wave = (h, cap, L, o = {}) => [h, cap, [].concat(L).map(l => l.split(' ').filter(d => d).flatMap(d => Array(+d.slice(1) || 1).fill(CODE[d[0]]))), o]
+const PLAIN = ['walk', 'stare', 'throw', 'iced']
 // road: which way down the street some of them come, 1 or -1, 2 for both; all: every one of them; prep: seconds of daylight before they do
-const WAVES = [wave(19, 6, 'w w w s w t w'), wave(19, 7, 'w2 s t p r w2 s w t y r p', {road: 1, prep: 24, lines: 1, job: 1}),
-  wave(20, 8, 't w2 i n s w r t p i w s r y', {road: 2, prep: 22, lines: 2, job: 1}), wave(20, 8, 'u w2 y r t a q s i d w r q u w', {road: 1, prep: 8, cut: 9, lurk: 'w3 s w'}),
-  wave(21, 8, 'c n w t i x u s d r q c a t i y', {road: 2, prep: 18, lines: 2, job: 1}), wave(12, 9, 'i2 c d t p u s2 a z i n t c y r u x', {road: -1, prep: 15, lines: 2, job: 1}),
-  wave(12, 9, 's2 i c d w t q a r i s z n c t i x w u q d', {road: 2, prep: 7, cut: 14, lurk: 'w s u i s w'}), wave(21, 5, 'g', {road: 2, prep: 5, lurk: 'w s i w s'})]
-const NEWS = {1: 'Hang lights on this house for a new gun.\nThey come back when it gets dark', 2: 'From both ends now. Lights glance off the icy ones:\na burst or the strobe cracks them', 4: 'Hang this house too, one more gun', 5: 'They have taken the North Pole.\nHang it for the last gun', 7: 'Back home, and he is iced over. Crack him open.\nBurst, strobe or shock'}
+const WAVES = [wave(19, 6, 'w w w s w t w'), wave(19, 7, ['w2 r t w2 r s w t r w', 'w2 y t w2 y s w t y w', 'w2 n w t s w n w2 t w'], {road: 1, prep: 24, lines: 1, job: 1}),
+  wave(20, 8, ['w i t w2 i s w2 t i w', 'w q i w2 q t w i s w q', 'w d i w2 d t w i s w d'], {road: 2, prep: 22, lines: 2, job: 1}), wave(20, 7, ['w u s w2 u t w u s w2 u t', 'w a s w2 a t w a s w2 a t'], {road: 1, prep: 10, cut: 9, lurk: 'w2 s'}),
+  wave(21, 8, ['w c w2 t i w2 s c w i t w', 'w p w2 t w i p w2 s w p t'], {road: 2, prep: 18, lines: 2, job: 1}), wave(12, 9, ['w z w2 s i z w2 t z w i s w z', 'w x w2 s i x w2 t x w i s w x'], {road: -1, prep: 15, lines: 2, job: 1}),
+  wave(12, 9, '', {road: 2, prep: 10, cut: 14, lurk: 'w s i w'}), wave(21, 5, 'g', {road: 2, prep: 16, lines: 2, lurk: 'w s i w'})]
+// who is in wave w of this run. The seventh brings back everyone new so far
+function cast(w){
+  let L = WAVES[w][2], pick = v => WAVES[v][2][Math.floor(DARE.luck(S.seed, v, 110)*WAVES[v][2].length)]; if (L[0].length) return pick(w)
+  let N = [...new Set([1, 2, 3, 4, 5].flatMap(pick))].filter(k => !PLAIN.includes(k)); return N.concat(N).flatMap((k, i) => [k, ['walk', 'walk', 'iced', 'walk', 'throw', 'stare'][i % 6]])
+}
+const NEWS = {1: 'Hang lights on this house for a new gun.\nThey come back when it gets dark', 2: 'From both ends now. Crack the icy ones\nwith a burst', 4: 'Hang this house too, one more gun', 5: 'They have taken the North Pole.\nHang it for the last gun', 6: 'Everyone you have met, all at once', 7: 'Back home, and he is iced over. Crack him open.\nBurst, strobe or shock'}
 let S, quiet = false, T = 0, sayT = 0; const me = {x: 243, z: 35, y: 0, vx: 0, vz: 0, vy: 0, yaw: 0, pitch: 0, air: false, walked: 0, ice: 0, kick: 0, kv: 0, shake: 0, land: 0}
 const say = (s, t = 3.5) => { if (!quiet){ $('#say').textContent = s; sayT = t } }
 const HX = X1 - X0 + 40, HZ = 220, heat = new Float32Array(HX*HZ), hc = (x, z) => clamp(Math.floor(z - Z0 + 10), 0, HZ - 1)*HX + clamp(Math.floor(x - X0 + 20), 0, HX - 1)
@@ -263,17 +269,17 @@ KIT.shard = many(make(g => { let c = C('#7f97a6'), d = C('#a9bfcb'); g.tube(V(0,
 // ======== END SHAPE
 const alive = b => !b.dead && !b.gone, left = () => S.men.reduce((n, b) => n + alive(b), 0) + (S.queue?.length || 0), up1 = () => S.men.reduce((n, b) => n + alive(b), 0), yard = () => WAVES[Math.min(S.w, WAVES.length - 1)][0], yardX = h => (houses[h].x0 + houses[h].x1)/2
 function pay(){ if (!S.over || S.over != S.w) return ''; S.over = 0; S.won += 300; S.score += 300; return 'The overload paid off: +300\n' }
-function more(){ S.skill++; S.cap = Math.min(14, S.cap + 1); if (S.queue.length > 2){ if (!DARE.dare) S.hard[S.w].up++; S.queue.splice(2, 0, ...[['walk', 'roll'], ['throw', 'stare', 'walk'], ['walk', 'iced']][(S.skill + 9) % 3].map(k => k == 'iced' && !(S.lvl[1] || S.lvl[3] || S.lvl[4]) ? 'walk' : k)) } }
+function more(){ S.skill++; S.cap = Math.min(12, S.cap + 1); if (S.queue.length > 2){ if (!DARE.dare) S.hard[S.w].up++; S.queue.splice(2, 0, ...S.kin.length ? [S.kin[(S.skill + 9) % S.kin.length], S.kin[(S.skill + 11) % S.kin.length]] : ['walk']) } }
 function next(){
   let paid = pay(); if (paid) say(paid, 3)
-  S.w++; if (S.w >= WAVES.length) return win(); let [h, cap, L, opt] = WAVES[S.w], cx = yardX(h); S.going = false
+  S.w++; if (S.w >= WAVES.length) return win(); let [h, cap, , opt] = WAVES[S.w], L = cast(S.w), cx = yardX(h); S.going = false
   if (S.w && S.again != S.w && (WAVES[S.w - 1][0] != h && Math.abs(me.x - cx) > 15 || S.w == 1 && Math.abs(me.x - cx) > 38)){ S.w--; S.going = h; if (Math.abs(me.x - cx) > 200) say(paid + (h == 12 ? 'North, over Harvard Street' : 'He is at your house. Run home'), 6); return }
-  if (S.end) S.end = null, S.lines = Math.min(3, S.lines + 1); if (S.again == S.w){ if (++S.tries > 1) S.skill = Math.max(-3, Math.min(S.skill, 2) - 2) } else { S.tries = 0; let k = iced - S.took; if (S.w > 1) S.skill = clamp(S.skill + (k < 2 ? 2 : k < 5 ? 1 : 0), -3, most()); if (S.risks) S.skill = Math.min(S.skill, S.w) } S.took = iced
+  if (S.end) S.end = null, S.lines = Math.min(3, S.lines + 1); if (S.again == S.w){ if (++S.tries) S.skill = Math.max(-3, Math.min(S.skill, 2) - (S.tries > 1 ? 2 : 1)) } else { S.tries = 0; let k = iced - S.took; if (S.w > 1) S.skill = clamp(S.skill + (k < 2 ? 2 : k < 5 ? 1 : 0), -3, most()); if (S.risks) S.skill = Math.min(S.skill, S.w) } S.took = iced
   let as = DARE.level(S.w); S.ez = as ? as.tries : S.tries; if (as) S.skill = as.skill; S.hard[S.w] = as || {skill: S.skill, tries: Math.min(3, S.ez), up: 0}      // a dare is as hard as it was for whoever sent it
-  L = S.w > 0 && S.w < 7 ? DARE.shuffle(L, S.seed, S.w) : L.slice(); let g = S.w > 6 ? [] : S.w > 3 ? ['iced', 'walk', 'throw', 'slush', 'stare', 'walk', 'roll', 'caller'] : S.w > 0 ? ['walk', 'throw', 'walk', 'stare', 'roll'] : []; if (S.skill > 0) for (let i = 0; i < Math.min(6, S.skill)*3 && g.length; i++) L.splice(Math.floor((i + 1)*L.length/(Math.min(6, S.skill)*3 + 1)), 0, g[i % g.length]); else if (S.skill < 0 && S.w < 7) L = L.filter((_, i) => i % 7 < 7 + S.skill)
+  L = S.w > 0 && S.w < 7 ? DARE.shuffle(L, S.seed, S.w) : L.slice(); let g = S.kin = S.w > 6 || !S.w ? [] : ['walk', ...new Set(L)].filter(k => k != 'caller'); if (S.skill > 0) for (let i = 0; i < Math.min(6, S.skill)*3 && g.length; i++) L.splice(Math.floor((i + 1)*L.length/(Math.min(6, S.skill)*3 + 1)), 0, g[i % g.length]); else if (S.skill < 0 && S.w < 7) L = L.filter((_, i) => i % 7 < 7 + S.skill)
   if ((L.includes('iced') || L.includes('giant')) && !S.lvl[1] && !S.lvl[3] && !S.lvl[4]) S.free = give(1)      // never iced ones without something that cracks them
-  let easy = S.ez > 2 && S.w < 7; if (easy) L = L.filter((_, i) => i % 3 < 2)      // the fourth go at a wave is a third shorter
-  S.queue = L; S.cap = Math.max(3, Math.min(14, cap + (S.skill > 0 ? Math.ceil(S.skill*.7) : S.skill) - easy*2)); if (as) for (let i = 0; i < as.up; i++) more(); S.gate = 0; S.sent = 0; if (S.pow != 'on') light(); S.since = 0; if (S.again != S.w) S.cutDone = false; S.opt = opt; let back = S.again == S.w; S.prep = back || S.early ? 0 : opt.prep || 0; S.day = S.prep; S.early = false; S.again = S.w; if (S.w > 0) S.lines = clamp(S.lines + 1, opt.lines || 0, 3); S.new = false; S.pair = pair(h, opt)
+  let easy = S.ez > 1 && S.w < 7; if (easy) L = L.filter((_, i) => i % 3 < 2)      // the third go at a wave is a third shorter
+  S.queue = L; S.cap = Math.max(3, Math.min(12, cap + (S.skill > 0 ? Math.ceil(S.skill*.7) : S.skill) - easy*2)); if (as) for (let i = 0; i < as.up; i++) more(); S.gate = 0; S.sent = 0; if (S.pow != 'on') light(); S.since = 0; if (S.again != S.w) S.cutDone = false; S.opt = opt; let back = S.again == S.w; S.prep = back || S.early ? 0 : opt.prep || 0; S.day = S.prep; S.early = false; S.again = S.w; if (S.w > 0) S.lines = clamp(S.lines + 1, opt.lines || 0, 3); S.new = false; S.pair = opt.prep < 12 ? null : pair(h, opt)
   if (NEWS[S.w] && S.stage == 1 && !back) say(paid + NEWS[S.w], 6); else if (S.stage > 1) say('He is still where you left him', 4)
   if (S.w == 0) for (let [k, x, z] of [['walk', 243, 14], ['walk', 226, 24], ['walk', 262, 14], ['walk', 258, 55], ['walk', 224, 52]]) man(k, x, z).wake = 0; else if (back && S.stage == 1) for (let i = 0; i < 4 && S.queue.length; i++) come()
 }
@@ -342,7 +348,7 @@ function wrapUp(b, y){      // round the body at this height, then in through it
 }
 function blast(h){
   let s = STR[h]; if (s.on || !s.L.length || !powered() || HOUSE.lost(h)) return; s.on = T; houseOn(h); snd.blast(); me.shake = 1; flash = 1; let cx = yardX(h)
-  for (let b of S.men) if (alive(b) && Math.abs(b.pos.x - cx) < 42){ b.src = 8; crack(b, 3); b.erode += b.big ? .04 : .2; b.stun = 2.5; b.dirty = true; b.next = 0; burst(tv.copy(b.pos).setY(b.pos.y + 3), 14, 6) }
+  for (let b of S.men) if (alive(b) && Math.abs(b.pos.x - cx) < 42){ b.src = 8; crack(b, 3); b.erode += b.big ? .025 : .2; b.stun = b.big ? 1.2 : 2.5; b.dirty = true; b.next = 0; burst(tv.copy(b.pos).setY(b.pos.y + 3), 14, 6) }
   for (let x = cx - 14; x < cx + 14; x += 5) for (let z = 4; z < 24; z += 5) warm({x, y: 0, z}, .5); say('')
 }
 let flash = 0, glare = 0
@@ -357,15 +363,15 @@ function power(dt){
 }
 function cutIt(){ S.pow = 'warn'; S.powT = 0; S.cutDone = true; S.clunk = 0 }
 function lurkers(){      // asleep on the straight way to the switch, fewer out on the road
-  let [x, z] = S.sw, D = Math.hypot(x - me.x, z - me.z), e = Math.sign(x - me.x), L = (S.opt.lurk || 'w3 s w').split(' ').flatMap(d => Array(+d.slice(1) || 1).fill(CODE[d[0]])); if (S.skill > 1) L.push('walk', 'walk'); if (S.skill > 2) L.push('stare', 'walk'); if (S.skill < 0) L = L.slice(0, 3)
+  let [x, z] = S.sw, D = Math.hypot(x - me.x, z - me.z), e = Math.sign(x - me.x), L = (S.opt.lurk || 'w3 s w').split(' ').flatMap(d => Array(+d.slice(1) || 1).fill(CODE[d[0]])); if (S.skill > 1) L.push('walk', 'walk'); if (S.skill > 2) L.push('stare', 'walk'); L = L.slice(0, S.skill < 0 ? 2 : clamp(13 - up1(), 2, 6))
   L.forEach((k, i) => { let u = Math.max(24/D, mix(.32, .9, (i + .5)/L.length)); if (u > .95) return; let road = i % 3 == 2, b = man(k, me.x + (x - me.x)*u, road ? 44 + i*5 % 12 : mix(me.z, z, u)*.4 + 25*.6 + (i % 2 ? 4 : -4)); b.wake = 0; b.lurk = true; b.v *= 1.15 })
 }
 function dark(){ S.pow = 'off'; S.powT = 0; S.lever = 0; S.sw = sw2().sort((a, b) => Math.abs(b[0] - me.x) - Math.abs(a[0] - me.x))[0]; lurkers(); Object.assign(look.air, {town: 0, torch: 20, amb: AIR.amb.map(v => v*.45)}); for (let h of YARDS) if (STR[h].L.length) look.house(h, {lights: false, windows: false}); snd.outage(); me.shake = .5; say(S.dark++ ? 'Power is out. The far switch' : 'Power is out. Get to the far switch.\nShoot lights ahead to stay warm', 6) }
 function light(){ S.pow = 'on'; Object.assign(look.air, {town: 1, torch: AIR.torch, amb: AIR.amb}); for (let h of YARDS) if (STR[h].L.length) houseOn(h); flash = .7; snd.lever(); S.sw = null; for (let b of S.men) if (alive(b)){ b.lurk = false; if (b.big && S.stage == 3) stage(b, 4) } if (S.mode == 'play' && !S.finale) say(S.stage == 4 ? 'The light cracked him. Here he comes.\nString him up and go for the neck' : 'Lights back on', S.stage == 4 ? 6 : 2) }
 
 // ---- lights along a gutter or a gable. Hold and follow the edge: how close and how evenly is how good the gun gets
-const GRADE = ['', 'Sloppy', 'Neat', 'Perfect'], grade = q => q >= .88 ? 3 : q >= .68 ? 2 : 1
-const jobNow = () => { if (S.mode != 'play' || S.end || S.going) return null; if (S.job) return S.job.E; if (S.ask) return S.ask; if (S.prep <= 0 || !S.opt.job) return null; let L = EDGE[yard()], d = S.done, now = L.find(E => d[E.h + '-' + E.i]?.w == S.w); return now ? d[now.h + '-' + now.i].l < 3 && d[now.h + '-' + now.i].n < 3 ? now : null : L.find(E => !d[E.h + '-' + E.i]) || null }
+const GRADE = ['', 'Sloppy', 'Neat', 'Perfect'], grade = q => q >= .92 ? 3 : q >= .68 ? 2 : 1
+const jobNow = () => { if (S.mode != 'play' || S.end || S.going) return null; if (S.job) return S.job.E; if (S.ask) return S.ask; if (S.prep <= 0 || !S.opt.job) return null; let L = EDGE[yard()], d = S.done, now = L.find(E => d[E.h + '-' + E.i]?.w == S.w); return now ? d[now.h + '-' + now.i].l < 2 && d[now.h + '-' + now.i].n < 2 ? now : null : L.find(E => !d[E.h + '-' + E.i]) || null }
 const rope = throwing({me, eye, dir, look2, muzzle: () => muzzle(), touch: TOUCH, S: () => S, edgeNow: () => jobNow(), live: () => S.prep <= 0 && (up1() > 0 || S.queue.length > 0), finish: (J, part) => hungIt(part),
   snd: new Proxy({}, {get: (_, k) => (...a) => snd[k](...a)}), begin(J){ if (S.prep > 0) S.prep = Math.max(S.prep, Math.min(20, S.day)); let st = STR[J.E.h]; st.L = st.L.filter(p => p.k != J.k); st.W = st.W.filter(w => w[0].k != J.k); say('') }})
 const jobAt = () => jobNow() ? rope.aim() : null
@@ -458,9 +464,9 @@ function allLit(){
 
 // ---- melting
 function process(b){
-  let burn = S.burn.filter(e => e.b == b), d = b.d; if (b.erode > 0){ for (let i = 0; i < d.length; i++) d[i] -= b.erode; b.erode = 0 }
+  let burn = S.burn.filter(e => e.b == b), d = b.d; if (b.erode > 0){ if (b.big) b.erode /= 1 + .1*Math.max(0, S.skill); for (let i = 0; i < d.length; i++) d[i] -= b.erode; b.erode = 0 }
   let L = ZONES.sever(b, b.parts()), main = L[0]; if (!main || main[1] < 8){ b.n = 0; return vanish(b) }
-  if (b.big && !b.dead && b.stage < 4){ if (b.iced) mend(b); else if (b.head0 && main[3] < b.head0*.4 || main[1] < b.n0*.5) stage(b, 3); if (b.iced) L = b.parts(), main = L[0] }
+  if (b.big && !b.dead && b.stage < 4){ if (b.iced) mend(b); else if (b.head0 && main[3] < b.head0*.3 || main[1] < b.n0*.4) stage(b, 3); if (b.iced) L = b.parts(), main = L[0] }
   let head = L.reduce((m, p) => p[3] > (m?.[3] || 0) ? p : m, null)
   for (let p of L.slice(1)){ if (!b.lump && !b.dead && p[1] > b.n0*.025 || p[1] > b.n0*.08) split(b, p, p == head); for (let i = 0; i < d.length; i++) if (lab[i] == p[0]) d[i] = -b.cell; if (p[1] <= b.n0*.025) burst(tv.copy(b.pos).setY(b.pos.y + 2*b.s), 4, 3) }
   for (let it of S.items) if (it.own == b && b.at(it.in.x, it.in.y, it.in.z) <= 0) loosen(it)
@@ -506,9 +512,9 @@ const mult = () => 1 + Math.floor(S.streak + 1e-6)
 
 // ---- the snowmen: kinds in snowmen-enemies.js
 const FOE = foes({me, V, rnd, THREE, heat, hc, ground, alive, RGB, burst: (...a) => burst(...a), inView: b => inView(b), kill: b => kill(b), warm: (...a) => warm(...a), say: (...a) => say(...a), quietNow: () => sayT < .4, get S(){ return S }, get T(){ return T }, get snd(){ return snd }})
-const DEC = decor({me, look, lp, ld, man: (...a) => man(...a), drop: b => drop(b), loosen: i => loosen(i), waves: WAVES, alive, ground, shoveOut, trace, bounds: [X0, X1, Z0, Z1], inView: b => inView(b), press: (...a) => press(...a), far: b => far(b), face: b => face(b), hurt: (...a) => hurt(...a), hit, kill: b => kill(b), burst: (...a) => burst(...a), tone: (...a) => tone(...a), grit: (...a) => grit(...a), say: (...a) => say(...a), quietNow: () => sayT < .4, get S(){ return S }, get T(){ return T }, get snd(){ return snd }})
+const DEC = decor({me, look, lp, ld, man: (...a) => man(...a), drop: b => drop(b), loosen: i => loosen(i), get waves(){ return S ? WAVES.map((v, w) => [v[0], v[1], cast(w)]) : [] }, alive, ground, shoveOut, trace, bounds: [X0, X1, Z0, Z1], inView: b => inView(b), press: (...a) => press(...a), far: b => far(b), face: b => face(b), hurt: (...a) => hurt(...a), hit, kill: b => kill(b), burst: (...a) => burst(...a), tone: (...a) => tone(...a), grit: (...a) => grit(...a), say: (...a) => say(...a), quietNow: () => sayT < .4, get S(){ return S }, get T(){ return T }, get snd(){ return snd }})
 const inView = b => { let a = Math.atan2(b.pos.x - me.x, -(b.pos.z - me.z)) - me.yaw; a = Math.atan2(Math.sin(a), Math.cos(a)); let half = Math.atan(Math.tan(cam.fov*RAD/2)*cam.aspect); return Math.abs(a) < Math.max(.45, half*.96) }
-function hurt(b, v, x, z, cost){ if (b?.atHouse) return HOUSE.smash(b); me.ice += cost*(1 + .04*Math.max(0, S.skill))*(S.w == 7 ? Math.max(1, 1.8 - .4*S.ez) : 1); iced++; S.streak = 0; S.calm = 0; me.vx += x*v; me.vz += z*v; me.vy = Math.max(me.vy, 4.5); me.air = true; me.shake = Math.max(me.shake, .7); ouch = 1; snd.hurt(); if (me.ice >= 100 && S.mode == 'play') lose() }
+function hurt(b, v, x, z, cost){ if (b?.atHouse) return HOUSE.smash(b); me.ice += cost*(1 + (S.skill < 0 ? .1 : .04)*S.skill)*(S.w == 7 ? Math.max(1, 2 - .5*S.ez) : 1); iced++; S.streak = 0; S.calm = 0; me.vx += x*v; me.vz += z*v; me.vy = Math.max(me.vy, 4.5); me.air = true; me.shake = Math.max(me.shake, .7); ouch = 1; snd.hurt(); if (me.ice >= 100 && S.mode == 'play') lose() }
 let ouch = 0, iced = 0
 function stepMan(b, dt, me = HOUSE.target(b)){      // me here is whatever he goes for: you or a house
  
@@ -593,9 +599,9 @@ function step(dt){
   if (S.items.length > 340){ let i = S.items.findIndex(i => i.rest); if (i >= 0) S.items.splice(i, 1) }
   for (let b of S.bits){ b.t += dt; b.v.y -= 24*dt; b.p.addScaledVector(b.v, dt); let y = ground(b.p.x, b.p.z) + .03; if (b.p.y < y) b.p.y = y, b.v.set(0, 0, 0) } S.bits = S.bits.filter(b => b.t < b.life)
   for (let p of S.pud) if (p.r < p.R) p.r += dt*.8
-  if (!powered() && !lit() && S.mode == 'play'){ if (me.ice < 48) me.ice += dt*(S.skill < 0 ? 2.6 : 4.2) } else me.ice = clamp(me.ice - dt*(3 + 7*Math.min(1.5, heat[hc(me.x, me.z)]))*(S.w == 7 ? Math.min(1.3, .1 + .5*S.ez) : clamp(1 - .14*S.skill, .25, 1.3)), 0, 100)
+  if (!powered() && !lit() && S.mode == 'play'){ if (me.ice < 48) me.ice += dt*(S.skill < 0 ? 2.6 : 4.2) } else me.ice = clamp(me.ice - dt*(3 + 7*Math.min(1.5, heat[hc(me.x, me.z)]))*(S.w == 7 ? Math.min(1.3, (S.skill < 0 ? .5 : .1) + .5*S.ez) : clamp(1 - .14*S.skill, .25, 1.3)), 0, 100)
   if (S.finale && S.mode == 'play'){ let t = T - S.finale; if (t > 2.2 && !S.shown) S.shown = true, allLit(); if (t > 3.6) win() }
-  else if (S.mode == 'play'){ if (S.going){ if (Math.abs(me.x - yardX(S.going)) < 15 && me.z < 46) next() } else if (S.prep > 0){ S.prep -= S.job ? dt*.25 : dt; if (S.new && S.prep > 2.5 && !jobNow()) S.prep = 2.5; if (S.prep <= 0 && !intro.night()) S.prep = .01 } else if (S.queue?.length && powered() && (S.gate -= dt) < 0 && up1() < S.cap) come(); else if (!left()){ if ((S.wait += dt) > 1.2){ S.wait = 0; if (S.w == WAVES.length - 1) win(); else next() } } else S.wait = 0 }
+  else if (S.mode == 'play'){ if (S.going){ if (Math.abs(me.x - yardX(S.going)) < 15 && me.z < 46) next() } else if (S.prep > 0){ S.prep -= S.job || S.end ? dt*.25 : dt; if (S.new && S.prep > 2.5 && !jobNow()) S.prep = 2.5; if (S.prep <= 0 && !intro.night()) S.prep = .01 } else if (S.queue?.length && powered() && (S.gate -= dt) < 0 && up1() < S.cap) come(); else if (!left()){ if ((S.wait += dt) > 1.2){ S.wait = 0; if (S.w == WAVES.length - 1) win(); else next() } } else S.wait = 0 }
 }
 function walk(dt){
   let fx = (keys.KeyD || keys.ArrowRight || 0) - (keys.KeyA || keys.ArrowLeft || 0) + pad[0], fz = (keys.KeyW || keys.ArrowUp || 0) - (keys.KeyS || keys.ArrowDown || 0) - pad[1], l = Math.max(1, Math.hypot(fx, fz)), run = keys.ShiftLeft || keys.ShiftRight || TOUCH && Math.hypot(pad[0], pad[1]) > .93, sp = S.mode == 'play' || S.mode == 'won' ? (run ? 17 : 11.5)*(1 - me.ice*.003) : 0, c = Math.cos(me.yaw), s = Math.sin(me.yaw), wx = (fx*c + fz*s)/l*sp, wz = (fx*s - fz*c)/l*sp, k = 1 - Math.exp(-dt*(me.air ? 2.2 : 13))
@@ -701,7 +707,7 @@ function draw(){
   for (let l of S.links || []) if (!l.a.gone && !l.b.gone && T - l.t < 4 && alive(l.a) && alive(l.b)){ let a = V(0, 3.3, 0).applyMatrix4(l.a.m), b = V(0, 3.3, 0).applyMatrix4(l.b.m), was = null; for (let i = 0; i <= 10; i++){ let u = i/10, p = a.clone().lerp(b, u); p.y -= 4*u*(1 - u)*.8; if (was) wire(was, p); was = p; LB.push([p.x, p.y, p.z, RGB[i % 5], .08]) } }
   for (let b of S.bolas){ let d = tw.copy(b.v).normalize(), r = V(-d.z, 0, d.x).normalize(), was = null; for (let i = 0; i < 12; i++){ let a = b.t*16, u = (i - 5.5)*.34, p = b.p.clone().addScaledVector(r, Math.cos(a)*u); p.y += Math.sin(a)*u; LB.push([p.x, p.y, p.z, RGB[i % 5], .09]); if (was) wire(was, p); was = p; if (!i || i == 11) put('weight', p, Q1, 1) } }
   for (let w of S.wires) wire(w[0], w[1])
-  for (let h of YARDS) if (Math.abs(yardX(h) - me.x) < 90){ let s = STR[h], k = s.on && T - s.on < 5 ? .1 : S.w > 0 && h == yard() && s.L.length && up1() > 3 ? .75 + .25*Math.sin(T*6) : 1; for (let w of s.W) wire(w[0], w[1]); if (powered()) s.L.forEach((p, i) => HOUSE.out(h, i) || LB.push([p.x, p.y, p.z, dim(RGB[i % 5], k*HOUSE.flicker(h)), .085])) }
+  for (let h of YARDS) if (Math.abs(yardX(h) - me.x) < 90){ let s = STR[h], k = s.on && T - s.on < 5 ? .1 : S.w > 0 && h == yard() && s.L.length && up1() > 3 ? .75 + .25*Math.sin(T*6) : 1; for (let w of s.W) wire(w[0], w[1]); if (powered()) s.L.forEach((p, i) => HOUSE.out(h, i) || LB.push([p.x, p.y, p.z, dim(RGB[i % 5], k*HOUSE.flicker(h)*(h == 21 ? .55 : 1)), .085])) }
   for (let p of SWITCH) if (S.w > 0){ let [x, z] = p, y = ground(x, z); put('breaker', tw.set(x, y, z), Q1.identity(), 1); let off = S.sw == p; if (off ? T % .7 < .42 : true) LB.push([x + .3, y + 4.95, z + .2, off ? [1, .08, .04] : [.1, .5, .15], off ? .24 : .05]) }
   { let L = S.men.filter(alive).sort((a, b) => a.pos.distanceToSquared(me) - b.pos.distanceToSquared(me)).slice(0, 9); for (let i of S.items) if (isEye(i.k) && L.includes(i.own)){ let b = i.own, hot = b.swing > 0 || b.told || b.rush > 0 ? 1.6 : .5 + .5*(1 - b.n/b.n0) + .1*Math.sin(T*7 + b.t); if (b.stun > 0) hot = .12; tw.copy(i.lp); if (b.warp) b.warp(tw); if (i.f){ tw.sub(tv.set(b.hx, FACE[1], FACE[2])).applyQuaternion(b.hq); tw.multiplyScalar(1.12).add(tv) } tw.applyMatrix4(b.m); LB.push([tw.x, tw.y, tw.z, dim([.42, .78, 1], hot*.5), .036*b.s*clamp(b.pos.distanceTo(eye)/24, 1, 2)]) } }
   rope.draw({wire, T, RGB, dot: (i, p, r) => put('dot' + i, p, Q1.identity(), r), bulb: (p, c, r) => LB.push([p.x, p.y, p.z, c, r]), weight: p => put('weight', p, Q1.identity(), 1.3)})
@@ -758,4 +764,4 @@ fresh(); intro.stage(); requestAnimationFrame(frame)
 const VER = +new URL(import.meta.url).search.slice(1) || 0; $('#ver').textContent = 'version ' + VER
 async function newer(){ try { let n = +(await (await fetch('snowmen.html', {cache: 'no-store'})).text()).match(/snowmen\.js\?(\d+)/)[1], u = new URL(location.href); if (n > VER && S.mode == 'ready' && u.searchParams.get('v') != n){ u.searchParams.set('v', n); location.replace(u) } } catch (e){} }
 if (VER){ newer(); document.addEventListener('visibilitychange', () => { if (!document.hidden && S.mode == 'ready') newer() }) }
-window.__snow = {zones: ZONES.api, DEC, DECOR, come, HOUSE, more, waves: WAVES.length, get S(){ return S }, me, keys, look, step, walk, fresh, cost, STR, YARDS, yardX, target, look2, dir, eye, scr, alive, left, begin, blast, man, toss, give, equip, intro, use, spotAt, SWITCH, dark, light, lit, stage, finale, jobNow, jobAt, startHang, stopHang, rope, EDGE, yard, WAVES, offer, mult, hang, ANCH, fits, kill, solids, next, get ice(){ return iced }, get aimed(){ return aimed }, set fire(v){ firing = v }, set held(v){ held = v }, set quiet(v){ quiet = v }, plants, get T(){ return T }, BOX, POSTS, drop, face, snd, get sound(){ return {ac, ears, muted, voices} }, mute}
+window.__snow = {zones: ZONES.api, DEC, DECOR, come, HOUSE, more, waves: WAVES.length, get S(){ return S }, me, keys, look, step, walk, fresh, cost, STR, YARDS, yardX, target, look2, dir, eye, scr, alive, left, begin, blast, man, toss, give, equip, intro, use, spotAt, SWITCH, dark, light, lit, stage, finale, jobNow, jobAt, startHang, stopHang, rope, EDGE, yard, WAVES, cast, offer, mult, hang, ANCH, fits, kill, solids, next, get ice(){ return iced }, get aimed(){ return aimed }, set fire(v){ firing = v }, set held(v){ held = v }, set quiet(v){ quiet = v }, plants, get T(){ return T }, BOX, POSTS, drop, face, snd, get sound(){ return {ac, ears, muted, voices} }, mute}
