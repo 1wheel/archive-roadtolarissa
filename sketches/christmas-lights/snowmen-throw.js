@@ -42,7 +42,7 @@ export function throwing({me, eye, dir, look2, muzzle, snd, touch, S, edgeNow, b
     let R = J.R, O = J.O, h = tip(J).p, D = J.D
     if (J.fly){
       let f = J.fly; f.t += dt; let u = Math.min(1, f.t/f.T); if (held && u < .6 && f.snap < 0) f.to.lerp(leash(J, point(J)), .2); let x = f.from.clone().lerp(f.to, u); x.y += 4*u*(1 - u)*f.up; J.v.subVectors(x, D).divideScalar(dt); D.copy(x); J.L = Math.max(J.L, D.distanceTo(h) + .25 + f.up*.12)
-      if (u >= 1){ J.fly = null; J.v.multiplyScalar(.15); if (f.snap >= 0){ let L = []; for (let i = J.got.at(-1) + J.d; ; i += J.d){ L.push(i); if (i == f.snap) break } for (let i of L){ let o = over(J, i); if (i == f.snap || o && o[0] > -.3) grab(J, i, o ? o[1] : .8) } } }
+      if (u >= 1){ J.fly = null; J.v.multiplyScalar(.15); if (f.snap >= 0 && (f.snap - J.got.at(-1))*J.d > 0){ let L = []; for (let i = J.got.at(-1) + J.d; ; i += J.d){ L.push(i); if (i == f.snap) break } for (let i of L){ let o = over(J, i); if (i == f.snap || o && o[0] > -.3) grab(J, i, o ? o[1] : .8) } } }
     } else if (held){
       let c = leash(J, point(J), FAR), a = V(0, 0, 0).subVectors(c, D).multiplyScalar(110).addScaledVector(J.v, -13); J.v.addScaledVector(a, dt); let s = J.v.length(); if (s > 27) J.v.multiplyScalar(27/s); D.addScaledVector(J.v, dt); let d = D.distanceTo(h), e = d - J.L
       if (atEnd(J) && d > 4 && d > J.L - .6){ let L = J.L, x = 3.6*dt, y = J.pulled = sum(J); pull(J, x); J.L = L; J.still = y - sum(J) < x*.02 ? (J.still || 0) + dt : 0; e = d - J.L } else J.still = 0
