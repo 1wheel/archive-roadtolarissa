@@ -178,13 +178,12 @@ const put = (k, pos, q, sx, sy = sx, sz = sx) => { let m = KIT[k]; if (m.count >
 function gold(a, b){ tw.subVectors(b, a); let l = tw.length(); if (l < .01) return; tq.setFromUnitVectors(FWD, tw.divideScalar(l)); put('gold', a, tq, 1, 1, l) }
 function wire(a, b, w = 1){ tw.subVectors(b, a); let l = tw.length(); if (l < .001) return; tq.setFromUnitVectors(FWD, tw.divideScalar(l)); put('wire', a, tq, w, w, l) } const FWD = V(0, 0, 1)
 
-// ---- the lights already hung on each house, dark until you hit them
-const STR = {}
+// ---- the edges of each house you can hang lights along, and what is hung there
+const STR = {}, EDGE = {}
 for (let h of YARDS){
-  let L = [], W = []; for (let r of runs) if (r.h == h && (r.name == 'gutter' || r.name == 'gable') && r.hooks[0].p.z > -13){
-    let q = r.hooks.map(d => d.p); for (let i = 0; i < q.length - 1; i++){ let m = Math.max(1, Math.round(q[i].distanceTo(q[i + 1])/.8)); for (let j = 0; j < m; j++){ let u = j/m, p = q[i].clone().lerp(q[i + 1], u); p.y -= .2 + .35*4*u*(1 - u); p.z += .12; if (L.length && W.length && j | i) W.push([L.at(-1), p]); L.push(p) } }
-  }
-  let g = runs.find(r => r.h == h && r.name == 'gutter').hooks; STR[h] = {h, L, W, mid: g[Math.floor(g.length/2)].p.clone(), on: 0}
+  STR[h] = {h, L: [], W: [], mid: V(0, 0, 0), on: 0}
+  EDGE[h] = ['gutter', 'gable'].map(k => runs.find(r => r.h == h && r.name == k && r.hooks[0].p.z > -13)).filter(d => d).map((R, i) => { let q = R.hooks.map(d => d.p), P = []; if (i) q = q.concat(q.slice(0, -1).reverse().map(p => V(2*q.at(-1).x - p.x, p.y, p.z)));      // over the peak and down the other side
+    for (let i = 0; i < q.length - 1; i++){ let m = Math.max(1, Math.round(q[i].distanceTo(q[i + 1])/.25)); for (let j = 0; j < m; j++) P.push(q[i].clone().lerp(q[i + 1], j/m)) } P.push(q.at(-1).clone()); for (let p of P) p.y -= .15, p.z += .14; let A = [0]; for (let i = 1; i < P.length; i++) A.push(A[i - 1] + P[i].distanceTo(P[i - 1])); return {h, i, P, A, len: A.at(-1)} })
 }
 
 // ---- state
@@ -192,18 +191,18 @@ const KIND = {walk: {v: 4.4}, stare: {v: 9.5}, throw: {v: 2.6}, roll: {v: 15}, j
 // [house, how many at once, who comes in this order]
 const wave = (h, cap, L, o = {}) => [h, cap, L.split(' ').flatMap(d => Array(+d.slice(1) || 1).fill({w: 'walk', s: 'stare', t: 'throw', r: 'roll', j: 'join', g: 'giant', o: 'stand'}[d[0]])), o]
 // road: which way down the street some of them come, 1 or -1, 2 for both; all: every one of them; prep: seconds before they do
-const WAVES = [wave(19, 1, 'o'), wave(19, 3, 'w5'), wave(19, 4, 's w s2 w2 s2 w'), wave(19, 6, 'w3 s2 w4 s2 w3'),
-  wave(20, 6, 'w9', {road: 1, all: 1, prep: 30, lines: 2}), wave(20, 6, 't2 w3 t w2 t2 w3', {road: -1}), wave(20, 6, 'r w2 r2 w2 s r2 w3', {road: 1}), wave(20, 8, 't w2 s2 r w4 t r s2 w4 r2 w2', {road: 2, prep: 10}),
-  wave(21, 8, 'j4 t j4 w2 j4 w', {road: 1, prep: 12, lines: 2}), wave(21, 9, 's2 r2 w4 t2 j2 r s3 w4 t r2 w4', {road: 2, prep: 8}), wave(21, 5, 'g', {road: 2, prep: 8})], GIFT = {3: 1, 6: 2, 8: 3, 9: 4}
-const NEWS = {1: 'What you miss stays lit. They melt in the light', 2: 'Some only move when you look away', 3: 'Hit the lights on the house', 4: 'They are coming down the street.\nString lights across it', 5: 'These ones throw', 6: 'That one rolls. Step aside', 8: 'The small ones join up', 10: 'That one is big. Go for the neck'}
+const WAVES = [wave(19, 1, 'o'), wave(19, 3, 'w5'), wave(19, 4, 's w s2 w2 s2 w'), wave(19, 6, 'w3 s2 w4 s2 w3', {prep: 45, job: 1}),
+  wave(20, 6, 'w9', {road: 1, all: 1, prep: 30, lines: 2}), wave(20, 6, 't2 w3 t w2 t2 w3', {road: -1, prep: 40, job: 1}), wave(20, 6, 'r w2 r2 w2 s r2 w3', {road: 1, prep: 8}), wave(20, 8, 't w2 s2 r w4 t r s2 w4 r2 w2', {road: 2, prep: 40, job: 1}),
+  wave(21, 7, 'j4 t j4 w2 j4 w', {road: 1, prep: 45, lines: 2, job: 1}), wave(21, 9, 's2 r2 w4 t2 j2 r s3 w4 t r2 w4', {road: 2, prep: 12}), wave(21, 5, 'g', {road: 2, prep: 12})]
+const NEWS = {1: 'What you miss stays lit. They melt in the light', 2: 'Some only move when you look away', 3: 'Hang lights on this house for a better gun', 4: 'They are coming down the street.\nString lights across it', 5: 'Next ones throw. Another house, another gun', 6: 'These roll. Step aside', 7: 'One more edge, higher up', 8: 'The small ones join up.\nLight this house first', 10: 'That one is big. Go for the neck'}
 let S, quiet = false, T = 0, sayT = 0; const me = {x: 243, z: 35, y: 0, vx: 0, vz: 0, vy: 0, yaw: 0, pitch: 0, air: false, walked: 0, ice: 0, kick: 0, kv: 0, shake: 0, land: 0}
 const say = (s, t = 3.5) => { if (!quiet){ $('#say').textContent = s; sayT = t } }
 const HX = X1 + 20 - (X0 - 20), HZ = 90, heat = new Float32Array(HX*HZ), hc = (x, z) => clamp(Math.floor(z + 20), 0, HZ - 1)*HX + clamp(Math.floor(x - X0 + 20), 0, HX - 1)
 function warm(p, k, R = 6){ if (p.y > 10) k *= .35; let a = Math.floor(p.x - X0 + 20), b = Math.floor(p.z + 20); for (let j = Math.max(0, b - R); j <= Math.min(HZ - 1, b + R); j++) for (let i = Math.max(0, a - R); i <= Math.min(HX - 1, a + R); i++){ let d = Math.hypot(i - a, j - b)/R; if (d < 1) heat[j*HX + i] += k*(1 - d)*(1 - d) } }
 function fresh(){
   if (S) for (let b of [...S.men, ...S.lumps]) drop(b)
-  S = {mode: 'ready', w: -1, t: 0, shots: 0, hits: 0, falls: 0, wait: 0, gun: 0, prev: 0, lvl: [1, 0, 0, 0, 0], ammo: [0, 0, 0, 0, 0], used: [0, 0, 0, 0, 0], flashT: 0, edge: false, was: false, beam: null, lines: 0, hung: [], end: null, prep: 0, opt: {}, red: [], taught: 0, men: [], lumps: [], fly: [], burn: [], wraps: [], bolas: [], balls: [], bulbs: [], falling: [], wires: [], items: [], pud: [], bits: [], str: 3, strT: 0, cool: 0, col: 0, killed: 0, going: false, queue: [], cap: 1}
-  heat.fill(0); for (let h of YARDS) STR[h].on = 0
+  S = {mode: 'ready', w: -1, t: 0, shots: 0, hits: 0, falls: 0, wait: 0, gun: 0, prev: 0, lvl: [1, 0, 0, 0, 0], ammo: [0, 0, 0, 0, 0], used: [0, 0, 0, 0, 0], flashT: 0, beam: null, lines: 0, hung: [], end: null, prep: 0, opt: {}, red: [], taught: 0, job: null, done: {}, men: [], lumps: [], fly: [], burn: [], wraps: [], bolas: [], balls: [], bulbs: [], falling: [], wires: [], items: [], pud: [], bits: [], str: 3, strT: 0, cool: 0, col: 0, killed: 0, going: false, queue: [], cap: 1}
+  heat.fill(0); for (let h of YARDS) Object.assign(STR[h], {on: 0, L: [], W: []})
   Object.assign(me, {x: 243, z: 35, vx: 0, vz: 0, vy: 0, yaw: 0, pitch: -.03, air: false, ice: 0}); me.y = ground(me.x, me.z); next()
 }
 const drop = b => { scene.remove(b.mesh); b.g.dispose(); b.gone = true }
@@ -221,8 +220,8 @@ function next(){
   S.w++; if (S.w >= WAVES.length) return win(); let [h, cap, L, opt] = WAVES[S.w], cx = yardX(h); S.going = false
   if (S.w && WAVES[S.w - 1][0] != h && Math.abs(me.x - cx) > 15){ S.w--; S.going = h; return }
   if (S.w == 0){ man('stand', 243, 13.5); return }
-  S.queue = L.slice(); S.cap = cap; S.gate = 0; S.sent = 0; S.opt = opt; S.prep = S.falls && S.again == S.w ? Math.min(6, opt.prep || 0) : opt.prep || 0; S.again = S.w; if (S.w > 3) S.lines = clamp(S.lines + 1, opt.lines || 0, 3); S.new = false; S.pair = pair(h, opt)
-  let news = [NEWS[S.w], GIFT[S.w] && give(GIFT[S.w])].filter(d => d); if (news.length) say(news.join('\n'), 6)
+  if (S.end) S.end = null, S.lines = Math.min(3, S.lines + 1); S.queue = L.slice(); S.cap = cap; S.gate = 0; S.sent = 0; S.opt = opt; S.prep = S.falls && S.again == S.w && (!opt.job || Object.values(S.done).some(d => d.w == S.w)) ? Math.min(6, opt.prep || 0) : opt.prep || 0; S.again = S.w; if (S.w > 3) S.lines = clamp(S.lines + 1, opt.lines || 0, 3); S.new = false; S.pair = pair(h, opt)
+  if (NEWS[S.w]) say(NEWS[S.w], 6)
 }
 function come(){      // the next one out of the dark: the gaps between the houses, or over the road behind you
   let k = S.queue.shift(), x, z, h = yard(), cx = yardX(h), H = houses[h], n = S.sent++, gaps = [[H.x0 - 5.5, -7], [H.x1 + 5.5, -7], [cx - 24, 60], [H.x1 + 5.5, -7], [H.x0 - 5.5, -7], [cx + 24, 60]]; [x, z] = k == 'giant' ? [H.x0 - 6, -14] : k == 'throw' ? [cx + (n % 2 ? 24 : -24), n % 3 ? 12 : 52] : k == 'stare' ? [cx + (n % 2 ? 21 : -21), n % 3 ? 48 : 12] : gaps[(n + S.w) % 6]
@@ -231,7 +230,7 @@ function come(){      // the next one out of the dark: the gaps between the hous
 }
 function win(){ S.w = WAVES.length; S.mode = 'won'; S.queue = []; S.endAt = T; allOn(); look.mood('eve'); snd.win(); let b = 0; try { b = +localStorage['christmas-snowmen-best'] || 0; if (!quiet && (!b || S.t < b)) localStorage['christmas-snowmen-best'] = b = S.t } catch (e){} say(`The block is clear in ${clock(S.t)}, ${acc()}% on target\nYour best: ${clock(b || S.t)}\n${TOUCH ? 'Tap shoot' : 'Click'} to go again`, 1e9) }
 function lose(){ S.mode = 'lost'; S.falls++; S.endAt = T; snd.lost(); say(`Frozen solid\n${TOUCH ? 'Tap shoot' : 'Click'} to thaw out`, 1e9) }
-function thaw(){ for (let b of [...S.men, ...S.lumps]) drop(b); S.items = S.items.filter(i => !i.own); Object.assign(S, {men: [], lumps: [], burn: [], wraps: [], balls: [], bolas: [], mode: 'play', str: 3}); me.ice = 0; S.queue = []; if (S.end) S.end = null, S.lines++; let h = yard(); me.x = clamp(me.x, yardX(h) - 12, yardX(h) + 12); me.z = 34; me.vx = me.vz = 0; me.yaw = 0; S.w--; S.wait = 0; say(''); next() }
+function thaw(){ for (let b of [...S.men, ...S.lumps]) drop(b); S.items = S.items.filter(i => !i.own); Object.assign(S, {men: [], lumps: [], burn: [], wraps: [], balls: [], bolas: [], mode: 'play', str: 3}); me.ice = 0; S.queue = []; if (S.end) S.end = null, S.lines++; let h = yard(); me.x = clamp(me.x, yardX(h) - 12, yardX(h) + 12); me.z = 34; me.vx = me.vz = 0; me.yaw = 0; S.w--; S.wait = 0; S.job = null; say(''); next() }
 const clock = t => `${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2, '0')}`, acc = () => S.shots ? Math.round(S.hits/S.shots*100) : 0
 
 // ---- the guns. n: how many shots (seconds, for the laser), fill: seconds for one more; by how well they were earned
@@ -239,12 +238,12 @@ const GUNS = [{s: 'lights'}, {s: 'big', n: [8, 10, 12], fill: [1.5, 1.2, .9], sa
   {s: 'strobe', n: [2, 3, 4], fill: [10, 8, 6.5], say: 'Strobe. One flash stops everyone you see'}, {s: 'laser', n: [4.5, 6, 7.5], fill: [3.4, 2.8, 2.2], say: 'Laser. Hold it and slice'}]
 const full = i => GUNS[i].n[S.lvl[i] - 1], COLD = [.62, .82, 1], GREEN = [.2, 1, .35]
 function give(i, l = 1){ let news = !S.lvl[i]; S.lvl[i] = Math.max(l, S.lvl[i]); S.ammo[i] = full(i); equip(i); return news ? GUNS[i].say : '' }
-function equip(i){ if (!S.lvl[i] || S.gun == i) return; if (S.gun != 3) S.prev = S.gun; S.gun = i; S.cool = Math.max(S.cool, .14); me.draw = 1; S.edge = false; snd.equip(i) }
+function equip(i){ if (!S.lvl[i] || S.gun == i) return; if (S.gun != 3) S.prev = S.gun; S.gun = i; S.cool = Math.max(S.cool, .14); me.draw = 1; snd.equip(i) }
 function cycle(k){ let i = S.gun; do i = (i + k + 5) % 5; while (!S.lvl[i]); equip(i) }
 function special(dt){
-  let i = S.gun, l = S.lvl[i]; if (i == 4 ? S.ammo[4] <= 0 : S.ammo[i] < 1){ if (i == 3 && !S.edge) return; snd.empty(); equip(S.prev != i && (!S.prev || S.ammo[S.prev] >= 1) ? S.prev : 0); return }
+  let i = S.gun, l = S.lvl[i]; if (i == 4 ? S.ammo[4] <= 0 : S.ammo[i] < 1){ snd.empty(); equip(S.prev != i && (!S.prev || S.ammo[S.prev] >= 1) ? S.prev : 0); return }
   if (i == 4) return beam(dt, l); if (S.cool > 0) return; look2()
-  if (i == 3){ if (!S.edge || T < S.flashT) return; S.flashT = T + 1.2; S.edge = false; S.ammo[3]--; strobe(l); equip(S.prev); S.cool = .3; return }
+  if (i == 3){ if (T < S.flashT) return; S.flashT = T + 1.2; S.ammo[3]--; strobe(l); equip(S.prev); S.cool = .3; return }
   S.ammo[i]--; S.shots++; S.used[i] = T
   if (i == 1){
     S.cool = .5; me.kv += 9; snd.big(); let h = target(dir), a = muzzle().clone(); if (h.b) S.hits++; knock(h.t)
@@ -303,11 +302,32 @@ function wrapUp(b, y){      // round the body at this height, then in through it
   let R = [], c = y > HEAD - .25 ? .02 : 0; for (let i = 0; i < 16; i++){ let a = i/16*Math.PI*2, r = 1.5; while (r > .05 && b.at(Math.sin(a)*r, y, Math.cos(a)*r + c) <= 0) r -= .05; R.push(r + .03) } S.wraps.push({b, y, R, r: 0, t: 0, c: S.col++}); b.wrap = 3
 }
 function blast(h){
-  let s = STR[h]; if (s.on) return; s.on = T; houseOn(h); snd.blast(); me.shake = 1; flash = 1; let cx = yardX(h)
+  let s = STR[h]; if (s.on || !s.L.length) return; s.on = T; houseOn(h); snd.blast(); me.shake = 1; flash = 1; let cx = yardX(h)
   for (let b of S.men) if (alive(b) && Math.abs(b.pos.x - cx) < 42){ b.erode += b.big ? .05 : .31; b.stun = 2.5; b.dirty = true; b.next = 0; burst(tv.copy(b.pos).setY(b.pos.y + 3), 14, 6) }
   for (let x = cx - 14; x < cx + 14; x += 5) for (let z = 4; z < 24; z += 5) warm({x, y: 0, z}, .5); say('')
 }
 let flash = 0, glare = 0
+
+// ---- lights along a gutter or a gable. Hold and follow the edge: how close and how evenly is how good the gun gets
+const GRADE = ['', 'Sloppy', 'Neat', 'Perfect'], grade = q => q >= .88 ? 3 : q >= .68 ? 2 : 1
+const jobNow = () => { if (S.mode != 'play' || S.prep <= 0 || S.end || S.going || !S.opt.job) return null; if (S.job) return S.job.E; let L = EDGE[yard()], d = S.done, now = L.find(E => d[E.h + '-' + E.i]?.w == S.w); return now ? d[now.h + '-' + now.i].l < 3 && d[now.h + '-' + now.i].n < 3 ? now : null : L.find(E => !d[E.h + '-' + E.i]) || null }
+const along = (J, s) => { let {P, A, len} = J.E, t = clamp(J.rev ? len - s : s, 0, len), i = 1; while (i < A.length - 1 && A[i] < t) i++; return P[i - 1].clone().lerp(P[i], (t - A[i - 1])/(A[i] - A[i - 1] || 1)) }
+const jobAt = () => { let E = jobNow(); if (!E) return null; if (S.job) return along(S.job, Math.min(E.len, S.job.s + 1.1)); let [a, b] = [E.P[0], E.P.at(-1)]; look2(); return tv.subVectors(a, eye).normalize().dot(dir) > tw.subVectors(b, eye).normalize().dot(dir) ? a : b }
+function decorate(dt){      // true while the trigger is hanging lights and not shooting
+  if (S.lift) return true; let E = jobNow(); if (!E) return false; look2(); let J = S.job
+  if (!J){ let a = jobAt(), k = '' + E.h + '-' + E.i; if (tv.subVectors(a, eye).normalize().dot(dir) < Math.cos((TOUCH ? 7 : 4)*RAD)) return false; J = S.job = {E, k, rev: a == E.P.at(-1), s: 0, v: 0, N: [], bad: 0, off: false, t: T}; S.prep = Math.max(S.prep, 20); STR[E.h].L = STR[E.h].L.filter(p => p.k != k); STR[E.h].W = STR[E.h].W.filter(w => w[0].k != k); say(''); snd.hook() }
+  let b = 9, at = J.s, off = 0; for (let s = Math.max(0, J.s - 1.5); s <= Math.min(E.len, J.s + 4); s += .2){ let p = along(J, s), t = tv.subVectors(p, eye).dot(dir); tv.copy(eye).addScaledVector(dir, t).sub(p); let d = tv.length(); if (d < b){ b = d; at = s; let q = along(J, Math.min(E.len, s + .3)).sub(along(J, Math.max(0, s - .3))).normalize(), up = Math.abs(q.x); off = tv.y*up - tv.x*q.y*Math.sign(q.x || 1) } }
+  J.off = b > 2.6; J.held = T; if (J.off) return true; let ds = Math.max(0, at - J.s), dead = TOUCH ? .5 : .28; J.v += (ds/dt - J.v)*Math.min(1, dt*6); let to = J.s + ds
+  while (J.N.length*.4 <= to){ let dev = Math.sign(off)*Math.max(0, Math.abs(off) - dead), sag = clamp((J.v - 6.5)/11, 0, 1); J.N.push([dev, sag]); J.bad += clamp(Math.abs(dev)/1.1 + sag*.9, 0, 1); if (J.N.length % 5 == 0) snd.clip(J.N.length) }
+  J.q = 1 - J.bad/J.N.length; J.s = to; if (J.s > E.len - .5) hungIt(); return true
+}
+const spots = J => J.N.map(([dev, sag], i) => { let s = i*.4, u = (s/3.2)%1, p = along(J, s), q = along(J, Math.min(J.E.len, s + .3)).sub(along(J, Math.max(0, s - .3))).normalize(), up = Math.abs(q.x); p.y += dev*up - (.12 + sag*1.5)*4*u*(1 - u); p.x -= dev*q.y*Math.sign(q.x || 1); p.k = J.k; return p })
+function hungIt(part = 1){
+  let J = S.job, h = J.E.h, q = J.q*part, l = part < 1 ? 1 : grade(q), old = S.done[J.k], st = STR[h], P = spots(J).filter((_, i) => i % 2 == 0); S.job = null; S.lift = true;      // let go before anything else happens
+  P.forEach((p, i) => { if (i) st.W.push([P[i - 1], p]) }); st.L.push(...P); st.mid = P[P.length >> 1].clone(); st.on = 0; houseOn(h); snd.done(l); flash = .35
+  let g = old ? old.g : [1, 2, 3, 4].find(i => !S.lvl[i]), best = Math.max(l, old?.l || 0), up = !old || l > old.l; S.done[J.k] = {g, l: best, w: S.w, n: (old?.n || 0) + 1}; if (g && up){ S.lvl[g] = best; S.ammo[g] = full(g); S.used[g] = 0; equip(g) }
+  say(`${GRADE[l]}, ${Math.round(q*100)}%\n${!old ? GUNS[g]?.say || '' : up ? 'Stronger now' : 'The first one was better. You keep it'}`, 6); S.prep = Math.min(S.prep, best > 2 ? 7 : 14)
+}
 
 // ---- a string across the street. E takes an end where a ring shows, E or walking up to it hooks the other end on. It holds them until too many push
 const ANCH = [[309.3, 29.3, .55], [328.2, 30.7, .35], [269.8, 28.9, 1.15], [351.7, 25.5, 1.15], [220, 29.8, 1.15], [335.7, 70.6, 1.9], [295.5, 70.6, 1.7], [252.8, 69.5, 1.05], [215, 70.1, 1.8], [224.1, 70.7, .35]].map(([x, z, r]) => ({x, z, r})).concat(YARDS.flatMap(h => [houses[h].x0 + .4, houses[h].x1 - .4].map(x => ({x, z: houses[h].f, r: .35, wall: true}))))
@@ -316,7 +336,8 @@ const fits = (a, b) => { let l = span(a, b); return a != b && l > 7 && l < 50 &&
 // where one would do most good now: between this yard and the way they come
 function pair(h, o){ if (!o.road) return null; let e = o.road == 2 ? S.w % 2 ? -1 : 1 : o.road, cx = yardX(h), best = null, m = 99; for (let a of ANCH) for (let b of ANCH) if (a.z < 40 && b.z > 60 && fits(a, b)){ let x = ((a.x + b.x)/2 - cx)*e, l = span(a, b) + Math.abs(x - 20)*.4; if (x > 4 && x < 38 && l < m) m = l, best = [a, b] } return best }
 function spotAt(){      // what E would do here, always the nearest sensible thing to where you point
-  if (S.mode != 'play' || S.w < 4) return null; let P = S.pair && (S.end || S.lines > 0) && fits(...S.pair) ? S.pair : null, dist = a => Math.hypot(a.x - me.x, a.z - me.z), ring = S.end ? P && (S.end == P[0] ? P[1] : S.end == P[1] ? P[0] : null) : P && (dist(P[0]) < dist(P[1]) ? P[0] : P[1])
+  if (S.mode != 'play' || S.w < 4) return null; let P = S.pair && (S.end || S.lines > 0) && (S.end || !S.opt.job || !jobNow() || S.done[jobNow().h + '-' + jobNow().i]) && fits(...S.pair) ? S.pair : null, dist = a => Math.hypot(a.x - me.x, a.z - me.z), ring = S.end ? P && (S.end == P[0] ? P[1] : S.end == P[1] ? P[0] : null) : P && (dist(P[0]) < dist(P[1]) ? P[0] : P[1])
+  if (S.end) ring ||= ANCH.filter(a => fits(S.end, a) && a.z > 60 != S.end.z > 60).sort((a, b) => span(S.end, a) - span(S.end, b))[0]
   let best = null, m = 1; for (let a of ANCH) if (S.end ? fits(S.end, a) && (!ring || a == ring || dist(a) < REACH*.7) : dist(a) < REACH){ let d = dist(a), off = Math.abs(Math.atan2(Math.sin(Math.atan2(a.x - me.x, me.z - a.z) - me.yaw), Math.cos(Math.atan2(a.x - me.x, me.z - a.z) - me.yaw))), k = (off/(d < 5 ? 3 : .55) + d*.004)*(a == ring ? .35 : 1); if (k < m) m = k, best = a }
   if (S.end){ if (ring && (!best || dist(ring) < REACH)) best = ring; return {a: S.end, b: best, ring: best || ring, near: best && dist(best) < REACH, d: best ? dist(best) : 0} }
   if (S.lines < 1) return best ? {no: 'No long string left. More next wave', ring: null} : null
@@ -438,7 +459,7 @@ function lob(b, s){ let p = V(.95, 4.6, .4).applyMatrix4(b.m), to = V(me.x + me.
 const life = f => f.ice ? [.16, 8] : f.G?.big || f.k ? [1.1, 45] : [.22, 40]      // how hot, how long
 function step(dt){
   T += dt; if (S.mode == 'play') S.t += dt; S.cool -= dt; if (S.str < 3 && (S.strT += dt) > 5){ S.strT = 0; S.str++; snd.ready() }
-  S.edge = firing && (!S.was || S.edge); S.was = firing; if (firing && S.mode == 'play') shoot()
+  if (!firing) S.lift = false; if (firing && S.mode == 'play' && !decorate(dt)) shoot(); if (S.job && S.prep <= 0){ S.job.s > S.job.E.len/2 ? hungIt(S.job.s/S.job.E.len) : S.job = null }
   for (let i = 1; i < 5; i++) if (S.lvl[i] && T - S.used[i] > .5) S.ammo[i] = Math.min(full(i), S.ammo[i] + dt/GUNS[i].fill[S.lvl[i] - 1])
   { let old = S.bulbs.some(b => T > b.die); if (old) S.bulbs = S.bulbs.filter(b => { if (T > b.die) warm(b.p, -b.k); return T <= b.die }) }
   for (let f of S.fly){ f.t += dt; if (f.G && f.b && !f.b.gone) f.to.copy(f.lp).applyMatrix4(f.b.m); if (f.t < f.T) continue; f.done = true; if (f.b && !f.b.gone && f.b.at(f.lp.x + f.ld.x*.12, f.lp.y + f.ld.y*.12, f.lp.z + f.ld.z*.12) > -.25){ embed(f.b, f.lp, f.ld, f.c, f.G); f.b.flinch = .22; if (!f.mute) tick(), snd.hit(f.b); burst(f.to, f.G?.big ? 14 : f.ice ? 1 : 2, f.G?.big ? 4 : 2.5) } else if (f.b){ let d = tv.subVectors(f.to, f.a).normalize().clone(), t = trace(f.to, d, 80); stick(f.to.clone().addScaledVector(d, Math.max(0, t - .06)), f.c, ...life(f)) } else if (!f.lost){ let q = f.to; stick(q.clone().addScaledVector(f.n, .06), f.c, ...life(f)); if (!f.mute) snd.tink(q); for (let h of YARDS) if (!STR[h].on && S.w > 2 && h == yard() && STR[h].L.some(p => p.distanceTo(q) < 1.5)) blast(h) } }
@@ -462,7 +483,7 @@ function step(dt){
   for (let b of S.bits){ b.t += dt; b.v.y -= 24*dt; b.p.addScaledVector(b.v, dt); let y = ground(b.p.x, b.p.z) + .03; if (b.p.y < y) b.p.y = y, b.v.set(0, 0, 0) } S.bits = S.bits.filter(b => b.t < b.life)
   for (let p of S.pud) if (p.r < p.R) p.r += dt*.8
   me.ice = clamp(me.ice - dt*(3 + 7*Math.min(1.5, heat[hc(me.x, me.z)])), 0, 100)
-  if (S.mode == 'play'){ if (S.going){ if (Math.abs(me.x - yardX(S.going)) < 15 && me.z < 46) next() } else if (S.prep > 0){ S.prep -= dt; if (S.new && S.prep > 2.5) S.prep = 2.5 } else if (S.queue?.length && (S.gate -= dt) < 0 && up1() < S.cap) come(); else if (!left()){ if ((S.wait += dt) > (S.w ? 2 : 1.2)){ S.wait = 0; if (S.w == WAVES.length - 1) win(); else next() } } else S.wait = 0 }
+  if (S.mode == 'play'){ if (S.going){ if (Math.abs(me.x - yardX(S.going)) < 15 && me.z < 46) next() } else if (S.prep > 0){ S.prep -= S.job && firing ? dt*.25 : dt; if (S.new && S.prep > 2.5 && !jobNow()) S.prep = 2.5 } else if (S.queue?.length && (S.gate -= dt) < 0 && up1() < S.cap) come(); else if (!left()){ if ((S.wait += dt) > (S.w ? 2 : 1.2)){ S.wait = 0; if (S.w == WAVES.length - 1) win(); else next() } } else S.wait = 0 }
 }
 function walk(dt){
   let fx = (keys.KeyD || keys.ArrowRight || 0) - (keys.KeyA || keys.ArrowLeft || 0) + pad[0], fz = (keys.KeyW || keys.ArrowUp || 0) - (keys.KeyS || keys.ArrowDown || 0) - pad[1], l = Math.max(1, Math.hypot(fx, fz)), run = keys.ShiftLeft || keys.ShiftRight || TOUCH && Math.hypot(pad[0], pad[1]) > .93, sp = S.mode == 'play' || S.mode == 'won' ? (run ? 17 : 11.5)*(1 - me.ice*.003) : 0, c = Math.cos(me.yaw), s = Math.sin(me.yaw), wx = (fx*c + fz*s)/l*sp, wz = (fx*s - fz*c)/l*sp, k = 1 - Math.exp(-dt*(me.air ? 2.2 : 13))
@@ -482,7 +503,7 @@ const snd = {
   shot(){ tone(null, 300 + rnd()*40, 90, .055, .5, 'triangle'); grit(null, 900, .04, .45, 0, .8) }, toss(){ tone(null, 210, 55, .16, 1, 'triangle'); grit(null, 500, .1, .8, 0, .8) }, hit(b){ grit(b, 620 + rnd()*300, .06, 1.3, 0, .9); tone(b, 190, 90, .05, .7) }, tink(p){ tone(p, 1500 + rnd()*500, 1300, .03, .25, 'triangle') }, tick(k){ tone(null, k ? 520 : 1150, k ? 780 : 1150, k ? .1 : .018, k ? .5 : .16, 'square') },
   crunch(b){ for (let i = 0; i < 4; i++) grit(b, 350 + rnd()*500, .07, 1.5, i*.04, 1) }, thud(b){ tone(b, 95, 40, .14, 1.4); grit(b, 300, .08, 1, 0, .8) }, kill(b){ snd.crunch(b); tone(b, 160, 45, .28, 1.5); tone(null, 196, 196, .09, .3, 'triangle', .05); tone(null, 294, 294, .16, .3, 'triangle', .12) }, scuff(b){ let v = b.big ? 3 : 1; grit(b, b.big ? 200 : 520 + rnd()*200, .09, .9*v, 0, 1.4); tone(b, b.big ? 70 : 120, 50, .07, .5*v) },
   splat(p){ grit(p, 500, .08, 1.3, 0, .8) }, hurt(){ tone(null, 140, 45, .2, 1.6); grit(null, 420, .14, 1.4, 0, .8) }, toss2(b){ grit(b, 1100, .08, .9, 0, 1) }, wrap(b){ for (let i = 0; i < 5; i++) tone(b, 500 + i*90, 460 + i*90, .035, .7, 'triangle', i*.035) }, ready(){ tone(null, 440, 440, .05, .2, 'triangle') }, step(h){ for (let i = 0; i < 2; i++) grit(null, 700 + rnd()*900, .035, h ? .25 : .12, i*.03, 1.6); if (h) tone(null, 100, 50, .08, .5) }, jump(){ grit(null, 500, .05, .2) },
-  hook(){ tone(null, 520, 780, .06, .4, 'triangle'); tone(null, 780, 780, .07, .3, 'triangle', .06) }, twang(p){ tone(p, 210, 120, .25, 1.4, 'triangle') }, creak(p){ tone(p, 150 + rnd()*40, 120, .06, .5, 'triangle') }, snap(p){ grit(p, 1300, .05, 2, 0, .7); tone(p, 420, 70, .22, 1.5, 'triangle') },
+  clip(i){ tone(null, 500 + i*4, 500 + i*4, .035, .3, 'triangle') }, done(l){ [262, 330, 392, 523].slice(0, l + 1).forEach((f, i) => tone(null, f, f, .22, .5, 'triangle', i*.09)); grit(null, 700, .1, .6) }, hook(){ tone(null, 520, 780, .06, .4, 'triangle'); tone(null, 780, 780, .07, .3, 'triangle', .06) }, twang(p){ tone(p, 210, 120, .25, 1.4, 'triangle') }, creak(p){ tone(p, 150 + rnd()*40, 120, .06, .5, 'triangle') }, snap(p){ grit(p, 1300, .05, 2, 0, .7); tone(p, 420, 70, .22, 1.5, 'triangle') },
   equip(i){ tone(null, 300 + i*60, 420 + i*70, .06, .35, 'triangle'); grit(null, 1100, .03, .3) }, empty(){ tone(null, 240, 150, .07, .4, 'square') }, big(){ tone(null, 130, 42, .2, 1.5, 'triangle'); grit(null, 380, .09, 1, 0, .8) }, ice(){ grit(null, 1500, .06, .7, 0, .8); tone(null, 260, 90, .08, .7, 'triangle') }, flash(){ tone(null, 1800, 200, .09, .5, 'triangle'); tone(null, 90, 40, .2, 1.2) }, laser(h){ tone(null, h ? 330 : 440, h ? 300 : 430, .1, h ? .22 : .13, 'sawtooth') },
   blast(){ tone(null, 80, 30, .45, 2); grit(null, 700, .2, 1.3, 0, .6); [196, 247, 294, 392].forEach((f, i) => tone(null, f, f, .4, .35, 'triangle', .04 + i*.03)) }, lost(){ tone(null, 220, 70, .5, 1, 'triangle') }, win(){ [196, 247, 294, 392, 494].forEach((f, i) => tone(null, f, f, .4, .5, 'triangle', i*.11)) }
 }
@@ -503,9 +524,9 @@ function hud(dt){
   if (S.mode == 'play'){
     if (S.going) a = V(yardX(S.going), me.y + 4, 24), near = 'Next yard', m = a
     else { let L = S.men.filter(b => alive(b) && !(b.wake > 0) && !b.hid).map(b => [b.pos.clone().setY(b.pos.y + 3*b.s), b]); if (L.length && !L.some(([p]) => scr(p)[2])) a = L.sort((x, y) => x[0].distanceTo(eye) - y[0].distanceTo(eye))[0][0]
-      let s = STR[yard()]; if (!s.on && (up1() > 3 || S.men.some(b => b.big && b.n < b.n0*.75) || S.w == 3) && S.w > 2){ m = s.mid; near = scr(m)[2] ? 'Shoot the lights on the house' : '' } }
+      let s = STR[yard()]; if (s.L.length && !s.on && (up1() > 3 || S.men.some(b => b.big && b.n < b.n0*.75)) && S.w > 2 && S.prep <= 0){ m = s.mid; near = scr(m)[2] ? 'Shoot the lights on the house' : '' } }
   }
-  { let q = S.mode == 'play' && !S.going && spotAt(), key = TOUCH ? '“Hang”' : 'E'; if (q?.ring){ let c = V(q.ring.x, ground(q.ring.x, q.ring.z) + 4, q.ring.z); if (S.prep > 0 || S.end) m = c, a = c; if (S.end) near = q.near ? `${key}: hook it on` : q.b ? `${Math.ceil(q.d)} ft to go` : ''; else if (q.near && !near) near = `${key}: string from here${S.prep > 0 ? '' : ''}`; else if (S.prep > 0) near = 'Go to the ring' } if (S.prep > 0) near += `${near ? '\n' : ''}They come in ${Math.ceil(S.prep)}`; if (whyT > 0) near = why }
+  { let q = S.mode == 'play' && !S.going && spotAt(), key = TOUCH ? '“Hang”' : 'E'; if (q?.ring){ let c = V(q.ring.x, ground(q.ring.x, q.ring.z) + 4, q.ring.z); if (S.prep > 0 || S.end) m = c, a = c; if (S.end) near = q.near ? `${key}: hook it on` : q.b ? `${Math.ceil(q.d)} ft to go` : ''; else if (q.near && !near) near = `${key}: string from here${S.prep > 0 ? '' : ''}`; else if (S.prep > 0) near = 'Go to the ring' } if (S.prep > 0) near += `${near ? '\n' : ''}They come in ${Math.ceil(S.prep)}`; { let c = jobAt(), J = S.job; if (c && !(q?.near && S.end)){ let d = S.done[yard() + '-' + jobNow().i]; if (J || !d || !q?.ring){ m = c; a = c; near = (S.lift ? '' : J ? J.off && firing ? 'Back to the ring' : firing ? `${Math.round(J.q*100)}% neat` : 'Hold and keep following the edge' : d ? 'Again, neater, for a stronger one' : `Aim at the ring, hold, follow the edge`) + `\nThey come in ${Math.ceil(S.prep)}` } } } if (whyT > 0) near = why }
   let q = m && scr(m); $('#mark').style.opacity = q && q[2] ? .9 : 0; if (q) $('#mark').style.transform = `translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px)`; if (a && scr(a)[2]) a = null
   if (a){ let d = Math.atan2(a.x - me.x, -(a.z - me.z)) - me.yaw; $('#arrow').style.transform = `rotate(${d}rad)` } $('#arrow').style.opacity = a ? 1 : 0; text($('#near'), near)
   $('#x').classList.toggle('on', S.mode != 'won' && !!aimed)
@@ -519,7 +540,7 @@ for (let f of [
   g => { g.tube(V(0, 0, .1), V(0, 0, -1.2), .075, .075, pvc, 0, 18); g.tube(V(0, 0, -1.2), V(0, 0, -1.28), .09, .09, tape, 0, 18); g.tube(V(0, 0, -1.279), V(0, 0, -1.281), .072, .001, C('#0c0c0c'), 0, 18); g.tube(V(0, 0, -.62), V(0, 0, -.5), .08, .08, tape, 0, 18); g.tube(V(0, 0, -.1), V(0, 0, -.02), .082, .082, tape, 0, 18); hold(g); g.tube(V(0, -.05, -.72), V(0, -.27, -.69), .04, .045, wood, 0, 10) },
   g => { hold(g); g.tube(V(0, 0, .1), V(0, 0, -.35), .1, .16, iron, 0, 20); g.tube(V(0, 0, -.35), V(0, 0, -.95), .16, .16, C('#2f4a38'), 0, 20); g.tube(V(0, 0, -.95), V(0, 0, -1.02), .185, .185, tape, 0, 20); g.tube(V(0, 0, -1.019), V(0, 0, -1.021), .15, .001, C('#0c0c0c'), 0, 20); for (let z of [-.42, -.6, -.78]) g.tube(V(0, .13, z), V(0, .21, z), .045, .05, C('#1d3a27'), 0, 10); g.tube(V(0, -.12, -.6), V(0, -.33, -.57), .04, .045, wood, 0, 10) },
   g => { hold(g); g.tube(V(0, 0, .1), V(0, 0, -.8), .06, .06, pvc, 0, 16); g.tube(V(-.42, 0, -.8), V(.42, 0, -.8), .05, .05, pvc, 0, 14); for (let i = -4; i <= 4; i++) g.tube(V(i*.095, 0, -.82), V(i*.1, 0, -1.02 - .2*Math.abs(Math.sin(i*2.1 + 1))), .032, .004, C('#a9cfe8'), 0, 8); g.tube(V(0, -.05, -.5), V(0, -.27, -.47), .04, .045, wood, 0, 10) },
-  g => { hold(g); g.tube(V(0, 0, .1), V(0, 0, -.45), .1, .1, ink, 0, 18); g.tube(V(0, 0, -.45), V(0, 0, -.72), .12, .34, iron, 0, 26); g.tube(V(0, 0, -.72), V(0, 0, -.75), .355, .355, ink, 0, 26); g.tube(V(0, 0, -.715), V(0, 0, -.60), .33, .06, C('#d9dde0'), 0, 26) },
+  g => { hold(g); g.tube(V(0, 0, .1), V(0, 0, -.45), .1, .1, ink, 0, 18); g.tube(V(0, 0, -.45), V(0, 0, -.72), .11, .23, iron, 0, 26); g.tube(V(0, 0, -.72), V(0, 0, -.75), .24, .24, ink, 0, 26); g.tube(V(0, 0, -.715), V(0, 0, -.60), .22, .05, C('#d9dde0'), 0, 26) },
   g => { hold(g); g.tube(V(0, 0, .1), V(0, 0, -.75), .1, .1, ink, 0, 18); g.tube(V(0, 0, -.75), V(0, 0, -.95), .1, .055, iron, 0, 18); for (let z of [-.15, -.3, -.45, -.6]) g.tube(V(0, 0, z), V(0, 0, z - .04), .115, .115, iron, 0, 18); g.tube(V(0, .1, -.1), V(0, .1, -.65), .014, .014, C('#1f8f3a'), 0, 8) }]){ let m = new THREE.Mesh(make(f), WHITE); m.frustumCulled = false; gun.add(m) }
 const coil = u => { let a = u*Math.PI*2*3.6; return V(Math.cos(a)*.088, Math.sin(a)*.088, -.18 - u*.9) }
 const gm = new THREE.Matrix4
@@ -543,7 +564,9 @@ function draw(){
   for (let l of S.links || []) if (!l.a.gone && !l.b.gone && T - l.t < 4 && alive(l.a) && alive(l.b)){ let a = V(0, 3.3, 0).applyMatrix4(l.a.m), b = V(0, 3.3, 0).applyMatrix4(l.b.m), was = null; for (let i = 0; i <= 10; i++){ let u = i/10, p = a.clone().lerp(b, u); p.y -= 4*u*(1 - u)*.8; if (was) wire(was, p); was = p; LB.push([p.x, p.y, p.z, RGB[i % 5], .08]) } }
   for (let b of S.bolas){ let d = tw.copy(b.v).normalize(), r = V(-d.z, 0, d.x).normalize(), was = null; for (let i = 0; i < 12; i++){ let a = b.t*16, u = (i - 5.5)*.34, p = b.p.clone().addScaledVector(r, Math.cos(a)*u); p.y += Math.sin(a)*u; LB.push([p.x, p.y, p.z, RGB[i % 5], .09]); if (was) wire(was, p); was = p; if (!i || i == 11) put('weight', p, Q1, 1) } }
   for (let w of S.wires) wire(w[0], w[1])
-  for (let h of YARDS){ let s = STR[h], k = s.on ? 1 : h == yard() && S.w > 2 && !S.going ? .16 + .14*Math.sin(T*5) : .05; if (Math.abs(yardX(h) - me.x) < 70) for (let w of s.W) wire(w[0], w[1]); s.L.forEach((p, i) => LB.push([p.x, p.y, p.z, dim(RGB[i % 5], k), s.on ? .085 : .06])) }
+  for (let h of YARDS) if (Math.abs(yardX(h) - me.x) < 90){ let s = STR[h], k = s.on ? .1 : S.w > 2 && h == yard() && s.L.length && up1() > 3 ? .75 + .25*Math.sin(T*6) : 1; for (let w of s.W) wire(w[0], w[1]); s.L.forEach((p, i) => LB.push([p.x, p.y, p.z, dim(RGB[i % 5], k), .085])) }
+  { let E = jobNow(), J = S.job, d = E && S.done[E.h + '-' + E.i]; if (E && (J || !d)) for (let i = 0, K = J || {E}; i <= E.len; i += 1.2){ if (J && i < J.s) continue; let p = along(K, i); LB.push([p.x, p.y, p.z, dim([1, .7, .2], .3 + .22*Math.sin(T*6 - i*.8)), .05]) }
+    if (J){ let P = spots(J), was = null; P.forEach((p, i) => { if (was) wire(was, p); was = p; if (i % 2 == 0) LB.push([p.x, p.y, p.z, RGB[(i >> 1) % 5], .085]) }); if (was && firing && !J.off){ let a = muzzle().clone(), l = a.distanceTo(was), o = a.clone(); for (let i = 1; i <= 12; i++){ let u = i/12, p = a.clone().lerp(was, u); p.y -= 4*u*(1 - u)*.9; wire(o, p, .45); o = p; if (i < 12) LB.push([p.x, p.y, p.z, RGB[i % 5], .05]) } } } }
   drawStrings(); drawGun(); for (let k in KIT) KIT[k].instanceMatrix.needsUpdate = true; look.bulbs(LB)
 }
 
@@ -556,7 +579,7 @@ canvas.addEventListener('pointerdown', e => { if (e.pointerType == 'mouse'){ if 
 let wheeled = 0; canvas.addEventListener('wheel', e => { e.preventDefault(); if (Math.abs(e.deltaY) > 3 && performance.now() - wheeled > 160) wheeled = performance.now(), cycle(e.deltaY > 0 ? 1 : -1) }, {passive: false}); canvas.oncontextmenu = e => e.preventDefault(); document.addEventListener('pointerlockchange', () => { locked = document.pointerLockElement == canvas; if (locked) looks.clear(); else firing = false })
 addEventListener('pointermove', e => { if (locked) turn(clamp(e.movementX, -200, 200), clamp(e.movementY, -200, 200), .0021); else if (looks.has(e.pointerId)){ let p = looks.get(e.pointerId); turn(e.clientX - p[0], e.clientY - p[1], e.pointerType == 'mouse' ? .0045 : .0064); p[0] = e.clientX; p[1] = e.clientY } })
 const up = e => { if (e.pointerType == 'mouse' && e.button != 2) firing = false; looks.delete(e.pointerId) }; addEventListener('pointerup', up); addEventListener('pointercancel', up)
-addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey) return; if (/^Digit[1-5]/.test(e.code)) equip(e.code[5] - 1); if (e.code == 'KeyE' && !e.repeat) use(); if (e.code == 'KeyX' || e.code == 'Backspace') unhang(); if (/^(Key[WASDQF]|Arrow|Space|Shift|Enter)/.test(e.code)){ if (!e.repeat && (e.code == 'KeyQ' || e.code == 'KeyF')) toss(); if (e.code == 'Enter') begin(); keys[e.code] = 1; e.preventDefault() } }); addEventListener('keyup', e => keys[e.code] = 0); addEventListener('blur', () => { for (let k in keys) keys[k] = 0; firing = false })
+addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey) return; if (/^Digit[1-5]/.test(e.code)) equip(e.code[5] - 1); if (e.code == 'KeyE' && !e.repeat) use(); if (e.code == 'KeyX' || e.code == 'Backspace') unhang(); if (/^(Key[WASDQF]|Arrow|Space|Shift|Enter)/.test(e.code)){ if (!e.repeat && (e.code == 'KeyQ' || e.code == 'KeyF')) toss(); if (e.code == 'Enter'){ if (S.prep > 0) S.prep = Math.min(S.prep, .1); begin() } keys[e.code] = 1; e.preventDefault() } }); addEventListener('keyup', e => keys[e.code] = 0); addEventListener('blur', () => { for (let k in keys) keys[k] = 0; firing = false })
 { let p = $('#pad'), id = null, mv = e => { let r = p.getBoundingClientRect(), x = (e.clientX - r.left)/r.width*2 - 1, y = (e.clientY - r.top)/r.height*2 - 1, l = Math.max(1, Math.hypot(x, y)*1.02); pad[0] = x/l; pad[1] = y/l; p.firstChild.style.transform = `translate(${pad[0]*41}px,${pad[1]*41}px)` }; p.onpointerdown = e => { begin(); id = e.pointerId; p.setPointerCapture(id); mv(e) }; p.onpointermove = e => { if (e.pointerId == id) mv(e) }; p.onpointerup = p.onpointercancel = () => { id = null; pad[0] = pad[1] = 0; p.firstChild.style.transform = '' }
   let f = $('#fire'); f.onpointerdown = e => { begin(); firing = true; f.setPointerCapture(e.pointerId); looks.set(e.pointerId, [e.clientX, e.clientY]) }; f.onpointerup = f.onpointercancel = e => { firing = false; looks.delete(e.pointerId) }; $('#toss').onpointerdown = () => { begin(); toss() }; $('#swap').onpointerdown = () => cycle(1); $('#use').onpointerdown = () => { begin(); use() }; let j = $('#jump'); j.onpointerdown = () => { begin(); keys.Space = 1 }; j.onpointerup = j.onpointercancel = j.onpointerleave = () => keys.Space = 0 }
 
@@ -578,4 +601,4 @@ function frame(now){
 }
 fresh(); requestAnimationFrame(frame)
 for (let h of [19, 20, 18, 21, 22]) solid(h)
-window.__snow = {waves: WAVES.length, get S(){ return S }, me, keys, look, step, walk, fresh, cost, STR, YARDS, yardX, target, look2, dir, eye, scr, alive, left, begin, blast, man, toss, give, equip, unsnow, use, spotAt, hang, ANCH, fits, kill, solids, next, get ice(){ return iced }, get aimed(){ return aimed }, set fire(v){ firing = v }, set held(v){ held = v }, set quiet(v){ quiet = v }, plants, get T(){ return T }}
+window.__snow = {waves: WAVES.length, get S(){ return S }, me, keys, look, step, walk, fresh, cost, STR, YARDS, yardX, target, look2, dir, eye, scr, alive, left, begin, blast, man, toss, give, equip, unsnow, use, spotAt, jobNow, jobAt, EDGE, hang, ANCH, fits, kill, solids, next, get ice(){ return iced }, get aimed(){ return aimed }, set fire(v){ firing = v }, set held(v){ held = v }, set quiet(v){ quiet = v }, plants, get T(){ return T }}
