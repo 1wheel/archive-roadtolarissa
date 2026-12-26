@@ -2,6 +2,7 @@
 // Damage kinds: heat burst flash web cut shock; an enemy's b.weak scales them. States, in seconds: b.wet b.frozen b.netted b.burning
 import * as THREE from './three.module.min.js'
 import {mul, KINDS} from './snowmen-enemies.js?4'
+import {wound, land, heard} from './snowmen-zones.js?1'
 
 // n: how many shots, fill: seconds for one more; by how well they were earned
 export const GUNS = [{s: 'lights'}, {s: 'burst', n: [4, 5, 6], fill: [4.4, 3.7, 3], say: 'Burst. Cracks ice, and finishes what is netted or frozen'}, {s: 'net', n: [2, 3, 4], fill: [6, 5, 4], say: 'Net. Drags a group into a heap. Then burst it'},
@@ -46,8 +47,9 @@ function lob(g, l, v){      // falls where you aim
   if (h.b?.push) to.x += h.b.push.x*t*.5, to.z += h.b.push.z*t*.5; let w = to.clone().sub(a).divideScalar(t); w.y += 14*t; S.lobs.push({g, l, p: a, v: w, t: 0, c: S.col++, to, T: t})
 }
 function boom(p, l){
+  heard(p, 90)
   let {S} = X, R = 7 + 1.2*l, y = X.ground(p.x, p.z), n = 0; X.burst(p, 26, 9, .12); X.grit(p, 520, .3, 5, 0, .6, 130); X.tone(p, 120, 30, .34, 5); X.me.shake = Math.max(X.me.shake, clamp(1 - flat(p, X.me)/45, 0, .6))
-  for (let b of men()){ let o = mid(b), e = Math.max(0, o.distanceTo(p) - 1.2*b.s); if (e > R) continue; let u = 1 - .6*e/R, x = o.x - p.x, z = o.z - p.z, q = Math.hypot(x, z) || 1, net = b.netted > 0, ice = b.iced && !b.big; if (net) combo('Netted, so the burst tears them apart'); b.src = 1; b.flinch = .5; n++
+  for (let b of men()){ let o = mid(b), e = Math.max(0, o.distanceTo(p) - 1.2*b.s); if (e > R) continue; let u = 1 - .6*e/R, x = o.x - p.x, z = o.z - p.z, q = Math.hypot(x, z) || 1, net = b.netted > 0, ice = b.iced && !b.big; if (net) combo('Netted, so the burst tears them apart'); b.src = 1; b.flinch = .5; n++; wound(b, p, 'burst', 6 + 2*l)
     hit(b, 'burst', (.045 + .015*l)*u*(net ? 5 : ice ? 3 : 1), net || ice ? p : null, net ? null : V(x/q*13*u, 0, z/q*13*u)) }
   for (let b of S.balls) if (b.p.distanceTo(p) < R) X.burst(b.p, 8, 3), b.dead = true; if (n) X.tick(true)
   S.rings.push({p: V(p.x, y, p.z), R, t: 0, T: .32, c: HOT}); let L = []; for (let i = 0; i < 16; i++){ let a = i*2.4, r = Math.sqrt((i + .5)/16)*(4.2 + .5*l), x = p.x + Math.cos(a)*r, z = p.z + Math.sin(a)*r; L.push([x, X.ground(x, z) + .07, z, i]) }
@@ -68,7 +70,7 @@ function strobe(l){
 function shock(l){
   let {S, eye} = X, h = X.target(X.dir), far = Math.min(h.t, 48 + 6*l), from = X.muzzle().clone(), to = eye.clone().addScaledVector(h.d, far), b = h.b && h.t <= far && h.b.push && X.alive(h.b) ? h.b : null, seen = [], left = 3 + l
   X.tone(null, 1250, 140, .1, .8, 'sawtooth'); X.grit(null, 3000, .07, 1.8, 0, .6, 900); X.tone(null, 90, 40, .14, 1.6); S.zaps.push({a: from, b: to, t: 0, s: rnd()*9}); X.knock(far)
-  if (b) S.hits++; while (b){      // on to the nearest one it hasn't been in; water and the wires of a net carry it further
+  heard(b ? X.me : to); if (b) S.hits++, land(b, h.lp, 'shock', 6 + 2*l, h.z); while (b){      // on to the nearest one it hasn't been in; water and the wires of a net carry it further
     seen.push(b); let o = mid(b), wet = b.wet > 0, net = b.netted > 0, reach = wet || net ? 19 : 9; if (wet && seen.length > 1) combo('Wet, so the shock jumps further and hits harder'); b.src = 4; b.stun = Math.max(b.stun, b.big ? .15 : wet ? 1 : .45); b.flinch = .4
     hit(b, 'shock', (.03 + .012*l)*(wet ? 3 : 1), wet && seen.length < 2 ? from : null); X.grit(b, 2300, .06, 2.4, seen.length*.05, 1, 800); X.tone(b, 700, 120, .08, 1.4, 'sawtooth', seen.length*.05)
     if (!wet && left-- <= 0) break; let q = null, m = reach; for (let c of men()) if (!seen.includes(c)){ let d = flat(c.pos, b.pos) - (c.s + b.s - 2)*1.2; if (d < m) m = d, q = c } if (q) S.zaps.push({a: o, b: mid(q), t: -seen.length*.05, s: rnd()*9}); b = seen.length < 14 ? q : null
