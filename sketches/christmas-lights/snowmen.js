@@ -2,7 +2,7 @@
 import * as THREE from './three.module.min.js'
 import {loadStreet, loadHouse, houses, runs, Geo, C} from './street.js?5'
 import {openLook} from './street-look.js?6'
-import {throwing} from './snowmen-throw.js?2'
+import {throwing} from './snowmen-throw.js?3'
 import {KINDS, CODES, mul, foes} from './snowmen-enemies.js?2'
 import './tries.js'
 import {GUNS, HAND, arm, clear, drawGuns, fire, kit, lamps, soak, stepGuns, stepStates} from './snowmen-guns.js?1'
@@ -213,11 +213,11 @@ function gold(a, b){ tw.subVectors(b, a); let l = tw.length(); if (l < .01) retu
 function wire(a, b, w = 1){ tw.subVectors(b, a); let l = tw.length(); if (l < .001) return; tq.setFromUnitVectors(FWD, tw.divideScalar(l)); put('wire', a, tq, w, w, l) } const FWD = V(0, 0, 1)
 
 // ---- the edges of each house you can hang lights along, and what is hung there
-const STR = {}, EDGE = {}
+const STR = {}, EDGE = {}, POST = {19: {x: 254.1, y: 12.1, z: .05, r: .62, gap: 1.35, out: 1}, 20: {x: 271, y: 12.1, z: .3, r: .55, gap: 1.6, out: -1}, 21: {x: 307.3, y: 12.1, z: 1.3, r: .62, gap: 1.35, out: -1}}      // the porch post its string goes round, at the end that side
 for (let h of YARDS){
   STR[h] = {h, L: [], W: [], mid: V(0, 0, 0), on: 0}
   EDGE[h] = ['gutter', 'gable'].map(k => runs.find(r => r.h == h && r.name == k && r.hooks[0].p.z > -13)).filter(d => d).map((R, i) => { let q = R.hooks.map(d => d.p), P = []; if (i) q = q.concat(q.slice(0, -1).reverse().map(p => V(2*q.at(-1).x - p.x, p.y, p.z)));      // over the peak and down the other side
-    for (let i = 0; i < q.length - 1; i++){ let m = Math.max(1, Math.round(q[i].distanceTo(q[i + 1])/.25)); for (let j = 0; j < m; j++) P.push(q[i].clone().lerp(q[i + 1], j/m)) } P.push(q.at(-1).clone()); if (R.name == 'gutter' && !i) for (let k = 1; k <= 24; k++) P.push(q.at(-1).clone().add(V(-.25*Math.min(1, k/4), -k*.25, 0))); for (let p of P) p.y -= .15, p.z += .14; let A = [0]; for (let i = 1; i < P.length; i++) A.push(A[i - 1] + P[i].distanceTo(P[i - 1])); return {h, i, P, A, len: A.at(-1)} })
+    for (let i = 0; i < q.length - 1; i++){ let m = Math.max(1, Math.round(q[i].distanceTo(q[i + 1])/.25)); for (let j = 0; j < m; j++) P.push(q[i].clone().lerp(q[i + 1], j/m)) } P.push(q.at(-1).clone()); for (let p of P) p.y -= .15, p.z += .14; let A = [0]; for (let i = 1; i < P.length; i++) A.push(A[i - 1] + P[i].distanceTo(P[i - 1])); return {h, i, P, A, len: A.at(-1), post: i ? null : POST[h]} })
 }
 
 // ---- state
