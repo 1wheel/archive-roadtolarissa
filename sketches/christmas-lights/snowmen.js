@@ -4,7 +4,7 @@ import {loadStreet, loadHouse, houses, runs, Geo, C} from './street.js?5'
 import {openLook} from './street-look.js?6'
 import {throwing} from './snowmen-throw.js?4'
 import {KINDS, CODES, mul, foes} from './snowmen-enemies.js?4'
-import {decor, decorKit, DECOR} from './snowmen-decor.js?1'
+import {decor, decorKit, DECOR} from './snowmen-decor.js?2'
 import './tries.js'
 import {GUNS, HAND, arm, clear, drawGuns, fire, hit, kit, lamps, soak, stepGuns, stepStates} from './snowmen-guns.js?4'
 import * as DARE from './snowmen-dare.js?2'
@@ -334,7 +334,7 @@ function shoot(){
 function toss(){
   if (S.mode != 'play' || S.str < 1) return; S.str--; look2(); let h = target(dir); S.shots++; me.kv += 5; snd.toss(); let a = muzzle().clone(), d = eye.clone().addScaledVector(h.d, h.t).sub(a).normalize(); S.bolas.push({p: a, v: d.multiplyScalar(85).add(tv.set(0, 1.2, 0)), t: 0, aim: h.b})
 }
-const embed = (b, lp, ld, c) => S.burn.push({b, lp: lp.clone(), ld: ld.clone(), c, t: 0})
+const embed = (b, lp, ld, c) => (b.hot = (b.hot || 0) + 1, S.burn.push({b, lp: lp.clone(), ld: ld.clone(), c, t: 0}))
 function stick(p, c, k = .22, life = 40){ p = p.clone(); if (S.bulbs.length > 300){ let q = S.bulbs.shift(); warm(q.p, -q.k) } S.bulbs.push({p, c, k, t: T, die: T + life*(.85 + rnd()*.3), s: k > .8 ? .17 : .085}); warm(p, k) }
 function burst(p, n, v, s = .09){ if (quiet) return; for (let i = 0; i < n && S.bits.length < 400; i++) S.bits.push({p: V(p.x + (rnd() - .5)*.5, p.y + (rnd() - .5)*.5, p.z + (rnd() - .5)*.5), v: V((rnd() - .5)*v*2, rnd()*v, (rnd() - .5)*v*2), s: s*(.4 + rnd()), t: 0, life: .7 + rnd()*.8}) }
 function wrapUp(b, y){      // round the body at this height, then in through it
