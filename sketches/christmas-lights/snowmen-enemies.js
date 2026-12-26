@@ -1,20 +1,20 @@
 // The kinds of snowmen: shape, what hurts them, and what they do besides walk and swing. snowmen.js calls these; x is what it lends
-// weak: how much of each kind of damage gets through (1 if missing). .5 or less looks and sounds strong, 1.5 or more weak
+// neck: under 1 for a thin one, whose head would come off at the first splash. weak: how much of each kind of damage gets through (1 if missing). .5 or less looks and sounds strong, 1.5 or more weak
 const F = [0, 4.24, .56, .64]
 export const KINDS = {
-  walk: {v: 4.4, weak: {burst: 1.3}},
+  walk: {v: 4.4, weak: {}},
   // broad as a door and iced over: nothing much gets in until the ice is cracked. Slow, and he lifts both arms a full second before they come down
   iced: {v: 3.4, s: 1.42, armor: 2.6, wind: 1.05, cost: 22, reach: 1.5, weak: {heat: .4, burst: 2, flash: .8, web: .6, cut: .5, shock: 1}, body: [[-.62, .85, -.05, .98], [.62, .85, -.05, .98], [0, 2.3, -.1, 1.3], [0, 3.3, -.12, .74], [-1.05, 2.95, -.2, .76], [1.05, 2.95, -.2, .76], F], say: 'Lights glance off the big one. Crack his ice'},
   // thin and far too tall, long arms to the ground. Moves only while unseen; slips out of strings, but one cut takes him down
-  stare: {v: 9.5, s: 1.62, wind: .5, weak: {cut: 2, flash: 1.6, web: .3, burst: .7}, body: [[0, .55, -.1, .68], [.06, 1.45, -.04, .55], [-.05, 2.35, .02, .52], [0, 3.15, -.05, .6], F], say: 'The tall one moves when you look away.\nA thrown string cuts him down'},
+  stare: {v: 9.5, s: 1.62, neck: .33, wind: .5, weak: {cut: 3, flash: .8, web: .3, burst: .5, shock: .5}, body: [[0, .55, -.1, .68], [.06, 1.45, -.04, .55], [-.05, 2.35, .02, .52], [0, 3.15, -.05, .6], F], say: 'The tall one moves when you look away.\nA thrown string cuts him down'},
   // hangs back and throws
-  throw: {v: 2.8, weak: {web: 2, heat: 1.2, burst: .7}, say: 'That one throws. Tie him up'},
+  throw: {v: 2.8, weak: {web: 2, flash: .7, burst: .7}, say: 'That one throws. Net him'},
   // rolls straight at you; a string across the way splits him in two
-  roll: {v: 13, weak: {web: 2, heat: .5, flash: .6, shock: 1.3}, say: 'He rolls. A string in the way splits him'},
+  roll: {v: 13, weak: {heat: .5, flash: .6, shock: 2.2}, say: 'He rolls. Shock him, or a string in the way splits him'},
   // a sagging heap of wet slush: bulbs near him go out and hardly hurt him. Frozen, he is brittle
-  slush: {v: 4, s: 1.2, sog: .62, weak: {heat: .35, flash: 2, shock: 2.5, burst: 1, cut: .6}, body: [[0, .5, 0, 1.5], [.35, 1.35, .05, 1.1], [-.15, 2.35, .1, .92], [0, 3.35, .2, .66], F], say: 'Slush drowns your bulbs. Freeze him, then smash him'},
+  slush: {v: 4, s: 1.2, sog: .62, weak: {heat: .35, flash: 2, burst: .7, cut: .6}, body: [[0, .5, 0, 1.5], [.35, 1.35, .05, 1.1], [-.15, 2.35, .1, .92], [0, 3.35, .2, .66], F], say: 'Slush drowns your bulbs. Freeze him, then anything breaks him'},
   // keeps away and screams: everyone in earshot comes faster until he is gone. Alone, or after 40 s, he comes too. Falls to almost anything that reaches him
-  caller: {v: 5, s: 1.4, weak: {heat: 1.8, cut: 1.5, burst: 1.5, web: .5}, body: [[0, .8, -.1, .95], [0, 1.95, -.1, .62], [0, 3, -.05, .78], F], say: 'His scream drives the others. Get him first'},
+  caller: {v: 5, s: 1.4, neck: .6, weak: {heat: 4, flash: .7, web: .5, burst: .5, shock: .5}, body: [[0, .8, -.1, .95], [0, 1.95, -.1, .62], [0, 3, -.05, .78], F], say: 'His scream drives the others. Your lights reach him'},
   giant: {v: 3, s: 2.25, weak: {}}
 }
 export const CODES = {w: 'walk', s: 'stare', t: 'throw', r: 'roll', g: 'giant', o: 'stand', i: 'iced', u: 'slush', c: 'caller'}

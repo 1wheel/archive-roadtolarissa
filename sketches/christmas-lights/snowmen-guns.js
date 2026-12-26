@@ -1,11 +1,11 @@
 // The five earned guns: what each one does to a patch of ground, and how they add up. Gun 0, the plain stream, stays in snowmen.js.
 // Damage kinds: heat burst flash web cut shock; an enemy's b.weak scales them. States, in seconds: b.wet b.frozen b.netted b.burning
 import * as THREE from './three.module.min.js'
-import {mul} from './snowmen-enemies.js?2'
+import {mul, KINDS} from './snowmen-enemies.js?3'
 
 // n: how many shots, fill: seconds for one more; by how well they were earned
-export const GUNS = [{s: 'lights'}, {s: 'burst', n: [4, 5, 6], fill: [3.4, 2.9, 2.4], say: 'Burst. Lob it into a crowd, and it leaves a fire'}, {s: 'net', n: [2, 3, 4], fill: [6, 5, 4], say: 'Net. Drags a group into a heap. Then burst it'},
-  {s: 'strobe', n: [2, 3, 4], fill: [9, 7.5, 6], say: 'Strobe. Freezes what is in front of you.\nThen one hit shatters them'}, {s: 'shock', n: [6, 8, 10], fill: [1.7, 1.4, 1.1], say: 'Shock. Jumps between them, further if they are wet.\nLights make them wet'}, {s: 'flood', n: [1, 2, 3], fill: [11, 9, 7], say: 'Floodlight. Set it down and it holds that spot'}]
+export const GUNS = [{s: 'lights'}, {s: 'burst', n: [4, 5, 6], fill: [4.4, 3.7, 3], say: 'Burst. Cracks ice, and finishes what is netted or frozen'}, {s: 'net', n: [2, 3, 4], fill: [6, 5, 4], say: 'Net. Drags a group into a heap. Then burst it'},
+  {s: 'strobe', n: [2, 3, 4], fill: [9, 7.5, 6], say: 'Strobe. Freezes what is in front of you.\nThen a burst or a shock shatters them'}, {s: 'shock', n: [6, 8, 10], fill: [1.7, 1.4, 1.1], say: 'Shock. Jumps between them, further if they are wet.\nLights make them wet'}, {s: 'flood', n: [1, 2, 3], fill: [11, 9, 7], say: 'Floodlight. Set it down and it holds that spot'}]
 let X; export const arm = x => { X = x }
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rnd = Math.random, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), dim = (c, k) => [c[0]*k, c[1]*k, c[2]*k], HOT = [1, .5, .14], LAMP = [1, .86, .6], BLUE = [.45, .65, 1]
 const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), mid = b => V(b.pos.x, b.pos.y + (b.ball ? 1.35 : 2.5)*b.s, b.pos.z), men = () => X.S.men.filter(b => X.alive(b) && !(b.wake > .1))
@@ -14,16 +14,17 @@ function show(b, kind){ if (X.T < (b.shown || 0)) return; b.shown = X.T + .35; X
 // everything that hurts one of them. amount: feet of snow off all round; p, d: where and which way, for a bite and a shove
 export function hit(b, kind, amount, p, d){
   let {S} = X, k = mul(b, kind); show(b, kind); b.dirty = true; if (amount > .02) b.next = 0
-  if (kind == 'burst' || kind == 'shock'){ if (b.frost && b.stun && !b.dead && !b.lump){ combo('Frozen, so it shatters'); X.shatter(b); return k } X.crack(b, k*(kind == 'burst' ? 4 + S.lvl[1] : 1.3 + .3*S.lvl[4])) }
+  if (kind == 'burst' || kind == 'shock'){ if (b.frost && b.stun && !b.dead && !b.lump){ if (mul(b, 'flash') >= 1) combo('Frozen, so it shatters'); X.shatter(b, true); if (b.dead) return k; amount *= 1.4 } X.crack(b, k*(kind == 'burst' ? 4 + S.lvl[1] : 1.3 + .3*S.lvl[4])) }
   if (kind == 'flash') X.crack(b, 3*k)
-  b.erode += amount*k*X.HARD()*(b.iced ? .2 : 1)*(b.big ? .2 : 1)/Math.max(.7, b.s)
+  if (kind == 'shock' && k <= .5 && !(b.wet > 0)) return k      // dry, those only jolt
+  b.erode += amount*k*X.HARD()*(b.iced ? .2 : 1)*(b.big ? .2 : 1)/Math.max(.7, b.s)*(b.ball ? 3 : KINDS[b.kind]?.neck || 1)
   if (p && k >= 1 && !b.iced && !b.gone){ let o = mid(b), v = o.clone().sub(p), l = v.length() || 1, t = b.ray(p, v.divideScalar(l), l + 3); if (t < 1e3) b.carve(X.lp.x, X.lp.y, X.lp.z, Math.min(1.1, 1.8*amount*k)*X.HARD()/Math.max(.8, b.s)) }
   if (d && !b.big) b.push.x += d.x, b.push.z += d.z
   return k
 }
 export function stepStates(b, dt){
   b.wet = Math.max(0, (b.wet || 0) - dt); b.netted = Math.max(0, (b.netted || 0) - dt); b.burning = Math.max(0, (b.burning || 0) - dt); b.frozen = b.frost ? Math.max(0, (b.frozen || 0) - dt) : 0
-  if (b.netted) b.wrap = Math.max(b.wrap, .15); if (b.burning && !b.dead){ hit(b, 'heat', dt*.13); b.src = 1; b.flinch = Math.max(b.flinch, .08) }
+  if (b.netted) b.wrap = Math.max(b.wrap, .15); if (b.burning && !b.dead){ hit(b, 'heat', dt*.02); b.src = 1; b.flinch = Math.max(b.flinch, .08) }
 }
 export const soak = (b, t = 4) => { b.wet = Math.max(b.wet || 0, t) }
 // the first time two of them add up, say so
@@ -46,8 +47,8 @@ function lob(g, l, v){      // falls where you aim
 }
 function boom(p, l){
   let {S} = X, R = 7 + 1.2*l, y = X.ground(p.x, p.z), n = 0; X.burst(p, 26, 9, .12); X.grit(p, 520, .3, 5, 0, .6, 130); X.tone(p, 120, 30, .34, 5); X.me.shake = Math.max(X.me.shake, clamp(1 - flat(p, X.me)/45, 0, .6))
-  for (let b of men()){ let o = mid(b), e = Math.max(0, o.distanceTo(p) - 1.2*b.s); if (e > R) continue; let u = 1 - .6*e/R, x = o.x - p.x, z = o.z - p.z, q = Math.hypot(x, z) || 1, net = b.netted > 0; if (net) combo('Netted, so the burst does double'); b.src = 1; b.flinch = .5; n++
-    hit(b, 'burst', (.15 + .04*l)*u*(net ? 2.2 : 1), p, net ? null : V(x/q*13*u, 0, z/q*13*u)) }
+  for (let b of men()){ let o = mid(b), e = Math.max(0, o.distanceTo(p) - 1.2*b.s); if (e > R) continue; let u = 1 - .6*e/R, x = o.x - p.x, z = o.z - p.z, q = Math.hypot(x, z) || 1, net = b.netted > 0, ice = b.iced && !b.big; if (net) combo('Netted, so the burst tears them apart'); b.src = 1; b.flinch = .5; n++
+    hit(b, 'burst', (.045 + .015*l)*u*(net ? 5 : ice ? 3 : 1), net || ice ? p : null, net ? null : V(x/q*13*u, 0, z/q*13*u)) }
   for (let b of S.balls) if (b.p.distanceTo(p) < R) X.burst(b.p, 8, 3), b.dead = true; if (n) X.tick(true)
   S.rings.push({p: V(p.x, y, p.z), R, t: 0, T: .32, c: HOT}); let L = []; for (let i = 0; i < 16; i++){ let a = i*2.4, r = Math.sqrt((i + .5)/16)*(4.2 + .5*l), x = p.x + Math.cos(a)*r, z = p.z + Math.sin(a)*r; L.push([x, X.ground(x, z) + .07, z, i]) }
   S.fires.push({p: V(p.x, y, p.z), r: 4.6 + .5*l, t: 0, life: 5 + l, L}); X.warm(V(p.x, 0, p.z), .8)
@@ -69,7 +70,7 @@ function shock(l){
   X.tone(null, 1250, 140, .1, .8, 'sawtooth'); X.grit(null, 3000, .07, 1.8, 0, .6, 900); X.tone(null, 90, 40, .14, 1.6); S.zaps.push({a: from, b: to, t: 0, s: rnd()*9}); X.knock(far)
   if (b) S.hits++; while (b){      // on to the nearest one it hasn't been in; water and the wires of a net carry it further
     seen.push(b); let o = mid(b), wet = b.wet > 0, net = b.netted > 0, reach = wet || net ? 19 : 9; if (wet && seen.length > 1) combo('Wet, so the shock jumps further and hits harder'); b.src = 4; b.stun = Math.max(b.stun, b.big ? .15 : wet ? 1 : .45); b.flinch = .4
-    hit(b, 'shock', (.09 + .025*l)*(wet ? 1.8 : 1), seen.length > 1 ? null : from); X.grit(b, 2300, .06, 2.4, seen.length*.05, 1, 800); X.tone(b, 700, 120, .08, 1.4, 'sawtooth', seen.length*.05)
+    hit(b, 'shock', (.03 + .012*l)*(wet ? 3 : 1), wet && seen.length < 2 ? from : null); X.grit(b, 2300, .06, 2.4, seen.length*.05, 1, 800); X.tone(b, 700, 120, .08, 1.4, 'sawtooth', seen.length*.05)
     if (!wet && left-- <= 0) break; let q = null, m = reach; for (let c of men()) if (!seen.includes(c)){ let d = flat(c.pos, b.pos) - (c.s + b.s - 2)*1.2; if (d < m) m = d, q = c } if (q) S.zaps.push({a: o, b: mid(q), t: -seen.length*.05, s: rnd()*9}); b = seen.length < 14 ? q : null
   }
   if (seen.length) X.tick(seen.length > 2)
@@ -83,10 +84,11 @@ export function stepGuns(dt){
     if (h || f.p.y < y + .2 || f.t > f.T*.7 && X.trace(a.clone().addScaledVector(d, -1), d, l + 1.3) < l + 1.2 || f.t > 4){ f.done = true; if (h) f.p.copy(a).addScaledVector(d, Math.max(0, h.t - .5)); f.p.y = Math.max(f.p.y, y + .6); f.g == 1 ? boom(f.p, f.l) : drop(f.p, f.l) }
   } S.lobs = S.lobs.filter(f => !f.done)
   for (let f of S.fires){ f.t += dt; for (let b of men()) if (flat(b.pos, f.p) < f.r + .8*b.s) b.burning = Math.max(b.burning || 0, .5) } S.fires = S.fires.filter(f => { if (f.t > f.life) X.warm(V(f.p.x, 0, f.p.z), -.8); return f.t <= f.life })
-  for (let n of S.nets){ n.t += dt; n.L = n.L.filter(b => X.alive(b)); n.L.forEach((b, i) => { let a = i/n.L.length*6.283, r = n.L.length > 1 ? 1.1 + .22*n.L.length : 0, x = n.c.x + Math.cos(a)*r - b.pos.x, z = n.c.z + Math.sin(a)*r - b.pos.z, d = Math.hypot(x, z); if (d > .1){ let k = Math.min(d, dt*(4 + d*3.2))/d; b.pos.x += x*k; b.pos.z += z*k; b.vel.set(0, 0, 0) } })
+  for (let n of S.nets){ n.t += dt; n.L = n.L.filter(b => X.alive(b)); for (let b of n.L) if (mul(b, 'web') >= 1.5) b.src = 2, hit(b, 'web', dt*.12)      // the ones it suits, it cuts to pieces
+    n.L.forEach((b, i) => { let a = i/n.L.length*6.283, r = n.L.length > 1 ? 1.1 + .22*n.L.length : 0, x = n.c.x + Math.cos(a)*r - b.pos.x, z = n.c.z + Math.sin(a)*r - b.pos.z, d = Math.hypot(x, z); if (d > .1){ let k = Math.min(d, dt*(4 + d*3.2))/d; b.pos.x += x*k; b.pos.z += z*k; b.vel.set(0, 0, 0) } })
     if (n.t > .35){ let r = n.L.length ? 3.1 + .4*n.L.length : n.R*.8; n.R += (r - n.R)*Math.min(1, dt*5) } if (n.t > n.T && !n.done){ n.done = true; for (let i = 0; i < 8; i++){ let a = i*.785; S.falling.push({p: V(n.c.x + Math.cos(a)*n.R*.8, n.c.y + 1.5, n.c.z + Math.sin(a)*n.R*.8), vy: 0, c: X.RGB[i % 5]}) } } } S.nets = S.nets.filter(n => !n.done)
   for (let f of S.floods){
-    f.t += dt; for (let b of men()){ let x = b.pos.x - f.p.x, z = b.pos.z - f.p.z, d = Math.hypot(x, z); if (d < 1.9*Math.max(1, b.s) && !b.stun && !b.netted){ f.t = 99; X.snd.snap(f.p); X.say('They knocked the floodlight over', 2); break } if (d > f.R + b.s || (x*f.f.x + z*f.f.z)/d < Math.cos(f.a)) continue; b.src = 9; soak(b, 1.5); b.flinch = Math.max(b.flinch, .12); if (!b.big) b.wrap = Math.max(b.wrap, .1); hit(b, 'heat', dt*(.045 + .015*f.l)*(1.2 - .5*d/f.R)) }
+    f.t += dt; for (let b of men()){ let x = b.pos.x - f.p.x, z = b.pos.z - f.p.z, d = Math.hypot(x, z); if (d < 1.9*Math.max(1, b.s) && !b.stun && !b.netted){ f.t = 99; X.snd.snap(f.p); X.say('They knocked the floodlight over', 2); break } if (d > f.R + b.s || (x*f.f.x + z*f.f.z)/d < Math.cos(f.a)) continue; b.src = 9; soak(b, 1.5); b.flinch = Math.max(b.flinch, .12); if (!b.big) b.wrap = Math.max(b.wrap, .1); hit(b, 'heat', dt*(.03 + .01*f.l)*(1.2 - .5*d/f.R)) }
   } S.floods = S.floods.filter(f => { if (f.t > f.life && f.pool) free(f); return f.t <= f.life })
   for (let r of S.rings) r.t += dt; S.rings = S.rings.filter(r => r.t < r.T); for (let z of S.zaps) z.t += dt; S.zaps = S.zaps.filter(z => z.t < .22)
 }
