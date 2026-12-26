@@ -1,7 +1,7 @@
 // The five earned guns: what each one does to a patch of ground, and how they add up. Gun 0, the plain stream, stays in snowmen.js.
 // Damage kinds: heat burst flash web cut shock; an enemy's b.weak scales them. States, in seconds: b.wet b.frozen b.netted b.burning
 import * as THREE from './three.module.min.js'
-import {mul, KINDS} from './snowmen-enemies.js?3'
+import {mul, KINDS} from './snowmen-enemies.js?4'
 
 // n: how many shots, fill: seconds for one more; by how well they were earned
 export const GUNS = [{s: 'lights'}, {s: 'burst', n: [4, 5, 6], fill: [4.4, 3.7, 3], say: 'Burst. Cracks ice, and finishes what is netted or frozen'}, {s: 'net', n: [2, 3, 4], fill: [6, 5, 4], say: 'Net. Drags a group into a heap. Then burst it'},

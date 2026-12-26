@@ -18,7 +18,7 @@ export const KINDS = {
   giant: {v: 3, s: 2.25, weak: {}}
 }
 export const CODES = {w: 'walk', s: 'stare', t: 'throw', r: 'roll', g: 'giant', o: 'stand', i: 'iced', u: 'slush', c: 'caller'}
-export const mul = (b, k) => b.weak?.[k] ?? 1
+export const mul = (b, k) => (b.weak?.[k] ?? 1)*(b.guard ? b.guard(k) : 1)      // guard: what it holds up in front of it just now
 
 export function foes(x){
   const {me, burst, V, rnd, THREE, heat, hc, ground, alive, inView, RGB} = x
