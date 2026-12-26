@@ -2,7 +2,7 @@
 import * as THREE from './three.module.min.js'
 import {loadStreet, loadHouse, houses, runs, Geo, C} from './street.js?5'
 import {openLook} from './street-look.js?6'
-import {throwing} from './snowmen-throw.js?1'
+import {throwing} from './snowmen-throw.js?2'
 import {KINDS, CODES, mul, foes} from './snowmen-enemies.js?1'
 import './tries.js'
 import * as DARE from './snowmen-dare.js?1'
