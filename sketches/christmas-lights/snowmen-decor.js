@@ -65,7 +65,7 @@ export const DECOR = {
   rope: {code: 'p', yard: [149.4, 9.5], fold: [147.4, 155.2, 6.5, 12, 8], real: .55, s: 1.38, v: 5.2, wind: .6, weak: {shock: 3.2, heat: .8, burst: .7, web: .4, flash: .5, cut: 1.7}, shape: big(2.55, 5.1, (x, y, z) => .15 - near(x, y, z)[0]), say: 'Only a rope of light. Shots fly through him.\nShock overloads him', fam: 'hit the wire',
     paint: (x, y, z, b) => { let [, c] = near(x, y, z), k = b.out ? .05 : b.flare ? 2.2 : 1.15; return [c[0]*k + .03, c[1]*k + .03, c[2]*k + .03] }},
   // 1123. Wound out of tinsel; what he sheds winds round your feet
-  tinsel: {code: 'y', yard: [364.3, 88.6], fold: [361.4, 367.4, 85.4, 91.6, 9], real: 1, s: 1.36, v: 4.6, reach: .5, weak: {heat: 1.9, shock: 1.2, burst: .5, flash: .4, cut: .8}, body: [[0, 1.02, -.1, 1.12], [0, 2.6, .02, .86], [0, 3.35, -.12, .7], F], say: 'Tinsel. It holds your feet, and it burns.\nKeep your lights on him',
+  tinsel: {code: 'y', yard: [365.7, 89.8], fold: [362.6, 368.6, 87, 92.6, 9], real: 1, s: 1.36, v: 4.6, reach: .5, weak: {heat: 1.9, shock: 1.2, burst: .5, flash: .4, cut: .8}, body: [[0, 1.02, -.1, 1.12], [0, 2.6, .02, .86], [0, 3.35, -.12, .7], F], say: 'Tinsel. It holds your feet, and it burns.\nKeep your lights on him',
     paint: (x, y, z, b) => { let q = Math.sin(y*19 + Math.sin(Math.atan2(x, z)*5)*1.6), g = Math.sin(x*41 + y*23)*Math.sin(z*37 - y*31), r = y > 3.5 && y < 3.85; return r ? [.45, .05, .08] : q > .3 ? [.66, .66, .74] : g > .55 ? [1.2, 1.2, 1.4] : g < -.7 ? [.05, .05, .07] : [.3, .3, .37] }},
   // 1040. Two of them, in step. From the front nothing gets in, unless the jaws are open or they are held still
   nut: {code: 'n', yard: [-88.8, 9], twin: [-80.8, 9], fold: [-89.9, -87.6, 7.9, 10, 3.4], fold2: [-81.8, -79.7, 7.9, 10, 3.4], real: .42, s: 1.32, least: .7, v: 5.6, wind: 1, cost: 20, reach: .6, spots: [[274, 20], [288.5, 20], [262, 26], [303, 24]], from: 0, weak: {flash: 1.6, web: 1.6, burst: 1.3, heat: 1.1, cut: .6}, shape: big(1.45, 6.4, nut), say: 'Nothing gets in from the front.\nGo round them, or hold them with the net or the strobe',
@@ -83,7 +83,7 @@ export const DECOR = {
   air: {code: 'a', yard: [117.8, 87.7], fold: [115.6, 120, 85.6, 89.9, 7], real: .8, s: 1.05, v: 5.6, weak: {heat: 1.3, cut: 2, burst: 1.3, flash: .3, shock: .8}, body: [[0, 1.75, -.1, 1.72], [0, 1.9, .1, 1.62], [0, 3.55, .1, .8], F], say: 'He is full of air. Pop him while he is far away',
     paint: (x, y, z, b) => { let s = Math.abs(Math.sin(Math.atan2(x, z)*4)) < .09, k = .82 + .1*Math.sin(y*3); if (b.tight > .5) return [k*1.25, k*.5, k*.42]; return y > 3.62 && y < 3.82 ? [.5, .05, .05] : s ? [.42, .43, .46] : [k, k, k*1.04] }},
   // 1120. One present too many
-  gift: {code: 'x', yard: [314.9, 12.8], fold: [312.6, 317.6, 11.2, 15.2, 2.8], real: .45, s: 1.5, least: .88, v: 14, wind: .5, weak: {burst: 2.3, heat: 1.1, shock: 1.3, web: .7}, shape: big(1.62, 2.8, gift), say: 'Shut, nothing gets into that present.\nHit it while the lid is up',
+  gift: {code: 'x', yard: [315, 11.8], fold: [314.2, 315.7, 11.1, 12.5, 2.8], real: .45, s: 1.5, least: .88, v: 14, wind: .5, weak: {burst: 2.3, heat: 1.1, shock: 1.3, web: .7}, shape: big(1.62, 2.8, gift), say: 'Shut, nothing gets into that present.\nHit it while the lid is up',
     paint: (x, y, z, b) => { let i = Math.max(Math.abs(x), Math.abs(z)) < 1.2 && y > .3; if (i) return [.13, .008, .008]; let m = (b.hot || 0)/26, e = m > .05 ? .5 + .3*Math.sin(x*2.9 + Math.sin(y*2.3)*2)*Math.sin(z*3.1 + y*1.9) + .2*Math.sin(y*7 + x*5 - z*6) - m*1.05 : 1; if (e < 0) return [.022, .018, .016]; if (e < .05) return [1.5, .36, .05]; return Math.abs(x) < .2 || Math.abs(z) < .2 ? [.72, .69, .6] : dots(x, y, z, 5) ? [.62, .36, .1] : [.3, .15, .05] }}
 }
 for (let k in DECOR){ let K = DECOR[k]; if (K.shape){ K.body = K.shape.list; K.body.f = K.shape.f } K.body.paint = K.paint; K.own = true; K.rig = RIGS[k]; KINDS[k] = K; CODES[K.code] = k }
@@ -104,7 +104,7 @@ export function decor(x){
   const kept = new Map
   function fold(k, two){
     let [x0, x1, z0, z1, top] = two && DECOR[k].fold2 || DECOR[k].fold; if (slip[k]) z0 += slip[k] - 1, z1 += slip[k] + 1, x0 -= 1, x1 += 1; let to = look.toWalk([(x0 + x1)/2, ground((x0 + x1)/2, (z0 + z1)/2) - .5, (z0 + z1)/2]), W = look.V, gl = W.gl, some = false
-    for (let o of W.objs.values()) if (/^site_xmas$|_seasonal$|^e1040$|^927441$/.test(o.id) && o.h?.nv && o.vbo){
+    for (let o of W.objs.values()) if (/^site_xmas(night)?$|_seasonal$|^e1040$|^927441$/.test(o.id) && o.h?.nv && o.vbo){
       let a = look.toGame(o.lo), b = look.toGame(o.hi); if (Math.max(a[0], b[0]) < x0 || Math.min(a[0], b[0]) > x1 || Math.max(a[2], b[2]) < z0 || Math.min(a[2], b[2]) > z1) continue
       gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, o.vbo); let A = new Float32Array(o.h.nv*5), n = 0; gl.getBufferSubData(gl.ARRAY_BUFFER, 0, A); let was = kept.has(o) ? null : A.slice(), foot = ground((x0 + x1)/2, (z0 + z1)/2)
       for (let i = 0; i < A.length; i += 5){ let p = look.toGame([A[i], A[i + 1], A[i + 2]]); if (p[0] > x0 && p[0] < x1 && p[2] > z0 && p[2] < z1 && p[1] < foot + top && p[1] > foot - .1) A[i] = to[0], A[i + 1] = to[1], A[i + 2] = to[2], n++ }
@@ -115,7 +115,7 @@ export function decor(x){
   const slip = {}
   function nudge(k){
     let K = DECOR[k], [X, Z] = K.yard, [x0, x1, z0, z1, top] = K.fold, W = look.V, gl = W.gl, e = Z > 60 ? -1 : 1, a = (rnd() < .5 ? -1 : 1)*.45, c = Math.cos(a), n = Math.sin(a), foot = ground(X, Z), some = false; if (slip[k] || inView({pos: {x: X, z: Z}}) && h(X - me.x, Z - me.z) < 110) return
-    for (let o of W.objs.values()) if (o.id == 'site_xmas' && o.h?.nv && o.vbo){ let q = look.toGame(o.lo), b = look.toGame(o.hi); if (Math.max(q[0], b[0]) < x0 || Math.min(q[0], b[0]) > x1 || Math.max(q[2], b[2]) < z0 || Math.min(q[2], b[2]) > z1) continue
+    for (let o of W.objs.values()) if (/^site_xmas(night)?$/.test(o.id) && o.h?.nv && o.vbo){ let q = look.toGame(o.lo), b = look.toGame(o.hi); if (Math.max(q[0], b[0]) < x0 || Math.min(q[0], b[0]) > x1 || Math.max(q[2], b[2]) < z0 || Math.min(q[2], b[2]) > z1) continue
       gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, o.vbo); let A = new Float32Array(o.h.nv*5), m = 0; gl.getBufferSubData(gl.ARRAY_BUFFER, 0, A); let was = A.slice()
       for (let i = 0; i < A.length; i += 5){ let p = look.toGame([A[i], A[i + 1], A[i + 2]]); if (p[0] > x0 && p[0] < x1 && p[2] > z0 && p[2] < z1 && p[1] < foot + top && p[1] > foot - .1){ let u = p[0] - X, w = p[2] - Z, t = look.toWalk([X + u*c + w*n, p[1], Z + e*2.2 + w*c - u*n]); A[i] = t[0]; A[i + 1] = t[1]; A[i + 2] = t[2]; m++ } }
       if (m){ if (!kept.has(o)) kept.set(o, was); gl.bufferSubData(gl.ARRAY_BUFFER, 0, A); some = true } gl.bindBuffer(gl.ARRAY_BUFFER, null) }
