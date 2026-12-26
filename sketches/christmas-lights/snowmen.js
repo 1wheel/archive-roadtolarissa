@@ -3,9 +3,9 @@ import * as THREE from './three.module.min.js'
 import {loadStreet, loadHouse, houses, runs, Geo, C} from './street.js?5'
 import {openLook} from './street-look.js?6'
 import {throwing} from './snowmen-throw.js?3'
-import {KINDS, CODES, mul, foes} from './snowmen-enemies.js?2'
+import {KINDS, CODES, mul, foes} from './snowmen-enemies.js?3'
 import './tries.js'
-import {GUNS, HAND, arm, clear, drawGuns, fire, kit, lamps, soak, stepGuns, stepStates} from './snowmen-guns.js?1'
+import {GUNS, HAND, arm, clear, drawGuns, fire, kit, lamps, soak, stepGuns, stepStates} from './snowmen-guns.js?2'
 import * as DARE from './snowmen-dare.js?2'
 import * as HOUSE from './snowmen-houses.js?1'
 
@@ -308,8 +308,8 @@ function special(){
 }
 // iced over: ordinary bulbs glance off until something hotter cracks it
 function crack(b, k){ if (!b.iced) return; if (X2()) k *= 2; b.armor -= k; if (b.armor > 0) return; b.iced = false; b.dirty = true; b.next = 0; snd.crack(b); burst(tv.copy(b.pos).setY(b.pos.y + 3*b.s), b.big ? 60 : 24, 5, .13); if (b.big) stage(b, 2) }
-function shatter(b){
-  if (!b.frost || !b.stun || b.dead || b.lump) return; if (b.big){ b.erode += .05; b.frost = false; b.dirty = true; snd.crunch(b); return }
+function shatter(b, smash){      // a burst or a shock smashes most frozen ones; a mere bulb only the brittle
+  if (!b.frost || !b.stun || b.dead || b.lump) return; if (b.big){ b.erode += .05; b.frost = false; b.dirty = true; snd.crunch(b); return } if (mul(b, 'flash') < (smash ? 1 : 1.5)) return
   let {d, nx, ny, nz} = b, C = Array.from({length: 7}, () => [rnd()*nx, rnd()*ny, rnd()*nz]), w = .9; for (let i = 0; i < d.length; i++) if (d[i] > 0){ let x = i % nx, y = Math.floor(i/nx) % ny, z = Math.floor(i/nx/ny), p = 1e9, q = 1e9; for (let c of C){ let e = Math.hypot(x - c[0], y - c[1], z - c[2]); if (e < p) q = p, p = e; else if (e < q) q = e } if (q - p < w*2) d[i] = -b.cell }
   b.src = 3; b.stun = 0; b.dirty = true; b.next = 0; snd.crack(b); burst(tv.copy(b.pos).setY(b.pos.y + 2.8*b.s), 34, 8, .13); kill(b)
 }
@@ -568,7 +568,7 @@ function step(dt){
   if (S.mode == 'play' && S.w > 0 && S.w < 7 && !S.risks && S.prep <= 0 && powered() && up1() && (S.calm = (S.calm || 0) + dt) > 10){ S.calm = 0; if (S.skill < most() && !S.tries && !DARE.dare) more() }
   if (S.mode == 'lost' && T - S.endAt > .8) thaw(); offers(dt)
   T += dt; if (S.mode == 'play') S.t += dt; S.cool -= dt; if (S.str < 3 && (S.strT += dt) > 5){ S.strT = 0; S.str++; snd.ready() }
-  if (!firing) S.lift = false; { let tied = S.mode == 'play' && !S.lift && rope.step(dt, firing); if (firing && S.mode == 'play' && !tied && !S.lift) S.tally[S.gun == 5 ? 9 : S.gun][2] += dt, shoot() } if (S.job && S.job.E != S.ask && S.prep <= 0){ let k = rope.part(S.job); k > .5 ? hungIt(k) : S.job = null }
+  if (!firing) S.lift = false; { if (!(S.tap > T)) S.tap = 0; let on = firing || S.tap > 0, n = S.shots, tied = S.mode == 'play' && !S.lift && rope.step(dt, on); if (on && S.mode == 'play' && !tied && !S.lift) S.tally[S.gun == 5 ? 9 : S.gun][2] += dt, shoot(); if (tied || S.shots > n) S.tap = 0 } if (S.job && S.job.E != S.ask && S.prep <= 0){ let k = rope.part(S.job); k > .5 ? hungIt(k) : S.job = null }
   if (X2()) for (let i = 1; i < 6; i++) if (S.lvl[i]) S.ammo[i] = full(i)
   for (let i = 1; i < 6; i++) if (S.lvl[i] && T - S.used[i] > .5) S.ammo[i] = Math.min(full(i), S.ammo[i] + dt/GUNS[i].fill[S.lvl[i] - 1]*(1 + .5*S.extra))
   { let old = S.bulbs.some(b => T > b.die); if (old) S.bulbs = S.bulbs.filter(b => { if (T > b.die) warm(b.p, -b.k); return T <= b.die }) }
@@ -712,19 +712,20 @@ function draw(){
 
 // ---- hands
 let W = 0, H = 0, locked = false, firing = false, held = false; const keys = {}, pad = [0, 0], looks = new Map
+const pull = () => { firing = true; S.tap = T + .3 }      // a quick click is kept until the gun is ready
 const turn = (dx, dy, k) => { me.yaw += dx*k; me.pitch = clamp(me.pitch - dy*k, -1.4, 1.4) }
 function begin(){ wakeSound(); if (S.mode == 'ready' && look.ready){ S.mode = 'play'; S.begun = T; say('') } else if (T - (S.endAt || 0) > (S.mode == 'lost' ? .25 : .9)){ if (S.mode == 'lost') thaw(); else if (S.mode == 'won') restart(true) } }
 function restart(go){ fresh(); darken(); say(DARE.opening(TOUCH ? 'Hold shoot' : 'Click to shoot'), 1e9); if (go) begin() }
-canvas.addEventListener('pointerdown', e => { if (e.pointerType == 'mouse'){ if (!locked && canvas.requestPointerLock && !window.__nolock) try { canvas.requestPointerLock()?.catch?.(() => {}) } catch (e){} begin(); if (e.button == 2) toss(); else if (e.button == 0) firing = true; if (!locked) looks.set(e.pointerId, [e.clientX, e.clientY]) } else { wakeSound(); looks.set(e.pointerId, [e.clientX, e.clientY]) } })
+canvas.addEventListener('pointerdown', e => { if (e.pointerType == 'mouse'){ if (!locked && canvas.requestPointerLock && !window.__nolock) try { canvas.requestPointerLock()?.catch?.(() => {}) } catch (e){} begin(); if (e.button == 2) toss(); else if (e.button == 0) pull(); if (!locked) looks.set(e.pointerId, [e.clientX, e.clientY]) } else { wakeSound(); looks.set(e.pointerId, [e.clientX, e.clientY]) } })
 let wheeled = 0; canvas.addEventListener('wheel', e => { e.preventDefault(); if (Math.abs(e.deltaY) > 3 && performance.now() - wheeled > 160) wheeled = performance.now(), cycle(e.deltaY > 0 ? 1 : -1) }, {passive: false}); canvas.oncontextmenu = e => e.preventDefault(); document.addEventListener('pointerlockchange', () => { locked = document.pointerLockElement == canvas; if (locked) looks.clear(); else firing = false })
 addEventListener('pointermove', e => { if (locked) turn(clamp(e.movementX, -200, 200), clamp(e.movementY, -200, 200), .0021); else if (looks.has(e.pointerId)){ let p = looks.get(e.pointerId); turn(e.clientX - p[0], e.clientY - p[1], e.pointerType == 'mouse' ? .0045 : .0064); p[0] = e.clientX; p[1] = e.clientY } })
 const up = e => { if (e.pointerType == 'mouse' && e.button != 2) firing = false; looks.delete(e.pointerId) }; addEventListener('pointerup', up); addEventListener('pointercancel', up)
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey) return; let k = e.code; if (/^Digit[1-6]/.test(k)) equip(k[5] - 1); if (!/^(Key[WASDQERFXCM]|Arrow|Space|Shift|Enter|Backspace)/.test(k)) return; e.preventDefault(); keys[k] = 1; if (e.repeat) return; wakeSound()
-  if (k == 'KeyQ') equip(S.last && S.lvl[S.last - 1] && S.last - 1 != S.gun ? S.last - 1 : 0); if (k == 'KeyE') cycle(1); if (k == 'KeyF') toss(); if (k == 'KeyR') use(); if (k == 'KeyX' || k == 'Backspace') unhang(); if (k == 'KeyC') firing = true, begin(); if (k == 'KeyM') mute(); if (k == 'Enter'){ if (S.prep > 0) S.prep = Math.min(S.prep, .1); begin() }
+  if (k == 'KeyQ') equip(S.last && S.lvl[S.last - 1] && S.last - 1 != S.gun ? S.last - 1 : 0); if (k == 'KeyE') cycle(1); if (k == 'KeyF') toss(); if (k == 'KeyR') use(); if (k == 'KeyX' || k == 'Backspace') unhang(); if (k == 'KeyC') pull(), begin(); if (k == 'KeyM') mute(); if (k == 'Enter'){ if (S.prep > 0) S.prep = Math.min(S.prep, .1); begin() }
 }); addEventListener('keyup', e => { keys[e.code] = 0; if (e.code == 'KeyC') firing = false }); addEventListener('blur', () => { for (let k in keys) keys[k] = 0; firing = false })
 { let p = $('#pad'), id = null, mv = e => { let r = p.getBoundingClientRect(), x = (e.clientX - r.left)/r.width*2 - 1, y = (e.clientY - r.top)/r.height*2 - 1, l = Math.max(1, Math.hypot(x, y)*1.02); pad[0] = x/l; pad[1] = y/l; p.firstChild.style.transform = `translate(${pad[0]*41}px,${pad[1]*41}px)` }; p.onpointerdown = e => { begin(); id = e.pointerId; p.setPointerCapture(id); mv(e) }; p.onpointermove = e => { if (e.pointerId == id) mv(e) }; p.onpointerup = p.onpointercancel = () => { id = null; pad[0] = pad[1] = 0; p.firstChild.style.transform = '' }
-  let f = $('#fire'); f.onpointerdown = e => { begin(); firing = true; f.setPointerCapture(e.pointerId); looks.set(e.pointerId, [e.clientX, e.clientY]) }; f.onpointerup = f.onpointercancel = e => { firing = false; looks.delete(e.pointerId) }; $('#toss').onpointerdown = () => { begin(); toss() }; $('#swap').onpointerdown = () => cycle(1); $('#use').onpointerdown = () => { begin(); use() }; let j = $('#jump'); j.onpointerdown = () => { begin(); keys.Space = 1 }; j.onpointerup = j.onpointercancel = j.onpointerleave = () => keys.Space = 0 }
+  let f = $('#fire'); f.onpointerdown = e => { begin(); pull(); f.setPointerCapture(e.pointerId); looks.set(e.pointerId, [e.clientX, e.clientY]) }; f.onpointerup = f.onpointercancel = e => { firing = false; looks.delete(e.pointerId) }; $('#toss').onpointerdown = () => { begin(); toss() }; $('#swap').onpointerdown = () => cycle(1); $('#use').onpointerdown = () => { begin(); use() }; let j = $('#jump'); j.onpointerdown = () => { begin(); keys.Space = 1 }; j.onpointerup = j.onpointercancel = j.onpointerleave = () => keys.Space = 0 }
 
 // ---- frame
 let last = performance.now(), over = 0, grown = 0; const cost = [0, 0, 0]
