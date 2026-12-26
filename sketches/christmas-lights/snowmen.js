@@ -8,7 +8,7 @@ import {decor, decorKit, DECOR} from './snowmen-decor.js?1'
 import './tries.js'
 import {GUNS, HAND, arm, clear, drawGuns, fire, hit, kit, lamps, soak, stepGuns, stepStates} from './snowmen-guns.js?3'
 import * as DARE from './snowmen-dare.js?2'
-import {opening} from './snowmen-intro.js?1'
+import {opening} from './snowmen-intro.js?2'
 import * as HOUSE from './snowmen-houses.js?1'
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a)*t, RAD = Math.PI/180, $ = s => document.querySelector(s), canvas = $('#c')
@@ -202,7 +202,7 @@ const KIT = {
   ...Object.fromEntries([[1.1, 1.05, .95], [.12, 1.7, .25], [1.8, .07, .04]].map((c, i) => ['dot' + i, many(make(g => g.ball(V(0, 0, 0), V(1, 1, 1), new THREE.Color(...c), 0, 7)), 40)])),      // where a throw would go: glows, but lights nothing
   bit: many(make(g => g.ball(V(0, 0, 0), V(1, .8, .9), C('#dfe4ea'), 0, 7)), 420), slush: many(make(g => { for (let i = 0; i < 9; i++){ let a = i*2.4, r = .2 + .55*Math.sqrt(i/9); g.ball(V(Math.cos(a)*r, .02, Math.sin(a)*r), V(.24 - i*.012, .17 - i*.01, .2), C(i % 3 ? '#e2e4e4' : '#bfc5c8'), 0, 8) } }), 80), puddle: many(make(g => { let c = C('#a3a9ab'); g.ball(V(0, 0, 0), V(1, .05, 1), c, 0, 26, d => 1 + .13*Math.sin(Math.atan2(d.x, d.z)*3 + 1) + .08*Math.sin(Math.atan2(d.x, d.z)*7)) }), 80),
   bell: many(make(g => { let w = C('#5b4a38'), b = C('#c98a1c'); g.tube(V(0, 0, 0), V(0, 5.6, 0), .1, .1, w, 0, 10); g.tube(V(0, 5.5, 0), V(0, 5.5, .9), .07, .07, w, 0, 8); g.tube(V(0, 5.45, .75), V(0, 5.1, .75), .14, .3, b, 0, 20); g.tube(V(0, 5.1, .75), V(0, 4.45, .75), .3, .4, b, 0, 20); g.tube(V(0, 4.45, .75), V(0, 4.3, .75), .4, .56, b, 0, 20); g.ball(V(0, 4.25, .75), V(.12, .12, .12), C('#3a3e42'), 0, 10) }), 3),
-  ...kit(many, make, C), ...decorKit(many, make, C), breaker: many(make(g => { let m = C('#6f7478'), k = C('#3a3e42'); g.tube(V(0, 0, 0), V(0, 4.9, 0), .11, .11, C('#5b4a38'), 0, 10); for (let i = 0; i < 9; i++) g.tube(V(-.42 + i*.105, 3.2, .16), V(-.42 + i*.105, 4.7, .16), .1, .1, i % 8 ? m : k, 0, 6); g.tube(V(0, 3.7, .26), V(0, 4.25, .36), .06, .05, C('#b3261c'), 0, 8) }), 3), gold: many(make(g => g.tube(V(0, 0, 0), V(0, 0, 1), .045, .045, C('#c98a1c'), 0, 5)), 300), wire: many(make(g => g.tube(V(0, 0, 0), V(0, 0, 1), .016, .016, C('#12331d'), 0, 4)), 1400), weight: many(make(g => g.ball(V(0, 0, 0), V(.13, .13, .13), C('#4b4e52'), 0, 10)), 24)
+  ...kit(many, make, C), ...decorKit(many, make, C), bead: many(make(g => g.ball(V(0, 0, 0), V(1, 1, 1), C('#ffffff'), 0, 8)), 900), breaker: many(make(g => { let m = C('#6f7478'), k = C('#3a3e42'); g.tube(V(0, 0, 0), V(0, 4.9, 0), .11, .11, C('#5b4a38'), 0, 10); for (let i = 0; i < 9; i++) g.tube(V(-.42 + i*.105, 3.2, .16), V(-.42 + i*.105, 4.7, .16), .1, .1, i % 8 ? m : k, 0, 6); g.tube(V(0, 3.7, .26), V(0, 4.25, .36), .06, .05, C('#b3261c'), 0, 8) }), 3), gold: many(make(g => g.tube(V(0, 0, 0), V(0, 0, 1), .045, .045, C('#c98a1c'), 0, 5)), 300), wire: many(make(g => g.tube(V(0, 0, 0), V(0, 0, 1), .016, .016, C('#12331d'), 0, 4)), 1400), weight: many(make(g => g.ball(V(0, 0, 0), V(.13, .13, .13), C('#4b4e52'), 0, 10)), 24)
 }
 const put = (k, pos, q, sx, sy = sx, sz = sx) => { let m = KIT[k]; if (m.count >= m.instanceMatrix.count) return; m2.compose(pos, q, one.set(sx, sy, sz)); m.setMatrixAt(m.count++, m2) }
 function gold(a, b){ tw.subVectors(b, a); let l = tw.length(); if (l < .01) return; tq.setFromUnitVectors(FWD, tw.divideScalar(l)); put('gold', a, tq, 1, 1, l) }
@@ -221,12 +221,12 @@ const KIND = KINDS
 // [house, how many at once, who comes in this order]
 const CODE = CODES
 const wave = (h, cap, L, o = {}) => [h, cap, L.split(' ').flatMap(d => Array(+d.slice(1) || 1).fill(CODE[d[0]])), o]
-// road: which way down the street some of them come, 1 or -1, 2 for both; all: every one of them; prep: seconds before they do
+// road: which way down the street some of them come, 1 or -1, 2 for both; all: every one of them; prep: seconds of daylight before they do
 const WAVES = [wave(19, 6, 'w w w s w t w'), wave(19, 7, 'w2 s t p r w2 s w t y r p', {road: 1, prep: 24, lines: 1, job: 1}),
-  wave(20, 8, 't w2 i n s w r t p i w s r y', {road: 2, prep: 24, lines: 2, job: 1}), wave(20, 8, 'u w2 y r t a q s i d w r q u w', {road: 1, prep: 8, cut: 9, lurk: 'w3 s w'}),
-  wave(20, 8, 'c n w t i x u s d r q c a t i y', {road: 2, prep: 24, lines: 2, job: 1}), wave(21, 9, 'i2 c d t p u s2 a z i n t c y r u x', {road: 1, prep: 24, lines: 2, job: 1}),
-  wave(21, 9, 's2 i c d w t q a r i s z n c t i x w u q d', {road: 2, prep: 8, cut: 14, lurk: 'w s u i s w'}), wave(21, 5, 'g', {road: 2, prep: 8, lurk: 'w s i w s'})]
-const NEWS = {1: 'Hang lights on this house for a new gun', 2: 'From both ends now. Lights glance off the icy ones:\na burst or the strobe cracks them', 4: 'One more edge, one more gun', 5: 'Last yard. Hang this house too', 7: 'He is iced over. Crack him open.\nBurst, strobe or shock'}
+  wave(20, 8, 't w2 i n s w r t p i w s r y', {road: 2, prep: 22, lines: 2, job: 1}), wave(20, 8, 'u w2 y r t a q s i d w r q u w', {road: 1, prep: 8, cut: 9, lurk: 'w3 s w'}),
+  wave(20, 8, 'c n w t i x u s d r q c a t i y', {road: 2, prep: 18, lines: 2, job: 1}), wave(21, 9, 'i2 c d t p u s2 a z i n t c y r u x', {road: 1, prep: 15, lines: 2, job: 1}),
+  wave(21, 9, 's2 i c d w t q a r i s z n c t i x w u q d', {road: 2, prep: 7, cut: 14, lurk: 'w s u i s w'}), wave(21, 5, 'g', {road: 2, prep: 5, lurk: 'w s i w s'})]
+const NEWS = {1: 'Hang lights on this house for a new gun.\nThey come back when it gets dark', 2: 'From both ends now. Lights glance off the icy ones:\na burst or the strobe cracks them', 4: 'One more edge, one more gun', 5: 'Last yard. Hang this house too', 7: 'He is iced over. Crack him open.\nBurst, strobe or shock'}
 let S, quiet = false, T = 0, sayT = 0; const me = {x: 243, z: 35, y: 0, vx: 0, vz: 0, vy: 0, yaw: 0, pitch: 0, air: false, walked: 0, ice: 0, kick: 0, kv: 0, shake: 0, land: 0}
 const say = (s, t = 3.5) => { if (!quiet){ $('#say').textContent = s; sayT = t } }
 const HX = X1 - X0 + 40, HZ = 220, heat = new Float32Array(HX*HZ), hc = (x, z) => clamp(Math.floor(z - Z0 + 10), 0, HZ - 1)*HX + clamp(Math.floor(x - X0 + 20), 0, HX - 1)
@@ -272,7 +272,7 @@ function next(){
   L = S.w > 0 && S.w < 7 ? DARE.shuffle(L, S.seed, S.w) : L.slice(); let g = S.w > 6 ? [] : S.w > 3 ? ['iced', 'walk', 'throw', 'slush', 'stare', 'walk', 'roll', 'caller'] : S.w > 0 ? ['walk', 'throw', 'walk', 'stare', 'roll'] : []; if (S.skill > 0) for (let i = 0; i < Math.min(6, S.skill)*3 && g.length; i++) L.splice(Math.floor((i + 1)*L.length/(Math.min(6, S.skill)*3 + 1)), 0, g[i % g.length]); else if (S.skill < 0 && S.w < 7) L = L.filter((_, i) => i % 7 < 7 + S.skill)
   if ((L.includes('iced') || L.includes('giant')) && !S.lvl[1] && !S.lvl[3] && !S.lvl[4]) S.free = give(1)      // never iced ones without something that cracks them
   let easy = S.ez > 2 && S.w < 7; if (easy) L = L.filter((_, i) => i % 3 < 2)      // the fourth go at a wave is a third shorter
-  S.queue = L; S.cap = Math.max(3, Math.min(14, cap + (S.skill > 0 ? Math.ceil(S.skill*.7) : S.skill) - easy*2)); if (as) for (let i = 0; i < as.up; i++) more(); S.gate = 0; S.sent = 0; if (S.pow != 'on') light(); S.since = 0; if (S.again != S.w) S.cutDone = false; S.opt = opt; let back = S.again == S.w; S.prep = back || S.early ? 0 : opt.prep || 0; S.early = false; S.again = S.w; if (S.w > 0) S.lines = clamp(S.lines + 1, opt.lines || 0, 3); S.new = false; S.pair = pair(h, opt)
+  S.queue = L; S.cap = Math.max(3, Math.min(14, cap + (S.skill > 0 ? Math.ceil(S.skill*.7) : S.skill) - easy*2)); if (as) for (let i = 0; i < as.up; i++) more(); S.gate = 0; S.sent = 0; if (S.pow != 'on') light(); S.since = 0; if (S.again != S.w) S.cutDone = false; S.opt = opt; let back = S.again == S.w; S.prep = back || S.early ? 0 : opt.prep || 0; S.day = S.prep; S.early = false; S.again = S.w; if (S.w > 0) S.lines = clamp(S.lines + 1, opt.lines || 0, 3); S.new = false; S.pair = pair(h, opt)
   if (NEWS[S.w] && S.stage == 1 && !back) say(paid + NEWS[S.w], 6); else if (S.stage > 1) say('He is still where you left him', 4)
   if (S.w == 0) for (let [k, x, z] of [['walk', 243, 14], ['walk', 226, 24], ['walk', 262, 14], ['walk', 258, 55], ['walk', 224, 52]]) man(k, x, z).wake = 0; else if (back && S.stage == 1) for (let i = 0; i < 4 && S.queue.length; i++) come()
 }
@@ -365,7 +365,7 @@ function light(){ S.pow = 'on'; Object.assign(look.air, {town: 1, torch: AIR.tor
 const GRADE = ['', 'Sloppy', 'Neat', 'Perfect'], grade = q => q >= .88 ? 3 : q >= .68 ? 2 : 1
 const jobNow = () => { if (S.mode != 'play' || S.end || S.going) return null; if (S.job) return S.job.E; if (S.ask) return S.ask; if (S.prep <= 0 || !S.opt.job) return null; let L = EDGE[yard()], d = S.done, now = L.find(E => d[E.h + '-' + E.i]?.w == S.w); return now ? d[now.h + '-' + now.i].l < 3 && d[now.h + '-' + now.i].n < 3 ? now : null : L.find(E => !d[E.h + '-' + E.i]) || null }
 const rope = throwing({me, eye, dir, look2, muzzle: () => muzzle(), touch: TOUCH, S: () => S, edgeNow: () => jobNow(), live: () => S.prep <= 0 && (up1() > 0 || S.queue.length > 0), finish: (J, part) => hungIt(part),
-  snd: new Proxy({}, {get: (_, k) => (...a) => snd[k](...a)}), begin(J){ if (S.prep > 0) S.prep = Math.max(S.prep, 20); let st = STR[J.E.h]; st.L = st.L.filter(p => p.k != J.k); st.W = st.W.filter(w => w[0].k != J.k); say('') }})
+  snd: new Proxy({}, {get: (_, k) => (...a) => snd[k](...a)}), begin(J){ if (S.prep > 0) S.prep = Math.max(S.prep, Math.min(20, S.day)); let st = STR[J.E.h]; st.L = st.L.filter(p => p.k != J.k); st.W = st.W.filter(w => w[0].k != J.k); say('') }})
 const jobAt = () => jobNow() ? rope.aim() : null
 // ask for a string on house h now, in a fight too. A 'hung' event on window says when it is up: see CONTRACT.md
 function startHang(h){ let E = EDGE[h]?.[0]; if (!E) return false; if (S.job && S.job.E != E) S.job = null; S.ask = E; return true }
@@ -592,7 +592,7 @@ function step(dt){
   for (let p of S.pud) if (p.r < p.R) p.r += dt*.8
   if (!powered() && !lit() && S.mode == 'play'){ if (me.ice < 48) me.ice += dt*(S.skill < 0 ? 2.6 : 4.2) } else me.ice = clamp(me.ice - dt*(3 + 7*Math.min(1.5, heat[hc(me.x, me.z)]))*(S.w == 7 ? Math.min(1.3, .1 + .5*S.ez) : clamp(1 - .14*S.skill, .25, 1.3)), 0, 100)
   if (S.finale && S.mode == 'play'){ let t = T - S.finale; if (t > 2.2 && !S.shown) S.shown = true, allLit(); if (t > 3.6) win() }
-  else if (S.mode == 'play'){ if (S.going){ if (Math.abs(me.x - yardX(S.going)) < 15 && me.z < 46) next() } else if (S.prep > 0){ S.prep -= S.job ? dt*.25 : dt; if (S.new && S.prep > 2.5 && !jobNow()) S.prep = 2.5 } else if (S.queue?.length && powered() && (S.gate -= dt) < 0 && up1() < S.cap) come(); else if (!left()){ if ((S.wait += dt) > 1.2){ S.wait = 0; if (S.w == WAVES.length - 1) win(); else next() } } else S.wait = 0 }
+  else if (S.mode == 'play'){ if (S.going){ if (Math.abs(me.x - yardX(S.going)) < 15 && me.z < 46) next() } else if (S.prep > 0){ S.prep -= S.job ? dt*.25 : dt; if (S.new && S.prep > 2.5 && !jobNow()) S.prep = 2.5; if (S.prep <= 0 && !intro.night()) S.prep = .01 } else if (S.queue?.length && powered() && (S.gate -= dt) < 0 && up1() < S.cap) come(); else if (!left()){ if ((S.wait += dt) > 1.2){ S.wait = 0; if (S.w == WAVES.length - 1) win(); else next() } } else S.wait = 0 }
 }
 function walk(dt){
   let fx = (keys.KeyD || keys.ArrowRight || 0) - (keys.KeyA || keys.ArrowLeft || 0) + pad[0], fz = (keys.KeyW || keys.ArrowUp || 0) - (keys.KeyS || keys.ArrowDown || 0) - pad[1], l = Math.max(1, Math.hypot(fx, fz)), run = keys.ShiftLeft || keys.ShiftRight || TOUCH && Math.hypot(pad[0], pad[1]) > .93, sp = S.mode == 'play' || S.mode == 'won' ? (run ? 17 : 11.5)*(1 - me.ice*.003) : 0, c = Math.cos(me.yaw), s = Math.sin(me.yaw), wx = (fx*c + fz*s)/l*sp, wz = (fx*s - fz*c)/l*sp, k = 1 - Math.exp(-dt*(me.air ? 2.2 : 13))
@@ -661,7 +661,7 @@ function hud(dt){
     else { let L = S.men.filter(b => alive(b) && !(b.wake > 0) && !b.hid).map(b => [b.pos.clone().setY(b.pos.y + 3*b.s), b]); if (L.length && !L.some(([p]) => scr(p)[2])) a = L.sort((x, y) => x[0].distanceTo(eye) - y[0].distanceTo(eye))[0][0]
       let s = STR[yard()]; if (powered() && s.L.length && !s.on && (up1() > 3 || S.men.some(b => b.big && b.n < b.n0*.75)) && S.w > 0 && S.prep <= 0){ m = s.mid; near = scr(m)[2] ? 'Shoot the lights on the house' : '' } }
   }
-  { let q = S.mode == 'play' && !S.going && spotAt(), key = TOUCH ? '“Hang”' : 'R'; if (q?.ring){ let c = V(q.ring.x, ground(q.ring.x, q.ring.z) + 4, q.ring.z); if (S.prep > 0 || S.end) m = c, a = c; if (S.end) near = q.near ? `${key}: hook it on` : q.b ? `${Math.ceil(q.d)} ft to go` : ''; else if (q.near && !near) near = `${key}: string from here${S.prep > 0 ? '' : ''}`; else if (S.prep > 0) near = 'Go to the ring' } if (S.prep > 0) near += `${near ? '\n' : ''}They come in ${Math.ceil(S.prep)}`; { let c = jobNow() && rope.mark(), J = S.job; if (c && !(q?.near && S.end)){ let d = S.done[yard() + '-' + jobNow().i]; if (J || !d || !q?.ring){ m = c; a = c; near = (S.lift ? '' : J ? rope.words() : HOUSE.lost(jobNow().h) ? 'Dark house. Throw the lights back up' : d ? 'Again, neater, for a stronger one' : TOUCH ? 'Aim at the ring, hold shoot, let go to throw' : 'Aim at the ring. Hold for harder, let go to throw') + (S.prep > 0 ? `\nThey come in ${Math.ceil(S.prep)}` : '') } } } if (whyT > 0) near = why }
+  { let q = S.mode == 'play' && !S.going && spotAt(), key = TOUCH ? '“Hang”' : 'R'; if (q?.ring){ let c = V(q.ring.x, ground(q.ring.x, q.ring.z) + 4, q.ring.z); if (S.prep > 0 || S.end) m = c, a = c; if (S.end) near = q.near ? `${key}: hook it on` : q.b ? `${Math.ceil(q.d)} ft to go` : ''; else if (q.near && !near) near = `${key}: string from here${S.prep > 0 ? '' : ''}`; else if (S.prep > 0) near = 'Go to the ring' } { let c = jobNow() && rope.mark(), J = S.job; if (c && !(q?.near && S.end)){ let d = S.done[yard() + '-' + jobNow().i]; if (J || !d || !q?.ring){ m = c; a = c; near = (S.lift ? '' : J ? rope.words() : HOUSE.lost(jobNow().h) ? 'Dark house. Throw the lights back up' : d ? 'Again, neater, for a stronger one' : TOUCH ? 'Aim at the ring, hold shoot, let go to throw' : 'Aim at the ring. Hold for harder, let go to throw') } } } if (whyT > 0) near = why }
   if (S.mode == 'play' && S.sw){ let p = S.sw, d = Math.hypot(p[0] - me.x, p[1] - me.z); m = a = V(p[0], ground(...p) + 4.5, p[1]); near = d < 6 ? `Stay by the switch, ${Math.ceil(LEVER - S.lever)}` : `Switch, ${Math.ceil(d)} ft${S.lever ? '. Go back, nearly on' : ''}\n${lit() ? '' : 'Freezing. Light the way ahead'}` }
   let q = m && scr(m); $('#mark').style.opacity = q && q[2] ? .9 : 0; if (q) $('#mark').style.transform = `translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px)`; if (a && scr(a)[2]) a = null
   if (a){ let d = Math.atan2(a.x - me.x, -(a.z - me.z)) - me.yaw; $('#arrow').style.transform = `rotate(${d}rad)` } $('#arrow').style.opacity = a ? 1 : 0; text($('#near'), near)
@@ -706,7 +706,7 @@ function draw(){
     for (let k in SIGN){ let m = SIGN[k], on = o?.k == k; m.visible = on; if (!on) continue; let D = o.p.distanceTo(eye), z = Math.max(1, D/(W < H ? 13 : 19)), q = Math.min(1, 5/D); m.position.copy(o.p); m.position.y += 1.6 + z; m.position.sub(cam.position).multiplyScalar(q).add(cam.position); m.scale.setScalar(z*q);      // held close, so no tree hides it
       m.quaternion.copy(cam.quaternion); m.updateMatrixWorld(); let n = 14; for (let i = 0; i < n; i++){ let a = i/n*Math.PI*2, r = Math.max(.9, D*.035); tw.set(Math.cos(a)*r, Math.sin(a)*r, 0).applyQuaternion(cam.quaternion).add(o.p); LB.push([tw.x, tw.y, tw.z, i/n < (S.take || 0)/.9 ? [1, .1, .05] : dim([1, .7, .2], .6 + .3*Math.sin(T*6 + i)), .04 + D*.0016]) } }
     if (X2()) for (let [x, z] of SWITCH) if (rnd() < .4) LB.push([x + rnd() - .5, ground(x, z) + 4 + rnd(), z + .3, [.6, .8, 1], .12]) }
-  intro.glow(LB); FOE.glow(LB); DEC.draw(put, LB); drawGuns(LB); drawStrings(); drawGun(); for (let k in KIT) KIT[k].instanceMatrix.needsUpdate = true; look.bulbs(LB)
+  intro.glow(LB); FOE.glow(LB); DEC.draw(put, LB); drawGuns(LB); drawStrings(); drawGun(); for (let k in KIT) KIT[k].instanceMatrix.needsUpdate = true; intro.beads(LB); look.bulbs(LB)
 }
 
 // ---- hands
@@ -738,7 +738,7 @@ function frame(now){
     walk(dt); over += dt; let n = 0; while (over > 1/60 && n++ < 6){ over -= 1/60; step(1/60) } if (n > 6) over = 0
     look2(); let h = target(dir); aimed = h.b && !h.b.dead ? h.b : null
   }
-  flash = Math.max(0, flash - dt*1.6); if (S.mode != 'won') look.air.grade = intro.grade || [AIR.grade[0]*(1 + flash*.9), AIR.grade[1], AIR.grade[2], AIR.grade[3]]
+  flash = Math.max(0, flash - dt*1.6); if (S.mode != 'won') look.air.grade = intro.grade?.map((v, i) => i ? v : v*(1 + flash*.5)) || [AIR.grade[0]*(1 + flash*.9), AIR.grade[1], AIR.grade[2], AIR.grade[3]]
   { let f = (W < H ? 76 : 62)*intro.zoom; if (Math.abs(f - cam.fov) > .01) cam.fov = f, cam.updateProjectionMatrix() }
   let j = me.shake*me.shake*.05; { let d = 9; for (let L of S.hung){ let x = me.x - L.p.x, z = me.z - L.p.z, u = x*L.ux + z*L.uz; if (u > 0 && u < L.len) d = Math.min(d, Math.abs(x*L.uz - z*L.ux)) } me.duck = (me.duck || 0) + ((d < 1.8 && !me.air ? 1 - d/1.8 : 0)*2.3 - (me.duck || 0))*Math.min(1, dt*12) }
   cam.position.set(me.x + (rnd() - .5)*j, me.y + 5.45 - me.duck + Math.sin(me.walked*2.1)*.03 - me.land*.22, me.z); cam.rotation.set(me.pitch + me.kick*.012 + (rnd() - .5)*j*.3, -me.yaw, 0); cam.updateMatrixWorld()
