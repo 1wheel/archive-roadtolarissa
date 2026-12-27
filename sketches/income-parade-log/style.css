@@ -1,0 +1,56 @@
+html, body{ margin: 0; background: #fff; }
+html{ overflow-y: scroll; scrollbar-gutter: stable; }
+body{
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  color: #2a2a2a; -webkit-font-smoothing: antialiased;
+}
+.page{ max-width: 1240px; margin: 0 auto; padding: 16px; }
+h1{ font-size: 26px; line-height: 1.15; margin: 0 0 18px; }
+.columns{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+.wide{ margin-top: 40px; }
+
+h2{ font-size: 16px; line-height: 20px; margin: 0; }
+.sub{ font-size: 13px; line-height: 18px; color: #777; }
+
+/* fixed slots, so hovering never moves anything */
+.readout, .wide-readout{ font-size: 13px; line-height: 18px; overflow: hidden; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.readout{ display: grid; grid-template-columns: 76px 74px 74px 64px; margin: 10px 0 6px; height: 54px; }
+.wide-readout{ height: 18px; margin: 6px 0; }
+.readout div{ text-align: right; }
+.readout div:nth-child(4n + 1){ text-align: left; }
+.readout .key{ color: #777; }
+.readout .row, .readout .then, .readout .later, .wide-readout{ font-weight: 600; }
+.then{ color: #6d7f91; fill: #6d7f91; }
+.later{ color: #1d3557; fill: #1d3557; }
+
+.panel{ touch-action: pan-y; -webkit-user-select: none; user-select: none; cursor: default; }
+.panel svg{ display: block; overflow: visible; }
+.panel + .panel{ margin-top: 12px; }
+.bg{ fill: #EAECED; }
+.axis line{ stroke: #fff; }
+.axis text{ fill: #777; font-size: 11px; font-family: inherit; }
+.line{ stroke-width: 2; }
+.line.then{ stroke: #8fa3b5; fill: none; }
+.line.later{ stroke: #1d3557; fill: none; }
+.area{ opacity: .22; }
+.rug{ stroke-width: 1; }
+.rug.then{ stroke: #8fa3b5; }
+.rug.later{ stroke: #1d3557; }
+path.stem{ fill: none; stroke-width: 1.5; }
+.stem.then{ stroke: #8fa3b5; }
+.stem.later{ stroke: #1d3557; }
+.ref{ stroke: #777; stroke-dasharray: 4 3; }
+.label{ font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.halo{ paint-order: stroke; stroke: #EAECED; stroke-width: 3px; stroke-linejoin: round; }
+.scale{ font-size: 12px; fill: #777; }
+.hover line{ stroke: #2a2a2a; stroke-width: 1; stroke-dasharray: 2 2; }
+.hover circle{ stroke: #fff; stroke-width: 1; }
+.foot{ display: flex; justify-content: space-between; gap: 16px; margin-top: 14px; font-size: 11px; line-height: 14px; color: #888; }
+.hint{ white-space: nowrap; }
+.foot a{ color: inherit; }
+
+@media (hover: none){ .hint{ display: none; } }
+@media (max-width: 1000px){
+  h1{ font-size: 22px; }
+  .columns{ grid-template-columns: minmax(0, 1fr); gap: 36px; }
+}
