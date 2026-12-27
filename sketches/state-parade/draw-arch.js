@@ -1,9 +1,14 @@
-// The Times parade on the left, ten states mirrored on the right, California as tall as the giant
+// The Times parade on the left, a row of states mirrored on the right, California as tall as the giant
 async function initArch(){
   var all = await (await fetch('states-zoom.json?v=20261227c')).json()
   // share: how much of each state's width it adds to the row; the rest overlaps the state before
-  var picks = [['CA', 1], ['NV', .62], ['ID', .72], ['IL', .9], ['AL', .92], ['IN', .92], ['ME', .95], ['NH', 1], ['NJ', 1], ['DE', 1]]
-  var states = picks.map(([abbr, share]) => {
+  var picks = [
+    ['CA', 1], ['NV', .62], ['ID', .72], ['IL', .9], ['FL', .97], ['AL', .92], ['MS', .95], ['IN', .95], ['ME', .95],
+    ['SC', .9], ['WV', .9], ['MD', .95], ['VT', 1], ['NH', 1], ['MA', 1], ['NJ', 1]
+  ]
+  // a phone only has room for some of them
+  var phonePicks = ['CA', 'NV', 'ID', 'IL', 'AL', 'IN', 'ME', 'WV', 'VT', 'NJ']
+  var allPicks = picks.map(([abbr, share]) => {
     var d = all.find(d => d.abbr == abbr)
     var width = d3.max(d.rings, r => d3.max(r, p => p[0]))
     return {...d, share, width, drawn: d3.sum(d.rings, r => Math.abs(d3.polygonArea(r)))*d.land*d.land}
@@ -12,14 +17,14 @@ async function initArch(){
   // measured in the screenshot's pixels
   var img = {width: 710, height: 750, baseline: 723, top: 43}
   var giant = img.baseline - img.top
-  var caLand = states[0].land
+  var caLand = allPicks[0].land
 
   function render(){
     var sel = d3.select('.arch-chart').html('')
     var width = sel.node().clientWidth
     var stacked = width < 740
-    var names = width > 1100
-    var minSlot = names ? 62 : 26 // room for the small states' labels
+    var states = stacked ? allPicks.filter(d => phonePicks.includes(d.abbr)) : allPicks
+    var minSlot = 25 // room for an abbreviation
     var left = 10, right = 10
 
     // image pixels -> screen pixels, as big as fits; the slots of the smallest states don't shrink
@@ -53,6 +58,7 @@ async function initArch(){
       d.w = d.width*d.h
       var slot = Math.max(minSlot, d.share*d.w)
       x += slot
+      d.slot = slot
       d.x0 = slot == minSlot ? x - slot/2 - d.w/2 : x - d.w
       // label the part that isn't behind the state in front
       d.labelX = x - slot/2
@@ -66,11 +72,15 @@ async function initArch(){
       .at({x: width - 8, y: d => baseline - d*pxPerSqMi, dy: '.33em'})
       .text((d, i) => d3.format(',')(d) + (i == ticks.length - 2 ? ' square miles of land' : ''))
 
+    // full names from California down to the first one that doesn't fit, abbreviations after that
+    var ctx = document.createElement('canvas').getContext('2d')
+    ctx.font = '12px -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif'
+    var full = states.findIndex(d => ctx.measureText(d.name).width + 6 > d.slot)
+    if (full < 3) full = 0
+
     svg.appendMany('text.arch-label', states)
       .translate(d => [d.labelX, baseline + 14])
-      .appendMany('tspan', d => names ? (d.w < 60 ? d.name.split(' ') : [d.name]) : [d.abbr])
-      .at({x: 0, dy: (d, i) => i*13})
-      .text(d => d)
+      .text((d, i) => i < full ? d.name : d.abbr)
 
     sel.st({height})
     window.arch = {k, states, baseline, pxPerSqMi, stacked}
