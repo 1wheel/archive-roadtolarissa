@@ -6,8 +6,8 @@ async function initArch(){
     ['CA', 1], ['NV', .62], ['ID', .72], ['IL', .9], ['FL', .97], ['AL', .92], ['MS', .95], ['IN', .95], ['ME', .95],
     ['SC', .9], ['WV', .9], ['MD', .95], ['VT', 1], ['NH', 1], ['MA', 1], ['NJ', 1]
   ]
-  // a phone only has room for some of them
-  var phonePicks = ['CA', 'NV', 'ID', 'IL', 'AL', 'IN', 'ME', 'WV', 'VT', 'NJ']
+  // phones and tablets only have room for some of them
+  var smallPicks = ['CA', 'NV', 'ID', 'IL', 'AL', 'IN', 'ME', 'WV', 'VT', 'NJ']
   var allPicks = picks.map(([abbr, share]) => {
     var d = all.find(d => d.abbr == abbr)
     var width = d3.max(d.rings, r => d3.max(r, p => p[0]))
@@ -23,7 +23,7 @@ async function initArch(){
     var sel = d3.select('.arch-chart').html('')
     var width = sel.node().clientWidth
     var stacked = width < 740
-    var states = stacked ? allPicks.filter(d => phonePicks.includes(d.abbr)) : allPicks
+    var states = width < 1000 ? allPicks.filter(d => smallPicks.includes(d.abbr)) : allPicks
     var minSlot = 25 // room for an abbreviation
     var left = 10, right = 10
 
@@ -38,7 +38,7 @@ async function initArch(){
     var y0 = stacked ? img.height*imgK + 56 : 0
     var baseline = y0 + img.baseline*k
     var pxPerSqMi = giant*k/caLand
-    var height = baseline + 40
+    var height = Math.ceil(baseline + 40)
 
     d3.select('.arch').classed('stacked', stacked)
     d3.selectAll('.arch .t-states').st({left: x0 + (stacked ? 0 : left), top: stacked ? y0 - 28 : -30})
