@@ -2,11 +2,18 @@
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
 <link rel='icon' href='data:,'>
-<link rel='stylesheet' href='style.css?v=20261227b'>
+<link rel='stylesheet' href='style.css?v=20261227c'>
 <title>US states, height scaled to land area</title>
 
-<div class='page'>
+<div class='zoom'>
   <h1>US states, height scaled to land area</h1>
+  <div class='stage'>
+    <canvas></canvas>
+    <div class='zoom-level'>1.0×</div>
+  </div>
+</div>
+
+<div class='page'>
   <div class='readout'>
     <div class='name'></div>
     <div class='land'></div>
@@ -18,6 +25,10 @@
 </div>
 
 <script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
-<script src='init.js?v=20261227b'></script>
-<script src='draw-parade.js?v=20261227b'></script>
-<script>init()</script>
+<script src='init.js?v=20261227c'></script>
+<script src='draw-parade.js?v=20261227c'></script>
+<script src='draw-zoom.js?v=20261227c'></script>
+<script>
+initZoom()
+init()
+</script>
