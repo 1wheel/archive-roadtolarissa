@@ -1,0 +1,26 @@
+html, body{ margin: 0; background: #fff; }
+html{ scrollbar-gutter: stable; }
+body{
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  color: #2a2a2a; -webkit-font-smoothing: antialiased;
+}
+.page{ position: relative; height: 100vh; height: 100dvh; overflow: hidden; }
+h1{ position: absolute; z-index: 1; left: 16px; top: 16px; font-size: 26px; line-height: 1.15; margin: 0; max-width: 340px; text-wrap: balance; pointer-events: none; }
+
+/* fixed slots, so changing the hovered state never moves anything */
+.readout{ position: absolute; z-index: 1; left: 16px; top: 92px; width: 250px; height: 82px; font-size: 13px; line-height: 19px; white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; }
+.readout .name{ font-weight: 600; }
+.readout .name.on{ color: #e63946; }
+
+.chart{ position: absolute; inset: 0; touch-action: none; -webkit-user-select: none; user-select: none; cursor: default; }
+.chart svg{ display: block; }
+.state{ fill: #1d3557; stroke: #fff; stroke-linejoin: round; }
+.state.alt{ fill: #457b9d; }
+.active{ fill: #e63946; stroke: #fff; stroke-linejoin: round; pointer-events: none; }
+.label{ fill: #fff; text-anchor: middle; pointer-events: none; }
+.hint{ position: absolute; right: 16px; bottom: 6px; font-size: 11px; line-height: 14px; color: #999; pointer-events: none; }
+
+@media (hover: none){ .hint{ display: none; } }
+@media (max-width: 600px){
+  h1{ font-size: 22px; }
+}
