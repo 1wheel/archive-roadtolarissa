@@ -20,10 +20,12 @@ function drawParade(states, onHover){
 
   // Ordered by right edge, smaller in front, so every state shows at least a strip of its
   // right side. Strips are part constant (so the specks separate) and part the state's width.
-  var steps = rest.map((d, i) => i ? w*.006 + d.w*.2 : 0)
+  // The biggest get a set share of their width, enough to know California by its outline.
+  var share = {TX: .4, CA: .95, MT: .35, NM: .35, AZ: .3}
+  var steps = rest.map((d, i) => i && !share[d.abbr] ? w*.006 + d.w*.2 : 0)
   var x = pad.left + rest[0].w
-  var k = (width - pad.right - alaskaHeight*.2 - x)/d3.sum(steps)
-  rest.forEach((d, i) => d.x1 = x += steps[i]*k)
+  var k = (width - pad.right - alaskaHeight*.12 - x - d3.sum(rest, d => d.w*(share[d.abbr] || 0)))/d3.sum(steps)
+  rest.forEach((d, i) => d.x1 = x += share[d.abbr] ? d.w*share[d.abbr] : steps[i]*k)
   alaska.x1 = width - pad.right
   // a wide one near the left (Tennessee) can't hang off the page
   states.forEach((d, i) => { if (i) d.x1 = Math.max(d.x1, pad.left + d.w, states[i - 1].x1 + w*.002) })
