@@ -21,3 +21,15 @@ body{ font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetic
 .tooltip b{ display: block; }
 .tooltip div{ display: flex; justify-content: space-between; }
 .tooltip-hidden{ opacity: 0; }
+.readout{ display: grid; grid-template-columns: repeat(5, 1fr); margin-bottom: 12px; font-size: 13px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.readout span{ display: block; font-size: 11px; color: #777; }
+.readout b{ display: block; font-weight: 600; white-space: nowrap; }
+.readout div{ min-width: 0; }
+@media (max-width: 560px){ .readout{ grid-template-columns: 1.35fr 1fr 1fr .7fr 1fr; font-size: 12px; } }
+.readout.four{ grid-template-columns: 1.6fr 1fr 1fr .8fr; }
+.ranges{ width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.ranges th{ font-weight: 400; color: #777; font-size: 11px; }
+.ranges th, .ranges td{ text-align: right; padding: 3px 0 3px 6px; border-bottom: 1px solid #e4e6e7; white-space: nowrap; }
+.ranges th:first-child, .ranges td:first-child{ text-align: left; padding-left: 4px; }
+.ranges tr.on td{ background: #EAECED; }
+.c-dw .chart, .c-di .chart, .c-wealth .chart, .c-income .chart{ user-select: none; -webkit-user-select: none; }

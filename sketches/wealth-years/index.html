@@ -12,6 +12,30 @@
     <p class='note'>Each navy dot is the households within 2.5 percentile points of that income rank (1 point for the 99th). Age lines rank households within their own age group, 10th to 90th, within 5 points. Both axes are logarithmic, so equal multiples are parallel.</p>
   </section>
 
+  <section class='c-dw'>
+    <h2>Household net worth, one bar per doubling, 2025</h2>
+    <div class='chart'></div>
+    <p class='note'>Navy is the Fed survey, which leaves out the Forbes 400; orange is the Forbes 400 (September 2025), counting each listed person or family as one household. Above the 99.99th percentile the survey has only 69 respondents, so those bars are rough.</p>
+  </section>
+
+  <section class='c-di'>
+    <h2>Income on tax returns by size, 2023</h2>
+    <div class='chart'></div>
+    <p class='note'>Adjusted gross income, which leaves out untaxed income. One return is one filer or couple, not a household. Bars are the IRS’s own size classes, drawn at height per doubling so area is comparable; the top class is open-ended. The table leaves out dependents’ returns.</p>
+  </section>
+
+  <section class='c-wealth'>
+    <h2>Net worth in each percentile of households, 2025</h2>
+    <div class='chart'></div>
+    <p class='note'>The survey leaves out the Forbes 400; their $6.6 trillion (September 2025) is added on top, outlined.</p>
+  </section>
+
+  <section class='c-income'>
+    <h2>Income in each percentile of households, 2024</h2>
+    <div class='chart'></div>
+    <p class='note'>Pretax income as reported to the survey, in 2025 dollars. Ranked by income, so these are not the same households as above.</p>
+  </section>
+
   <section class='c-months'>
     <h2>Months of US health spending that $8.4 trillion would cover</h2>
     <div class='sub'>The combined wealth of 989 US billionaires, March 2026</div>
@@ -19,10 +43,12 @@
     <p class='note'>Ballpark: assumes everything could be sold at list value, at 2025 spending. The government share leaves out tax breaks; Medicare payroll taxes and premiums count as paid by households and businesses.</p>
   </section>
 
-  <p class='sources'>Sources: Federal Reserve, <a href='https://www.federalreserve.gov/econres/scfindex.htm'>2025 Survey of Consumer Finances</a> (excludes the Forbes 400), after the Upshot’s <a href='https://www.nytimes.com/interactive/2019/08/12/upshot/are-you-rich-where-does-your-net-worth-rank-wealth.html'>2019 chart</a> · Forbes, <a href='https://www.forbes.com/billionaires/'>World’s Billionaires 2026</a> · CMS, <a href='https://www.cms.gov/files/document/highlights.pdf'>2025 national health spending</a> and <a href='https://www.cms.gov/data-research/statistics-trends-and-reports/national-health-expenditure-data/historical'>table 5</a> · Matt Bruenig, <a href='https://peoplespolicyproject.org/projects/core-medicare-for-all/'>Core Medicare for All</a> · <a href='data.json'>data.json</a></p>
+  <p class='sources'>Sources: Federal Reserve, <a href='https://www.federalreserve.gov/econres/scfindex.htm'>2025 Survey of Consumer Finances</a> (excludes the Forbes 400), after the Upshot’s <a href='https://www.nytimes.com/interactive/2019/08/12/upshot/are-you-rich-where-does-your-net-worth-rank-wealth.html'>2019 chart</a> · Forbes, <a href='https://www.forbes.com/billionaires/'>World’s Billionaires 2026</a> and <a href='https://www.forbes.com/forbes-400/'>Forbes 400 2025</a> · CMS, <a href='https://www.cms.gov/files/document/highlights.pdf'>2025 national health spending</a> and <a href='https://www.cms.gov/data-research/statistics-trends-and-reports/national-health-expenditure-data/historical'>table 5</a> · IRS, <a href='https://www.irs.gov/statistics/soi-tax-stats-individual-statistical-tables-by-size-of-adjusted-gross-income'>returns by size of income</a> (table 1.1) and <a href='https://www.irs.gov/statistics/soi-tax-stats-individual-income-tax-rates-and-tax-shares'>by percentile</a> (table 4.3), 2023 · Matt Bruenig, <a href='https://peoplespolicyproject.org/projects/core-medicare-for-all/'>Core Medicare for All</a> · <a href='data.json'>data.json</a> · <a href='doublings.json'>doublings.json</a> · <a href='buckets.json'>buckets.json</a></p>
 </div>
 
 <script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
 <script src='draw-years.js'></script>
+<script src='draw-doublings.js'></script>
+<script src='draw-buckets.js'></script>
 <script src='draw-months.js'></script>
 <script src='init.js'></script>
