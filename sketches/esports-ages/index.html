@@ -1,0 +1,49 @@
+<!doctype html>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<script>var data = fetch('data.json').then(r => r.json())</script>
+<link rel='stylesheet' href='style.css'>
+<link rel='icon' href='data:,'>
+<title>How long esports pros last</title>
+
+<div class='page'>
+  <h1>How long esports pros last</h1>
+  <p class='intro'>A <a href='https://x.com/nightsinmycity/status/2138001103803556310'>post on X</a> asks why esports players retire so young, and some of the replies say Counter-Strike players last because their game is seldom patched. These charts follow the starters of the top 16 teams at the yearly championship of four games. Earlier studies cover <a href='https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2025.1585599/full'>15,021 prize winners</a> (a career of 3.4 years on average), <a href='https://doi.org/10.1371/journal.pone.0094215'>StarCraft II players slowing down from about 24</a> and <a href='https://www.hltv.org/news/33610/when-do-counter-strike-players-peak'>when Counter-Strike players peak</a>. Rosters and birth dates are from <a href='https://lol.fandom.com/'>Leaguepedia</a> and <a href='https://liquipedia.net/'>Liquipedia</a> (CC BY-SA, and so is <a href='data.json'>the data here</a>), with a few early birth dates from <a href='https://www.esportsearnings.com/'>Esports Earnings</a> and eswc.com, and patches from the <a href='https://wiki.leagueoflegends.com/en-us/'>LoL</a>, <a href='https://counterstrike.fandom.com/'>Counter-Strike</a> and <a href='https://dota2.fandom.com/'>Dota 2</a> wikis, <a href='https://www.dota2.com/patches/'>dota2.com</a> and Liquipedia.</p>
+
+  <section>
+    <div class='head'>
+      <h2>Every player’s age at the year’s championship</h2>
+      <div class='find'><input type='search' placeholder='find a player' aria-label='find a player' autocomplete='off' autocapitalize='off' spellcheck='false'><div class='found'></div></div>
+      <div class='median'>median</div>
+      <div class='hint'><span class='mouse'>hold shift to freeze</span><span class='touch'>tap to lock</span></div>
+    </div>
+    <div class='chart c-ages'></div>
+  </section>
+
+  <section>
+    <div class='head'><h2>Median age at the championship</h2><div class='key'></div><div class='hollow'>under three in four ages known</div></div>
+    <div class='c-median'></div>
+  </section>
+
+  <section>
+    <div class='head'><h2>How long careers last</h2><div class='key'></div><div class='note'>a career ends when a player goes a year and a half without a team; bars are 95% intervals</div></div>
+    <div class='c-careers'></div>
+  </section>
+
+  <section>
+    <div class='head'>
+      <h2>Patches and careers</h2>
+      <div class='toggle'><button class='on' data-m='0'>balance patches</button><button data-m='1'>patches per character</button></div>
+    </div>
+    <div class='c-patches'></div>
+  </section>
+
+  <div class='tooltip tooltip-hidden'></div>
+</div>
+
+<script src='https://roadtolarissa.com/slinks/static-rss/d3_.js'></script>
+<script src='draw-ages.js'></script>
+<script src='draw-median.js'></script>
+<script src='draw-careers.js'></script>
+<script src='draw-patches.js'></script>
+<script src='init.js'></script>

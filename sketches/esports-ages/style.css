@@ -1,0 +1,79 @@
+html{ overflow-y: scroll; scrollbar-gutter: stable; }
+body{ margin: 0; background: #fff; color: #222; font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; overflow-anchor: none; }
+.page{ position: relative; max-width: 1240px; margin: 0 auto; padding: 24px 20px 90px; box-sizing: content-box; }
+h1{ font-size: 26px; margin: 0 0 8px; }
+h2{ font-size: 16px; line-height: 24px; margin: 0; }
+.intro{ font-size: 14px; line-height: 1.5; color: #444; max-width: 760px; margin: 0; }
+.intro a{ color: inherit; text-underline-offset: 2px; }
+
+section{ margin-top: 34px; }
+.head{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; margin-bottom: 10px; }
+.key{ display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 12px; line-height: 16px; }
+.key i{ display: inline-block; width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px; }
+.median{ font-size: 12px; line-height: 16px; }
+.median::before{ content: ''; display: inline-block; width: 16px; height: 2px; margin-right: 6px; background: #000; vertical-align: 4px; }
+.note, .hollow{ font-size: 12px; line-height: 16px; color: #888; }
+.hollow::before{ content: ''; display: inline-block; width: 5px; height: 5px; margin-right: 6px; border: 1.5px solid #888; border-radius: 50%; vertical-align: 0; }
+.hint{ margin-left: auto; font-size: 11px; color: #888; white-space: nowrap; }
+.hint .touch{ display: none; }
+@media (pointer: coarse){ .hint .mouse{ display: none; } .hint .touch{ display: inline; } }
+
+.find{ position: relative; }
+.find input{ width: 200px; height: 24px; box-sizing: border-box; font: inherit; font-size: 12px; border: 1px solid #000; border-radius: 0; padding: 0 8px; margin: 0; background: #fff; color: #000; -webkit-appearance: none; appearance: none; display: block; }
+.find input:focus{ outline: 1px solid #000; outline-offset: -2px; }
+.find input::-webkit-search-cancel-button{ display: none; }
+.found{ position: absolute; left: 0; top: 23px; z-index: 5; width: 270px; background: #fff; border: 1px solid #000; font-size: 12px; font-variant-numeric: tabular-nums; }
+.found:empty{ display: none; }
+.found div{ display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 5px 8px; cursor: pointer; }
+.found div.on, .found div:hover{ background: #000; color: #fff; }
+.found span{ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.toggle{ white-space: nowrap; }
+.toggle button{ font: inherit; font-size: 12px; line-height: 16px; color: #000; background: #fff; cursor: pointer; border: 1px solid #000; border-radius: 0; padding: 3px 9px; margin: 0 -1px 0 0; }
+.toggle button.on{ background: #000; color: #fff; }
+
+.chart{ position: relative; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.chart canvas, .chart svg{ display: block; }
+.c-ages canvas, .c-ages svg{ position: absolute; left: 0; top: 0; }
+/* the height it will be drawn at, held open while the data loads */
+.c-ages{ min-height: 626px; }
+@media (max-width: 939px){ .c-ages{ min-height: 1032px; } }
+@media (max-width: 599px){ .c-ages{ min-height: 1784px; } }
+svg{ overflow: visible; }
+.c-median, .c-careers, .c-patches{ display: grid; gap: 22px 26px; }
+.t{ font-size: 12px; line-height: 16px; font-weight: 600; margin-bottom: 6px; }
+
+text{ font-size: 11px; fill: #777; font-variant-numeric: tabular-nums; }
+text.name{ font-size: 13px; font-weight: 600; fill: #222; }
+text.ink{ fill: #222; }
+text.halo{ fill: #000; font-weight: 600; paint-order: stroke; stroke: #fff; stroke-width: 3.5px; stroke-linejoin: round; }
+.grid{ fill: none; stroke: #fff; shape-rendering: crispEdges; }
+.rule{ fill: none; stroke: #222; shape-rendering: crispEdges; pointer-events: none; }
+
+.tooltip{ position: absolute; z-index: 4; pointer-events: none; background: #fff; border: 1px solid #000; padding: 6px 9px; font-size: 12px; line-height: 16px; color: #222; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tooltip b{ font-size: 13px; }
+.tooltip table{ border-collapse: collapse; }
+.tooltip td{ padding: 0 0 0 10px; text-align: right; }
+.tooltip td:first-child{ padding: 0; text-align: left; }
+.tooltip i{ display: inline-block; width: 8px; height: 8px; margin-right: 5px; }
+.tooltip em{ font-style: normal; color: #777; }
+.tooltip-hidden{ visibility: hidden; }
+
+.c-patches{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.c-patches .wide{ grid-column: span 2; }
+@media (min-width: 560px){ .c-careers{ grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 760px){ .c-median{ grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 760px){ .c-patches{ grid-template-columns: repeat(4, minmax(0, 1fr)); } .c-patches .wide{ grid-column: span 4; } }
+@media (min-width: 1180px){
+  .c-careers{ grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .c-patches{ grid-template-columns: minmax(0, 1.7fr) repeat(4, minmax(0, 1fr)); }
+  .c-patches .wide{ grid-column: auto; }
+}
+@media (max-width: 559px){
+  .page{ padding: 16px 12px 70px; }
+  .c-patches{ column-gap: 12px; }
+  .find input{ width: 190px; height: 32px; font-size: 16px; }
+  .found{ top: 31px; font-size: 14px; }
+  .found div{ padding: 9px 8px; }
+  .toggle button{ padding: 7px 9px; }
+}
